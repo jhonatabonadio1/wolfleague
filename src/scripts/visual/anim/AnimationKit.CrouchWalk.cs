@@ -23,8 +23,10 @@ public static partial class AnimationKit
 	/// <param name="Clearance">Quanto o pé sobe no meio do passo (m): rente.</param>
 	/// <param name="Bob">Quanto o quadril sobe quando um pé passa pelo outro (m).</param>
 	/// <param name="Keys">Chaves por ciclo.</param>
+	/// <param name="HipsTwist">O quadril gira com a perna que avança (graus, para cada lado): o lado dela vai à
+	/// frente. O peito não vai junto (a arma fica nele): os ombros ficam, contra o quadril.</param>
 	public readonly record struct CrouchGait(float Speed, float Overlap, float HeelLift, float LiftOff, float HeelStrike,
-		float Clearance, float Bob, int Keys);
+		float Clearance, float Bob, int Keys, float HipsTwist = 0f);
 
 	/// <summary>Uma pose de um pé: onde fica o tornozelo, o giro do pé e o dos dedos (no espaço do modelo).</summary>
 	private readonly record struct FootPose(Vector3 Ankle, Quaternion Foot, Quaternion Toes);
@@ -46,8 +48,11 @@ public static partial class AnimationKit
 	/// O ciclo do andar agachado a partir do parado (<paramref name="idle"/>, já com a base de
 	/// <see cref="CrouchStance"/>): no instante 0 é o parado, na metade o parado com as pernas trocadas.
 	/// </summary>
-	public static Animation CrouchCycle(Animation idle, Skeleton3D body, Node bodyRoot, Stance s, CrouchGait g)
+	/// <param name="frontSide">O lado (o sinal de X do modelo) do pé que está à frente no parado: é o pé de apoio
+	/// da primeira metade do ciclo.</param>
+	public static Animation CrouchCycle(Animation idle, Skeleton3D body, Node bodyRoot, Stance s, CrouchGait g, out float frontSide)
 	{
+		frontSide = 0f;
 		Transform3D fb = ChainTo(body, bodyRoot);
 		var soles = Soles(bodyRoot, body, fb);
 		var tracks = new BoneTracks(idle);
@@ -76,6 +81,7 @@ public static partial class AnimationKit
 
 		Vector3 hipsIdle = fb * (Vector3)idle.TrackGetKeyValue(hp, 0);
 		float SideOf(string side) => Mathf.Sign((fb * body.GetBoneGlobalRest(body.FindBone($"mixamorig_{side}Foot")).Origin).X);
+		frontSide = SideOf(front);
 		// O quadril só sobe e desce (o de lado faria a raiz andar no chão: o teste Animacoes não deixa).
 		Vector3 HipsShift(float phase) => new(0f, g.Bob * (1f - Mathf.Cos(2f * Mathf.Tau * phase)) * 0.5f, 0f);
 
@@ -84,6 +90,28 @@ public static partial class AnimationKit
 		{
 			float phase = (float)key / g.Keys;
 			cycle.TrackInsertKey(hp, phase * length, back * (hipsIdle + HipsShift(phase % 1f)));
+		}
+
+		// O giro do quadril: na primeira metade avança a perna de trás do parado (o lado dela vai à frente),
+		// na segunda a outra; zero no parado e na troca. Em volta do alto do modelo, no espaço do esqueleto.
+		string rearSide = front == "Left" ? "Right" : "Left";
+		Vector3 up = (back.Basis * Vector3.Up).Normalized();
+		Quaternion HipsTurn(float phase) =>
+			new(up, -SideOf(rearSide) * Mathf.DegToRad(g.HipsTwist) * Mathf.Sin(Mathf.Tau * phase));
+		bool turns = g.HipsTwist != 0f && tracks.Rotation.TryGetValue("mixamorig_Hips", out int hr);
+		if (turns)
+		{
+			tracks.Rotation.TryGetValue("mixamorig_Hips", out hr);
+			var hipsRotation = (Quaternion)idle.TrackGetKeyValue(hr, 0);
+			while (cycle.TrackGetKeyCount(hr) > 0) cycle.TrackRemoveKey(hr, 0);
+			Quaternion? last = null;
+			for (int key = 0; key <= g.Keys; key++)
+			{
+				float phase = (float)key / g.Keys;
+				Quaternion q = (HipsTurn(phase % 1f) * hipsRotation).Normalized();
+				Keep(ref q, ref last);
+				cycle.TrackInsertKey(hr, phase * length, q);
+			}
 		}
 
 		foreach (string side in new[] { "Left", "Right" })
@@ -95,7 +123,7 @@ public static partial class AnimationKit
 			if (!tracks.Rotation.TryGetValue(thigh, out int tt) || !tracks.Rotation.TryGetValue(shin, out int ts)
 				|| !tracks.Rotation.TryGetValue(foot, out int tf)) continue;
 			bool hasToes = tracks.Rotation.TryGetValue(toes, out int to);
-			Transform3D up = PoseAt(idle, tracks, body, bt, 0), knee = PoseAt(idle, tracks, body, bs, 0), ankle = PoseAt(idle, tracks, body, bf, 0);
+			Transform3D thighAt = PoseAt(idle, tracks, body, bt, 0), knee = PoseAt(idle, tracks, body, bs, 0), ankle = PoseAt(idle, tracks, body, bf, 0);
 			int parent = body.GetBoneParent(bt);
 			Quaternion parentWorld = parent < 0 ? Quaternion.Identity : PoseAt(idle, tracks, body, parent, 0).Basis.Orthonormalized().GetRotationQuaternion();
 
@@ -162,9 +190,12 @@ public static partial class AnimationKit
 				float u = Mathf.PosMod(phase - landing, 1f);
 				FootPose pose = u <= 0.5f + d ? Planted(u) : u >= 1f - d ? Planted(u - 1f) : Swinging((u - 0.5f - d) / swing);
 				Vector3 shift = back.Basis * HipsShift(phase % 1f);
-				Transform3D Moved(Transform3D t) => new(t.Basis, t.Origin + shift);
+				// o quadril anda (sobe e desce) e gira; a perna sai dele
+				Quaternion turn = turns ? HipsTurn(phase % 1f) : Quaternion.Identity;
+				Vector3 hipsAt = back * (hipsIdle + HipsShift(phase % 1f));
+				Transform3D Moved(Transform3D t) => new(new Basis(turn) * t.Basis, hipsAt + turn * (t.Origin + shift - hipsAt));
 				Quaternion footWorld = (frame.Inverse() * pose.Foot).Normalized();
-				turned[key] = Bend(Moved(up), Moved(knee), Moved(ankle), back * pose.Ankle, parentWorld, footWorld, back.Basis * KneeAhead);
+				turned[key] = Bend(Moved(thighAt), Moved(knee), Moved(ankle), back * pose.Ankle, (turn * parentWorld).Normalized(), footWorld, back.Basis * KneeAhead);
 				toeTurns[key] = (footWorld.Inverse() * (frame.Inverse() * pose.Toes)).Normalized();
 			}
 

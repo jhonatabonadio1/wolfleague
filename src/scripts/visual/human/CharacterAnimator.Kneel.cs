@@ -66,10 +66,46 @@ public partial class CharacterAnimator
 	[Export] public float CrouchLiftOff = 60f;
 	[Export] public float CrouchHeelStrike = 18f;
 	[Export] public float CrouchClearance = 0.07f;
-	[Export] public float CrouchBob = 0.012f;
+	[Export] public float CrouchBob = 0.016f;
+
+	/// <summary>
+	/// O tronco vivo no andar agachado (Jhon, 28/11, vendo a passada nova: "falta movimentação do tronco agora,
+	/// tá muito engessado, falta algo no tronco, algo sutil"). Ligado ao passo e só andando (parado é a pose
+	/// aprovada): o quadril gira <see cref="CrouchHipsTwist"/> graus com a perna que avança, e o peito não vai
+	/// junto — os ombros ficam contra o quadril, e a arma, presa ao peito, fica firme; a cintura leva o peito
+	/// para o lado do pé de apoio (<see cref="CrouchWeightShift"/> graus de cintura, ~1 cm no peito) e mergulha
+	/// <see cref="CrouchStepDip"/> graus para a frente logo depois de cada pisada. O peito volta o que a cintura
+	/// dobra (<see cref="HeldWeapon"/>): ele e a cabeça andam um pouco, sem virar.
+	/// </summary>
+	[Export] public float CrouchHipsTwist = 4f;
+	[Export] public float CrouchWeightShift = 4f;
+	[Export] public float CrouchStepDip = 1.5f;
 
 	private AnimationKit.CrouchGait CrouchGait => new(CrouchStepSpeed, CrouchOverlap, CrouchRearHeel, CrouchLiftOff,
-		CrouchHeelStrike, CrouchClearance, CrouchBob, 60);
+		CrouchHeelStrike, CrouchClearance, CrouchBob, 60, CrouchHipsTwist);
+
+	/// <summary>O lado (sinal de X do modelo) do pé da frente do parado, o de apoio na primeira metade do ciclo.</summary>
+	private float _crouchFrontSide;
+
+	/// <summary>Andando agachado: quanto do andar está entrando (0 parado, 1 a pleno), e o ponto do ciclo.</summary>
+	public float CrouchWalkWeight { get; private set; }
+	public float CrouchStepPhase => _crouchPhase;
+
+	/// <summary>
+	/// A cintura do andar agachado agora, para a <see cref="HeldWeapon"/>: quanto ela dobra para a frente
+	/// (graus, o mergulho da pisada) e para o lado (graus, positivo leva o peito para a direita do corpo).
+	/// </summary>
+	public (float Dip, float Shift) CrouchSway()
+	{
+		if (!_crouched || _dead || CrouchWalkWeight <= 0f) return (0f, 0f);
+		float phase = _crouchPhase;
+		// o pé da frente do parado apoia na primeira metade: para que lado do corpo ele está
+		float right = _model != null && _body != null ? Mathf.Sign((_model.GlobalBasis * Vector3.Right).Dot(_body.GlobalBasis.X)) : 1f;
+		float shift = CrouchWeightShift * _crouchFrontSide * right * Mathf.Sin(Mathf.Tau * phase);
+		// logo depois de cada pisada (no começo e na metade do ciclo)
+		float dip = CrouchStepDip * 0.5f * (1f + Mathf.Cos(2f * Mathf.Tau * (phase - 0.08f)));
+		return (dip * CrouchWalkWeight, shift * CrouchWalkWeight);
+	}
 
 	/// <summary>Agachado, quanto a cintura inclina para a frente (graus): o peito volta o mesmo tanto, e a
 	/// arma e a cabeça seguem retas (<see cref="HeldWeapon"/>). Parado e andando.</summary>

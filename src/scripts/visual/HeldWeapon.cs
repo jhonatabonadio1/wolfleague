@@ -898,15 +898,22 @@ public partial class HeldWeapon : Node3D
 	/// mesmo tanto — o peito, a arma presa nele e a cabeça seguem retos ("fuzil precisa ficar reto").</summary>
 	private void LeanIntoCrouch()
 	{
-		float lean = GetParent() is CharacterAnimator animator ? animator.CrouchLeanNow : 0f;
-		if (Mathf.IsZeroApprox(lean) || _spines.Count < 2) return;
+		if (GetParent() is not CharacterAnimator animator || _spines.Count < 2) return;
+		// Andando, o mergulho da pisada e o peso para o lado do pé de apoio (CharacterAnimator.CrouchSway).
+		var (dip, shift) = animator.CrouchSway();
+		float lean = animator.CrouchLeanNow + dip;
+		if (Mathf.IsZeroApprox(lean) && Mathf.IsZeroApprox(shift)) return;
 		Basis body = _skeleton.GlobalBasis.Orthonormalized();
-		Vector3 side = _body.GlobalBasis.X.Normalized();
+		Vector3 side = _body.GlobalBasis.X.Normalized(), ahead = -_body.GlobalBasis.Z.Normalized();
 		int chest = _spines.Count - 1;
-		// Em volta do lado do corpo, o ângulo negativo leva o alto para a frente.
-		var part = new Quaternion(side, -Mathf.DegToRad(lean) / chest);
+		// Em volta do lado do corpo, o ângulo negativo leva o alto para a frente; em volta da frente, o
+		// positivo leva o alto para a direita do corpo. E o peito volta tudo: ele e a arma não viram.
+		Quaternion bend = new Quaternion(side, -Mathf.DegToRad(lean)) * new Quaternion(ahead, Mathf.DegToRad(shift));
+		Quaternion part = Quaternion.Identity.Slerp(bend.Normalized(), 1f / chest);
 		for (int i = 0; i < chest; i++) TurnBone(_spines[i], part, body);
-		TurnBone(_spines[chest], new Quaternion(side, Mathf.DegToRad(lean)), body);
+		Quaternion total = Quaternion.Identity;
+		for (int i = 0; i < chest; i++) total = part * total;
+		TurnBone(_spines[chest], total.Inverse(), body);
 	}
 
 	/// <summary>Correndo, o tronco inclina mais um pouco para a frente (<see cref="SprintLean"/>).</summary>

@@ -171,7 +171,7 @@ public partial class CharacterAnimator
 					&& CrouchIdle(animation, body, bodyPath, _model, CrouchStance) is Animation idle)
 				{
 					library.AddAnimation("crouch_idle", idle);
-					if (CrouchCycle(idle, body, _model, CrouchStance, CrouchGait) is Animation walk)
+					if (CrouchCycle(idle, body, _model, CrouchStance, CrouchGait, out _crouchFrontSide) is Animation walk)
 					{
 						library.RemoveAnimation("crouch_walk");
 						library.AddAnimation("crouch_walk", walk);

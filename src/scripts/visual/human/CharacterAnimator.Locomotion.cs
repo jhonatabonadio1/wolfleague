@@ -175,6 +175,7 @@ public partial class CharacterAnimator
 			Vector3 local = _body.GlobalTransform.Basis.Inverse() * _body.Velocity;
 			float speed = new Vector2(local.X, local.Z).Length();
 			float step = (float)delta / Mathf.Max(_crouchCycleLength, 0.05f);
+			CrouchWalkWeight = Mathf.MoveToward(CrouchWalkWeight, speed > 0.1f ? Mathf.Min(speed / Mathf.Max(CrouchStepSpeed, 0.05f), 1f) : 0f, 4f * (float)delta);
 			if (speed > 0.1f)
 			{
 				float pace = Mathf.Min(speed / Mathf.Max(CrouchStepSpeed, 0.05f), 1f);
