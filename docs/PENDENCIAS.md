@@ -25,8 +25,8 @@ Ponha aqui, com o que se sabe dele.
 
 ## Agachado tático (28/11)
 
-- **Andar agachado feito a partir da pose parada** (Jhon, 28/11: "na posição dele parado, ele só deve avançar as pernas, trocar a ponta do pé"): um ciclo construído em cima do agachado tático, sem giro da coxa e da canela no próprio eixo, pés sem virar de lado nem cruzar. Abrir e esticar o clipe por cima (`CrouchWalkOpen`, `CrouchWalkStretch`) foi tentado e desligado.
-- **O andar agachado continua o "Crouch Walking" do Mixamo**, com a cintura inclinada e o recuo, mas não a base larga (abrir ao andar foi tentado em 28/11 e o Jhon preferiu como estava), nem o pé de trás na ponta nem o passo mais curto do parado: ao sair andando as pernas passam de uma base para a outra em 0,25 s (a bota não entra no chão, `CrouchKneeFloor`). Se a troca parecer estranha jogando, o próximo passo é um andar agachado com a base larga (clipe novo ou o ajuste das pernas por cima do clipe).
+- **Andar agachado de lado**: o ciclo novo (28/11) é só para a frente (de costas toca ao contrário); andando de lado agachado os pés deslizam de lado. Um passo lateral próprio resolveria.
+- **O passo do andar agachado é o do parado** (60 cm, de 32 à frente a 28 atrás): no fim do apoio a perna de trás fica esticada, quase ajoelhada, e o pé volta rápido (0,36 s no ar). Encurtar quebra a regra de a metade do ciclo ser o parado; ao parar, o ciclo termina o meio passo com o corpo já parado (os pés deslizam um pouco).
 - **Não visto jogando**: a pose do meio da troca parado ↔ andando, e o agachado tático com as outras armas (pistola, faca, granada).
 
 ## Chat (27/11): o que ficou por fazer

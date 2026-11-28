@@ -30,8 +30,8 @@ public partial class CharacterAnimator
 	/// <see cref="CrouchFront"/> à frente (era 55 cm, a perna esticada), o de trás <see cref="CrouchRear"/>
 	/// atrás (era embaixo do quadril, a canela deitada em cima do calcanhar) e na ponta, o calcanhar
 	/// erguido <see cref="CrouchRearHeel"/> graus; <see cref="CrouchWidth"/> entre os dois de lado (era
-	/// 15 cm); as pontas abertas <see cref="CrouchFrontOut"/> e <see cref="CrouchRearOut"/> graus, e cada
-	/// joelho para onde o seu pé aponta. O quadril sobe <see cref="CrouchHipsRaise"/> do instante do andar
+	/// 15 cm); as pontas abertas <see cref="CrouchFrontOut"/> e <see cref="CrouchRearOut"/> graus, e os
+	/// joelhos para a frente (AnimationKit.KneeAhead). O quadril sobe <see cref="CrouchHipsRaise"/> do instante do andar
 	/// (a cintura inclinada desce a cabeça: os olhos ficam onde estavam, ~117 cm).
 	/// </summary>
 	[ExportGroup("Agachado")]
@@ -41,7 +41,9 @@ public partial class CharacterAnimator
 	[Export] public float CrouchHipsRaise = 0.04f;
 	[Export] public float CrouchRearHeel = 45f;
 	[Export] public float CrouchFrontOut = 12f;
-	[Export] public float CrouchRearOut = 30f;
+	// (24° desde 28/11, era 30: no andar de trás, o pé que fica mais virado — Jhon: "somente o pé esquerdo ou o
+	// direito um pouco mais reto nesse frame. mas essa é a passada")
+	[Export] public float CrouchRearOut = 24f;
 
 	/// <summary>Agachado, quanto o corpo visto vai para trás da cápsula (m), parado e andando: com a
 	/// cintura inclinada (<see cref="CrouchLean"/>) a cabeça ia 23 cm à frente da câmera da 1ª pessoa
@@ -49,19 +51,25 @@ public partial class CharacterAnimator
 	/// pessoa").</summary>
 	[Export] public float CrouchBack = 0.15f;
 
-	/// <summary>Andando agachado, quanto cada pé vai para fora do seu lado (m), o mesmo nos dois e no passo
-	/// inteiro (Jhon, 28/11, vendo de trás as pernas bem juntas: "na pose anterior de andar agachado, somente
-	/// abra um pouco para o lado a perna direita e um pouco para o outro lado a perna esquerda";
-	/// <see cref="AnimationKit.OpenStride"/>).</summary>
-	// Desligado (0) em 28/11: aberto e esticado por cima do clipe, a perna girava no próprio eixo
-	// (Jhon: "não ficou profissional, movimento girando a perna no próprio eixo"). O andar agachado
-	// volta a ser o clipe como é, até haver um ciclo feito a partir da pose parada (docs/PENDENCIAS.md).
-	[Export] public float CrouchWalkOpen = 0f;
+	/// <summary>
+	/// O andar agachado, feito a partir do parado (<see cref="AnimationKit.CrouchCycle"/>; Jhon, 28/11: "não
+	/// ficou profissional, movimento girando a perna no próprio eixo... na posição dele parado, ele só deve
+	/// avançar as pernas, trocar a ponta do pé e etc."). O passo é o do parado (de <see cref="CrouchFront"/> à
+	/// frente a <see cref="CrouchRear"/> atrás), feito para <see cref="CrouchStepSpeed"/>, a velocidade do
+	/// agachado (o pé de apoio fica parado no chão); os dois pés no chão juntos por <see cref="CrouchOverlap"/>
+	/// do ciclo de cada lado da troca; o calcanhar de trás sobe até <see cref="CrouchLiftOff"/> ao sair, e o pé
+	/// pousa de calcanhar com a ponta <see cref="CrouchHeelStrike"/> graus para cima; no ar sobe
+	/// <see cref="CrouchClearance"/>; o quadril sobe <see cref="CrouchBob"/> quando um pé passa pelo outro.
+	/// </summary>
+	[Export] public float CrouchStepSpeed = 1.267f;
+	[Export] public float CrouchOverlap = 0.06f;
+	[Export] public float CrouchLiftOff = 60f;
+	[Export] public float CrouchHeelStrike = 18f;
+	[Export] public float CrouchClearance = 0.07f;
+	[Export] public float CrouchBob = 0.012f;
 
-	/// <summary>Andando agachado, quantas vezes o passo fica mais comprido, no mesmo ritmo (Jhon, 28/11: "corrija
-	/// a passada agachada para deixar melhor, mais bem feito"): o clipe anda ~1,06 m/s e o corpo agachado 1,27,
-	/// e o pé de apoio patinava 0,21 m/s para a frente; o clipe não acelera (regra 9), o passo é que cresce.</summary>
-	[Export] public float CrouchWalkStretch = 1f;
+	private AnimationKit.CrouchGait CrouchGait => new(CrouchStepSpeed, CrouchOverlap, CrouchRearHeel, CrouchLiftOff,
+		CrouchHeelStrike, CrouchClearance, CrouchBob, 60);
 
 	/// <summary>Agachado, quanto a cintura inclina para a frente (graus): o peito volta o mesmo tanto, e a
 	/// arma e a cabeça seguem retas (<see cref="HeldWeapon"/>). Parado e andando.</summary>

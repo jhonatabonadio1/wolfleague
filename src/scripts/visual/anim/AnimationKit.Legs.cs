@@ -158,57 +158,6 @@ public static partial class AnimationKit
 		}
 	}
 
-	/// <summary>
-	/// O andar agachado com as pernas um pouco abertas (Jhon, 28/11, vendo-o de trás, as pernas bem juntas:
-	/// "na pose anterior de andar agachado, somente abra um pouco para o lado a perna direita e um pouco para o
-	/// outro lado a perna esquerda"): cada tornozelo vai <paramref name="meters"/> para fora do seu lado, o
-	/// mesmo tanto nos dois e no passo inteiro — sem mudar de altura nem de ritmo —, e o joelho dobra para onde
-	/// o pé aponta.
-	/// </summary>
-	/// <param name="stretch">Quantas vezes o passo fica mais comprido para a frente e para trás (em volta do meio
-	/// do caminho do pé), no mesmo ritmo: o "Crouch Walking" anda menos que o corpo agachado (1,27 m/s), e o pé de
-	/// apoio patinava (Jhon, 28/11: "corrija a passada agachada para deixar melhor, mais bem feito").</param>
-	public static void OpenStride(Animation animation, Skeleton3D body, Transform3D fb, float meters, float stretch = 1f)
-	{
-		if (meters <= 0f && Mathf.IsEqualApprox(stretch, 1f)) return;
-		var tracks = new BoneTracks(animation);
-		Transform3D back = fb.AffineInverse();
-		foreach (string side in new[] { "Left", "Right" })
-		{
-			string thigh = $"mixamorig_{side}UpLeg", shin = $"mixamorig_{side}Leg", foot = $"mixamorig_{side}Foot";
-			int bt = body.FindBone(thigh), bs = body.FindBone(shin), bf = body.FindBone(foot), bo = body.FindBone($"mixamorig_{side}ToeBase");
-			if (bt < 0 || bs < 0 || bf < 0 || bo < 0 || body.GetBoneParent(bs) != bt || body.GetBoneParent(bf) != bs) continue;
-			if (!tracks.Rotation.TryGetValue(thigh, out int tt) || !tracks.Rotation.TryGetValue(shin, out int ts)
-				|| !tracks.Rotation.TryGetValue(foot, out int tf)) continue;
-			int keys = animation.TrackGetKeyCount(tt);
-			if (keys == 0 || animation.TrackGetKeyCount(ts) != keys || animation.TrackGetKeyCount(tf) != keys) continue;
-
-			// Para fora é o lado do pé no repouso; o passo cresce em volta do meio do caminho do pé.
-			var push = new Vector3(Mathf.Sign((fb * body.GetBoneGlobalRest(bf).Origin).X) * meters, 0f, 0f);
-			float middle = 0f;
-			for (int key = 0; key < keys; key++)
-				middle += (fb * PoseAt(animation, tracks, body, bf, animation.TrackGetKeyTime(tt, key)).Origin).Z / keys;
-			int parent = body.GetBoneParent(bt);
-			var turned = new (Quaternion, Quaternion, Quaternion)?[keys];
-			for (int key = 0; key < keys; key++)
-			{
-				double time = animation.TrackGetKeyTime(tt, key);
-				Transform3D up = PoseAt(animation, tracks, body, bt, time), knee = PoseAt(animation, tracks, body, bs, time);
-				Transform3D ankle = PoseAt(animation, tracks, body, bf, time), toe = PoseAt(animation, tracks, body, bo, time);
-				Vector3 along = fb * toe.Origin - fb * ankle.Origin;
-				var pole = new Vector3(along.X, 0f, along.Z);
-				if (pole.LengthSquared() < 1e-8f) pole = Vector3.Back;
-				Quaternion parentWorld = parent < 0 ? Quaternion.Identity : PoseAt(animation, tracks, body, parent, time).Basis.Orthonormalized().GetRotationQuaternion();
-				Vector3 at = fb * ankle.Origin;
-				var reach = new Vector3(0f, 0f, (at.Z - middle) * (stretch - 1f));
-				turned[key] = Bend(up, knee, ankle, back * (at + push + reach), parentWorld,
-					ankle.Basis.Orthonormalized().GetRotationQuaternion(), back.Basis * pole.Normalized());
-			}
-			WriteLeg(animation, tt, ts, tf, turned);
-			tracks = new BoneTracks(animation);
-		}
-	}
-
 	/// <summary>A base do agachado parado (<see cref="CrouchStance"/>), em metros e graus.</summary>
 	/// <param name="Front">O tornozelo da frente, à frente do quadril.</param>
 	/// <param name="Rear">O tornozelo de trás, atrás do quadril.</param>
@@ -229,7 +178,8 @@ public static partial class AnimationKit
 	/// a mesma chave do começo ao fim; o instante do andar agachado): o quadril vai para cima do meio da
 	/// base; o pé da frente fica à frente dele, reto no chão; o de trás, atrás e na ponta (com ele reto,
 	/// a canela deitava em cima do calcanhar da bota); os dois abertos de lado e com a ponta para fora; e
-	/// cada joelho dobra para onde o seu pé aponta. A frente é +Z do modelo; o pé da frente é o que já
+	/// cada joelho dobra para a frente (<see cref="KneeAhead"/>; até 28/11, para onde o seu pé apontava, e o
+	/// de trás ficava aberto para fora). A frente é +Z do modelo; o pé da frente é o que já
 	/// estava à frente no instante. Até 28/11 era <c>FlatFeet</c>: os dois pés retos onde o andar os
 	/// deixava, um 55 cm à frente e o outro embaixo do quadril.
 	/// </summary>
@@ -283,7 +233,7 @@ public static partial class AnimationKit
 				footWorld = (frame.Inverse() * pitch * heading * Rest(bf)).Normalized();
 			}
 
-			if (Bend(up, knee, ankle, back * goal, parentWorld, footWorld, back.Basis * dir) is not var (qt, qs, qf)) continue;
+			if (Bend(up, knee, ankle, back * goal, parentWorld, footWorld, back.Basis * KneeAhead) is not var (qt, qs, qf)) continue;
 			void Set(int track, Quaternion value)
 			{
 				for (int key = 0; key < pose.TrackGetKeyCount(track); key++) pose.TrackSetKeyValue(track, key, value);

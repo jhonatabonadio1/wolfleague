@@ -136,7 +136,6 @@ public partial class CharacterAnimator
 					bool crouch = clip.StartsWith("crouch");
 					FitToBody(animation, temp, body, _model, bodyPath, reachFloor: crouch || (IsLooping(clip) && clip != "fall"),
 						sink: crouch ? CrouchSink : 0f, back: crouch ? CrouchBack : 0f);
-					if (clip == "crouch_walk") OpenStride(animation, body, ChainTo(body, _model), CrouchWalkOpen, CrouchWalkStretch);
 					// Ombros mais altos e braços mais curtos que os do X Bot: o
 					// fuzil chega mais perto do rosto, e a cabeça inclinada do
 					// clipe entrava na coronha. Ela sobe um pouco.
@@ -166,10 +165,18 @@ public partial class CharacterAnimator
 				library.AddAnimation(clip, animation);
 				count++;
 
-				// Sem clipe de agachado parado, a pose do andar agachado com os dois pés no chão.
+				// Sem clipe de agachado parado, a pose do andar agachado com os dois pés no chão; e o andar
+				// agachado passa a ser feito a partir dele (28/11: AnimationKit.CrouchCycle), no lugar do clipe.
 				if (clip == "crouch_walk" && !library.HasAnimation("crouch_idle")
 					&& CrouchIdle(animation, body, bodyPath, _model, CrouchStance) is Animation idle)
+				{
 					library.AddAnimation("crouch_idle", idle);
+					if (CrouchCycle(idle, body, _model, CrouchStance, CrouchGait) is Animation walk)
+					{
+						library.RemoveAnimation("crouch_walk");
+						library.AddAnimation("crouch_walk", walk);
+					}
+				}
 			}
 
 			temp.QueueFree();

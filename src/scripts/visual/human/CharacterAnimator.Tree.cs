@@ -245,16 +245,18 @@ public partial class CharacterAnimator
 			pose = new AnimationNodeAnimation { Animation = "alcateia/crouch_idle" };
 		else
 		{
-			var space = new AnimationNodeBlendSpace1D { MinSpace = 0f, MaxSpace = 1f };
-			space.Set("sync", true);
-
-			if (hasIdle)
-				space.AddBlendPoint(
-					new AnimationNodeAnimation { Animation = "alcateia/crouch_idle" }, 0f, -1, "crouch_idle");
-
-			space.AddBlendPoint(
-				new AnimationNodeAnimation { Animation = "alcateia/crouch_walk" }, 1f, -1, "crouch_walk");
-			pose = space;
+			// O andar agachado é feito a partir do parado (CrouchCycle): o instante 0 e a metade são o parado.
+			// Quem diz em que ponto do ciclo o corpo está é UpdateCrouchCycle (pela velocidade, e parando
+			// num desses dois pontos): o clipe fica parado (escala 0) e é posto no ponto a cada quadro.
+			var walk = new AnimationNodeBlendTree();
+			walk.AddNode("Walk", new AnimationNodeAnimation { Animation = "alcateia/crouch_walk" }, Vector2.Zero);
+			walk.AddNode("Hold", new AnimationNodeTimeScale(), new Vector2(200, 0));
+			walk.AddNode("Seek", new AnimationNodeTimeSeek(), new Vector2(400, 0));
+			walk.ConnectNode("Hold", 0, "Walk");
+			walk.ConnectNode("Seek", 0, "Hold");
+			walk.ConnectNode("output", 0, "Seek");
+			pose = walk;
+			_crouchCycleLength = (float)_player.GetAnimation("alcateia/crouch_walk").Length;
 		}
 
 		// Agachado de arma em punho (decisão do Jhon: o humano agacha e
@@ -287,6 +289,9 @@ public partial class CharacterAnimator
 
 	private bool _crouchAim;
 	private bool _crouchWalk;
+
+	/// <summary>A duração do ciclo do andar agachado (s).</summary>
+	private float _crouchCycleLength = 1f;
 
 	/// <summary>O clipe de correr (Shift) existe e está na mistura.</summary>
 	private bool _hasSprint;

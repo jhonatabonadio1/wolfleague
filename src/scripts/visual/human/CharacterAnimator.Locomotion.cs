@@ -87,11 +87,6 @@ public partial class CharacterAnimator
 	/// começar a correr"): 95% em 0,12 s (6 quadros; com 16, 0,17 s, 10 quadros).</summary>
 	[Export] public float SprintBlendSmoothing = 24f;
 
-	/// <summary>Velocidade em que o agachado está andando a pleno. 0,6 m/s
-	/// desde 26/11 (era 1,9): andando agachado (1,35 m/s) a mistura ficava no
-	/// meio do parado e do andar, e a mistura das duas poses de perna dobrada
-	/// enfiava a ponta do pé 16 cm no chão. Agora o andar toca inteiro.</summary>
-	[Export] public float CrouchWalkSpeed = 0.6f;
 
 	/// <summary>Quanto da pose de mira em pé entra no tronco agachado: 1 é
 	/// o fuzil no ombro, como de pé; 0, o fuzil baixo dos clipes
@@ -102,7 +97,7 @@ public partial class CharacterAnimator
 	private double _jumpGrace;
 	private bool _airborne;
 	private bool _crouched;
-	private float _crouchBlend;
+	private float _crouchPhase;
 
 	/// <summary>Velocidade para o raio da mistura: 0 parado, 1 na
 	/// caminhada, 2 na corrida, em linha reta entre os clipes.</summary>
@@ -165,17 +160,35 @@ public partial class CharacterAnimator
 		_playback?.Travel(crouching ? "Crouch" : "Locomotion");
 	}
 
-	/// <summary>Velocidade do agachado, de parado a andando.</summary>
-	private void UpdateCrouchBlend(double delta)
+	/// <summary>
+	/// O ponto do ciclo do andar agachado (28/11, <see cref="AnimationKit.CrouchCycle"/>): anda na velocidade
+	/// do corpo — o pé de apoio fica parado no chão —, para trás andando de costas (o ciclo tocado ao
+	/// contrário: o pé que sai vai para trás), e de lado o passo para a frente. Parado, o ciclo termina o
+	/// meio passo até o parado (o começo ou a metade, o parado com as pernas trocadas) e fica nele.
+	/// </summary>
+	private void UpdateCrouchCycle(double delta)
 	{
-		if (!_crouched) return;
-
-		Vector3 flat = new Vector3(_body.Velocity.X, 0, _body.Velocity.Z);
-		float target = Mathf.Clamp(flat.Length() / Mathf.Max(CrouchWalkSpeed, 0.01f), 0f, 1f);
-
-		_crouchBlend = Mathf.MoveToward(_crouchBlend, target, 4f * (float)delta);
-		if (_crouchWalk) _tree.Set("parameters/Machine/Crouch/Pose/blend_position", _crouchBlend);
 		if (_crouchAim) _tree.Set("parameters/Machine/Crouch/AimBlend/blend_amount", CrouchAim);
+		if (!_crouchWalk) return;
+		if (_crouched)
+		{
+			Vector3 local = _body.GlobalTransform.Basis.Inverse() * _body.Velocity;
+			float speed = new Vector2(local.X, local.Z).Length();
+			float step = (float)delta / Mathf.Max(_crouchCycleLength, 0.05f);
+			if (speed > 0.1f)
+			{
+				float pace = Mathf.Min(speed / Mathf.Max(CrouchStepSpeed, 0.05f), 1f);
+				_crouchPhase += (-local.Z < -0.3f * speed ? -1f : 1f) * pace * step;
+			}
+			else
+			{
+				float rest = Mathf.Round(_crouchPhase * 2f) * 0.5f;
+				_crouchPhase = Mathf.MoveToward(_crouchPhase, rest, step);
+			}
+			_crouchPhase = Mathf.PosMod(_crouchPhase, 1f);
+		}
+		_tree.Set("parameters/Machine/Crouch/Pose/Hold/scale", 0f);
+		_tree.Set("parameters/Machine/Crouch/Pose/Seek/seek_request", _crouchPhase * _crouchCycleLength);
 	}
 
 	/// <summary>

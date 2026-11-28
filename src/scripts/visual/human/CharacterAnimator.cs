@@ -236,7 +236,7 @@ public partial class CharacterAnimator : Node3D
 
 		UpdateAir(delta);
 		UpdateStance();
-		UpdateCrouchBlend(delta);
+		UpdateCrouchCycle(delta);
 		UpdateCrouchLean(delta);
 		UpdateGrenade(delta);
 
