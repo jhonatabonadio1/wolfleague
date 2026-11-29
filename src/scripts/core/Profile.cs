@@ -585,10 +585,16 @@ public static class Profile
 		// carregada: sem ela não se sabe o que é dele, e limpar aqui apagaria
 		// os conjuntos de quem só ainda não entrou. Na hora de usar vale
 		// Usable(), que troca pelo padrão o que não é dele.
+		// A regra do padrão (só arma comum) também espera o servidor: a raridade
+		// é do painel, e ao abrir o jogo ainda vale a do jogo. Conferir antes
+		// apagava a arma que o painel fez comum (Jhon, 29/11: a segunda primária
+		// do padrão "ao sair e entrar do jogo, ele volta ao padrão";
+		// no painel o AR-15 e a AK-74 são comuns, no jogo incomuns). Na partida,
+		// Usable() confere com o que valer na hora.
 		for (int i = 0; i < Sets.Count; i++)
 		{
 			Sets[i].Index = i;
-			Sanitize(Sets[i], i == 0, ownership: HasAccount);
+			Sanitize(Sets[i], i == 0 && ServerData.Loaded, ownership: HasAccount);
 		}
 
 		LoadoutSet first = Sets[0];
@@ -620,7 +626,8 @@ public static class Profile
 	}
 
 	/// <summary>Tira do conjunto o que não existe mais, não cabe no espaço
-	/// ou — com <paramref name="ownership"/> — não é do jogador.</summary>
+	/// ou — com <paramref name="ownership"/> — não é do jogador. Com
+	/// <paramref name="isDefault"/>, também o que a regra do padrão não aceita.</summary>
 	private static void Sanitize(LoadoutSet set, bool isDefault, bool ownership)
 	{
 		set.Utilities ??= new List<string>();

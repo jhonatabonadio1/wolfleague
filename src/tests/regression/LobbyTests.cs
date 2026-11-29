@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
 /// <summary>
@@ -55,7 +56,8 @@ public sealed class LobbyScreensTest : RegressionTest
 /// o jogo"): o conjunto padrão com uma arma comum e a granada, outro
 /// conjunto com uma lendária, a classe de lobo — salvos e lidos de novo.
 /// E o padrão só leva arma comum (19/11): o AR-15 que estiver nele vira a
-/// M4A4 ao abrir.
+/// M4A4 — ao abrir, quando o servidor (que dá a raridade) já respondeu; antes,
+/// só na partida (Profile.Usable).
 /// </summary>
 public sealed class ProfilePersistsTest : RegressionTest
 {
@@ -102,12 +104,27 @@ public sealed class ProfilePersistsTest : RegressionTest
 			b.Check(Catalog.Get("ak74").Prices != null && Catalog.Get("svd").Prices != null && Catalog.Get("scar").Prices != null
 				&& !Catalog.Get("ak74").Starter && !Catalog.Get("svd").Starter && !Catalog.Get("scar").Starter, "AK-74, SVD e SCAR-H estão à venda, não vêm com o perfil");
 			b.Check(Catalog.Get("scar").Rarity == 3 && Catalog.Get("ak74").Rarity == 1 && Catalog.Get("svd").Rarity == 1, "SCAR-H épica, AK-74 e SVD incomuns");
+			// A regra do padrão espera o servidor, que pode ter feito a arma comum
+			// (Jhon, 29/11: a segunda primária do padrão "ao sair e entrar do jogo,
+			// volta ao padrão" — no painel o AR-15 e a AK-74 são comuns). Sem os
+			// dados dele o conjunto guardado fica, e na partida entra a M4A4.
+			ServerData.Reset();
 			Profile.Sets[0].Primary = "ar15";
 			Profile.Sets[1].Primary = "ar15";
 			Profile.Save();
 			Profile.Load();
-			b.Check(Profile.Sets[0].Primary == Arsenal.DefaultPrimary, $"o AR-15 no padrão vira a M4A4 ({Profile.Sets[0].Primary})");
+			b.Check(Profile.Sets[0].Primary == "ar15", $"sem o servidor, o padrão guardado não perde a arma ({Profile.Sets[0].Primary})");
+			b.Check(Profile.Usable(Profile.Sets[0]).Primary == Arsenal.DefaultPrimary, "mas na partida o AR-15 no padrão vira a M4A4");
 			b.Check(Profile.Sets[1].Primary == "ar15", $"nos outros conjuntos o AR-15 fica ({Profile.Sets[1].Primary})");
+			// O painel fez o AR-15 comum: ele fica no padrão ao abrir de novo.
+			ServerData.Apply((JsonObject)JsonNode.Parse("""{ "items": [ { "id": "ar15", "rarity": 0, "starter": true } ] }"""));
+			Profile.Load();
+			b.Check(Profile.Sets[0].Primary == "ar15" && Profile.Usable(Profile.Sets[0]).Primary == "ar15", $"comum no painel, o AR-15 fica no padrão ({Profile.Sets[0].Primary})");
+			// Com o servidor dizendo que ele é incomum, sai do padrão ao abrir.
+			ServerData.Apply((JsonObject)JsonNode.Parse("""{ "items": [ { "id": "ar15", "rarity": 1, "starter": true } ] }"""));
+			Profile.Load();
+			b.Check(Profile.Sets[0].Primary == Arsenal.DefaultPrimary, $"incomum no servidor, o AR-15 no padrão vira a M4A4 ({Profile.Sets[0].Primary})");
+			ServerData.Reset();
 			Profile.Sets[0].Primary = "m4a4";
 			b.Check(Profile.Sets[0].TotalCost() == 0, "o padrão com qualquer arma comum não custa WP");
 
@@ -123,6 +140,7 @@ public sealed class ProfilePersistsTest : RegressionTest
 		}
 		finally
 		{
+			ServerData.Reset();
 			if (backup != null) System.IO.File.WriteAllText(path, backup);
 			else if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
 			Profile.Load();

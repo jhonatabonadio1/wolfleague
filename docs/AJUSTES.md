@@ -565,8 +565,11 @@ cápsula e `Weapon.HeadZone` 0,72 m acima do centro do corpo. A faca usa
 `src/resources/weapons/*.tres` (script `WeaponDefinition.cs`).
 Um `.tres` por arma, **editado à mão** (no Inspector ou no texto; os
 geradores `gerar_arsenal.py` e `gerar_armas.py` saíram em 24/11). As
-skins (`ar15_ouro`, `m4a4_dragao`...) têm o `.tres` delas, um pouco mais
-fortes que a arma de base; a ficha de cada uma está no `docs/ARSENAL.md`.
+skins (`ar15_ouro`, `m4a4_dragao`...) têm o `.tres` delas, **gerado da arma de
+base** por `src/tools/armas/raridades.py` (29/11): não edite a skin, mude a base
+ou o degrau no script e rode-o. A regra (pente, recuo e cadência um pouco
+melhores; precisão e tiros para matar iguais) está no `docs/ARSENAL.md`, "A
+escada das raridades". `WpCost` do AR-15 260 e da Desert Eagle 220 (eram 0).
 
 | Campo | AR-15 | M4A4 | AK-74 | SCAR-H | SVD | Desert Eagle |
 |---|---|---|---|---|---|---|
@@ -579,15 +582,15 @@ fortes que a arma de base; a ficha de cada uma está no `docs/ARSENAL.md`.
 | `Magazine` / `Reserve` | 30 / 90 | 30 / 90 | 30 / 90 | 20 / 80 | 10 / 30 | 7 / 28 |
 | `ReloadTactical` / `Empty` (s; = o clipe da recarga, que toca a 1×, desde 27/11; as skins, os mesmos) | 2,3 / 2,3 (vazia 2,9 até 27/11) | 2,3 / 2,3 (2,9) | 2,5 / 2,5 (3,3) | 2,9 / 2,9 (3,5) | 3,0 / 3,0 (3,5) | 1,667 / 2,167 (1,8 / 2,2) |
 | `DrawTime` / `HolsterTime` (s) | 0,5 / 0,5 | 0,5 / 0,5 | 0,55 / 0,5 | 0,6 / 0,55 | 0,6 / 0,5 | 0,4 / 0,3 |
-| `SpreadBase` / `PerShot` / `Max` (°) | 0,15 / 0,09 / 1,8 | 0,16 / 0,09 / 1,9 | 0,32 / 0,4 / 6,5 (base 0,45 até 27/11) | 0,3 / 0,35 / 5 | 4 / 0,5 / 6 | 0,45 / 1,2 / 6 (por tiro 0,8 até 27/11) |
-| `SpreadRecovery` (°/s) | 12 (espera 0,05 s) | 12 (espera 0,05 s) | 7 | 8 | 9 | 4,5 (9 até 27/11) |
-| `MoveSpreadMultiplier` | 1,6 | 1,6 | 3,0 | 2,6 | 4,0 | 1,5 |
-| `MoveSpread` (° somados andando; não fecham na mira, 27/11) | 0,3 | 0,3 | 0,4 | 0,4 | 1,2 | 0,25 |
-| `AirSpread` (° somados no ar, 27/11) | 3,5 | 3,5 | 4 | 4 | 6 | 2 |
+| `SpreadBase` / `PerShot` / `Max` (°; 29/11: "o tiro deve ir exatamente onde estou atirando", até aí 0,15 / 0,09 / 1,8, 0,16 / 0,09 / 1,9, 0,32 / 0,4 / 6,5, 0,3 / 0,35 / 5 e 0,45 / 1,2 / 6) | 0,06 / 0,04 / 0,7 | 0,06 / 0,04 / 0,7 | 0,08 / 0,07 / 1,1 | 0,08 / 0,07 / 1,0 | 4 / 0,5 / 6 (da cintura; na luneta, zero) | 0,15 / 0,5 / 2,5 |
+| `SpreadRecovery` (°/s) | 12 (espera 0,05 s) | 12 (espera 0,05 s) | 9 (7 até 29/11) | 8 | 9 | 4,5 (9 até 27/11) |
+| `MoveSpreadMultiplier` (até 29/11: 1,6 / 1,6 / 3,0 / 2,6 / 4,0) | 1,3 | 1,3 | 1,5 | 1,4 | 2,0 | 1,5 |
+| `MoveSpread` (° somados andando; não fecham na mira, 27/11; até 29/11: 0,3 / 0,3 / 0,4 / 0,4 / 1,2 / 0,25) | 0,12 | 0,12 | 0,15 | 0,15 | 0 (na luneta, andando, o tiro errava 1,2°) | 0,1 |
+| `AirSpread` (° somados no ar, 27/11; até 29/11: 3,5 / 3,5 / 4 / 4 / 6) | 2 | 2 | 2,2 | 2,2 | 2,5 | 2 |
 | `CrouchSpreadMultiplier` | 0,7 | 0,7 | 0,6 | 0,6 | 0,7 | 0,8 |
 | `RecoilVertical` / `Late` (tiros antes do `Late`) | 1,0 / 0,55 (4) | 0,85 / 0,55 (4) | 1,8 / 0,9 (5) | 2,1 / 1,2 (3) | 3,0 | 1,6 |
-| `RecoilHorizontal` (alternado, os primeiros tiros) | 0,18 | 0,14 | 0,15 | 0,2 | 0,3 | 0,2 |
-| Desvio em padrão fixo (27/11): `RecoilHorizontalLate` / do tiro `RecoilHorizontalAfter` / `RecoilSwayShots` por perna / `RecoilSwayFirst` | 0,25 / 6 / 4 / direita | 0,2 / 7 / 4 / esquerda | 0,7 / 6 / 4 / direita (era sorteado) | 0,35 / 5 / 4 / esquerda | — | — |
+| `RecoilHorizontal` (alternado, os primeiros tiros; 29/11: "o recoil deve ser mais para cima do que para os lados", até aí 0,18 / 0,14 / 0,15 / 0,2 / 0,3 / 0,2) | 0,09 | 0,08 | 0,1 | 0,1 | 0,1 | 0,12 |
+| Desvio em padrão fixo (27/11): `RecoilHorizontalLate` / do tiro `RecoilHorizontalAfter` / `RecoilSwayShots` por perna / `RecoilSwayFirst` | 0,15 / 6 / 4 / direita (0,25 até 29/11) | 0,14 / 7 / 4 / esquerda (0,2) | 0,3 / 6 / 4 / direita (0,7; era sorteado) | 0,2 / 5 / 4 / esquerda (0,35) | — | — |
 | `RecoilRecovery` | 7 | 7,5 | 5,5 | 5 | 5 | 5,5 |
 | `Range` (m) | 150 | 150 | 150 | 200 | 300 | 100 |
 | Queda de dano (m → fração) | 35–60 → 0,7 | 30–55 → 0,7 | 30–55 → 0,75 | 40–70 → 0,8 | nenhuma | 25–45 → 0,7 |
@@ -607,7 +610,7 @@ exibição (da loja).
 | Campo | AR-15 | M4A4 | AK-74 | SCAR-H | SVD | Desert Eagle |
 |---|---|---|---|---|---|---|
 | `AimFov` (graus; fora da mira, 75) | 55 | 55 | 55 | 50 | 18 | 65 |
-| `AimSpreadMultiplier` (dispersão que sobra) | 0,2 | 0,15 | 0,3 | 0,25 | 0,006 | 0,6 |
+| `AimSpreadMultiplier` (dispersão que sobra) | 0,2 | 0,15 | 0,3 | 0,25 | 0 (0,006 até 29/11; vale inteiro assim que a luneta aparece, `Weapon.AimSpreadFactor`) | 0,6 |
 | `AimSpeedMultiplier` (passo que sobra) | 0,7 | 0,7 | 0,7 | 0,6 | 0,5 | 0,7 |
 | `AimRecoilMultiplier` (recuo que sobra) | 1 | 1 | 1 | 0,35 | 1 | 1 |
 | `AimLift` (m que a arma sobe mirando) | 0 | 0 | 0 | 0 | 0 | 0,005 |
@@ -683,13 +686,13 @@ cada uma e como a arma de verdade funciona estão no `docs/ARSENAL.md`.
 | `Magazine` / `Reserve` | 20 / 60 |
 | `ReloadTactical` / `Empty` (s; = os clipes) | 1,8 / 2,15 |
 | `DrawTime` / `HolsterTime` (s) | 0,4 / 0,3 |
-| `SpreadBase` / `PerShot` / `Max` (°) | 0,4 / 0,75 / 4 (eram 0,35 / 3,5) |
+| `SpreadBase` / `PerShot` / `Max` (°) | 0,15 / 0,3 / 1,6 (29/11; eram 0,4 / 0,75 / 4) |
 | `SpreadRecovery` (°/s) / `SpreadDelay` (s) | 6 / 0,08 (era 7: no ritmo máximo, 0,14 s, voltava mais que o tiro somava e a dispersão nunca crescia) |
 | `MoveSpreadMultiplier` / `Crouch` | 1,4 / 0,8 |
-| `MoveSpread` / `AirSpread` (°) | 0,2 / 2 |
+| `MoveSpread` / `AirSpread` (°) | 0,1 / 2 (0,2 até 29/11) |
 | `RecoilVertical` / `Late` (tiros antes) | 1,05 / 1,3 (2) — eram 0,75 / 0,6 (3): em sequência sobe mais, não menos |
-| `RecoilHorizontal` | 0,25 (era 0,15) |
-| Desvio fixo: `Late` / do tiro / por perna / primeiro | 0,35 / 5 / 4 / esquerda (eram 0,22 / 6) |
+| `RecoilHorizontal` | 0,15 (29/11; 0,25 em 28/11) |
+| Desvio fixo: `Late` / do tiro / por perna / primeiro | 0,2 / 5 / 4 / esquerda (29/11; 0,35 em 28/11) |
 | `RecoilRecovery` | 8 (era 7) |
 | `StarRecoil` | 2,5 (era 3,5) |
 | `Range` (m) / queda (m → fração) | 100 / 20–40 → 0,65 |

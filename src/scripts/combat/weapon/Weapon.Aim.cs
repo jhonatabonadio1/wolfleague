@@ -67,7 +67,14 @@ public partial class Weapon
 	}
 
 	/// <summary>O que a mira faz com a dispersão (1 = nada).</summary>
-	private float AimSpreadFactor => Mathf.Lerp(1f, Held?.AimSpreadMultiplier ?? 1f, AimBlend);
+	/// Com a luneta já na tela vale a precisão inteira dela: a tela corta para a
+	/// luneta aos 90% da subida (<see cref="ScopeCut"/>), e nos 10% que faltavam
+	/// o tiro ainda saía com 0,4° de erro — escopado, mirado e errando (Jhon,
+	/// 29/11: "atirei escopado com sniper e o tiro não pegou; isso não pode
+	/// acontecer jamais").
+	private float AimSpreadFactor => Scoped
+		? Held?.AimSpreadMultiplier ?? 1f
+		: Mathf.Lerp(1f, Held?.AimSpreadMultiplier ?? 1f, AimBlend);
 
 	/// <summary>O que a mira faz com o passo (1 = nada).</summary>
 	private float AimSpeedFactor => Mathf.Lerp(1f, Held?.AimSpeedMultiplier ?? 1f, AimBlend);

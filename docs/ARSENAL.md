@@ -208,16 +208,52 @@ emissão (só as flames e as quinas) em `T_AR15_Ultimate_E.png`;
 `WeaponModel.Material` liga a emissão sozinho quando acha o `_E.png` ao lado do
 `_D.png`. O desenho das flames está em `FLAMES` no script: mexeu, rode de novo.
 
-**As outras skins do AR-15** (19/11), cada uma com um jeito:
+**As skins do AR-15** seguem a escada das raridades (29/11, abaixo): as três
+épicas (Ultimate, 8 Bit, Lava) são iguais entre si, e as duas lendárias (Ouro,
+Diamante) também; só a pintura muda. Até 28/11 cada uma tinha um jeito (dano de
+29 a 35, pente de 35 a 42, o tiro mais junto), e todas matavam com um tiro a
+menos que o AR-15.
 
-| Skin | Raridade | WP | Dano | RPM | Pente |
+## A escada das raridades (29/11)
+
+Jhon: "calibre melhor as armas comuns, incomuns, raras, épicas e lendárias; a
+tendência é elas serem melhores umas das outras, mas sem ser pay-to-win. A
+precisão das armas e a margem de acertos são inegociáveis."
+
+Uma regra só, para todas as famílias, aplicada por `src/tools/armas/raridades.py`
+(a pintura é gerada da arma de base; mudou a base, rode de novo):
+
+| | Épica (um degrau) | Lendária (dois) |
+|---|---|---|
+| Pente e reserva | +10% | +20% |
+| Recuo para cima | −8% | −15% |
+| Recuo para os lados | igual | −15% |
+| Cadência | +3% | +5% |
+| Dano | igual | +1, só se não mudar quantos tiros matam |
+| KP na partida | +150 | +300 |
+| **Precisão** (dispersão, andando, no ar, mira, alcance, queda de dano) | **igual à base** | **igual à base** |
+
+O que nunca muda entre a base e a pintura: **onde o tiro vai** e **quantos tiros
+matam** (corpo e cabeça, com 200 de vida). A vantagem é de conforto — mais balas
+e a arma mais fácil de segurar — e se paga em KP dentro da partida.
+
+| Arma | KP | Dano | RPM | Pente | Recuo ↑ |
 |---|---|---|---|---|---|
-| AR-15 8 Bit | épica | 320 | 29 | 740 | 35 |
-| AR-15 Lava | épica | 320 | 31 | 690 | 35 |
-| AR-15 Ouro | lendária | 400 | 35 | 720 | 40 |
-| AR-15 Diamante | lendária | 400 | 33 | 760 | 42 |
+| M4A4 (comum) / Neon / Dragão | 200 / 350 / 500 | 26 / 26 / 27 | 700 / 721 / 735 | 30 / 33 / 36 | 0,85 / 0,78 / 0,72 |
+| AR-15 (incomum) / épicas / lendárias | 260 / 410 / 560 | 27 / 27 / 28 | 650 / 670 / 682 | 30 / 33 / 36 | 1,0 / 0,92 / 0,85 |
+| AK-74 (incomum) / Tigre / Imperial | 380 / 530 / 680 | 42 / 42 / 43 | 500 / 515 / 525 | 30 / 33 / 36 | 1,8 / 1,66 / 1,53 |
+| SCAR-H (épica) / Ártico / Galáxia | 450 / 600 / 750 | 48 / 48 / 48 | 400 / 412 / 420 | 20 / 22 / 24 | 2,1 / 1,93 / 1,79 |
+| SVD (incomum) / Carbono / Tempestade | 600 / 750 / 900 | 85 / 85 / 86 | 120 / 124 / 126 | 10 / 11 / 12 | 3,0 / 2,76 / 2,55 |
+| Desert Eagle (rara) / Cobra / Fênix | 220 / 370 / 520 | 55 / 55 / 56 | 240 / 247 / 252 | 7 / 8 / 9 | 1,6 / 1,47 / 1,36 |
+| UCP (comum) | 150 | 26 | 420 | 20 | 1,05 |
 
-O resto de cada uma está no `.tres` dela.
+**O preço das armas de base em KP subia ao contrário**: o AR-15 (incomum) e a
+Desert Eagle (rara) custavam 0 num conjunto pago, e a M4A4 e a UCP (comuns), 200
+e 150. Agora 260 e 220. A SCAR Galáxia não leva o +1 de dano: com 49 ela mataria
+com 3 tiros em vez de 4.
+
+**Os números de dispersão e de recuo lateral das fichas deste documento são os de
+antes de 29/11**: os atuais estão no `AJUSTES.md`, seção 7.
 
 ## AK-74 — fuzil de impacto
 *Melhor TTK do jogo. Feito para rajadas de 3 a 5, nunca para spray.* É a
@@ -256,8 +292,8 @@ Modos de tiro           automático
 ```
 Estrelas: Dano 4.0 · Pen 3.5 · Precisão 1.5 · Cadência 2.0 · Mob 2.0 · Recuo 1.0 · Alcance 2.5
 
-Skins: **AK-74 Tigre** (épica, 530 WP: dano 44, coice menor) e **AK-74
-Imperial** (lendária, 680 WP: dano 46, 525 RPM, pente 35).
+Skins: **AK-74 Tigre** (épica, 530 KP) e **AK-74 Imperial** (lendária, 680 KP),
+pela escada das raridades (acima).
 
 ---
 
