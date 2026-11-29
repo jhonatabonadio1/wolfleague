@@ -33,6 +33,103 @@ public partial class WeaponArt : Control
 	/// ela de tempos em tempos. No HUD e no feed, não.</summary>
 	public bool Showcase { get; set; }
 
+	/// <summary>
+	/// O perfil da arma, chapado numa cor só (o feed de abates; Jhon, 28/11: "a
+	/// arma do feed de kills deve ser o perfil da arma, sólido, com a mesma cor
+	/// para todos, azul e vermelho"). A forma vem da foto (o que não é
+	/// transparente), recortada no que a arma ocupa.
+	/// </summary>
+	public static WeaponArt Solid(string id, Vector2 size, Color color)
+	{
+		WeaponArt art = Make(id, size);
+		art._solid = true;
+		// Um material por desenho: a cor é dele (o time de quem matou).
+		var material = new ShaderMaterial { Shader = new Shader { Code = SolidCode } };
+		material.SetShaderParameter("fill", color);
+		art.Material = material;
+		return art;
+	}
+
+	private bool _solid;
+
+	/// <summary>O perfil da arma na foto: o meio dela (em pixels da foto), o
+	/// tamanho deitada e o giro que a deita. As armas de fogo já estão de
+	/// perfil na foto (giro zero); a faca está na diagonal e se deita pelo
+	/// eixo mais comprido dela (Jhon, 28/11: "a faca também deve ser exibida de
+	/// perfil, igual às outras armas"). <c>LowFront</c> é onde acaba, da esquerda
+	/// para a direita (0 a 1 da largura), a parte de baixo da arma — a frente do
+	/// carregador, ou do punho na pistola: o nome da pintura no feed começa dali.
+	/// Medido uma vez por foto.</summary>
+	private static readonly System.Collections.Generic.Dictionary<string, (Vector2 Center, Vector2 Size, float Turn, float LowFront)> Profiles = new();
+
+	public static (Vector2 Center, Vector2 Size, float Turn, float LowFront) ProfileOf(string id)
+	{
+		if (Profiles.TryGetValue(id ?? "", out var profile)) return profile;
+		profile = (Vector2.Zero, Vector2.Zero, 0f, 1f);
+		if (PhotoOf(id) is Texture2D photo && photo.GetImage() is Image image)
+		{
+			if (image.IsCompressed()) image.Decompress();
+			var points = new System.Collections.Generic.List<Vector2>();
+			for (int y = 0; y < image.GetHeight(); y += 2)
+				for (int x = 0; x < image.GetWidth(); x += 2)
+					if (image.GetPixel(x, y).A > 0.3f) points.Add(new Vector2(x, y));
+			if (points.Count > 0)
+			{
+				float turn = Arsenal.IsKnife(id) ? -MainAxis(points) : 0f;
+				Vector2 low = new(float.MaxValue, float.MaxValue), high = new(float.MinValue, float.MinValue);
+				foreach (Vector2 p in points)
+				{
+					Vector2 q = p.Rotated(turn);
+					low = low.Min(q);
+					high = high.Max(q);
+				}
+				// A parte de baixo: o que fica abaixo de 55% da altura.
+				float band = low.Y + (high.Y - low.Y) * 0.55f, front = low.X;
+				foreach (Vector2 p in points)
+				{
+					Vector2 q = p.Rotated(turn);
+					if (q.Y > band) front = Mathf.Max(front, q.X);
+				}
+				Vector2 size = high - low + new Vector2(2, 2);
+				profile = (((low + high) / 2f).Rotated(-turn), size, turn, (front - low.X + 1f) / size.X);
+			}
+		}
+		Profiles[id ?? ""] = profile;
+		return profile;
+	}
+
+	/// <summary>O ângulo do eixo mais comprido dos pontos (a direção em que eles
+	/// mais se espalham), entre −90° e 90°.</summary>
+	private static float MainAxis(System.Collections.Generic.List<Vector2> points)
+	{
+		Vector2 mean = Vector2.Zero;
+		foreach (Vector2 p in points) mean += p;
+		mean /= points.Count;
+		float xx = 0, yy = 0, xy = 0;
+		foreach (Vector2 p in points)
+		{
+			Vector2 d = p - mean;
+			xx += d.X * d.X;
+			yy += d.Y * d.Y;
+			xy += d.X * d.Y;
+		}
+		return 0.5f * Mathf.Atan2(2f * xy, xx - yy);
+	}
+
+	// Só a forma: a cor do time onde a foto não é transparente.
+	private const string SolidCode = @"
+shader_type canvas_item;
+uniform vec4 fill : source_color = vec4(1.0);
+varying vec4 tint;
+void vertex() {
+	tint = COLOR;
+}
+void fragment() {
+	float a = texture(TEXTURE, UV).a;
+	// Corte baixo: o cano fino, encolhido, fica quase transparente e sumia em pedaços.
+	COLOR = vec4(fill.rgb, smoothstep(0.03, 0.3, a) * fill.a * tint.a);
+}";
+
 	public static WeaponArt Make(string id, Vector2 size, bool dim = false, bool showcase = false) => new()
 	{
 		ItemId = id,
@@ -190,6 +287,17 @@ void fragment() {
 		_s = Mathf.Min(Size.X / 200f, Size.Y / 80f);
 		_o = (Size - new Vector2(200, 80) * _s) / 2f;
 		_alpha = Dim ? 0.35f : 1f;
+
+		if (_solid && PhotoOf(_id) is Texture2D flat && ProfileOf(_id) is { Size.X: > 0 } profile)
+		{
+			// O perfil deitado, no meio, sem distorcer: a foto inteira girada em
+			// volta do meio da arma.
+			float fit = Mathf.Min(Size.X / profile.Size.X, Size.Y / profile.Size.Y);
+			DrawSetTransform(Size / 2f, profile.Turn, new Vector2(fit, fit));
+			DrawTextureRect(flat, new Rect2(-profile.Center, flat.GetSize()), false, new Color(1, 1, 1, _alpha));
+			DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
+			return;
+		}
 
 		if (PhotoOf(_id) is Texture2D photo)
 		{

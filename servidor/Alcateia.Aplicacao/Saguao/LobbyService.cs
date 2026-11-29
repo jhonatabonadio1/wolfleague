@@ -295,9 +295,13 @@ public sealed partial class LobbyService : IDisposable
 	}
 
 	/// <summary>A lista de salas, como vai para o cliente (sem senha).</summary>
-	public JsonArray Rooms()
+	/// <summary>As salas, como o saguão as lista. <paramref name="withTags"/>:
+	/// com a tag do dono (<c>hostTag</c>), só para o painel. O jogo não a
+	/// recebe: a tag é o que só quem a pessoa contou sabe (AccountRules.TagCount),
+	/// e a lista de salas vai para todo mundo.</summary>
+	public JsonArray Rooms(bool withTags = false)
 	{
-		lock (_lock) return RoomList();
+		lock (_lock) return RoomList(withTags);
 	}
 
 	// ------------------------------------------------------------ a conexão
@@ -923,7 +927,7 @@ public sealed partial class LobbyService : IDisposable
 	/// <summary>As salas que a lista mostra: primeiro as que têm lugar
 	/// (esperando ou, desde 24/11, jogando com vaga), das mais novas para as
 	/// mais velhas; até <see cref="MaxListed"/>.</summary>
-	private JsonArray RoomList()
+	private JsonArray RoomList(bool withTags = false)
 	{
 		var list = new JsonArray();
 		IEnumerable<Room> shown = _rooms.Values
@@ -932,7 +936,8 @@ public sealed partial class LobbyService : IDisposable
 			.ThenByDescending(r => r.Id)
 			.Take(MaxListed);
 		foreach (Room r in shown)
-			list.Add(new JsonObject
+		{
+			var entry = new JsonObject
 			{
 				["id"] = r.Id,
 				["settings"] = r.Settings.DeepClone(),
@@ -948,7 +953,10 @@ public sealed partial class LobbyService : IDisposable
 				// um time não fica com dois a mais, e quase acabando não entra.
 				["open"] = r.HasRoom && !Closing(r),
 				["closing"] = Closing(r)
-			});
+			};
+			if (withTags) entry["hostTag"] = r.Members.FirstOrDefault(m => m.Account.Id == r.HostId)?.Account.Tag;
+			list.Add(entry);
+		}
 		return list;
 	}
 

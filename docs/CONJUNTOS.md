@@ -38,28 +38,47 @@ montar em tempo real, a decisão perde custo e vira otimização sem fim.
 
 ### Segunda primária (28/11)
 
-O espaço 2 (Secundária) aceita **uma primária no lugar da pistola** quando o
-jogador tem o item **Segunda primária** daquele conjunto (Jhon, 28/11: "liberar
-slot 2 da arma secundária, conj 1, 2, 3 e 4, um mais caro que o outro").
-Um item por conjunto (`espaco2_conj1` a `espaco2_conj4`, tipo
-`ItemKind.SetSlot`, `"set_slot"` no servidor), só permanente, de 5.000 a 18.000
-Presas (`AJUSTES.md`, seção 5). O item de um conjunto não libera os outros.
+O item **Segunda primária** de um conjunto abre nele **um espaço a mais, de
+primária**, e a pistola fica (Jhon, 28/11: "caso compre, abrirá outro slot de
+arma primária, mantendo o da pistola. Para selecionar outra arma no game aperto
+1 para trocar entre elas"). Um item por conjunto (`espaco2_conj1` a
+`espaco2_conj4`, tipo `ItemKind.SetSlot`, `"set_slot"` no servidor), só
+permanente, de 5.000 a 18.000 Presas (`AJUSTES.md`, seção 5). O item de um
+conjunto não libera os outros. (Até a Alpha 19 o item trocava a pistola por uma
+primária no espaço 2.)
 
-- A primária no espaço 2 **paga o KP dela**, como em qualquer espaço: o custo
-  continua a soma simples.
+- O conjunto guarda a segunda em `LoadoutSet.Primary2` (vazia sem ela). No
+  inventário, o conjunto com o item mostra "Primária 1" e "Primária 2 · tecla 1
+  troca", com o X para tirar a segunda; escolher na Primária 1 a arma que está
+  na 2 troca as duas de lugar.
+- **Na partida**: nasce com a Primária 1 na mão e a 2 guardada
+  (`Weapon.StowedPrimaryDef`, com o pente e a reserva dela). A tecla 1, já de
+  primária, troca uma pela outra (`Weapon.SwapPrimary`): guarda a da mão no tempo
+  dela e saca a outra (0,2 s), como uma troca de arma; a recarga em curso se
+  perde. De lobo, a tecla 1 volta a humano com a que estava na mão. O bot não troca.
+- Soltar (G) a primária da mão traz a guardada para a mão. Com o espaço da
+  segunda vazio (soltou uma), uma primária do chão vai para ele, guardada.
+- A segunda primária **não paga KP** (Jhon, 28/11: "a arma primária 2 do
+  conjunto não tem cobrança do KP"): quem paga é o item, na loja. O custo do
+  conjunto é a soma dos outros espaços, e a linha dela diz "Sem KP".
 - **No conjunto 1 (padrão) vale a regra dele**: só arma comum, e de graça
   (decisão do Jhon, 28/11). Hoje a única primária comum é a M4A4, que já está
-  no espaço 1: o item do conjunto 1 só passa a servir quando entrar outra
+  na Primária 1: o item do conjunto 1 só passa a servir quando entrar outra
   primária comum.
-- A mesma arma não vai nos dois espaços.
-- Sala "Só pistolas": a primária do espaço 2 não entra; fica a pistola de série
-  (`LoadoutSet.Pistol`).
-- Online, o servidor de partida só aceita primária no espaço 2 se a conta tem o
-  item de algum conjunto (ele não sabe de que conjunto veio:
-  `HostedMatch.SecondSlot`); sem ele, vira a pistola de série e conta contra a
-  conta.
-- Perdeu o item (descartou), a primária do espaço 2 volta para a pistola na
-  próxima vez que a conta carrega (`Profile.Sanitize`).
+- A mesma arma não vai nas duas primárias.
+- Sala "Só pistolas": entra só a pistola, nas duas mãos. "Sem pesadas": a
+  segunda primária pesada também tira o conjunto.
+- Online, o estado manda só a primária da mão, então a troca chega aos outros
+  como uma troca de arma. O espaço 2 é sempre de pistola: primária ali vira a
+  pistola de série e conta contra a conta (`HostedMatch.SecondSlot`). O servidor
+  **não** confere se a conta tem o item quando a primária muda no meio da vida
+  (pegar uma do chão também muda; decisão 0008). No KP, a primeira primária
+  de cada vida é a do conjunto e paga; uma outra na mesma vida, de quem tem o
+  item de algum conjunto, sai de graça, uma por vida
+  (`HostedMatch.FreeSecondPrimary`).
+- Perdeu o item (descartou), a segunda primária sai do conjunto na próxima vez
+  que a conta carrega (`Profile.Sanitize`). O arquivo da Alpha 19, com a
+  primária na Secundária, passa ela para a Primária 2 e devolve a pistola.
 
 O segundo utilitário existe na regra (`UtilityInfo.AllowedInSecondSlot`),
 mas nenhuma granada de hoje cabe nele: na prática, uma granada por
@@ -199,8 +218,8 @@ mutações que vierem (Couraçado, Espectro...) é que devem custar
 Verificações antes de salvar:
 
 1. Primária preenchida
-2. Secundária preenchida (pistola, ou primária com a Segunda primária do conjunto)
-3. Sem itens duplicados no mesmo conjunto (nem a mesma arma nos espaços 1 e 2)
+2. Secundária preenchida, sempre com pistola; a Primária 2 só com a Segunda primária do conjunto
+3. Sem itens duplicados no mesmo conjunto (nem a mesma arma nas duas primárias)
 4. Todos os itens presentes no inventário do jogador
 5. Máximo de 2 utilitários; o segundo, só luz ou fumaça
 6. Conjunto 1 aceita apenas armas comuns e as granadas liberadas

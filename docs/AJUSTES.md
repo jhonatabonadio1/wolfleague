@@ -478,11 +478,13 @@ fábrica dos ganhos moram em `src/scripts/domain/MatchKp.cs` (`PerKill`,
 gasto com eles, então mude lá, não só no Inspetor. Renasce
 sempre humano.
 
-### Segunda primária (espaço 2 liberado, 28/11)
+### Segunda primária (28/11)
 
 `src/scripts/meta/Catalog.cs`, bloco "espaços de conjunto". Um item por
-conjunto, só permanente; libera o espaço 2 daquele conjunto para uma primária
-(`docs/CONJUNTOS.md`, seção 2). Num servidor já povoado, mude o preço no painel.
+conjunto, só permanente; abre nele um espaço a mais de primária, sem tirar a
+pistola, e a tecla 1 troca entre as duas na partida (`docs/CONJUNTOS.md`,
+seção 2). O tempo da troca é o de guardar a arma que sai (`HolsterTime` dela)
+mais os 0,2 s de sacar, como numa troca de arma. Num servidor já povoado, mude o preço no painel.
 
 | Item | Preço (Presas, permanente) |
 |---|---|
@@ -705,7 +707,7 @@ Na primeira pessoa (`src/tools/armas/conjuntos.py`):
 | `PISTOLAS['ucp']['aberto']` → `"aberto"` em `bracos.json` | 3,02 cm | Quanto o ferrolho fica atrás com o pente vazio (`ViewModel.UpdateHoldOpen`, `RigPieces.Hold`); é onde a recarga vazia começa |
 | `MIRAS['ucp']`, `BAIXO['ucp']`, `COICE_NA_MIRA['ucp']` | 11,8 cm, 11 mm, 0,28 (era 0,25) | A mira: a alça e a massa como as da Desert Eagle; o coice mirado, um pouco mais |
 
-A textura (`src/tools/armas/peles.py`, `ucp_fabrica` e `ar15_fabrica`, 28/11): a cor de cada peça é a do material dela no modelo de origem do TastyTony (`UCP_CORES`, `AR15_CORES`: cor sRGB, aspereza, metal), um pouco mais clara; a UCP em atlas de 2048 px. Mudou uma cor? `peles.py ucp` (ou `ar15`), `foto.py ucp ar15`.
+A textura (`src/tools/armas/peles.py`, `ucp_fabrica` e `ar15_fabrica`, 28/11): a cor de cada peça é a do material dela no modelo de origem do TastyTony (`UCP_CORES`, `AR15_CORES`: cor sRGB, aspereza, metal), um pouco mais clara; a UCP em atlas de 2048 px. O AR-15, desde a noite de 28/11, leva o acabamento de fábrica da M4A4 por cima dessas cores ("sem texto, apenas deixe ela com mais aparência de metal"): variação de tom, escovado no alumínio preto e na coronha, desgaste nas quinas de uso e riscos finos (`graos`, `uso_de_fabrica`, as mesmas peças do `fabrica`); o alumínio e o aço com metal de 0,75 a 0,9 e aspereza acetinada em `AR15_CORES`, só o punho é polímero; `metal=0.7` na entrada `ar15` do `PELES` (as outras, 0,5; se a areia escurecer demais, baixe para 0,6). Mudou uma cor? `peles.py ucp` (ou `ar15`), e a foto da loja: `foto.py ucp`; para o AR-15, a foto com metal, pelo Blender sem janela: `Blender -b -P src/tools/armas/blender/foto_loja.py -- . ar15 src/assets/ui/armas/ar15.png` (o `foto.py` não mostra metal: foi por ele que o AR-15 apareceu chapado na loja).
 
 O som do tiro (`src/tools/sons/armas_2711.py`, `UCP_NIVEL*`): pico e RMS de 300 ms em dBFS, (−9,8, −21,1) de fora, (−9,2, −20,5) o seu, (−13,3, −25,6) de longe — 8 dB abaixo da Desert Eagle.
 

@@ -1,7 +1,12 @@
 texto,pt_BR,en,es,onde
+(time),,(team),(equipo),(não está mais no código)
+4 a 8 caracteres. Vale quando houver multijogador.,,4 to 8 characters. Applies once there's multiplayer.,De 4 a 8 caracteres. Vale cuando haya multijugador.,(não está mais no código)
 A AK-74 Tigre no seu retrato.,,The AK-74 Tiger on your portrait.,La AK-74 Tigre en tu retrato.,(não está mais no código)
 A AR-15 Lava no seu retrato.,,The AR-15 Lava on your portrait.,La AR-15 Lava en tu retrato.,(não está mais no código)
+"A classe define escudo, velocidade, pulo e garra. As melhorias são ajustes pequenos por cima dela. ",,"The class sets shield, speed, jump and claws. Upgrades are small tweaks on top of it. ","La clase define escudo, velocidad, salto y garras. Las mejoras son pequeños ajustes encima de ella. ",(não está mais no código)
 A conta guarda a sua patente online e o seu lugar no ranking.,,The account keeps your online rank and your place in the leaderboard.,La cuenta guarda tu rango en línea y tu lugar en la clasificación.,(não está mais no código)
+"A conta guarda o seu Cash, os seus itens, as missões, a patente e o seu lugar no ranking. O nome é o que aparece no placar.",,"The account keeps your Cash, your items, missions, rank and your place in the ranking. The name is what shows on the scoreboard.","La cuenta guarda tu Cash, tus objetos, las misiones, el rango y tu lugar en la clasificación. El nombre es el que aparece en el marcador.",(não está mais no código)
+"A coronhada, com arma de fogo na mão.",,"The butt strike, with a firearm in hand.","El culatazo, con un arma de fuego en la mano.",(não está mais no código)
 A Desert Eagle Fênix no seu retrato.,,The Desert Eagle Phoenix on your portrait.,La Desert Eagle Fénix en tu retrato.,(não está mais no código)
 A faca Damasco no seu retrato.,,The Damascus Knife on your portrait.,El cuchillo Damasco en tu retrato.,(não está mais no código)
 A faca Obsidiana no seu retrato.,,The Obsidian Knife on your portrait.,El cuchillo Obsidiana en tu retrato.,(não está mais no código)
@@ -11,17 +16,56 @@ A granada Neon no seu retrato.,,The Neon grenade on your portrait.,La granada Ne
 A M4A4 Dragão no seu retrato.,,The M4A4 Dragon on your portrait.,La M4A4 Dragón en tu retrato.,(não está mais no código)
 A moeda paga só existe com servidor. E ela nunca compra poder.,,The paid currency only exists with a server. And it never buys power.,La moneda de pago solo existe con servidor. Y nunca compra poder.,(não está mais no código)
 A SCAR-H Galáxia no seu retrato.,,The SCAR-H Galaxy on your portrait.,La SCAR-H Galaxia en tu retrato.,(não está mais no código)
+"A secundária de todo conjunto. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um.",,"Every loadout's secondary. Seven shots that hit hard: two to the body do it, but the kick charges for each one.","La secundaria de todo conjunto. Siete disparos que pesan: dos al cuerpo bastan, pero el culatazo cobra cada uno.",(não está mais no código)
 A secundária de todo conjunto. Troca rápida para quando o pente acaba no meio da luta.,,The secondary in every loadout. A quick swap for when the magazine runs dry mid-fight.,La secundaria de todo equipo. Cambio rápido para cuando el cargador se acaba en plena pelea.,(não está mais no código)
+A Segunda primária libera o espaço 2 de um conjunto para uma primária: clique nela e depois em Montar.,,The Second primary unlocks slot 2 of a set for a primary: click it and then Build.,La Segunda primaria libera el espacio 2 de un conjunto para una primaria: haz clic en ella y luego en Armar.,(não está mais no código)
+"Abre um espaço de segunda primária no conjunto 2, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda paga o KP dela.",,"Opens a second primary slot in set 2, keeping the pistol: in a match, key 1 switches between them. The second one costs its own KP.","Abre un espacio de segunda primaria en el conjunto 2, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda paga su KP.",(não está mais no código)
+"Abre um espaço de segunda primária no conjunto 3, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda paga o KP dela.",,"Opens a second primary slot in set 3, keeping the pistol: in a match, key 1 switches between them. The second one costs its own KP.","Abre un espacio de segunda primaria en el conjunto 3, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda paga su KP.",(não está mais no código)
+"Abre um espaço de segunda primária no conjunto 4, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda paga o KP dela.",,"Opens a second primary slot in set 4, keeping the pistol: in a match, key 1 switches between them. The second one costs its own KP.","Abre un espacio de segunda primaria en el conjunto 4, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda paga su KP.",(não está mais no código)
+Abrir no inventário,,Open in inventory,Abrir en el inventario,(não está mais no código)
+"Acertos, faca e explosão",,"Hits, knife and explosion","Impactos, cuchillo y explosión",(não está mais no código)
 Ancião,,Elder,Anciano,(não está mais no código)
+Andar devagar,,Walk slowly,Caminar despacio,(não está mais no código)
 "Anti-lobo. Pouco dano, muita lentidão: não mata, tira a mobilidade que define a forma.",,"Anti-wolf. Low damage, heavy slow: it doesn't kill, it takes away the mobility that defines the form.","Antilobo. Poco daño, mucha lentitud: no mata, quita la movilidad que define la forma.",(não está mais no código)
 Anti-lobo: atordoa e desacelera quem pega o estouro. Não existe para matar; existe para o lobo não chegar.,,Anti-wolf: stuns and slows whoever catches the blast. It's not there to kill; it's there to keep the wolf from reaching you.,Antilobo: aturde y ralentiza a quien alcanza la explosión. No existe para matar; existe para que el lobo no llegue.,(não está mais no código)
+Armazém (original),,Warehouse (original),Almacén (original),(não está mais no código)
 "Arsenal, conjuntos e a economia de WP.",,"Arsenal, loadouts and the WP economy.","Arsenal, equipos y la economía de WP.",(não está mais no código)
+até {0} · {1} min,,up to {0} · {1} min,hasta {0} · {1} min,(não está mais no código)
+Bare,,Bare,Bare,(não está mais no código)
 Batedor,,Scout,Explorador,(não está mais no código)
 Bot — sem patente,,Bot — no rank,Bot — sin rango,(não está mais no código)
+Canal local,,Local channel,Canal local,(não está mais no código)
+Carregando a conversa…,,Loading the conversation…,Cargando la conversación…,(não está mais no código)
+Carregando…,,Loading…,Cargando…,(não está mais no código)
 Caçador,,Hunter,Cazador,(não está mais no código)
+Classe,,Class,Clase,(não está mais no código)
+Classe de lobo,,Wolf class,Clase de lobo,(não está mais no código)
+Classe de lobo favorita,,Favorite wolf class,Clase de lobo favorita,(não está mais no código)
+Classe em uso,,Class in use,Clase en uso,(não está mais no código)
+Classe {0} em uso,,Class {0} in use,Clase {0} en uso,(não está mais no código)
+Classes,,Classes,Clases,(não está mais no código)
+Classes de lobo,,Wolf classes,Clases de lobo,(não está mais no código)
+"Clique direito, no ar",,"Right click, mid-air","Clic derecho, en el aire",(não está mais no código)
+Conectando…,,Connecting…,Conectando…,(não está mais no código)
+CONTAS SALVAS,,SAVED ACCOUNTS,CUENTAS GUARDADAS,(não está mais no código)
+Conversa,,Chat,Chat,(não está mais no código)
+Convidar,,Invite,Invitar,(não está mais no código)
+Convidar amigos exige servidor,,Inviting friends needs a server,Invitar amigos requiere servidor,(não está mais no código)
+Coral,,Coral,Coral,(não está mais no código)
+"Custa KP. De lobo você é mais rápido, tem escudo e garras — e não atira.",,"Costs KP. As a wolf you're faster, have a shield and claws — and can't shoot.","Cuesta KP. Como lobo eres más rápido, tienes escudo y garras — y no disparas.",(não está mais no código)
+Destrava em {0},,Unlocks at {0},Se desbloquea en {0},(não está mais no código)
+Destrava na patente {0} — não está à venda.,,Unlocks at rank {0} — not for sale.,Se desbloquea en el rango {0} — no está a la venta.,(não está mais no código)
 Dois times: Vanguarda e Sindicato.,,Two teams: Vanguard and Syndicate.,Dos equipos: Vanguardia y Sindicato.,(não está mais no código)
 Dragão,,Dragon,Dragón,(não está mais no código)
+Entrando como {0} em {1}.,,Signing in as {0} at {1}.,Entrando como {0} en {1}.,(não está mais no código)
 "Entre com a sua conta do servidor, ou crie uma agora. ",,"Sign in with your server account, or create one now. ","Entra con tu cuenta del servidor, o crea una ahora. ",(não está mais no código)
+"Entre na sua conta (Online) para ter carteira, itens e patente",,"Sign in to your account (Online) to have a wallet, items and rank","Entra en tu cuenta (En línea) para tener cartera, objetos y rango",(não está mais no código)
+Escolha a classe do lobo,,Choose the wolf class,Elige la clase del lobo,(não está mais no código)
+Escolha a pistola ou a segunda primária,,Choose the pistol or the second primary,Elige la pistola o la segunda primaria,(não está mais no código)
+Escudo,,Shield,Escudo,(não está mais no código)
+Espaço 2 · pistola ou primária,,Slot 2 · pistol or primary,Espacio 2 · pistola o primaria,(não está mais no código)
+Estação Polar,,Polar Station,Estación Polar,(não está mais no código)
+Expandir a barra,,Expand the bar,Expandir la barra,(não está mais no código)
 Fera do Barut,,Barut's Beast,Bestia de Barut,(não está mais no código)
 Foto Dragão,,Dragon Photo,Foto Dragón,(não está mais no código)
 Foto Fênix,,Phoenix Photo,Foto Fénix,(não está mais no código)
@@ -35,62 +79,141 @@ Foto Ouro Puro,,Pure Gold Photo,Foto Oro Puro,(não está mais no código)
 Foto Tigre,,Tiger Photo,Foto Tigre,(não está mais no código)
 Fênix,,Phoenix,Fénix,(não está mais no código)
 Galáxia,,Galaxy,Galaxia,(não está mais no código)
+Garra,,Claws,Garra,(não está mais no código)
 Granada de choque,,Shock grenade,Granada de choque,(não está mais no código)
+"Grande, 100 × 70 m, de dia. Um prédio de concreto em construção no meio do canteiro: corredor de 60 m, salas e salões no térreo, duas lajes abertas em cima (4 e 8 m) com escadas e muretas de tijolo. Em volta, material empilhado, andaimes e gruas.",,"Large, 100 × 70 m, daytime. A concrete building under construction in the middle of the site: a 60 m corridor, rooms and halls on the ground floor, two open slabs above (4 and 8 m) with stairs and low brick walls. Around it, stacked material, scaffolding and cranes.","Grande, 100 × 70 m, de día. Un edificio de hormigón en construcción en medio de la obra: pasillo de 60 m, salas y salones en la planta baja, dos losas abiertas arriba (4 y 8 m) con escaleras y muretes de ladrillo. Alrededor, material apilado, andamios y grúas.",(não está mais no código)
+"Grande, 110 × 70 m, neve e crepúsculo. Garagem central atravessável, alojamentos em fileiras, passarelas suspensas, tanques e torre de rádio.",,"Large, 110 × 70 m, snow and dusk. Drive-through central garage, rows of barracks, raised walkways, tanks and a radio tower.","Grande, 110 × 70 m, nieve y crepúsculo. Garaje central atravesable, barracas en hileras, pasarelas elevadas, tanques y torre de radio.",(não está mais no código)
+"Grande, 110 × 75 m, sol alto. Uma cidadela talhada dentro da muralha: três vielas de ponta a ponta ligadas por becos de 2,5 m, a rua da feira e a praça do chafariz no meio. Casas de laje com escada de pedra; por cima da muralha, só o lobo.",,"Large, 110 × 75 m, high sun. A citadel carved inside the rampart: three lanes from end to end linked by 2.5 m alleys, the market street and the fountain square in the middle. Flat-roofed houses with stone stairs; on top of the rampart, only the wolf.","Grande, 110 × 75 m, sol alto. Una ciudadela tallada dentro de la muralla: tres callejuelas de punta a punta unidas por callejones de 2,5 m, la calle del mercado y la plaza de la fuente en el medio. Casas de azotea con escalera de piedra; por encima de la muralla, solo el lobo.",(não está mais no código)
+"Grande, 120 × 80 m, de dia. Um bairro inteiro: três ruas de ponta a ponta, o bulevar do centro e os becos de 2,5 m por dentro dos quarteirões — entre as lojas, em volta do prédio em obras de três andares, atrás do banco. Cada time nasce numa ponta da avenida.",,"Large, 120 × 80 m, daytime. A whole neighbourhood: three streets from end to end, the central boulevard and the 2.5 m alleys inside the blocks — between the shops, around the three-storey building under construction, behind the bank. Each team spawns at one end of the avenue.","Grande, 120 × 80 m, de día. Un barrio entero: tres calles de punta a punta, el bulevar del centro y los callejones de 2,5 m por dentro de las manzanas — entre las tiendas, alrededor del edificio en obras de tres pisos, detrás del banco. Cada equipo nace en una punta de la avenida.",(não está mais no código)
+"Grande, 120 × 95 m, fim de tarde, no centro da cidade. A rua e a praça, o prédio da estação com as torres de relógio — saguão, duas alas com corredor e salas —, duas plataformas, três linhas com trens parados e o pátio de carga. No centro, a passarela cruza as linhas por cima dos trens.",,"Large, 120 × 95 m, late afternoon, downtown. The street and the square, the station building with its clock towers — main hall, two wings with a corridor and rooms —, two platforms, three tracks with parked trains and the freight yard. In the centre, the footbridge crosses the tracks above the trains.","Grande, 120 × 95 m, atardecer, en el centro de la ciudad. La calle y la plaza, el edificio de la estación con las torres de reloj — vestíbulo, dos alas con pasillo y salas —, dos andenes, tres vías con trenes detenidos y el patio de carga. En el centro, la pasarela cruza las vías por encima de los trenes.",(não está mais no código)
 Histórico de patentes,,Rank history,Historial de rangos,(não está mais no código)
 HUD de combate e placar refeitos.,,Combat HUD and scoreboard remade.,HUD de combate y marcador rehechos.,(não está mais no código)
 "Humano contra lobo. Escolha o nome que vai aparecer no placar, no feed e para quem estiver na sua sala.",,"Human versus wolf. Pick the name that will show on the scoreboard, in the feed and to whoever is in your room.","Humano contra lobo. Elige el nombre que aparecerá en el marcador, en el feed y para quien esté en tu sala.",(não está mais no código)
 HUMANOS CONTRA LOBOS,,HUMANS VERSUS WOLVES,HUMANOS CONTRA LOBOS,(não está mais no código)
 II,,II,II,(não está mais no código)
 III,,III,III,(não está mais no código)
+Iniciante,,Beginner,Principiante,(não está mais no código)
 Item não está à venda nessa duração,,Item not sold for that duration,El objeto no se vende con esa duración,(não está mais no código)
+Jogar de novo,,Play again,Jugar de nuevo,(não está mais no código)
+JustCreate,,JustCreate,JustCreate,(não está mais no código)
+"Já é sua. Escolha no inventário, aba Lobo.",,"It's already yours. Pick it in the inventory, Wolf tab.","Ya es tuya. Elígela en el inventario, pestaña Lobo.",(não está mais no código)
 Lava,,Lava,Lava,(não está mais no código)
+"Lendária. Mais dano por tiro, pente de 36, recarga rápida e recuo domado. Escamas vermelhas de borda dourada, com brasa entre elas.",,"Legendary. More damage per shot, 36-round magazine, fast reload and tamed recoil. Red scales edged in gold, embers glowing between them.","Legendaria. Más daño por disparo, cargador de 36, recarga rápida y retroceso domado. Escamas rojas con borde dorado y brasas entre ellas.",(não está mais no código)
+"Lendária. Mais dano, mais cadência, pente de 25 e recarga rápida. Uma nebulosa roxa e ciano, com estrelas que brilham.",,"Legendary. More damage, higher rate of fire, 25-round magazine and fast reload. A purple and cyan nebula with stars that shine.","Legendaria. Más daño, más cadencia, cargador de 25 y recarga rápida. Una nebulosa púrpura y cian con estrellas que brillan.",(não está mais no código)
+"Lendária. Mais dano, oito tiros no pente e recarga rápida. Cromo preto com chamas acesas que lambem o cano.",,"Legendary. More damage, eight rounds in the magazine and a fast reload. Black chrome with glowing flames licking the barrel.","Legendaria. Más daño, ocho disparos en el cargador y recarga rápida. Cromo negro con llamas encendidas que lamen el cañón.",(não está mais no código)
+"Lendária. Mais dano, segundo tiro mais cedo, pente de 12 e recarga rápida. Nuvens de tempestade cortadas por raios acesos.",,"Legendary. More damage, a quicker follow-up shot, 12-round magazine and fast reload. Storm clouds split by glowing lightning.","Legendaria. Más daño, segundo disparo más pronto, cargador de 12 y recarga rápida. Nubes de tormenta cortadas por rayos encendidos.",(não está mais no código)
+"Lendária. O mais forte por tiro do arsenal, pente de 40, recarga rápida e o recuo mais domado. Ouro inteiro, polido e gravado.",,"Legendary. The hardest-hitting shot in the arsenal, 40-round magazine, fast reload and the tamest recoil. Solid gold, polished and engraved.","Legendaria. El disparo más fuerte del arsenal, cargador de 40, recarga rápida y el retroceso más domado. Oro entero, pulido y grabado.",(não está mais no código)
+"Lendária. O tiro mais preciso e a maior cadência do arsenal, pente de 42 e recarga rápida. Facetas de cristal que brilham.",,"Legendary. The most accurate shot and the highest fire rate in the arsenal, 42-round magazine and fast reload. Glittering crystal facets.","Legendaria. El disparo más preciso y la mayor cadencia del arsenal, cargador de 42 y recarga rápida. Facetas de cristal que brillan.",(não está mais no código)
 "Letras, números, _ e -. O nome é fixo: trocar depois exige o item Troca de nome, da loja.",,"Letters, numbers, _ and -. The name is fixed: changing it later needs the Name Change item from the shop.","Letras, números, _ y -. El nombre es fijo: cambiarlo después requiere el objeto Cambio de nombre, de la tienda.",(não está mais no código)
+Libera o espaço 2 do conjunto 2 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 2 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 2 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,(não está mais no código)
+Libera o espaço 2 do conjunto 3 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 3 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 3 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,(não está mais no código)
+Libera o espaço 2 do conjunto 4 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 4 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 4 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,(não está mais no código)
+"Libera o espaço 2 do conjunto padrão para uma primária. No padrão vale a regra dele: só arma comum, e de graça.",,"Unlocks slot 2 of the default set for a primary. The default set's rule still applies: common weapons only, and free.","Libera el espacio 2 del conjunto predeterminado para una primaria. En el predeterminado vale su regla: solo armas comunes, y gratis.",(não está mais no código)
+Licença padrão da Fab,,Fab standard license,Licencia estándar de Fab,(não está mais no código)
+Ligeiro,,Swift,Ligero,(não está mais no código)
+"Linha de frente: escudo alto, garra pesada, resiste a tiro no corpo. Mais lento no chão.",,"Front line: high shield, heavy claws, shrugs off body shots. Slower on the ground.","Primera línea: escudo alto, garra pesada, resiste disparos al cuerpo. Más lento en el suelo.",(não está mais no código)
 "Lobby novo: salas, loja, inventário, perfil, missões e opções.",,"New lobby: rooms, shop, inventory, profile, missions and options.","Lobby nuevo: salas, tienda, inventario, perfil, misiones y opciones.",(não está mais no código)
+LOBO · {0},,WOLF · {0},LOBO · {0},(não está mais no código)
+"Low Poly FPS Bundle, de JustCreate (Fab)",,"Low Poly FPS Bundle, by JustCreate (Fab)","Low Poly FPS Bundle, de JustCreate (Fab)",(não está mais no código)
 Lâmina Damasco,,Damascus Blade,Hoja Damasco,(não está mais no código)
 Magma,,Magma,Magma,(não está mais no código)
 Mais a luz que rebate nas paredes e sombra mais nítida. O padrão.,,Plus light bouncing off walls and sharper shadows. The default.,Además la luz que rebota en las paredes y sombras más nítidas. La predeterminada.,(não está mais no código)
 "Mais reflexo no chão e nas superfícies lisas, e a sombra mais fina.",,"More reflections on floors and smooth surfaces, and finer shadows.","Más reflejos en el suelo y superficies lisas, y sombras más finas.",(não está mais no código)
+"Mapa Armazém (galpão, contêineres, objetos e textura)",,"Warehouse map (shed, containers, props and texture)","Mapa Almacén (galpón, contenedores, objetos y textura)",(não está mais no código)
+"Mapas Cidade, Cidade do Deserto, Estação de Trem e Obra (peças e textura)",,"Maps City, Desert City, Railway Station, Construction Site (pieces and texture)","Mapas Ciudad, Ciudad del Desierto, Estación de Tren, Obra (piezas y textura)",(não está mais no código)
 Mira padrão,,Default crosshair,Mira predeterminada,(não está mais no código)
 "Modelo e animações do humano, morte e corrida na parede do lobo; braços do AR-15 (X Bot)",,"Human model and animations, death and the wolf's wall run; AR-15 arms (X Bot)","Modelo y animaciones del humano, muerte y carrera por la pared del lobo; brazos de la AR-15 (X Bot)",(não está mais no código)
 Monitor,,Monitor,Monitor,(não está mais no código)
 Mostrar desempenho (FPS e ping),,Show performance (FPS and ping),Mostrar rendimiento (FPS y ping),(não está mais no código)
+MÁX,,MAX,MÁX,(não está mais no código)
+"Médio, 72 × 52 m, fim de tarde. Praça com chafariz e feira, casas de reboco com terraço e vielas estreitas entre elas.",,"Medium, 72 × 52 m, late afternoon. A square with a fountain and a market, plastered houses with terraces and narrow alleys between them.","Mediano, 72 × 52 m, atardecer. Plaza con fuente y feria, casas revocadas con terraza y callejones estrechos entre ellas.",(não está mais no código)
+na sala,,in the room,en la sala,(não está mais no código)
+Nenhuma mensagem ainda. Diga oi!,,No messages yet. Say hi!,Aún no hay mensajes. ¡Saluda!,(não está mais no código)
 Neon,,Neon,Neón,(não está mais no código)
 Nickname,,Nickname,Apodo,(não está mais no código)
+Ninguém jogou ainda.,,Nobody has played yet.,Nadie ha jugado todavía.,(não está mais no código)
 Nome,,Name,Nombre,(não está mais no código)
 Novidades,,What's new,Novedades,(não está mais no código)
 Não achei o servidor em {0}. Ele está no ar? (docker compose up -d),,Couldn't find the server at {0}. Is it up? (docker compose up -d),No encontré el servidor en {0}. ¿Está encendido? (docker compose up -d),(não está mais no código)
+Não consegui carregar.,,Couldn't load.,No se pudo cargar.,(não está mais no código)
+"O AR-15 de diamante: o tiro mais preciso e a maior cadência do arsenal, pente de 42 e recarga rápida. Facetas de cristal que brilham.",,"The diamond AR-15: the most accurate shot and the highest fire rate in the arsenal, 42-round magazine and fast reload. Glittering crystal facets.","El AR-15 de diamante: el disparo más preciso y la mayor cadencia del arsenal, cargador de 42 y recarga rápida. Facetas de cristal que brillan.",(não está mais no código)
+"O AR-15 de ouro: o mais forte por tiro do arsenal, pente de 40, recarga rápida e o recuo mais domado. Ouro inteiro, polido e gravado.",,"The gold AR-15: the strongest per shot in the arsenal, 40-round magazine, fast reload and the tamest recoil. Solid gold, polished and engraved.","El AR-15 de oro: el más fuerte por disparo del arsenal, cargador de 40, recarga rápida y el retroceso más domado. Oro macizo, pulido y grabado.",(não está mais no código)
 "O conjunto padrão: grátis, sempre disponível, rende +50 WP. Aceita itens gratuitos e os liberados para o padrão (a AR-15 Ultimate, a granada de choque)",,"The default loadout: free, always available, earns +50 WP. Takes free items and the ones cleared for default (the AR-15 Ultimate, the shock grenade)","El equipo predeterminado: gratis, siempre disponible, rinde +50 WP. Acepta objetos gratuitos y los permitidos en el predeterminado (la AR-15 Ultimate, la granada de choque)",(não está mais no código)
+O espaço 2 deste conjunto só aceita pistola: libere a segunda primária na loja,,Slot 2 of this set only takes a pistol: unlock the second primary in the shop,El espacio 2 de este conjunto solo acepta pistola: libera la segunda primaria en la tienda,(não está mais no código)
 "O fuzil padrão. Preciso no tiro a tiro, previsível na rajada. Não é o melhor em nada e não é ruim em nada.",,"The standard rifle. Accurate in single shots, predictable in bursts. Not the best at anything and not bad at anything.","El fusil estándar. Preciso tiro a tiro, predecible en ráfaga. No es el mejor en nada y no es malo en nada.",(não está mais no código)
+O humano anda devagar e em silêncio enquanto segura.,,The human walks slowly and silently while held.,El humano camina despacio y en silencio mientras la mantienes.,(não está mais no código)
 "O perfil fica salvo neste computador. Recomeçar apaga patente, XP, Presas, inventário, conjuntos e missões.",,"Your profile is saved on this computer. Starting over erases rank, XP, Fangs, inventory, loadouts and missions.","El perfil se guarda en esta computadora. Reiniciar borra rango, XP, Colmillos, inventario, equipos y misiones.",(não está mais no código)
 O ponto tem um tamanho só.,,The dot has a single size.,El punto tiene un solo tamaño.,(não está mais no código)
 Obsidiana,,Obsidian,Obsidiana,(não está mais no código)
+Online,,Online,En línea,(não está mais no código)
+OU 2 · 4 · 5,,OR 2 · 4 · 5,O 2 · 4 · 5,(não está mais no código)
 Ouro Puro,,Pure Gold,Oro Puro,(não está mais no código)
+pacote LowPolyFPS4 da Unity Asset Store,,LowPolyFPS4 pack from the Unity Asset Store,paquete LowPolyFPS4 de la Unity Asset Store,(não está mais no código)
 Padrão (Ely),,Default (Ely),Predeterminado (Ely),(não está mais no código)
 Padrão (Exo Gray),,Default (Exo Gray),Predeterminado (Exo Gray),(não está mais no código)
 Partida registrada no servidor: +{0} XP de patente online,,Match recorded on the server: +{0} online rank XP,Partida registrada en el servidor: +{0} XP de rango en línea,(não está mais no código)
+Passe o número da sala: {0},,Share the room number: {0},Pasa el número de la sala: {0},(não está mais no código)
 Patente,,Rank,Rango,(não está mais no código)
 "Patente não cai: ela mede o caminho percorrido, não a fase atual.",,"Rank never drops: it measures the road traveled, not your current form.","El rango no baja: mide el camino recorrido, no la fase actual.",(não está mais no código)
 "Patentes, XP e Presas: cada partida rende progresso.",,"Ranks, XP and Fangs: every match earns progress.","Rangos, XP y Colmillos: cada partida da progreso.",(não está mais no código)
+Pedidos e convites à espera,,Pending requests and invites,Solicitudes e invitaciones pendientes,(não está mais no código)
+"Pequeno, 40 × 40 m em três pisos, fim de tarde, no alto de um prédio de 50 m. Um canteiro de obras na laje: paredes de concreto pela metade, escadas para o segundo piso, um pedaço de terceiro, gruas, andaimes e material empilhado. Em volta e lá embaixo, as torres e as ruas do centro.",,"Small, 40 × 40 m on three floors, late afternoon, on top of a 50 m building. A construction site on the slab: half-built concrete walls, stairs to the second floor, a piece of a third, cranes, scaffolding and stacked material. Around and far below, the towers and streets of downtown.","Pequeño, 40 × 40 m en tres pisos, final de la tarde, en lo alto de un edificio de 50 m. Una obra en la losa: paredes de hormigón a medio levantar, escaleras al segundo piso, un trozo de tercero, grúas, andamios y material apilado. Alrededor y allá abajo, las torres y las calles del centro.",(não está mais no código)
+"Pequeno, 46 × 30 m, galpão fechado. Contêineres que viram túnel, pilhas de dois com pranchas por cima e claraboias no teto.",,"Small, 46 × 30 m, enclosed shed. Containers that turn into tunnels, two-high stacks with planks on top and skylights in the roof.","Pequeño, 46 × 30 m, galpón cerrado. Contenedores que se vuelven túnel, pilas de dos con tablones encima y claraboyas en el techo.",(não está mais no código)
+"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala para errar.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots: each one hits light, but there are rounds to spare.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar: cada uno pega poco, pero sobran balas para fallar.",(não está mais no código)
+Por patente,,By rank,Por rango,(não está mais no código)
 Precisa do item Troca de nome,,Requires the Name Change item,Necesita el objeto Cambio de nombre,(não está mais no código)
 Presa de Ferro,,Iron Fang,Colmillo de Hierro,(não está mais no código)
 Progresso conta em toda partida terminada,,Progress counts in every finished match,El progreso cuenta en toda partida terminada,(não está mais no código)
 PROMOVIDO,,PROMOTED,ASCENDIDO,(não está mais no código)
+Pronto  »,,Ready  »,Listo  »,(não está mais no código)
+PRONTO · Q ARMA,,READY · Q TO ARM,LISTO · Q ARMA,(não está mais no código)
 Próximas patentes,,Next ranks,Próximos rangos,(não está mais no código)
+Pulo,,Jump,Salto,(não está mais no código)
+"Q, de lobo",,"Q, as a wolf","Q, como lobo",(não está mais no código)
+"Q, depois clique",,"Q, then click","Q, luego clic",(não está mais no código)
 "Quando a placa não segura o limite de FPS, o 3D baixa a resolução sozinho (até 50%) e volta quando sobra. A resolução 3D acima é o máximo.",,"When the graphics card can't hold the FPS limit, the 3D lowers its resolution on its own (down to 50%) and raises it again when there is headroom. The 3D resolution above is the maximum.","Cuando la tarjeta no aguanta el límite de FPS, el 3D baja la resolución solo (hasta 50%) y la sube cuando sobra. La resolución 3D de arriba es el máximo.",(não está mais no código)
+R · RECARREGAR,,R · RELOAD,R · RECARGAR,(não está mais no código)
+Ranking,,Leaderboard,Clasificación,(não está mais no código)
 Rastreador,,Tracker,Rastreador,(não está mais no código)
+Recolher a barra,,Collapse the bar,Contraer la barra,(não está mais no código)
 Recomeçar,,Start over,Reiniciar,(não está mais no código)
 Recomeçar perfil,,Reset profile,Reiniciar perfil,(não está mais no código)
 Recomeçar perfil?,,Reset profile?,¿Reiniciar perfil?,(não está mais no código)
+Resistência,,Resistance,Resistencia,(não está mais no código)
+SALA,,ROOM,SALA,(não está mais no código)
+SEGURE E · HABILIDADES,,HOLD E · ABILITIES,MANTÉN E · HABILIDADES,(não está mais no código)
+Segure E · habilidades,,Hold E · abilities,Mantén E · habilidades,(não está mais no código)
+Segure R,,Hold R,Mantén R,(não está mais no código)
+SEGURE R · ESCUDO NO FIM,,HOLD R · SHIELD AT THE END,MANTÉN R · ESCUDO AL FINAL,(não está mais no código)
+Segure Tab para ver o placar,,Hold Tab to see the scoreboard,Mantén Tab para ver el marcador,(não está mais no código)
 Senha (8 ou mais),,Password (8 or more),Contraseña (8 o más),(não está mais no código)
 Sentinela,,Sentinel,Centinela,(não está mais no código)
+"Seu perfil, inventário e missões ficam salvos neste computador.",,"Your profile, inventory and missions are saved on this computer.","Tu perfil, inventario y misiones se guardan en esta computadora.",(não está mais no código)
+Solte E para fechar,,Release E to close,Suelta E para cerrar,(não está mais no código)
 "Sombra simples, sem oclusão nem brilho. Para máquina fraca.",,"Simple shadows, no occlusion or glow. For weak machines.","Sombras simples, sin oclusión ni brillo. Para equipos modestos.",(não está mais no código)
 "Sombra suave, oclusão nos cantos e brilho das luzes.",,"Soft shadows, corner occlusion and light glow.","Sombras suaves, oclusión en las esquinas y brillo de las luces.",(não está mais no código)
 "Sons para tudo: armas, passos, lobo, interface.",,"Sounds for everything: weapons, footsteps, wolf, interface.","Sonidos para todo: armas, pasos, lobo, interfaz.",(não está mais no código)
+Só o mestre da sala reinicia a partida.,,Only the room host can restart the match.,Solo el anfitrión de la sala reinicia la partida.,(não está mais no código)
+Tecla: {0}. Ainda não dá para trocar as teclas.,,Key: {0}. Keys can't be changed yet.,Tecla: {0}. Todavía no se pueden cambiar las teclas.,(não está mais no código)
+Teclas,,Keys,Teclas,(não está mais no código)
 Tigre,,Tiger,Tigre,(não está mais no código)
+Tipo,,Type,Tipo,(não está mais no código)
 Troca em {0} h {1:00} min  ·  20% de desconto,,Changes in {0} h {1:00} min  ·  20% off,Cambia en {0} h {1:00} min  ·  20% de descuento,(não está mais no código)
+"Tudo do lobo se compra com Cash, nunca com IPs.",,"Everything for the wolf is bought with Cash, never with IPs.","Todo lo del lobo se compra con Cash, nunca con IPs.",(não está mais no código)
 "Tudo volta ao começo: Filhote I, 3.000 Presas, só o equipamento inicial. Não dá para desfazer.",,"Everything goes back to the start: Pup I, 3,000 Fangs, only the starting gear. This can't be undone.","Todo vuelve al comienzo: Cachorro I, 3.000 Colmillos, solo el equipo inicial. No se puede deshacer.",(não está mais no código)
 Uivador,,Howler,Aullador,(não está mais no código)
+Usar esta classe,,Use this class,Usar esta clase,(não está mais no código)
 Vale também no meio da partida.,,Also applies mid-match.,Vale también en medio de la partida.,(não está mais no código)
+"Velocidade e flanco: o lobo mais rápido e o pulo mais longo, com pouco escudo. Destrava em Batedor I.",,"Speed and flanking: the fastest wolf and the longest jump, with little shield. Unlocks at Scout I.","Velocidad y flanqueo: el lobo más rápido y el salto más largo, con poco escudo. Se desbloquea en Explorador I.",(não está mais no código)
+Vila,,Village,Villa,(não está mais no código)
+W A S D,,W A S D,W A S D,(não está mais no código)
+W na parede · Espaço,,W on the wall · Space,W en la pared · Espacio,(não está mais no código)
+W segurado,,Hold W,W mantenida,(não está mais no código)
+W W (segurando),,W W (holding),W W (manteniendo),(não está mais no código)
+"W W, segurando",,"W W, holding","W W, manteniendo",(não está mais no código)
+{0} (amigo),,{0} (friend),{0} (amigo),(não está mais no código)
+{0} aberta(s) · você é {1},,{0} open · you are {1},{0} abierta(s) · eres {1},(não está mais no código)
+"Épica. Segundo tiro mais cedo, recarga e saque mais rápidos. Fibra de carbono com detalhes vermelhos.",,"Epic. A quicker follow-up shot, faster reload and draw. Carbon fibre with red details.","Épica. Segundo disparo más pronto, recarga y desenfunde más rápidos. Fibra de carbono con detalles rojos.",(não está mais no código)
 −20% hoje,,−20% today,−20% hoy,(não está mais no código)
 Barut,,Barut,Barut,assets/personagens/barut/personagem.tres
 "Do Sindicato. Jaqueta vermelha, colete de placas e o lobo vermelho dele, com o neon laranja nas garras e no rugido. É o personagem do time.",,"From the Syndicate. Red jacket, plate vest and his red wolf, with orange neon on the claws and the roar. He's the team's character.","Del Sindicato. Chaqueta roja, chaleco de placas y su lobo rojo, con neón naranja en las garras y en el rugido. Es el personaje del equipo.",assets/personagens/barut/personagem.tres
@@ -99,14 +222,15 @@ Eve,,Eve,Eve,assets/personagens/eve/personagem.tres
 "Fuzil de impacto. O melhor tempo para matar do arsenal, para quem atira em rajadas curtas.",,"Impact rifle. The best time-to-kill in the arsenal, for those who fire short bursts.","Fusil de impacto. El mejor tiempo para matar del arsenal, para quien dispara ráfagas cortas.",resources/weapons/ak74.tres
 "Fuzil padrão. Referência do arsenal: nada excepcional, e esse é o ponto.",,"Standard rifle. The arsenal's reference: nothing exceptional, and that's the point.","Fusil estándar. La referencia del arsenal: nada excepcional, y esa es la idea.",resources/weapons/ar15.tres
 "O AR-15 8 bit: cadência mais alta e tiro mais junto, dano um pouco menor. Pintado em pixel, como nos jogos de antigamente.",,"The 8-bit AR-15: higher fire rate and tighter shots, slightly less damage. Painted in pixels, like the games of old.","El AR-15 8 bit: más cadencia y disparos más juntos, un poco menos de daño. Pintado en píxeles, como los juegos de antes.",resources/weapons/ar15_8bit.tres
-"O AR-15 de diamante: o tiro mais preciso e a maior cadência do arsenal, pente de 42 e recarga rápida. Facetas de cristal que brilham.",,"The diamond AR-15: the most accurate shot and the highest fire rate in the arsenal, 42-round magazine and fast reload. Glittering crystal facets.","El AR-15 de diamante: el disparo más preciso y la mayor cadencia del arsenal, cargador de 42 y recarga rápida. Facetas de cristal que brillan.",resources/weapons/ar15_diamante.tres
+O AR-15 de diamante: o tiro mais preciso e a maior cadência do arsenal e pente de 42. Facetas de cristal que brilham.,,"The diamond AR-15: the most accurate shot and the highest fire rate in the arsenal, and a 42-round magazine. Glittering crystal facets.","El AR-15 de diamante: el disparo más preciso y la mayor cadencia del arsenal, y cargador de 42. Facetas de cristal que brillan.",resources/weapons/ar15_diamante.tres
 "O AR-15 de lava: um pouco mais de dano por tiro, um pouco menos de cadência. Rocha escura com lava acesa nas rachaduras.",,"The lava AR-15: a bit more damage per shot, a bit less fire rate. Dark rock with glowing lava in the cracks.","El AR-15 de lava: un poco más de daño por disparo, un poco menos de cadencia. Roca oscura con lava encendida en las grietas.",resources/weapons/ar15_lava.tres
-"O AR-15 de ouro: o mais forte por tiro do arsenal, pente de 40, recarga rápida e o recuo mais domado. Ouro inteiro, polido e gravado.",,"The gold AR-15: the strongest per shot in the arsenal, 40-round magazine, fast reload and the tamest recoil. Solid gold, polished and engraved.","El AR-15 de oro: el más fuerte por disparo del arsenal, cargador de 40, recarga rápida y el retroceso más domado. Oro macizo, pulido y grabado.",resources/weapons/ar15_ouro.tres
+"O AR-15 de ouro: o mais forte por tiro do arsenal, pente de 40 e o recuo mais domado. Ouro inteiro, polido e gravado.",,"The gold AR-15: the strongest per shot in the arsenal, 40-round magazine and the tamest recoil. Solid gold, polished and engraved.","El AR-15 de oro: el más fuerte por disparo del arsenal, cargador de 40 y el retroceso más domado. Oro macizo, pulido y grabado.",resources/weapons/ar15_ouro.tres
 "O AR-15 no limite. Um pouco mais de dano, cadência e pente, e o recuo mais domado.",,"The AR-15 at its limit. A bit more damage, fire rate and magazine, and the tamest recoil.","El AR-15 al límite. Un poco más de daño, cadencia y cargador, y el retroceso más domado.",resources/weapons/ar15_ultimate.tres
 "Pistola padrão. Sete tiros pesados: dois no corpo resolvem, e o coice cobra cada um.",,"Standard pistol. Seven heavy shots: two to the body do it, and the kick charges for each one.","Pistola estándar. Siete disparos pesados: dos al cuerpo bastan, y el culatazo cobra cada uno.",resources/weapons/deagle.tres
 Carabina de assalto. Cadência alta e recuo dócil; perde um pouco de dano na distância.,,Assault carbine. High fire rate and gentle recoil; loses a little damage at range.,Carabina de asalto. Cadencia alta y retroceso dócil; pierde un poco de daño a distancia.,resources/weapons/m4a4.tres
 "A arma pesada: fuzil de batalha 7,62. Tiro lento e forte, pente de 20, lenta para andar e recarregar.",,"The heavy weapon: 7.62 battle rifle. Slow, strong shots, 20-round magazine, slow to move and reload.","El arma pesada: fusil de batalla 7,62. Disparo lento y fuerte, cargador de 20, lenta para moverse y recargar.",resources/weapons/scar.tres
 "Fuzil de precisão semiautomático, com luneta. Dois tiros no corpo, um na cabeça; sem a mira não acerta nada.",,"Semi-automatic sniper rifle with a scope. Two shots to the body, one to the head; without the scope it hits nothing.","Fusil de precisión semiautomático, con mira telescópica. Dos disparos al cuerpo, uno a la cabeza; sin la mira no acierta nada.",resources/weapons/svd.tres
+"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots; each one hits light.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar; cada uno pega poco.",resources/weapons/ucp.tres
 "A granada explosiva, em basalto com lava acesa nas rachaduras.",,"The explosive grenade, in basalt with glowing lava in the cracks.","La granada explosiva, en basalto con lava encendida en las grietas.",scripts/combat/Arsenal.cs
 "A granada explosiva, em fibra de carbono com faixa vermelha.",,"The explosive grenade, in carbon fiber with a red stripe.","La granada explosiva, en fibra de carbono con franja roja.",scripts/combat/Arsenal.cs
 "A granada explosiva, em ouro gravado.",,"The explosive grenade, in engraved gold.","La granada explosiva, en oro grabado.",scripts/combat/Arsenal.cs
@@ -116,7 +240,10 @@ Granada Carbono,,Carbon Grenade,Granada Carbono,scripts/combat/Arsenal.cs
 Granada Magma,,Magma Grenade,Granada Magma,scripts/combat/Arsenal.cs
 Granada Neon,,Neon Grenade,Granada Neón,scripts/combat/Arsenal.cs
 Granada Ouro,,Gold Grenade,Granada Oro,scripts/combat/Arsenal.cs
-Human,,Human,Human,scripts/combat/HeadHitbox.cs
+Human,,Human,Human,scripts/combat/BodyHitbox.cs
+A segunda primária precisa ser uma primária,,The second primary must be a primary weapon,La segunda primaria debe ser un arma primaria,scripts/combat/LoadoutSet.cs
+Arma no espaço errado,,Weapon in the wrong slot,Arma en el espacio equivocado,scripts/combat/LoadoutSet.cs
+Este conjunto não tem o espaço da segunda primária: libere-o na loja,,This set has no second primary slot: unlock it in the shop,Este conjunto no tiene el espacio de la segunda primaria: libéralo en la tienda,scripts/combat/LoadoutSet.cs
 Este item não pode ir no conjunto padrão,,This item can't go in the default loadout,Este objeto no puede ir en el equipo predeterminado,scripts/combat/LoadoutSet.cs
 Item fora do inventário,,Item not in inventory,Objeto fuera del inventario,scripts/combat/LoadoutSet.cs
 Item repetido no mesmo conjunto,,Item repeated in the same loadout,Objeto repetido en el mismo equipo,scripts/combat/LoadoutSet.cs
@@ -125,10 +252,60 @@ Novo conjunto,,New loadout,Nuevo equipo,scripts/combat/LoadoutSet.cs
 O segundo utilitário só aceita granada de luz ou de fumaça,,The second utility only takes a flash or smoke grenade,El segundo utilitario solo acepta granada cegadora o de humo,scripts/combat/LoadoutSet.cs
 Primária obrigatória,,Primary required,Primaria obligatoria,scripts/combat/LoadoutSet.cs
 Secundária obrigatória,,Secondary required,Secundaria obligatoria,scripts/combat/LoadoutSet.cs
+"A coronhada com a arma de fogo; com a faca, golpeia; com a granada, lança.",,"The butt strike with a firearm; with the knife, slashes; with the grenade, throws.","El culatazo con el arma de fuego; con el cuchillo, golpea; con la granada, lanza.",scripts/core/KeyBindings.cs
+"Abre a lista das falas; com ela aberta, as teclas de número escolhem (essas não se trocam).",,"Opens the list of lines; with it open, the number keys pick one (those can't be changed).","Abre la lista de frases; con ella abierta, las teclas de número eligen (esas no se cambian).",scripts/core/KeyBindings.cs
 Alt,,Alt,Alt,scripts/core/KeyBindings.cs
+Andar para a direita,,Move right,Moverse a la derecha,scripts/core/KeyBindings.cs
+Andar para a esquerda,,Move left,Moverse a la izquierda,scripts/core/KeyBindings.cs
+Andar para a frente,,Move forward,Avanzar,scripts/core/KeyBindings.cs
+Andar para trás,,Move back,Retroceder,scripts/core/KeyBindings.cs
+"Atirar, golpear com a faca, lançar a granada, a garra do lobo.",,"Shoot, stab with the knife, throw the grenade, the wolf's claw.","Disparar, apuñalar, lanzar la granada, la garra del lobo.",scripts/core/KeyBindings.cs
 Backspace,,Backspace,Retroceso,scripts/core/KeyBindings.cs
+Botão do meio,,Middle button,Botón central,scripts/core/KeyBindings.cs
+Botão lateral 1,,Side button 1,Botón lateral 1,scripts/core/KeyBindings.cs
+Botão lateral 2,,Side button 2,Botón lateral 2,scripts/core/KeyBindings.cs
+Botão {0},,Button {0},Botón {0},scripts/core/KeyBindings.cs
 Caps Lock,,Caps Lock,Bloq Mayús,scripts/core/KeyBindings.cs
+Chat do time,,Team chat,Chat del equipo,scripts/core/KeyBindings.cs
+Chat para todos,,All chat,Chat general,scripts/core/KeyBindings.cs
+CLIQUE,,CLICK,CLIC,scripts/core/KeyBindings.cs
+Clique direito,,Right click,Clic derecho,scripts/core/KeyBindings.cs
+Clique esquerdo,,Left click,Clic izquierdo,scripts/core/KeyBindings.cs
+Combate,,Combat,Combate,scripts/core/KeyBindings.cs
+Coronhada,,Butt strike,Culatazo,scripts/core/KeyBindings.cs
+Ctrl,,Ctrl,Ctrl,scripts/core/KeyBindings.cs
+Câmera livre (morto),,Free camera (dead),Cámara libre (muerto),scripts/core/KeyBindings.cs
+DIREITO,,RIGHT,DERECHO,scripts/core/KeyBindings.cs
+"Duas vezes seguidas e segurando, o lobo corre de quatro. Segurado, sustenta a corrida na parede.",,"Twice in a row and hold: the wolf runs on all fours. Held, it keeps the wall run going.","Dos veces seguidas y manteniendo: el lobo corre a cuatro patas. Mantenida, sostiene la carrera por la pared.",scripts/core/KeyBindings.cs
 Enter,,Enter,Enter,scripts/core/KeyBindings.cs
+Espaço,,Space,Espacio,scripts/core/KeyBindings.cs
+Especial do lobo,,Wolf special,Especial del lobo,scripts/core/KeyBindings.cs
+Guia das habilidades,,Ability guide,Guía de habilidades,scripts/core/KeyBindings.cs
+Interface,,Interface,Interfaz,scripts/core/KeyBindings.cs
+MEIO,,MIDDLE,CENTRO,scripts/core/KeyBindings.cs
+Mirar (humano) e o bote no ar (lobo).,,Aim (human) and the air pounce (wolf).,Apuntar (humano) y el zarpazo en el aire (lobo).,scripts/core/KeyBindings.cs
+Mirar · bote,,Aim · air pounce,Apuntar · zarpazo,scripts/core/KeyBindings.cs
+"Morto, solta a câmera de espectador.",,"When dead, frees the spectator camera.","Muerto, libera la cámara de espectador.",scripts/core/KeyBindings.cs
+Movimento,,Movement,Movimiento,scripts/core/KeyBindings.cs
+"Na partida online, abre o chat para a sala inteira. Enter manda, Esc fecha, Tab troca para o time.",,"In an online match, opens the chat to the whole room. Enter sends, Esc closes, Tab switches to team.","En una partida en línea, abre el chat para toda la sala. Enter envía, Esc cierra, Tab cambia al equipo.",scripts/core/KeyBindings.cs
+"Na partida online, abre o chat só para o seu time.",,"In an online match, opens the chat for your team only.","En una partida en línea, abre el chat solo para tu equipo.",scripts/core/KeyBindings.cs
+"O humano corre para a frente enquanto segura, de arma abaixada: correndo não atira.",,"The human sprints forward while held, weapon lowered: no shooting while sprinting.","El humano corre hacia adelante mientras la mantienes, con el arma baja: corriendo no dispara.",scripts/core/KeyBindings.cs
+"O lobo é um slot, como as armas: apertar outro slot volta a humano.",,"The wolf is a slot, like the weapons: pressing another slot turns back to human.","El lobo es un espacio, como las armas: pulsar otro espacio vuelve a humano.",scripts/core/KeyBindings.cs
+Placar,,Scoreboard,Marcador,scripts/core/KeyBindings.cs
+Pular,,Jump,Saltar,scripts/core/KeyBindings.cs
+"Pular, e saltar da parede com o lobo.",,"Jump, and leap off the wall as a wolf.","Saltar, y saltar de la pared como lobo.",scripts/core/KeyBindings.cs
+Recarregar (humano) e o uivo do lobo (segurar até o fim).,,Reload (human) and the wolf's howl (hold to the end).,Recargar (humano) y el aullido del lobo (mantén hasta el final).,scripts/core/KeyBindings.cs
+Recarregar · uivar,,Reload · howl,Recargar · aullar,scripts/core/KeyBindings.cs
+Roda para baixo,,Wheel down,Rueda abajo,scripts/core/KeyBindings.cs
+Roda para cima,,Wheel up,Rueda arriba,scripts/core/KeyBindings.cs
+Rádio do time,,Team radio,Radio del equipo,scripts/core/KeyBindings.cs
+"Salta na mira, também no ar. Enche com abates e, devagar, com o tempo.",,"Leaps at your aim, also mid-air. Fills with kills and, slowly, over time.","Salta hacia la mira, también en el aire. Se llena con bajas y, despacio, con el tiempo.",scripts/core/KeyBindings.cs
+"Segurar para ficar agachado, nas duas formas.",,"Hold to stay crouched, in both forms.","Mantén para agacharte, en las dos formas.",scripts/core/KeyBindings.cs
+Segurar para ver o placar.,,Hold to see the scoreboard.,Mantén para ver el marcador.,scripts/core/KeyBindings.cs
+Segurar para ver o que cada habilidade faz.,,Hold to see what each ability does.,Mantén para ver qué hace cada habilidad.,scripts/core/KeyBindings.cs
+Shift,,Shift,Shift,scripts/core/KeyBindings.cs
+"Solta a arma da mão, que cai à frente.",,"Drops the weapon in hand, which falls in front.","Suelta el arma de la mano, que cae delante.",scripts/core/KeyBindings.cs
+Tab,,Tab,Tab,scripts/core/KeyBindings.cs
 ", na cabeça",,", headshot",", en la cabeza",scripts/core/KillFeed.cs
 com granada,,with a grenade,con granada,scripts/core/KillFeed.cs
 com {0},,with {0},con {0},scripts/core/KillFeed.cs
@@ -278,10 +455,25 @@ As missões são da conta: entre nela para ver as de hoje.,,Missions belong to t
 Missões do dia,,Daily missions,Misiones del día,scripts/lobby/DailyMissions.cs
 troca em {0} h {1:00} min,,resets in {0} h {1:00} min,cambian en {0} h {1:00} min,scripts/lobby/DailyMissions.cs
 Ver todas as missões,,See all missions,Ver todas las misiones,scripts/lobby/DailyMissions.cs
+A partir do nível {0},,From level {0},A partir del nivel {0},scripts/lobby/FramesScreen.cs
+As dez bordas de cada metal se repetem a cada 100 níveis; a estrela embaixo conta as centenas.,,The ten borders of each metal repeat every 100 levels; the star below counts the hundreds.,Los diez bordes de cada metal se repiten cada 100 niveles; la estrella de abajo cuenta las centenas.,scripts/lobby/FramesScreen.cs
+Atual,,Current,Actual,scripts/lobby/FramesScreen.cs
+Bordas,,Borders,Bordes,scripts/lobby/FramesScreen.cs
+"Clique numa borda da lista para vê-la aqui, com a sua foto. É a borda que todos veem no seu retrato: na sala, no placar e no HUD.",,"Click a border in the list to see it here, with your photo. It is the border everyone sees on your portrait: in the room, on the scoreboard and in the HUD.","Haz clic en un borde de la lista para verlo aquí, con tu foto. Es el borde que todos ven en tu retrato: en la sala, en el marcador y en el HUD.",scripts/lobby/FramesScreen.cs
+Conquistada,,Earned,Conquistado,scripts/lobby/FramesScreen.cs
+faltam {0} XP,,{0} XP to go,faltan {0} XP,scripts/lobby/FramesScreen.cs
+Níveis {0} a {1},,Levels {0} to {1},Niveles {0} a {1},scripts/lobby/FramesScreen.cs
+Nível {0},,Level {0},Nivel {0},scripts/lobby/FramesScreen.cs
+Perfil,,Profile,Perfil,scripts/lobby/FramesScreen.cs
+Sua borda,,Your border,Tu borde,scripts/lobby/FramesScreen.cs
+"Uma só, para quem chega ao fim: a faixa coral da liga. Preta, de obsidiana e ouro, com as luzes em vermelho e um brilho que não para.",,"One of a kind, for whoever reaches the end: the league's coral belt. Black, obsidian and gold, with red lights and a glow that never stops.","Única, para quien llega al final: la faja coral de la liga. Negra, de obsidiana y oro, con luces rojas y un brillo que no para.",scripts/lobby/FramesScreen.cs
+Voltar ao perfil,,Back to profile,Volver al perfil,scripts/lobby/FramesScreen.cs
 Aviso,,Notice,Aviso,scripts/lobby/HomeScreen.cs
 Banner anterior,,Previous banner,Banner anterior,scripts/lobby/HomeScreen.cs
 Carreira,,Career,Carrera,scripts/lobby/HomeScreen.cs
+Patente máxima,,Highest rank,Rango máximo,scripts/lobby/HomeScreen.cs
 Próximo banner,,Next banner,Siguiente banner,scripts/lobby/HomeScreen.cs
+Ver perfil,,View profile,Ver perfil,scripts/lobby/HomeScreen.cs
 "1. Escolha o conjunto.
 2. Clique no espaço que quer trocar.
 3. Clique na arma: aqui aparecem os atributos e o botão Equipar.",,"1. Pick the loadout.
@@ -289,12 +481,8 @@ Próximo banner,,Next banner,Siguiente banner,scripts/lobby/HomeScreen.cs
 3. Click the weapon: its stats and the Equip button show up here.","1. Elige el equipo.
 2. Haz clic en el espacio que quieres cambiar.
 3. Haz clic en el arma: aquí aparecen los atributos y el botón Equipar.",scripts/lobby/InventoryScreen.cs
-"A classe define escudo, velocidade, pulo e garra. As melhorias são ajustes pequenos por cima dela. ",,"The class sets shield, speed, jump and claws. Upgrades are small tweaks on top of it. ","La clase define escudo, velocidad, salto y garras. Las mejoras son pequeños ajustes encima de ella. ",scripts/lobby/InventoryScreen.cs
+"A Segunda primária abre um espaço a mais para uma primária num conjunto, sem tirar a pistola: clique nela e depois em Montar.",,"The Second primary opens an extra primary slot in a set, keeping the pistol: click it and then Build.","La Segunda primaria abre un espacio más para una primaria en un conjunto, sin quitar la pistola: haz clic en ella y luego en Armar.",scripts/lobby/InventoryScreen.cs
 "As melhorias de lobo são ajustes pequenos por cima dele. Tudo do lobo se compra com Cash, nunca com IPs.",,"Wolf upgrades are small tweaks on top of it. Everything for the wolf is bought with Cash, never with IPs.","Las mejoras de lobo son pequeños ajustes encima de él. Todo lo del lobo se compra con Cash, nunca con IPs.",scripts/lobby/InventoryScreen.cs
-Classe,,Class,Clase,scripts/lobby/InventoryScreen.cs
-Classe em uso,,Class in use,Clase en uso,scripts/lobby/InventoryScreen.cs
-Classe {0} em uso,,Class {0} in use,Clase {0} en uso,scripts/lobby/InventoryScreen.cs
-Classes,,Classes,Clases,scripts/lobby/InventoryScreen.cs
 Clique no espaço que quer trocar,,Click the slot you want to change,Haz clic en el espacio que quieres cambiar,scripts/lobby/InventoryScreen.cs
 clique num deles e depois em Usar.,,click one of them and then Use.,haz clic en uno y luego en Usar.,scripts/lobby/InventoryScreen.cs
 Clique num espaço à esquerda e depois num item: aqui aparecem os detalhes e o botão de usar.,,Click a slot on the left and then an item: its details and the use button show up here.,Haz clic en un espacio a la izquierda y luego en un objeto: aquí aparecen los detalles y el botón de usar.,scripts/lobby/InventoryScreen.cs
@@ -302,15 +490,16 @@ Corpo a corpo,,Melee,Cuerpo a cuerpo,scripts/lobby/InventoryScreen.cs
 Custo do conjunto,,Loadout cost,Costo del equipo,scripts/lobby/InventoryScreen.cs
 Descartar,,Discard,Descartar,scripts/lobby/InventoryScreen.cs
 Descartar item?,,Discard item?,¿Descartar objeto?,scripts/lobby/InventoryScreen.cs
+"Duas primárias em {0}: Segunda primária, na loja",,"Two primaries in {0}: Second primary, in the shop","Dos primarias en {0}: Segunda primaria, en la tienda",scripts/lobby/InventoryScreen.cs
 Em uso {0},,In use {0},En uso {0},scripts/lobby/InventoryScreen.cs
 Equipada,,Equipped,Equipada,scripts/lobby/InventoryScreen.cs
 Equipada em {0},,Equipped in {0},Equipada en {0},scripts/lobby/InventoryScreen.cs
 Equipar em {0},,Equip in {0},Equipar en {0},scripts/lobby/InventoryScreen.cs
 Equipar melhoria de lobo,,Equip wolf upgrade,Equipar mejora de lobo,scripts/lobby/InventoryScreen.cs
-Escolha a classe do lobo,,Choose the wolf class,Elige la clase del lobo,scripts/lobby/InventoryScreen.cs
 Escolha a granada,,Choose the grenade,Elige la granada,scripts/lobby/InventoryScreen.cs
 Escolha a primária,,Choose the primary,Elige la primaria,scripts/lobby/InventoryScreen.cs
 Escolha a secundária,,Choose the secondary,Elige la secundaria,scripts/lobby/InventoryScreen.cs
+Escolha a segunda primária,,Choose the second primary,Elige la segunda primaria,scripts/lobby/InventoryScreen.cs
 Escolha as melhorias de lobo,,Choose the wolf upgrades,Elige las mejoras de lobo,scripts/lobby/InventoryScreen.cs
 Escolha o personagem,,Choose the character,Elige el personaje,scripts/lobby/InventoryScreen.cs
 Fixo em todo conjunto,,Fixed in every loadout,Fijo en todo equipo,scripts/lobby/InventoryScreen.cs
@@ -322,12 +511,14 @@ Inventário,,Inventory,Inventario,scripts/lobby/InventoryScreen.cs
 Ir à loja,,Go to shop,Ir a la tienda,scripts/lobby/InventoryScreen.cs
 KP {0},,KP {0},KP {0},scripts/lobby/InventoryScreen.cs
 KP é o que você gasta cada vez que renasce com este conjunto. Ganha-se KP jogando a partida.,,KP is what you spend each time you respawn with this loadout. You earn KP by playing the match.,KP es lo que gastas cada vez que reapareces con este equipo. El KP se gana jugando la partida.,scripts/lobby/InventoryScreen.cs
+Lobo,,Wolf,Lobo,scripts/lobby/InventoryScreen.cs
 Luz e fumaça: em breve,,Flash and smoke: coming soon,Cegadora y humo: próximamente,scripts/lobby/InventoryScreen.cs
 Mais tempo,,More time,Más tiempo,scripts/lobby/InventoryScreen.cs
 Manter,,Keep,Mantener,scripts/lobby/InventoryScreen.cs
 Melhoria de lobo {0},,Wolf upgrade {0},Mejora de lobo {0},scripts/lobby/InventoryScreen.cs
 Melhorias de lobo,,Wolf upgrades,Mejoras de lobo,scripts/lobby/InventoryScreen.cs
 Melhorias de lobo  ·  {0}/{1},,Wolf upgrades  ·  {0}/{1},Mejoras de lobo  ·  {0}/{1},scripts/lobby/InventoryScreen.cs
+Montar {0},,Build {0},Armar {0},scripts/lobby/InventoryScreen.cs
 na Vanguarda,,on the Vanguard,en la Vanguardia,scripts/lobby/InventoryScreen.cs
 na Vanguarda e no Sindicato,,on the Vanguard and the Syndicate,en la Vanguardia y en el Sindicato,scripts/lobby/InventoryScreen.cs
 "Nada aqui ainda. A loja vende armas, granadas e melhorias de lobo por Cash.",,"Nothing here yet. The shop sells weapons, grenades and wolf upgrades for Cash.","Nada aquí todavía. La tienda vende armas, granadas y mejoras de lobo por Cash.",scripts/lobby/InventoryScreen.cs
@@ -340,9 +531,12 @@ Padrão (Barut),,Default (Barut),Predeterminado (Barut),scripts/lobby/InventoryS
 Padrão (Eve),,Default (Eve),Predeterminado (Eve),scripts/lobby/InventoryScreen.cs
 Personagem,,Character,Personaje,scripts/lobby/InventoryScreen.cs
 Primária,,Primary,Primaria,scripts/lobby/InventoryScreen.cs
+Primária 1,,Primary 1,Primaria 1,scripts/lobby/InventoryScreen.cs
+Primária 2 · tecla 1 troca,,Primary 2 · key 1 switches,Primaria 2 · la tecla 1 cambia,scripts/lobby/InventoryScreen.cs
 Pronto para usar na partida,,Ready to use in the match,Listo para usar en la partida,scripts/lobby/InventoryScreen.cs
 Renovar,,Renew,Renovar,scripts/lobby/InventoryScreen.cs
 Secundária,,Secondary,Secundaria,scripts/lobby/InventoryScreen.cs
+Sem KP,,No KP,Sin KP,scripts/lobby/InventoryScreen.cs
 "Sem personagem, o time usa o de sempre.",,"Without a character, the team uses the usual one.","Sin personaje, el equipo usa el de siempre.",scripts/lobby/InventoryScreen.cs
 Serviços,,Services,Servicios,scripts/lobby/InventoryScreen.cs
 "Serviços são itens de usar uma vez, como a troca de nome. Os que você comprou aparecem ao lado: ",,"Services are one-time items, like the name change. The ones you bought show up beside this: ","Los servicios son objetos de un solo uso, como el cambio de nombre. Los que compraste aparecen al lado: ",scripts/lobby/InventoryScreen.cs
@@ -352,14 +546,12 @@ Seus personagens,,Your characters,Tus personajes,scripts/lobby/InventoryScreen.c
 Seus serviços,,Your services,Tus servicios,scripts/lobby/InventoryScreen.cs
 Tirar,,Remove,Quitar,scripts/lobby/InventoryScreen.cs
 Todas as suas armas,,All your weapons,Todas tus armas,scripts/lobby/InventoryScreen.cs
-Todos,,All,Todos,scripts/lobby/InventoryScreen.cs
-"Tudo do lobo se compra com Cash, nunca com IPs.",,"Everything for the wolf is bought with Cash, never with IPs.","Todo lo del lobo se compra con Cash, nunca con IPs.",scripts/lobby/InventoryScreen.cs
 Usar,,Use,Usar,scripts/lobby/InventoryScreen.cs
 Usar como foto,,Use as photo,Usar como foto,scripts/lobby/InventoryScreen.cs
-Usar esta classe,,Use this class,Usar esta clase,scripts/lobby/InventoryScreen.cs
 Usar {0},,Use {0},Usar {0},scripts/lobby/InventoryScreen.cs
 Vazio,,Empty,Vacío,scripts/lobby/InventoryScreen.cs
 Ver itens para {0},,See items for {0},Ver objetos para {0},scripts/lobby/InventoryScreen.cs
+Ver na loja,,See in shop,Ver en la tienda,scripts/lobby/InventoryScreen.cs
 {0} descartada,,{0} discarded,{0} descartada,scripts/lobby/InventoryScreen.cs
 {0} em uso,,{0} in use,{0} en uso,scripts/lobby/InventoryScreen.cs
 {0} em uso {1},,{0} in use {1},{0} en uso {1},scripts/lobby/InventoryScreen.cs
@@ -371,7 +563,7 @@ Destaque,,Featured,Destacado,scripts/lobby/ItemCard.cs
 Equipado,,Equipped,Equipado,scripts/lobby/ItemCard.cs
 Expirado,,Expired,Caducado,scripts/lobby/ItemCard.cs
 Incluído,,Included,Incluido,scripts/lobby/ItemCard.cs
-Por patente,,By rank,Por rango,scripts/lobby/ItemCard.cs
+Novo,,New,Nuevo,scripts/lobby/ItemCard.cs
 Possui,,Owned,En posesión,scripts/lobby/ItemCard.cs
 Possui · renovar,,Owned · renew,En posesión · renovar,scripts/lobby/ItemCard.cs
 −{0}%,,−{0}%,−{0}%,scripts/lobby/ItemCard.cs
@@ -387,66 +579,62 @@ Dano,,Damage,Daño,scripts/lobby/ItemDetail.cs
 Dano da garra,,Claw damage,Daño de garra,scripts/lobby/ItemDetail.cs
 Decaimento do escudo,,Shield decay,Desgaste del escudo,scripts/lobby/ItemDetail.cs
 Descrição,,Description,Descripción,scripts/lobby/ItemDetail.cs
-Escudo,,Shield,Escudo,scripts/lobby/ItemDetail.cs
 Escudo máximo,,Max shield,Escudo máximo,scripts/lobby/ItemDetail.cs
 Exige a patente {0},,Requires rank {0},Requiere el rango {0},scripts/lobby/ItemDetail.cs
-Garra,,Claws,Garra,scripts/lobby/ItemDetail.cs
 Mobilidade,,Mobility,Movilidad,scripts/lobby/ItemDetail.cs
 Os dois,,Both,Ambos,scripts/lobby/ItemDetail.cs
 Pente,,Magazine,Cargador,scripts/lobby/ItemDetail.cs
 Precisão,,Accuracy,Precisión,scripts/lobby/ItemDetail.cs
-Pulo,,Jump,Salto,scripts/lobby/ItemDetail.cs
 Pulo do lobo,,Wolf jump,Salto del lobo,scripts/lobby/ItemDetail.cs
 Recarga,,Reload,Recarga,scripts/lobby/ItemDetail.cs
-Resistência,,Resistance,Resistencia,scripts/lobby/ItemDetail.cs
-Time,,Team,Equipo,scripts/lobby/ItemDetail.cs
 Vale nas duas formas,,Works in both forms,Vale en las dos formas,scripts/lobby/ItemDetail.cs
 Velocidade,,Speed,Velocidad,scripts/lobby/ItemDetail.cs
 Velocidade do lobo,,Wolf speed,Velocidad del lobo,scripts/lobby/ItemDetail.cs
 Vida,,Health,Vida,scripts/lobby/ItemDetail.cs
 {0:0} por min,,{0:0} per min,{0:0} por min,scripts/lobby/ItemDetail.cs
+1 caixa,,1 crate,1 caja,scripts/lobby/ItemInfo.cs
 1 uso,,1 use,1 uso,scripts/lobby/ItemInfo.cs
-Destrava em {0},,Unlocks at {0},Se desbloquea en {0},scripts/lobby/ItemInfo.cs
+Espaço de conjunto,,Set slot,Espacio de conjunto,scripts/lobby/ItemInfo.cs
 Foto de perfil,,Profile photo,Foto de perfil,scripts/lobby/ItemInfo.cs
 Melhoria de lobo,,Wolf upgrade,Mejora de lobo,scripts/lobby/ItemInfo.cs
 Permanente,,Permanent,Permanente,scripts/lobby/ItemInfo.cs
 Serviço,,Service,Servicio,scripts/lobby/ItemInfo.cs
+{0} caixas,,{0} crates,{0} cajas,scripts/lobby/ItemInfo.cs
 {0} d {1} h,,{0} d {1} h,{0} d {1} h,scripts/lobby/ItemInfo.cs
 {0} h {1} min,,{0} h {1} min,{0} h {1} min,scripts/lobby/ItemInfo.cs
 {0} usos,,{0} uses,{0} usos,scripts/lobby/ItemInfo.cs
+Aperte uma tecla…,,Press a key…,Pulsa una tecla…,scripts/lobby/KeyCapture.cs
+{0} ?,,{0} ?,{0} ?,scripts/lobby/KeyCapture.cs
 Abrir o perfil,,Open profile,Abrir el perfil,scripts/lobby/LobbyHeader.cs
 Abrir o perfil · {0} / {1} XP,,Open profile · {0} / {1} XP,Abrir el perfil · {0} / {1} XP,scripts/lobby/LobbyHeader.cs
 Amigos,,Friends,Amigos,scripts/lobby/LobbyHeader.cs
-"Entre na sua conta (Online) para ter carteira, itens e patente",,"Sign in to your account (Online) to have a wallet, items and rank","Entra en tu cuenta (En línea) para tener cartera, objetos y rango",scripts/lobby/LobbyHeader.cs
 "Entre na sua conta para ter carteira, itens e patente",,"Sign in to your account to have a wallet, items and rank","Entra en tu cuenta para tener cartera, objetos y rango",scripts/lobby/LobbyHeader.cs
-Expandir a barra,,Expand the bar,Expandir la barra,scripts/lobby/LobbyHeader.cs
 Início,,Home,Inicio,scripts/lobby/LobbyHeader.cs
 LEAGUE,,LEAGUE,LEAGUE,scripts/lobby/LobbyHeader.cs
 Loja,,Shop,Tienda,scripts/lobby/LobbyHeader.cs
 Missões,,Missions,Misiones,scripts/lobby/LobbyHeader.cs
-MÁX,,MAX,MÁX,scripts/lobby/LobbyHeader.cs
-Perfil,,Profile,Perfil,scripts/lobby/LobbyHeader.cs
-Recolher a barra,,Collapse the bar,Contraer la barra,scripts/lobby/LobbyHeader.cs
 Sair,,Quit,Salir,scripts/lobby/LobbyHeader.cs
-Salas,,Rooms,Salas,scripts/lobby/LobbyHeader.cs
 "Seu perfil, inventário e missões ficam salvos na sua conta.",,"Your profile, inventory and missions are saved to your account.","Tu perfil, inventario y misiones se guardan en tu cuenta.",scripts/lobby/LobbyHeader.cs
-"Seu perfil, inventário e missões ficam salvos neste computador.",,"Your profile, inventory and missions are saved on this computer.","Tu perfil, inventario y misiones se guardan en esta computadora.",scripts/lobby/LobbyHeader.cs
 Trocar de conta,,Switch account,Cambiar de cuenta,scripts/lobby/LobbyHeader.cs
 WOLF,,WOLF,WOLF,scripts/lobby/LobbyHeader.cs
+A sua sessão venceu. Entre de novo.,,Your session expired. Sign in again.,Tu sesión caducó. Vuelve a entrar.,scripts/lobby/LobbyShell.cs
+Caixa nova! Abra no inventário.,,New crate! Open it in the inventory.,¡Caja nueva! Ábrela en el inventario.,scripts/lobby/LobbyShell.cs
 Jhon,,Jhon,Jhon,scripts/lobby/LobbyShell.cs
+Não consegui falar com {0}. O servidor está no ar?,,Couldn't reach {0}. Is the server up?,No se pudo hablar con {0}. ¿El servidor está encendido?,scripts/lobby/LobbyShell.cs
+O servidor está em manutenção. Volte daqui a pouco.,,The server is under maintenance. Come back in a bit.,El servidor está en mantenimiento. Vuelve en un rato.,scripts/lobby/LobbyShell.cs
+Partida registrada: +{0} XP e +{1} Cash,,Match recorded: +{0} XP and +{1} Cash,Partida registrada: +{0} XP y +{1} Cash,scripts/lobby/LobbyShell.cs
 Sala do Jhon,,Jhon's room,Sala de Jhon,scripts/lobby/LobbyShell.cs
+{0} caixas novas! Abra no inventário.,,{0} new crates! Open them in the inventory.,¡{0} cajas nuevas! Ábrelas en el inventario.,scripts/lobby/LobbyShell.cs
 {0} chamou você para o grupo,,{0} invited you to their party,{0} te invitó a su grupo,scripts/lobby/LobbyShell.cs
 {0} convidou você para a sala #{1},,{0} invited you to room #{1},{0} te invitó a la sala #{1},scripts/lobby/LobbyShell.cs
 3 a 16 caracteres,,3 to 16 characters,De 3 a 16 caracteres,scripts/lobby/LoginScreen.cs
 6 dígitos,,6 digits,6 dígitos,scripts/lobby/LoginScreen.cs
 8 ou mais caracteres,,8 or more characters,8 o más caracteres,scripts/lobby/LoginScreen.cs
-"A conta guarda o seu Cash, os seus itens, as missões, a patente e o seu lugar no ranking. O nome é o que aparece no placar.",,"The account keeps your Cash, your items, missions, rank and your place in the ranking. The name is what shows on the scoreboard.","La cuenta guarda tu Cash, tus objetos, las misiones, el rango y tu lugar en la clasificación. El nombre es el que aparece en el marcador.",scripts/lobby/LoginScreen.cs
 "A conta guarda o seu Cash, os seus itens, as missões, a patente e os seus amigos. O nome é o que aparece no placar.",,"The account keeps your Cash, your items, missions, rank and your friends. The name is what shows on the scoreboard.","La cuenta guarda tu Cash, tus objetos, las misiones, el rango y tus amigos. El nombre es el que aparece en el marcador.",scripts/lobby/LoginScreen.cs
 a mesma senha,,the same password,la misma contraseña,scripts/lobby/LoginScreen.cs
 A senha precisa de 8 ou mais caracteres.,,The password needs 8 or more characters.,La contraseña necesita 8 o más caracteres.,scripts/lobby/LoginScreen.cs
 As duas senhas não são iguais.,,The two passwords don't match.,Las dos contraseñas no coinciden.,scripts/lobby/LoginScreen.cs
 Conta,,Account,Cuenta,scripts/lobby/LoginScreen.cs
-CONTAS SALVAS,,SAVED ACCOUNTS,CUENTAS GUARDADAS,scripts/lobby/LoginScreen.cs
 Contas salvas,,Saved accounts,Cuentas guardadas,scripts/lobby/LoginScreen.cs
 Criar conta,,Create account,Crear cuenta,scripts/lobby/LoginScreen.cs
 CÓDIGO DO AUTENTICADOR,,AUTHENTICATOR CODE,CÓDIGO DEL AUTENTICADOR,scripts/lobby/LoginScreen.cs
@@ -455,20 +643,6 @@ Digite o código de 6 dígitos do aplicativo autenticador.,,Enter the 6-digit co
 Digite o nome da conta.,,Type the account name.,Escribe el nombre de la cuenta.,scripts/lobby/LoginScreen.cs
 Entrando como {0}…,,Signing in as {0}…,Entrando como {0}…,scripts/lobby/LoginScreen.cs
 Entrar,,Sign in,Entrar,scripts/lobby/LoginScreen.cs
-Campo de caça {0:00} / {1:00},,Hunting ground {0:00} / {1:00},Coto de caza {0:00} / {1:00},scripts/lobby/MapReel.cs
-Cancelar a busca,,Cancel search,Cancelar la búsqueda,scripts/lobby/MatchSearch.cs
-Partida encontrada,,Match found,Partida encontrada,scripts/lobby/MatchSearch.cs
-Procurando partida,,Searching for a match,Buscando partida,scripts/lobby/MatchSearch.cs
-Times equilibrados por habilidade · modo e mapa sorteados,,Skill-balanced teams · random mode and map,Equipos equilibrados por habilidad · modo y mapa al azar,scripts/lobby/MatchSearch.cs
-Você está num grupo: quem procura partida é o líder.,,You're in a party: the leader is the one who searches for a match.,Estás en un grupo: quien busca partida es el líder.,scripts/lobby/MatchSearch.cs
-{0} contra {0} · {1} · {2},,{0} vs {0} · {1} · {2},{0} contra {0} · {1} · {2},scripts/lobby/MatchSearch.cs
-{0} na fila · aceitando a partir de {1} contra {1},,{0} in queue · accepting from {1} vs {1},{0} en la cola · aceptando desde {1} contra {1},scripts/lobby/MatchSearch.cs
-Acabando,,Ending,Terminando,scripts/lobby/OnlineScreen.cs
-Cheia,,Full,Llena,scripts/lobby/OnlineScreen.cs
-Conectando,,Connecting,Conectando,scripts/lobby/OnlineScreen.cs
-Conversa do saguão,,Lobby chat,Chat del vestíbulo,scripts/lobby/OnlineScreen.cs
-Entrando como {0}.,,Signing in as {0}.,Entrando como {0}.,scripts/lobby/OnlineScreen.cs
-Entrar na partida,,Join match,Entrar en la partida,scripts/lobby/OnlineScreen.cs
 Esquecer este acesso neste computador,,Forget this access on this computer,Olvidar este acceso en este ordenador,scripts/lobby/LoginScreen.cs
 Falando com o servidor…,,Talking to the server…,Hablando con el servidor…,scripts/lobby/LoginScreen.cs
 NOME DA CONTA,,ACCOUNT NAME,NOMBRE DE LA CUENTA,scripts/lobby/LoginScreen.cs
@@ -479,6 +653,14 @@ REPITA A SENHA,,REPEAT THE PASSWORD,REPITE LA CONTRASEÑA,scripts/lobby/LoginScr
 SENHA,,PASSWORD,CONTRASEÑA,scripts/lobby/LoginScreen.cs
 Servidor fora do ar,,Server down,Servidor caído,scripts/lobby/LoginScreen.cs
 Servidor no ar,,Server online,Servidor en línea,scripts/lobby/LoginScreen.cs
+Campo de caça {0:00} / {1:00},,Hunting ground {0:00} / {1:00},Coto de caza {0:00} / {1:00},scripts/lobby/MapReel.cs
+Cancelar a busca,,Cancel search,Cancelar la búsqueda,scripts/lobby/MatchSearch.cs
+Partida encontrada,,Match found,Partida encontrada,scripts/lobby/MatchSearch.cs
+Procurando partida,,Searching for a match,Buscando partida,scripts/lobby/MatchSearch.cs
+Times equilibrados por habilidade · modo e mapa sorteados,,Skill-balanced teams · random mode and map,Equipos equilibrados por habilidad · modo y mapa al azar,scripts/lobby/MatchSearch.cs
+Você está num grupo: quem procura partida é o líder.,,You're in a party: the leader is the one who searches for a match.,Estás en un grupo: quien busca partida es el líder.,scripts/lobby/MatchSearch.cs
+{0} contra {0} · {1} · {2},,{0} vs {0} · {1} · {2},{0} contra {0} · {1} · {2},scripts/lobby/MatchSearch.cs
+{0} na fila · aceitando a partir de {1} contra {1},,{0} in queue · accepting from {1} vs {1},{0} en la cola · aceptando desde {1} contra {1},scripts/lobby/MatchSearch.cs
 As missões são da sua conta,,Missions belong to your account,Las misiones son de tu cuenta,scripts/lobby/MissionsScreen.cs
 cada uma dá um título,,each one grants a title,cada una da un título,scripts/lobby/MissionsScreen.cs
 Diárias,,Daily,Diarias,scripts/lobby/MissionsScreen.cs
@@ -499,38 +681,36 @@ título: {0},,title: {0},título: {0},scripts/lobby/MissionsScreen.cs
 {0} pronta(s) para resgatar,,{0} ready to claim,{0} lista(s) para reclamar,scripts/lobby/MissionsScreen.cs
 Cancelar,,Cancel,Cancelar,scripts/lobby/ModePicker.cs
 Contra jogadores,,Against players,Contra jugadores,scripts/lobby/ModePicker.cs
-A sua sessão venceu. Entre de novo.,,Your session expired. Sign in again.,Tu sesión caducó. Vuelve a entrar.,scripts/lobby/OnlineScreen.cs
+A partida está quase acabando: espere a próxima,,The match is almost over: wait for the next one,La partida está por terminar: espera la siguiente,scripts/lobby/OnlineScreen.cs
+Acabando,,Ending,Terminando,scripts/lobby/OnlineScreen.cs
 Atualizar,,Refresh,Actualizar,scripts/lobby/OnlineScreen.cs
-até {0} · {1} min,,up to {0} · {1} min,hasta {0} · {1} min,scripts/lobby/OnlineScreen.cs
-Carregando…,,Loading…,Cargando…,scripts/lobby/OnlineScreen.cs
-Conectando…,,Connecting…,Conectando…,scripts/lobby/OnlineScreen.cs
-Conversa,,Chat,Chat,scripts/lobby/OnlineScreen.cs
+Cheia,,Full,Llena,scripts/lobby/OnlineScreen.cs
+Conectando,,Connecting,Conectando,scripts/lobby/OnlineScreen.cs
+Conversa do saguão,,Lobby chat,Chat del vestíbulo,scripts/lobby/OnlineScreen.cs
 Criar sala,,Create room,Crear sala,scripts/lobby/OnlineScreen.cs
 "Crie a sua e chame alguém. Nos modos contra bots, o dono da sala põe os bots que quiser em cada time.",,"Create yours and invite someone. In modes against bots, the room owner puts as many bots as they like on each team.","Crea la tuya e invita a alguien. En los modos contra bots, el dueño de la sala pone los bots que quiera en cada equipo.",scripts/lobby/OnlineScreen.cs
-Entrando como {0} em {1}.,,Signing in as {0} at {1}.,Entrando como {0} en {1}.,scripts/lobby/OnlineScreen.cs
+Entrando como {0}.,,Signing in as {0}.,Entrando como {0}.,scripts/lobby/OnlineScreen.cs
 Escreva e aperte Enter,,Type and press Enter,Escribe y pulsa Enter,scripts/lobby/OnlineScreen.cs
 Esperando,,Waiting,Esperando,scripts/lobby/OnlineScreen.cs
 Estado,,Status,Estado,scripts/lobby/OnlineScreen.cs
+Jogando,,Playing,Jugando,scripts/lobby/OnlineScreen.cs
 Lugares,,Slots,Plazas,scripts/lobby/OnlineScreen.cs
+Mapa,,Map,Mapa,scripts/lobby/OnlineScreen.cs
+Modo,,Mode,Modo,scripts/lobby/OnlineScreen.cs
 Nenhuma sala aberta agora,,No open rooms right now,Ninguna sala abierta ahora,scripts/lobby/OnlineScreen.cs
-Ninguém jogou ainda.,,Nobody has played yet.,Nadie ha jugado todavía.,scripts/lobby/OnlineScreen.cs
-Não consegui carregar.,,Couldn't load.,No se pudo cargar.,scripts/lobby/OnlineScreen.cs
 Não consegui falar com {0}.,,Couldn't reach {0}.,No se pudo hablar con {0}.,scripts/lobby/OnlineScreen.cs
-Não consegui falar com {0}. O servidor está no ar?,,Couldn't reach {0}. Is the server up?,No se pudo hablar con {0}. ¿El servidor está encendido?,scripts/lobby/OnlineScreen.cs
-O servidor está em manutenção. Volte daqui a pouco.,,The server is under maintenance. Come back in a bit.,El servidor está en mantenimiento. Vuelve en un rato.,scripts/lobby/OnlineScreen.cs
-Partida registrada: +{0} XP e +{1} Cash,,Match recorded: +{0} XP and +{1} Cash,Partida registrada: +{0} XP y +{1} Cash,scripts/lobby/OnlineScreen.cs
-Ranking,,Leaderboard,Clasificación,scripts/lobby/OnlineScreen.cs
+Objetivo,,Objective,Objetivo,scripts/lobby/OnlineScreen.cs
 Sair da conta,,Sign out,Cerrar sesión,scripts/lobby/OnlineScreen.cs
+Sala,,Room,Sala,scripts/lobby/OnlineScreen.cs
 Sala com senha,,Password-protected room,Sala con contraseña,scripts/lobby/OnlineScreen.cs
 Sala de {0},,{0}'s room,Sala de {0},scripts/lobby/OnlineScreen.cs
+Salas,,Rooms,Salas,scripts/lobby/OnlineScreen.cs
 Sem ligação com o servidor,,No connection to the server,Sin conexión con el servidor,scripts/lobby/OnlineScreen.cs
 Senha da sala,,Room password,Contraseña de la sala,scripts/lobby/OnlineScreen.cs
 Tentar de novo,,Try again,Intentar de nuevo,scripts/lobby/OnlineScreen.cs
 {0} aberta(s),,{0} open,{0} abierta(s),scripts/lobby/OnlineScreen.cs
-{0} aberta(s) · você é {1},,{0} open · you are {1},{0} abierta(s) · eres {1},scripts/lobby/OnlineScreen.cs
-{0} jogador(es) e {1} bot(s). Quem entra toma o lugar de um bot.,,{0} player(s) and {1} bot(s). Whoever joins takes a bot's place.,{0} jugador(es) y {1} bot(s). Quien entra toma el lugar de un bot.,scripts/lobby/OnlineScreen.cs
 {0} jogador(es) e {1} bot(s).,,{0} player(s) and {1} bot(s).,{0} jugador(es) y {1} bot(s).,scripts/lobby/OnlineScreen.cs
-A partida está quase acabando: espere a próxima,,The match is almost over: wait for the next one,La partida está por terminar: espera la siguiente,scripts/lobby/OnlineScreen.cs
+{0} jogador(es) e {1} bot(s). Quem entra toma o lugar de um bot.,,{0} player(s) and {1} bot(s). Whoever joins takes a bot's place.,{0} jugador(es) y {1} bot(s). Quien entra toma el lugar de un bot.,scripts/lobby/OnlineScreen.cs
 {0} pts · {1} min,,{0} pts · {1} min,{0} pts · {1} min,scripts/lobby/OnlineScreen.cs
 "A cruz abre com o espalhamento do tiro: ao atirar seguido, andar e pular. Desligada, fica parada.",,"The cross opens up with bullet spread: when firing in a row, moving and jumping. Off, it stays still.","La cruz se abre con la dispersión del disparo: al disparar seguido, caminar y saltar. Desactivada, se queda fija.",scripts/lobby/OptionsScreen.cs
 A folga entre o centro e o começo das hastes.,,The gap between the center and the start of the lines.,La separación entre el centro y el inicio de las líneas.,scripts/lobby/OptionsScreen.cs
@@ -539,6 +719,7 @@ A música dos menus e o som de fundo dos mapas.,,The menu music and the maps' am
 Abrir ao atirar e ao correr,,Expand when shooting and running,Abrir al disparar y al correr,scripts/lobby/OptionsScreen.cs
 Agora em {0}. A troca vale na próxima vez que o jogo abrir.,,Now on {0}. The change applies the next time the game starts.,Ahora en {0}. El cambio se aplica la próxima vez que se abra el juego.,scripts/lobby/OptionsScreen.cs
 "As prontas, ou uma livre no último quadrado.",,"The presets, or a custom one in the last square.","Los predefinidos, o uno libre en el último cuadrado.",scripts/lobby/OptionsScreen.cs
+"Com o rádio aberto, as teclas de número escolhem a fala. Não se trocam.",,"With the radio open, the number keys pick the line. They can't be changed.","Con la radio abierta, las teclas de número eligen la frase. No se cambian.",scripts/lobby/OptionsScreen.cs
 Contorno escuro,,Dark outline,Contorno oscuro,scripts/lobby/OptionsScreen.cs
 Cor,,Color,Color,scripts/lobby/OptionsScreen.cs
 Cruz,,Cross,Cruz,scripts/lobby/OptionsScreen.cs
@@ -547,19 +728,22 @@ Efeitos,,Effects,Efectos,scripts/lobby/OptionsScreen.cs
 Espaço no centro,,Center gap,Espacio en el centro,scripts/lobby/OptionsScreen.cs
 Espessura,,Thickness,Grosor,scripts/lobby/OptionsScreen.cs
 Estilo,,Style,Estilo,scripts/lobby/OptionsScreen.cs
+Falas do rádio,,Radio lines,Frases de radio,scripts/lobby/OptionsScreen.cs
+Fixas,,Fixed,Fijas,scripts/lobby/OptionsScreen.cs
 Formato,,Shape,Forma,scripts/lobby/OptionsScreen.cs
 Geral,,General,General,scripts/lobby/OptionsScreen.cs
 Idioma,,Language,Idioma,scripts/lobby/OptionsScreen.cs
 Imagem,,Image,Imagen,scripts/lobby/OptionsScreen.cs
-Interface,,Interface,Interfaz,scripts/lobby/OptionsScreen.cs
 Jogo,,Game,Juego,scripts/lobby/OptionsScreen.cs
 Limite de FPS,,FPS limit,Límite de FPS,scripts/lobby/OptionsScreen.cs
+Menu da partida,,Match menu,Menú de la partida,scripts/lobby/OptionsScreen.cs
 Mira,,Crosshair,Mira,scripts/lobby/OptionsScreen.cs
 Modo de vídeo,,Video mode,Modo de video,scripts/lobby/OptionsScreen.cs
 Mostrar desempenho,,Show performance,Mostrar rendimiento,scripts/lobby/OptionsScreen.cs
 Mouse,,Mouse,Ratón,scripts/lobby/OptionsScreen.cs
 Música e ambiente,,Music and ambience,Música y ambiente,scripts/lobby/OptionsScreen.cs
 O comprimento de cada haste.,,The length of each line.,La longitud de cada línea.,scripts/lobby/OptionsScreen.cs
+O Esc abre o menu e cancela a troca de uma tecla: ele não se troca.,,Esc opens the menu and cancels a key change: it can't be changed.,Esc abre el menú y cancela el cambio de tecla: no se cambia.,scripts/lobby/OptionsScreen.cs
 O FPS e o ping no canto da tela.,,FPS and ping in the corner of the screen.,Los FPS y el ping en la esquina de la pantalla.,scripts/lobby/OptionsScreen.cs
 "O máximo de quadros por segundo. O do monitor acompanha os Hz dele (60, 75, 144…). Para passar dos Hz, desligue o V-Sync.",,"The maximum frames per second. The monitor option follows its refresh rate (60, 75, 144…). To go above it, turn V-Sync off.","El máximo de cuadros por segundo. El del monitor sigue sus Hz (60, 75, 144…). Para superarlos, desactiva el V-Sync.",scripts/lobby/OptionsScreen.cs
 O quanto a mira cobre o que está atrás.,,How much the crosshair covers what's behind it.,Cuánto cubre la mira lo que está detrás.,scripts/lobby/OptionsScreen.cs
@@ -584,19 +768,21 @@ Sistema,,System,Sistema,scripts/lobby/OptionsScreen.cs
 Suavização,,Anti-aliasing,Suavizado,scripts/lobby/OptionsScreen.cs
 "Só o ponto tem um tamanho só: escolhido ele, os ajustes das hastes somem.",,"Only the dot has a single size: with it chosen, the line settings go away.","Solo el punto tiene un único tamaño: si lo eliges, los ajustes de las líneas desaparecen.",scripts/lobby/OptionsScreen.cs
 Tamanho,,Size,Tamaño,scripts/lobby/OptionsScreen.cs
-Tecla: {0}. Ainda não dá para trocar as teclas.,,Key: {0}. Keys can't be changed yet.,Tecla: {0}. Todavía no se pueden cambiar las teclas.,scripts/lobby/OptionsScreen.cs
-Teclas,,Keys,Teclas,scripts/lobby/OptionsScreen.cs
+"Tecla: {0}. Clique nela e aperte a nova, do teclado ou do mouse. Esc cancela.",,"Key: {0}. Click it and press the new one, on the keyboard or the mouse. Esc cancels.","Tecla: {0}. Haz clic y pulsa la nueva, del teclado o del ratón. Esc cancela.",scripts/lobby/OptionsScreen.cs
 "Tiros, passos, golpes, uivos e explosões.",,"Shots, footsteps, strikes, howls and explosions.","Disparos, pasos, golpes, aullidos y explosiones.",scripts/lobby/OptionsScreen.cs
+Trocar,,Change,Cambiar,scripts/lobby/OptionsScreen.cs
 Uma borda escura em volta: a mira lê em fundo claro e escuro.,,A dark border around it: the crosshair reads on light and dark backgrounds.,Un borde oscuro alrededor: la mira se ve en fondos claros y oscuros.,scripts/lobby/OptionsScreen.cs
 V-Sync,,V-Sync,V-Sync,scripts/lobby/OptionsScreen.cs
+Voltar à tecla de fábrica ({0}),,Back to the default key ({0}),Volver a la tecla de fábrica ({0}),scripts/lobby/OptionsScreen.cs
 Volume,,Volume,Volumen,scripts/lobby/OptionsScreen.cs
 Vídeo,,Video,Video,scripts/lobby/OptionsScreen.cs
 {0:0} px,,{0:0} px,{0:0} px,scripts/lobby/OptionsScreen.cs
+{0} já é de «{1}». Trocar as duas? «{1}» fica com {2}.,,{0} is already «{1}». Swap them? «{1}» gets {2}.,{0} ya es de «{1}». ¿Intercambiar? «{1}» se queda con {2}.,scripts/lobby/OptionsScreen.cs
 Áudio,,Audio,Audio,scripts/lobby/OptionsScreen.cs
 Em uso,,In use,En uso,scripts/lobby/PhotoScreen.cs
 Na loja,,In the shop,En la tienda,scripts/lobby/PhotoScreen.cs
 Suas fotos,,Your photos,Tus fotos,scripts/lobby/PhotoScreen.cs
-Voltar ao perfil,,Back to profile,Volver al perfil,scripts/lobby/PhotoScreen.cs
+{0} · {1} de Cash na loja,,{0} · {1} Cash in the shop,{0} · {1} de Cash en la tienda,scripts/lobby/PhotoScreen.cs
 "É a foto que aparece na sala, no placar e na lista de amigos, dentro da moldura do seu nível.",,"It's the photo shown in the room, on the scoreboard and in the friends list, inside your level's frame.","Es la foto que aparece en la sala, en el marcador y en la lista de amigos, dentro del marco de tu nivel.",scripts/lobby/PhotoScreen.cs
 Até 4 contra 4 · times equilibrados,,Up to 4 vs 4 · balanced teams,Hasta 4 contra 4 · equipos equilibrados,scripts/lobby/PlayScreen.cs
 Conectando ao servidor…,,Connecting to the server…,Conectando al servidor…,scripts/lobby/PlayScreen.cs
@@ -617,12 +803,9 @@ Abates como lobo,,Kills as wolf,Bajas como lobo,scripts/lobby/ProfileScreen.cs
 Ainda nenhuma,,None yet,Ninguna todavía,scripts/lobby/ProfileScreen.cs
 Arma favorita,,Favorite weapon,Arma favorita,scripts/lobby/ProfileScreen.cs
 Assistências,,Assists,Asistencias,scripts/lobby/ProfileScreen.cs
-Classe de lobo favorita,,Favorite wolf class,Clase de lobo favorita,scripts/lobby/ProfileScreen.cs
 Consome um item Troca de nome.,,Uses up one Name Change item.,Consume un objeto Cambio de nombre.,scripts/lobby/ProfileScreen.cs
 Derrotas · empates,,Losses · draws,Derrotas · empates,scripts/lobby/ProfileScreen.cs
 Estatísticas,,Statistics,Estadísticas,scripts/lobby/ProfileScreen.cs
-Experiência,,Experience,Experiencia,scripts/lobby/ProfileScreen.cs
-faltam {0} XP,,{0} XP to go,faltan {0} XP,scripts/lobby/ProfileScreen.cs
 Humano contra lobo,,Human versus wolf,Humano contra lobo,scripts/lobby/ProfileScreen.cs
 K/D {0:0.00},,K/D {0:0.00},K/D {0:0.00},scripts/lobby/ProfileScreen.cs
 Mortes,,Deaths,Muertes,scripts/lobby/ProfileScreen.cs
@@ -632,12 +815,11 @@ Nenhum,,None,Ninguno,scripts/lobby/ProfileScreen.cs
 Nome trocado,,Name changed,Nombre cambiado,scripts/lobby/ProfileScreen.cs
 Novo nome,,New name,Nuevo nombre,scripts/lobby/ProfileScreen.cs
 Partidas,,Matches,Partidas,scripts/lobby/ProfileScreen.cs
-Patente máxima,,Highest rank,Rango máximo,scripts/lobby/ProfileScreen.cs
 Perfil criado em {0:dd/MM/yyyy},,Profile created on {0:dd/MM/yyyy},Perfil creado el {0:dd/MM/yyyy},scripts/lobby/ProfileScreen.cs
 Próxima:,,Next:,Siguiente:,scripts/lobby/ProfileScreen.cs
 Sua carreira na liga,,Your career in the league,Tu carrera en la liga,scripts/lobby/ProfileScreen.cs
 Tempo jogado,,Time played,Tiempo jugado,scripts/lobby/ProfileScreen.cs
-Trocar,,Change,Cambiar,scripts/lobby/ProfileScreen.cs
+Todas as bordas,,All borders,Todos los bordes,scripts/lobby/ProfileScreen.cs
 Trocar a foto de perfil,,Change profile photo,Cambiar la foto de perfil,scripts/lobby/ProfileScreen.cs
 Trocar foto,,Change photo,Cambiar foto,scripts/lobby/ProfileScreen.cs
 Trocar nome,,Change name,Cambiar nombre,scripts/lobby/ProfileScreen.cs
@@ -651,39 +833,35 @@ Vitórias,,Wins,Victorias,scripts/lobby/ProfileScreen.cs
 {0} como lobo,,{0} as wolf,{0} como lobo,scripts/lobby/ProfileScreen.cs
 {0} copiado: passe para um amigo adicionar você,,{0} copied: send it to a friend so they can add you,{0} copiado: pásalo a un amigo para que te agregue,scripts/lobby/ProfileScreen.cs
 {0} h {1:00} min,,{0} h {1:00} min,{0} h {1:00} min,scripts/lobby/ProfileScreen.cs
-{0} · {1} de Cash na loja,,{0} · {1} Cash in the shop,{0} · {1} de Cash en la tienda,scripts/lobby/ProfileScreen.cs
 +  Adicionar bot,,+  Add bot,+  Añadir bot,scripts/lobby/RoomScreen.cs
 4 a 8 caracteres. Quem é convidado por um amigo entra sem ela.,,4 to 8 characters. Anyone invited by a friend gets in without it.,De 4 a 8 caracteres. Quien es invitado por un amigo entra sin ella.,scripts/lobby/RoomScreen.cs
-4 a 8 caracteres. Vale quando houver multijogador.,,4 to 8 characters. Applies once there's multiplayer.,De 4 a 8 caracteres. Vale cuando haya multijugador.,scripts/lobby/RoomScreen.cs
+A partida está cheia,,The match is full,La partida está llena,scripts/lobby/RoomScreen.cs
 A partida está em andamento,,The match is in progress,La partida está en curso,scripts/lobby/RoomScreen.cs
+A partida já começou. Escolha o lado e entre.,,The match has started. Pick a side and join.,La partida ya empezó. Elige un lado y entra.,scripts/lobby/RoomScreen.cs
 A PARTIDA VAI COMEÇAR,,THE MATCH IS ABOUT TO START,LA PARTIDA VA A EMPEZAR,scripts/lobby/RoomScreen.cs
 A senha tem de 4 a 8 caracteres,,The password must be 4 to 8 characters,La contraseña debe tener de 4 a 8 caracteres,scripts/lobby/RoomScreen.cs
 Abates / mortes,,Kills / deaths,Bajas / muertes,scripts/lobby/RoomScreen.cs
 Adicionar aos amigos,,Add friend,Agregar a amigos,scripts/lobby/RoomScreen.cs
 Aguardando,,Waiting,Esperando,scripts/lobby/RoomScreen.cs
 Arma,,Weapon,Arma,scripts/lobby/RoomScreen.cs
-Bare,,Bare,Bare,scripts/lobby/RoomScreen.cs
 Bots,,Bots,Bots,scripts/lobby/RoomScreen.cs
-Canal local,,Local channel,Canal local,scripts/lobby/RoomScreen.cs
 Clique no + ao lado de um amigo conectado para convidar,,Click the + next to an online friend to invite them,Haz clic en el + junto a un amigo conectado para invitarlo,scripts/lobby/RoomScreen.cs
 Com senha,,Password protected,Con contraseña,scripts/lobby/RoomScreen.cs
 Conversa da sala,,Room chat,Chat de la sala,scripts/lobby/RoomScreen.cs
-Convidar,,Invite,Invitar,scripts/lobby/RoomScreen.cs
 Convidar amigos,,Invite friends,Invitar amigos,scripts/lobby/RoomScreen.cs
-Convidar amigos exige servidor,,Inviting friends needs a server,Invitar amigos requiere servidor,scripts/lobby/RoomScreen.cs
 Dificuldade,,Difficulty,Dificultad,scripts/lobby/RoomScreen.cs
 difíceis,,hard,difíciles,scripts/lobby/RoomScreen.cs
 Difícil,,Hard,Difícil,scripts/lobby/RoomScreen.cs
 Dono da sala,,Room owner,Dueño de la sala,scripts/lobby/RoomScreen.cs
 Em breve: a partida ainda não tem rodadas.,,Coming soon: matches don't have rounds yet.,Próximamente: la partida aún no tiene rondas.,scripts/lobby/RoomScreen.cs
 Encher com bots,,Fill with bots,Llenar con bots,scripts/lobby/RoomScreen.cs
+Entrar na partida,,Join match,Entrar en la partida,scripts/lobby/RoomScreen.cs
 Enviar,,Send,Enviar,scripts/lobby/RoomScreen.cs
 Escolha o mapa,,Choose the map,Elige el mapa,scripts/lobby/RoomScreen.cs
 Escreva para a sala…,,Message the room…,Escribe a la sala…,scripts/lobby/RoomScreen.cs
 Espectador,,Spectator,Espectador,scripts/lobby/RoomScreen.cs
 Falta alguém marcar que está pronto,,Someone still needs to ready up,Falta que alguien marque que está listo,scripts/lobby/RoomScreen.cs
 Falta alguém pronto num dos times,,Someone on one of the teams isn't ready,Falta alguien listo en uno de los equipos,scripts/lobby/RoomScreen.cs
-Fechar,,Close,Cerrar,scripts/lobby/RoomScreen.cs
 Fogo amigo,,Friendly fire,Fuego amigo,scripts/lobby/RoomScreen.cs
 fáceis,,easy,fáciles,scripts/lobby/RoomScreen.cs
 Fácil,,Easy,Fácil,scripts/lobby/RoomScreen.cs
@@ -691,37 +869,25 @@ Iniciar partida,,Start match,Iniciar partida,scripts/lobby/RoomScreen.cs
 Jogador,,Player,Jugador,scripts/lobby/RoomScreen.cs
 Jogadores,,Players,Jugadores,scripts/lobby/RoomScreen.cs
 M16A2,,M16A2,M16A2,scripts/lobby/RoomScreen.cs
-Mapa,,Map,Mapa,scripts/lobby/RoomScreen.cs
 Mapa · {0},,Map · {0},Mapa · {0},scripts/lobby/RoomScreen.cs
 Marcar pronto,,Ready up,Marcar listo,scripts/lobby/RoomScreen.cs
-Modo,,Mode,Modo,scripts/lobby/RoomScreen.cs
+Mestre,,Master,Maestro,scripts/lobby/RoomScreen.cs
 Médio,,Medium,Medio,scripts/lobby/RoomScreen.cs
 médios,,medium,medios,scripts/lobby/RoomScreen.cs
+Na sala,,In the room,En la sala,scripts/lobby/RoomScreen.cs
 Nível,,Level,Nivel,scripts/lobby/RoomScreen.cs
 Nível máximo,,Max level,Nivel máximo,scripts/lobby/RoomScreen.cs
 Nível mínimo,,Min level,Nivel mínimo,scripts/lobby/RoomScreen.cs
-Nível {0},,Level {0},Nivel {0},scripts/lobby/RoomScreen.cs
 O time {0} está cheio,,Team {0} is full,El equipo {0} está lleno,scripts/lobby/RoomScreen.cs
 O time {0} ficaria com dois a mais: troque de lado,,Team {0} would have two more players: switch sides,El equipo {0} tendría dos más: cambia de lado,scripts/lobby/RoomScreen.cs
 O time {0} não tem lugar ou ficaria com dois a mais,,Team {0} is full or would have two more players,El equipo {0} está lleno o tendría dos más,scripts/lobby/RoomScreen.cs
-A partida está cheia,,The match is full,La partida está llena,scripts/lobby/RoomScreen.cs
-A partida já começou. Escolha o lado e entre.,,The match has started. Pick a side and join.,La partida ya empezó. Elige un lado y entra.,scripts/lobby/RoomScreen.cs
-Jogando,,Playing,Jugando,scripts/lobby/RoomScreen.cs
-Na sala,,In the room,En la sala,scripts/lobby/RoomScreen.cs
-na sala,,in the room,en la sala,scripts/lobby/RoomScreen.cs
 O treinamento é só seu: convide numa sala online,,Training is just for you: invite people in an online room,El entrenamiento es solo tuyo: invita en una sala en línea,scripts/lobby/RoomScreen.cs
-Objetivo,,Objective,Objetivo,scripts/lobby/RoomScreen.cs
-Online,,Online,En línea,scripts/lobby/RoomScreen.cs
 Os dois times precisam de alguém,,Both teams need someone,Los dos equipos necesitan a alguien,scripts/lobby/RoomScreen.cs
 Os dois times precisam de alguém: ponha um bot no time vazio,,Both teams need someone: put a bot on the empty team,Los dos equipos necesitan a alguien: pon un bot en el equipo vacío,scripts/lobby/RoomScreen.cs
 Ou passe o número da sala: {0},,Or share the room number: {0},O pasa el número de la sala: {0},scripts/lobby/RoomScreen.cs
-Passe o número da sala: {0},,Share the room number: {0},Pasa el número de la sala: {0},scripts/lobby/RoomScreen.cs
-Pronto  »,,Ready  »,Listo  »,scripts/lobby/RoomScreen.cs
 Prontos: {0} contra {1} — espere mais alguém ficar pronto,,Ready: {0} against {1} — wait for someone else to ready up,Listos: {0} contra {1} — espera a que alguien más esté listo,scripts/lobby/RoomScreen.cs
 Regras da sala,,Room rules,Reglas de la sala,scripts/lobby/RoomScreen.cs
 Sair da sala,,Leave room,Salir de la sala,scripts/lobby/RoomScreen.cs
-SALA,,ROOM,SALA,scripts/lobby/RoomScreen.cs
-Sala,,Room,Sala,scripts/lobby/RoomScreen.cs
 Sala #{0} · online,,Room #{0} · online,Sala #{0} · en línea,scripts/lobby/RoomScreen.cs
 Sem senha,,No password,Sin contraseña,scripts/lobby/RoomScreen.cs
 Senha,,Password,Contraseña,scripts/lobby/RoomScreen.cs
@@ -730,7 +896,6 @@ só o mestre altera,,only the host can change this,solo el anfitrión lo cambia,
 Só o mestre inicia,,Only the host can start,Solo el anfitrión inicia,scripts/lobby/RoomScreen.cs
 Só o mestre troca o mapa,,Only the host can change the map,Solo el anfitrión cambia el mapa,scripts/lobby/RoomScreen.cs
 Tempo,,Time,Tiempo,scripts/lobby/RoomScreen.cs
-Tipo,,Type,Tipo,scripts/lobby/RoomScreen.cs
 Tirar {0},,Remove {0},Quitar {0},scripts/lobby/RoomScreen.cs
 Tire jogadores antes de diminuir os times,,Remove players before shrinking the teams,Quita jugadores antes de reducir los equipos,scripts/lobby/RoomScreen.cs
 Treinamento · offline,,Training · offline,Entrenamiento · sin conexión,scripts/lobby/RoomScreen.cs
@@ -738,7 +903,6 @@ Troca de lado,,Side swap,Cambio de lado,scripts/lobby/RoomScreen.cs
 Trocar de lado,,Swap sides,Cambiar de lado,scripts/lobby/RoomScreen.cs
 Vaga aberta,,Open slot,Plaza libre,scripts/lobby/RoomScreen.cs
 Vale quando houver multijogador.,,Applies once there's multiplayer.,Vale cuando haya multijugador.,scripts/lobby/RoomScreen.cs
-Ver perfil,,View profile,Ver perfil,scripts/lobby/RoomScreen.cs
 {0}  ·  {1:0}% de vitórias,,{0}  ·  {1:0}% wins,{0}  ·  {1:0}% de victorias,scripts/lobby/RoomScreen.cs
 {0} (em breve),,{0} (coming soon),{0} (próximamente),scripts/lobby/RoomScreen.cs
 {0} entrou na sala.,,{0} joined the room.,{0} entró en la sala.,scripts/lobby/RoomScreen.cs
@@ -751,11 +915,9 @@ Ver perfil,,View profile,Ver perfil,scripts/lobby/RoomScreen.cs
 1 item,,1 item,1 objeto,scripts/lobby/ShopScreen.cs
 A venda de IPs ainda não abriu. E eles nunca compram poder.,,IP sales haven't opened yet. And they never buy power.,La venta de IPs aún no abrió. Y nunca compran poder.,scripts/lobby/ShopScreen.cs
 A vitrine do dia vem do servidor: entre em Online,,Today's showcase comes from the server: go to Online,El escaparate del día viene del servidor: entra en En línea,scripts/lobby/ShopScreen.cs
-Abrir no inventário,,Open in inventory,Abrir en el inventario,scripts/lobby/ShopScreen.cs
 Carregando a conta…,,Loading the account…,Cargando la cuenta…,scripts/lobby/ShopScreen.cs
 Cash insuficiente,,Not enough Cash,Cash insuficiente,scripts/lobby/ShopScreen.cs
 Cash insuficiente. Jogue partidas e resgate missões para ganhar mais.,,Not enough Cash. Play matches and claim missions to earn more.,Cash insuficiente. Juega partidas y reclama misiones para ganar más.,scripts/lobby/ShopScreen.cs
-Classes de lobo,,Wolf classes,Clases de lobo,scripts/lobby/ShopScreen.cs
 Comprado: {0} · {1},,Bought: {0} · {1},Comprado: {0} · {1},scripts/lobby/ShopScreen.cs
 Comprar,,Buy,Comprar,scripts/lobby/ShopScreen.cs
 Comprar IPs,,Buy IPs,Comprar IPs,scripts/lobby/ShopScreen.cs
@@ -763,18 +925,17 @@ Comprar mais tempo,,Buy more time,Comprar más tiempo,scripts/lobby/ShopScreen.c
 Confirmar,,Confirm,Confirmar,scripts/lobby/ShopScreen.cs
 Confirmar compra,,Confirm purchase,Confirmar compra,scripts/lobby/ShopScreen.cs
 Destaques,,Featured,Destacados,scripts/lobby/ShopScreen.cs
-Destrava na patente {0} — não está à venda.,,Unlocks at rank {0} — not for sale.,Se desbloquea en el rango {0} — no está a la venta.,scripts/lobby/ShopScreen.cs
 Duração,,Duration,Duración,scripts/lobby/ShopScreen.cs
 Em destaque,,Featured,Destacado,scripts/lobby/ShopScreen.cs
 Entrar na conta para comprar,,Sign in to buy,Entra en la cuenta para comprar,scripts/lobby/ShopScreen.cs
 "Escolha a categoria à esquerda e clique num item: aqui aparecem os atributos, por quanto tempo comprar e o preço.",,"Pick a category on the left and click an item: its stats, how long to buy it for and the price show up here.","Elige la categoría a la izquierda y haz clic en un objeto: aquí aparecen los atributos, por cuánto tiempo comprarlo y el precio.",scripts/lobby/ShopScreen.cs
+Espaços de conjunto,,Set slots,Espacios de conjunto,scripts/lobby/ShopScreen.cs
 Exige {0},,Requires {0},Requiere {0},scripts/lobby/ShopScreen.cs
 Facas,,Knives,Cuchillos,scripts/lobby/ShopScreen.cs
 Faltam {0} de Cash,,{0} Cash short,Faltan {0} de Cash,scripts/lobby/ShopScreen.cs
 Fotos de perfil,,Profile photos,Fotos de perfil,scripts/lobby/ShopScreen.cs
 Granadas,,Grenades,Granadas,scripts/lobby/ShopScreen.cs
 Já é permanente,,Already permanent,Ya es permanente,scripts/lobby/ShopScreen.cs
-"Já é sua. Escolha no inventário, aba Lobo.",,"It's already yours. Pick it in the inventory, Wolf tab.","Ya es tuya. Elígela en el inventario, pestaña Lobo.",scripts/lobby/ShopScreen.cs
 Melhor valor,,Best value,Mejor valor,scripts/lobby/ShopScreen.cs
 Melhor valor: menor preço por dia,,Best value: lowest price per day,Mejor valor: menor precio por día,scripts/lobby/ShopScreen.cs
 Nada à venda aqui agora.,,Nothing for sale here right now.,Nada a la venta aquí ahora.,scripts/lobby/ShopScreen.cs
@@ -802,6 +963,7 @@ Cancelar o pedido a {0},,Cancel the request to {0},Cancelar la solicitud a {0},s
 "Chamar {0} para o grupo: vocês entram juntos nas salas, no mesmo time",,"Invite {0} to your party: you join rooms together, on the same team","Invitar a {0} al grupo: entran juntos en las salas, en el mismo equipo",scripts/lobby/SocialDock.cs
 Conectado,,Online,Conectado,scripts/lobby/SocialDock.cs
 Conectados,,Online,Conectados,scripts/lobby/SocialDock.cs
+Conversar com {0},,Chat with {0},Chatear con {0},scripts/lobby/SocialDock.cs
 Convidar {0} para a sua sala,,Invite {0} to your room,Invitar a {0} a tu sala,scripts/lobby/SocialDock.cs
 Convite enviado para {0},,Invite sent to {0},Invitación enviada a {0},scripts/lobby/SocialDock.cs
 Convite para grupo,,Party invite,Invitación a grupo,scripts/lobby/SocialDock.cs
@@ -818,6 +980,8 @@ Enviar pedido de amizade,,Send friend request,Enviar solicitud de amistad,script
 Grupo,,Party,Grupo,scripts/lobby/SocialDock.cs
 "Jogar juntos, no mesmo time",,"Play together, on the same team","Jugar juntos, en el mismo equipo",scripts/lobby/SocialDock.cs
 Líder,,Leader,Líder,scripts/lobby/SocialDock.cs
+Mensagem para {0},,Message to {0},Mensaje para {0},scripts/lobby/SocialDock.cs
+Mensagens anteriores,,Earlier messages,Mensajes anteriores,scripts/lobby/SocialDock.cs
 Na sala #{0},,In room #{0},En la sala #{0},scripts/lobby/SocialDock.cs
 Nenhum amigo conectado agora.,,No friends online right now.,Ningún amigo conectado ahora.,scripts/lobby/SocialDock.cs
 "No aplicativo, com o jogo fechado",,"In the launcher, game closed","En la aplicación, con el juego cerrado",scripts/lobby/SocialDock.cs
@@ -825,8 +989,8 @@ No menu,,In the menu,En el menú,scripts/lobby/SocialDock.cs
 "O líder escolhe a sala e o grupo entra junto, no mesmo time.",,"The leader picks the room and the party joins together, on the same team.","El líder elige la sala y el grupo entra junto, en el mismo equipo.",scripts/lobby/SocialDock.cs
 Passar a liderança do grupo para {0},,Make {0} party leader,Pasar el liderazgo del grupo a {0},scripts/lobby/SocialDock.cs
 Pedidos,,Requests,Solicitudes,scripts/lobby/SocialDock.cs
-Pedidos e convites à espera,,Pending requests and invites,Solicitudes e invitaciones pendientes,scripts/lobby/SocialDock.cs
 Pedidos enviados,,Sent requests,Solicitudes enviadas,scripts/lobby/SocialDock.cs
+"Pedidos, convites e mensagens à espera",,"Requests, invites and messages waiting","Solicitudes, invitaciones y mensajes pendientes",scripts/lobby/SocialDock.cs
 Quer ser seu amigo,,Wants to be your friend,Quiere ser tu amigo,scripts/lobby/SocialDock.cs
 Recolher os amigos,,Collapse friends,Contraer amigos,scripts/lobby/SocialDock.cs
 Recusar,,Decline,Rechazar,scripts/lobby/SocialDock.cs
@@ -839,7 +1003,11 @@ Tirar {0} do grupo,,Kick {0} from the party,Sacar a {0} del grupo,scripts/lobby/
 Você,,You,Tú,scripts/lobby/SocialDock.cs
 "Você ainda não tem amigos. Adicione pelo nome com a tag (Nome#0000), aqui embaixo.",,"You don't have any friends yet. Add them by name and tag (Name#0000), down below.","Todavía no tienes amigos. Agrégalos por el nombre con la etiqueta (Nombre#0000), aquí abajo.",scripts/lobby/SocialDock.cs
 "Você lidera: a sala em que você entrar leva o grupo junto, no mesmo time.",,"You're the leader: whatever room you join, the party comes along, on the same team.","Tú lideras: la sala en la que entres lleva al grupo contigo, en el mismo equipo.",scripts/lobby/SocialDock.cs
+Voltar aos amigos,,Back to friends,Volver a los amigos,scripts/lobby/SocialDock.cs
+{0} está desconectado: a mensagem fica guardada para quando ele entrar.,,{0} is offline: the message is kept for when they log in.,{0} está desconectado: el mensaje queda guardado para cuando entre.,scripts/lobby/SocialDock.cs
+{0} mensagens novas,,{0} new messages,{0} mensajes nuevos,scripts/lobby/SocialDock.cs
 "{0} sai da sua lista, e você da dele.",,"{0} leaves your list, and you leave theirs.","{0} sale de tu lista, y tú de la suya.",scripts/lobby/SocialDock.cs
+{0}: {1},,{0}: {1},{0}: {1},scripts/lobby/SocialDock.cs
 Baú,,Chest,Cofre,scripts/meta/Avatars.cs
 Capacete,,Helmet,Casco,scripts/meta/Avatars.cs
 Coruja da Neve,,Snow Owl,Búho de las Nieves,scripts/meta/Avatars.cs
@@ -869,7 +1037,12 @@ Urso de Guerra,,War Bear,Oso de Guerra,scripts/meta/Avatars.cs
 30 dias,,30 days,30 días,scripts/meta/Catalog.cs
 7 dias,,7 days,7 días,scripts/meta/Catalog.cs
 90 dias,,90 days,90 días,scripts/meta/Catalog.cs
-"A secundária de todo conjunto. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um.",,"Every loadout's secondary. Seven shots that hit hard: two to the body do it, but the kick charges for each one.","La secundaria de todo conjunto. Siete disparos que pesan: dos al cuerpo bastan, pero el culatazo cobra cada uno.",scripts/meta/Catalog.cs
+"A pistola de todo conjunto. Vinte tiros 4,6 mm rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala para errar.",,"The pistol in every set. Twenty fast 4.6 mm rounds, easy to control: each one hits light, but there are bullets to spare.","La pistola de todo conjunto. Veinte disparos de 4,6 mm rápidos y fáciles de controlar: cada uno pesa poco, pero sobran balas para fallar.",scripts/meta/Catalog.cs
+"Abra para ganhar Cash, XP ou um item, do comum ao lendário. Você ganha uma a cada nível.",,"Open it to win Cash, XP or an item, from common to legendary. You earn one every level.","Ábrela para ganar Cash, XP o un objeto, de común a legendario. Ganas una en cada nivel.",scripts/meta/Catalog.cs
+"Abre um espaço de segunda primária no conjunto 2, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP.",,"Opens a second primary slot in set 2, keeping the pistol: in a match, key 1 switches between them. The second one costs no KP.","Abre un espacio de segunda primaria en el conjunto 2, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda no paga KP.",scripts/meta/Catalog.cs
+"Abre um espaço de segunda primária no conjunto 3, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP.",,"Opens a second primary slot in set 3, keeping the pistol: in a match, key 1 switches between them. The second one costs no KP.","Abre un espacio de segunda primaria en el conjunto 3, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda no paga KP.",scripts/meta/Catalog.cs
+"Abre um espaço de segunda primária no conjunto 4, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP.",,"Opens a second primary slot in set 4, keeping the pistol: in a match, key 1 switches between them. The second one costs no KP.","Abre un espacio de segunda primaria en el conjunto 4, sin quitar la pistola: en la partida, la tecla 1 cambia entre las dos. La segunda no paga KP.",scripts/meta/Catalog.cs
+"Abre um espaço de segunda primária no conjunto padrão, sem tirar a pistola. No padrão vale a regra dele: só arma comum, e de graça.",,"Opens a second primary slot in the default set, keeping the pistol. The default set keeps its rule: common weapons only, free.","Abre un espacio de segunda primaria en el conjunto predeterminado, sin quitar la pistola. En el predeterminado vale su regla: solo armas comunes, y gratis.",scripts/meta/Catalog.cs
 AK-74,,AK-74,AK-74,scripts/meta/Catalog.cs
 AK-74 Imperial,,AK-74 Imperial,AK-74 Imperial,scripts/meta/Catalog.cs
 AK-74 Tigre,,AK-74 Tiger,AK-74 Tigre,scripts/meta/Catalog.cs
@@ -882,8 +1055,8 @@ AR-15 Ouro,,AR-15 Gold,AR-15 Oro,scripts/meta/Catalog.cs
 AR-15 Ultimate,,AR-15 Ultimate,AR-15 Ultimate,scripts/meta/Catalog.cs
 Arma pesada,,Heavy weapon,Arma pesada,scripts/meta/Catalog.cs
 "Cadência mais alta e tiro mais junto, com um pouco menos de dano. Pintado em pixel, como nos jogos de antigamente.",,"Higher fire rate and tighter grouping, with a little less damage. Painted in pixels, like the games of old.","Mayor cadencia y disparos más agrupados, con un poco menos de daño. Pintada en píxeles, como en los juegos de antes.",scripts/meta/Catalog.cs
+Caixa,,Crate,Caja,scripts/meta/Catalog.cs
 Caçador Noturno,,Night Hunter,Cazador Nocturno,scripts/meta/Catalog.cs
-Classe de lobo,,Wolf class,Clase de lobo,scripts/meta/Catalog.cs
 Couro Grosso,,Thick Hide,Cuero Grueso,scripts/meta/Catalog.cs
 Desert Eagle,,Desert Eagle,Desert Eagle,scripts/meta/Catalog.cs
 Desert Eagle Cobra,,Desert Eagle Cobra,Desert Eagle Cobra,scripts/meta/Catalog.cs
@@ -909,19 +1082,18 @@ Fuzil de impacto,,Impact rifle,Fusil de impacto,scripts/meta/Catalog.cs
 Fuzil de precisão,,Sniper rifle,Fusil de precisión,scripts/meta/Catalog.cs
 Fúria da Lua,,Moon Fury,Furia Lunar,scripts/meta/Catalog.cs
 Garra Afiada,,Sharp Claw,Garra Afilada,scripts/meta/Catalog.cs
+HK UCP,,HK UCP,HK UCP,scripts/meta/Catalog.cs
 "Lendária. +12% de escudo máximo do lobo, e ele se desfaz 20% mais devagar.",,"Legendary. +12% wolf max shield, and it wears off 20% slower.","Legendaria. +12% de escudo máximo del lobo, y se desgasta un 20% más lento.",scripts/meta/Catalog.cs
 Lendária. +7% de dano da garra e +5% de velocidade na forma de lobo.,,Legendary. +7% claw damage and +5% speed in wolf form.,Legendaria. +7% de daño de garra y +5% de velocidad en forma de lobo.,scripts/meta/Catalog.cs
 "Lendária. A AK que bate mais forte e mais rápido, pente de 35 e o coice mais domado. Laca preta com filigrana de ouro.",,"Legendary. The hardest and fastest hitting AK, 35-round magazine and the tamest kick. Black lacquer with gold filigree.","Legendaria. La AK que pega más fuerte y más rápido, cargador de 35 y el retroceso más domado. Laca negra con filigrana de oro.",scripts/meta/Catalog.cs
 "Lendária. A faca que mais fere, a mais rápida e com um palmo a mais de alcance. Vidro vulcânico preto com veios roxos acesos.",,"Legendary. The hardest-hitting and fastest knife, with a little more reach. Black volcanic glass with glowing purple veins.","Legendaria. El cuchillo que más hiere, el más rápido y con algo más de alcance. Vidrio volcánico negro con vetas púrpuras encendidas.",scripts/meta/Catalog.cs
-"Lendária. Mais dano por tiro, pente de 36, recarga rápida e recuo domado. Escamas vermelhas de borda dourada, com brasa entre elas.",,"Legendary. More damage per shot, 36-round magazine, fast reload and tamed recoil. Red scales edged in gold, embers glowing between them.","Legendaria. Más daño por disparo, cargador de 36, recarga rápida y retroceso domado. Escamas rojas con borde dorado y brasas entre ellas.",scripts/meta/Catalog.cs
-"Lendária. Mais dano, mais cadência, pente de 25 e recarga rápida. Uma nebulosa roxa e ciano, com estrelas que brilham.",,"Legendary. More damage, higher rate of fire, 25-round magazine and fast reload. A purple and cyan nebula with stars that shine.","Legendaria. Más daño, más cadencia, cargador de 25 y recarga rápida. Una nebulosa púrpura y cian con estrellas que brillan.",scripts/meta/Catalog.cs
-"Lendária. Mais dano, oito tiros no pente e recarga rápida. Cromo preto com chamas acesas que lambem o cano.",,"Legendary. More damage, eight rounds in the magazine and a fast reload. Black chrome with glowing flames licking the barrel.","Legendaria. Más daño, ocho disparos en el cargador y recarga rápida. Cromo negro con llamas encendidas que lamen el cañón.",scripts/meta/Catalog.cs
-"Lendária. Mais dano, segundo tiro mais cedo, pente de 12 e recarga rápida. Nuvens de tempestade cortadas por raios acesos.",,"Legendary. More damage, a quicker follow-up shot, 12-round magazine and fast reload. Storm clouds split by glowing lightning.","Legendaria. Más daño, segundo disparo más pronto, cargador de 12 y recarga rápida. Nubes de tormenta cortadas por rayos encendidos.",scripts/meta/Catalog.cs
-"Lendária. O mais forte por tiro do arsenal, pente de 40, recarga rápida e o recuo mais domado. Ouro inteiro, polido e gravado.",,"Legendary. The hardest-hitting shot in the arsenal, 40-round magazine, fast reload and the tamest recoil. Solid gold, polished and engraved.","Legendaria. El disparo más fuerte del arsenal, cargador de 40, recarga rápida y el retroceso más domado. Oro entero, pulido y grabado.",scripts/meta/Catalog.cs
-"Lendária. O tiro mais preciso e a maior cadência do arsenal, pente de 42 e recarga rápida. Facetas de cristal que brilham.",,"Legendary. The most accurate shot and the highest fire rate in the arsenal, 42-round magazine and fast reload. Glittering crystal facets.","Legendaria. El disparo más preciso y la mayor cadencia del arsenal, cargador de 42 y recarga rápida. Facetas de cristal que brillan.",scripts/meta/Catalog.cs
+Lendária. Mais dano e oito tiros no pente. Cromo preto com chamas acesas que lambem o cano.,,Legendary. More damage and eight rounds in the magazine. Black chrome with blazing flames licking the barrel.,Legendaria. Más daño y ocho disparos en el cargador. Cromo negro con llamas encendidas que lamen el cañón.,scripts/meta/Catalog.cs
+"Lendária. Mais dano por tiro, pente de 36 e recuo domado. Escamas vermelhas de borda dourada, com brasa entre elas.",,"Legendary. More damage per shot, 36-round magazine and tamed recoil. Red scales with golden edges, embers between them.","Legendaria. Más daño por disparo, cargador de 36 y retroceso domado. Escamas rojas de borde dorado, con brasas entre ellas.",scripts/meta/Catalog.cs
+"Lendária. Mais dano, mais cadência e pente de 25. Uma nebulosa roxa e ciano, com estrelas que brilham.",,"Legendary. More damage, higher fire rate and a 25-round magazine. A purple and cyan nebula with shining stars.","Legendaria. Más daño, más cadencia y cargador de 25. Una nebulosa morada y cian, con estrellas que brillan.",scripts/meta/Catalog.cs
+"Lendária. Mais dano, segundo tiro mais cedo e pente de 12. Nuvens de tempestade cortadas por raios acesos.",,"Legendary. More damage, a faster follow-up shot and a 12-round magazine. Storm clouds split by glowing lightning.","Legendaria. Más daño, segundo disparo antes y cargador de 12. Nubes de tormenta cortadas por rayos encendidos.",scripts/meta/Catalog.cs
+"Lendária. O mais forte por tiro do arsenal, pente de 40 e o recuo mais domado. Ouro inteiro, polido e gravado.",,"Legendary. The strongest per shot in the arsenal, 40-round magazine and the tamest recoil. Solid gold, polished and engraved.","Legendaria. El más fuerte por disparo del arsenal, cargador de 40 y el retroceso más domado. Oro macizo, pulido y grabado.",scripts/meta/Catalog.cs
+Lendária. O tiro mais preciso e a maior cadência do arsenal e pente de 42. Facetas de cristal que brilham.,,"Legendary. The most accurate shot and the highest fire rate in the arsenal, and a 42-round magazine. Glittering crystal facets.","Legendaria. El disparo más preciso y la mayor cadencia del arsenal, y cargador de 42. Facetas de cristal que brillan.",scripts/meta/Catalog.cs
 "Lendária. Ouro polido com treliça gravada, espoleta de ônix e alavanca de ouro branco. Só a aparência muda.",,"Legendary. Polished gold with engraved lattice, onyx fuze and white-gold lever. Only the look changes.","Legendaria. Oro pulido con celosía grabada, espoleta de ónice y palanca de oro blanco. Solo cambia la apariencia.",scripts/meta/Catalog.cs
-Ligeiro,,Swift,Ligero,scripts/meta/Catalog.cs
-"Linha de frente: escudo alto, garra pesada, resiste a tiro no corpo. Mais lento no chão.",,"Front line: high shield, heavy claws, shrugs off body shots. Slower on the ground.","Primera línea: escudo alto, garra pesada, resiste disparos al cuerpo. Más lento en el suelo.",scripts/meta/Catalog.cs
 M4A4,,M4A4,M4A4,scripts/meta/Catalog.cs
 M4A4 Dragão,,M4A4 Dragon,M4A4 Dragón,scripts/meta/Catalog.cs
 M4A4 Neon,,M4A4 Neon,M4A4 Neón,scripts/meta/Catalog.cs
@@ -949,10 +1121,15 @@ Pistola,,Pistol,Pistola,scripts/meta/Catalog.cs
 "Preciso no tiro a tiro, previsível na rajada. Não é o melhor em nada e não é ruim em nada.",,"Accurate shot by shot, predictable in bursts. Not the best at anything and not bad at anything.","Preciso disparo a disparo, predecible en ráfaga. No es el mejor en nada y no es malo en nada.",scripts/meta/Catalog.cs
 Presas de Aço,,Steel Fangs,Colmillos de Acero,scripts/meta/Catalog.cs
 "Rara. A granada explosiva em fibra de carbono sob verniz, com faixa e alavanca vermelhas. Só a aparência muda.",,"Rare. The explosive grenade in varnished carbon fiber, with a red stripe and lever. Only the look changes.","Rara. La granada explosiva en fibra de carbono barnizada, con franja y palanca rojas. Solo cambia la apariencia.",scripts/meta/Catalog.cs
+"Rara. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um.",,"Rare. Seven heavy rounds: two to the body do the job, but the kick charges for every one.","Rara. Siete disparos que pesan: dos al cuerpo resuelven, pero el culatazo cobra cada uno.",scripts/meta/Catalog.cs
 Salto Longo,,Long Leap,Salto Largo,scripts/meta/Catalog.cs
 SCAR-H,,SCAR-H,SCAR-H,scripts/meta/Catalog.cs
 SCAR-H Galáxia,,SCAR-H Galaxy,SCAR-H Galaxia,scripts/meta/Catalog.cs
 SCAR-H Ártico,,SCAR-H Arctic,SCAR-H Ártico,scripts/meta/Catalog.cs
+Segunda primária · Conjunto 1,,Second primary · Set 1,Segunda primaria · Conjunto 1,scripts/meta/Catalog.cs
+Segunda primária · Conjunto 2,,Second primary · Set 2,Segunda primaria · Conjunto 2,scripts/meta/Catalog.cs
+Segunda primária · Conjunto 3,,Second primary · Set 3,Segunda primaria · Conjunto 3,scripts/meta/Catalog.cs
+Segunda primária · Conjunto 4,,Second primary · Set 4,Segunda primaria · Conjunto 4,scripts/meta/Catalog.cs
 "Semiautomático com luneta. Dois no corpo ou um na cabeça; fora da mira, a bala vai para qualquer lado.",,"Semi-automatic with a scope. Two to the body or one to the head; off the scope, the bullet goes anywhere.","Semiautomático con mira telescópica. Dos al cuerpo o uno a la cabeza; sin la mira, la bala va a cualquier lado.",scripts/meta/Catalog.cs
 Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição.,,Silent: makes no noise for the bots. The weapon for whoever wants the kill without giving away their position.,Silenciosa: no hace ruido para los bots. El arma de quien quiere la baja sin delatar su posición.,scripts/meta/Catalog.cs
 SVD Carbono,,SVD Carbon,SVD Carbono,scripts/meta/Catalog.cs
@@ -962,18 +1139,17 @@ Troca de nome,,Name Change,Cambio de nombre,scripts/meta/Catalog.cs
 Troca o seu nickname uma vez. O nome é fixo sem este item.,,Changes your nickname once. The name is fixed without this item.,Cambia tu apodo una vez. Sin este objeto el nombre es fijo.,scripts/meta/Catalog.cs
 Três tiros no corpo. Feita para rajadas de três a cinco: depois disso o cano vai para onde quer.,,Three shots to the body. Made for bursts of three to five: after that the barrel goes where it wants.,Tres disparos al cuerpo. Hecha para ráfagas de tres a cinco: después de eso el cañón va adonde quiere.,scripts/meta/Catalog.cs
 "Um pouco mais de dano por tiro, um pouco menos de cadência. Rocha escura com lava acesa nas rachaduras.",,"A bit more damage per shot, a bit less fire rate. Dark rock with lava glowing in the cracks.","Un poco más de daño por disparo, un poco menos de cadencia. Roca oscura con lava encendida en las grietas.",scripts/meta/Catalog.cs
-"Velocidade e flanco: o lobo mais rápido e o pulo mais longo, com pouco escudo. Destrava em Batedor I.",,"Speed and flanking: the fastest wolf and the longest jump, with little shield. Unlocks at Scout I.","Velocidad y flanqueo: el lobo más rápido y el salto más largo, con poco escudo. Se desbloquea en Explorador I.",scripts/meta/Catalog.cs
+Um presente por abrir o jogo. Abra para ganhar um dos itens do brinde.,,A gift for opening the game. Open it to win one of the gift items.,Un regalo por abrir el juego. Ábrela para ganar uno de los objetos del regalo.,scripts/meta/Catalog.cs
 "Épica. A M4A4 mais rápida e mais junta no tiro, com pente de 32. Grafite com trilhas de circuito que acendem em ciano.",,"Epic. A faster, tighter-shooting M4A4 with a 32-round magazine. Graphite with circuit traces that glow cyan.","Épica. La M4A4 más rápida y más precisa, con cargador de 32. Grafito con pistas de circuito que brillan en cian.",scripts/meta/Catalog.cs
 Épica. Basalto com a lava acesa nas rachaduras e ferragem de ferro queimado. Só a aparência muda.,,Epic. Basalt with glowing lava in the cracks and burnt-iron hardware. Only the look changes.,Épica. Basalto con la lava encendida en las grietas y herrajes de hierro quemado. Solo cambia la apariencia.,scripts/meta/Catalog.cs
 Épica. O coice cobra menos e o tiro seguinte sai mais cedo. Escamas de cobra verde-esmeralda.,,Epic. A lighter kick and a quicker next shot. Emerald-green snake scales.,Épica. Menos retroceso y el siguiente disparo sale antes. Escamas de serpiente verde esmeralda.,scripts/meta/Catalog.cs
 Épica. Placas pretas com as juntas e a faixa do meio acesas em ciano. Só a aparência muda.,,Epic. Black plates with the seams and middle stripe lit in cyan. Only the look changes.,Épica. Placas negras con las juntas y la franja central encendidas en cian. Solo cambia la apariencia.,scripts/meta/Catalog.cs
 "Épica. Recuo menor, tiro mais junto e pente de 22. Camuflagem digital de neve.",,"Epic. Less recoil, tighter shots and a 22-round magazine. Digital snow camouflage.","Épica. Menos retroceso, disparo más preciso y cargador de 22. Camuflaje digital de nieve.",scripts/meta/Catalog.cs
-"Épica. Segundo tiro mais cedo, recarga e saque mais rápidos. Fibra de carbono com detalhes vermelhos.",,"Epic. A quicker follow-up shot, faster reload and draw. Carbon fibre with red details.","Épica. Segundo disparo más pronto, recarga y desenfunde más rápidos. Fibra de carbono con detalles rojos.",scripts/meta/Catalog.cs
+Épica. Segundo tiro mais cedo e saque mais rápido. Fibra de carbono com detalhes vermelhos.,,Epic. Faster follow-up shot and quicker draw. Carbon fiber with red details.,Épica. Segundo disparo antes y desenfunde más rápido. Fibra de carbono con detalles rojos.,scripts/meta/Catalog.cs
 "Épica. Um pouco mais de dano e golpe um pouco mais rápido. Lâmina de aço damasco em ondas, cabo de madeira e cobre.",,"Epic. A little more damage and a slightly faster strike. A wavy Damascus steel blade, wood and copper handle.","Épica. Un poco más de daño y un golpe algo más rápido. Hoja de acero de Damasco en ondas, mango de madera y cobre.",scripts/meta/Catalog.cs
 Épica. Um pouco mais de dano e o coice mais fácil de segurar na rajada. Laranja com listras de tigre.,,Epic. A little more damage and a kick that is easier to hold in a burst. Orange with tiger stripes.,Épica. Un poco más de daño y un retroceso más fácil de controlar en ráfaga. Naranja con rayas de tigre.,scripts/meta/Catalog.cs
 .NET — .NET Foundation e colaboradores,,.NET — .NET Foundation and contributors,.NET — .NET Foundation y colaboradores,scripts/meta/Credits.cs
 Acertos e faca,,Hits and knife,Impactos y cuchillo,scripts/meta/Credits.cs
-"Acertos, faca e explosão",,"Hits, knife and explosion","Impactos, cuchillo y explosión",scripts/meta/Credits.cs
 AK-74M,,AK-74M,AK-74M,scripts/meta/Credits.cs
 "Animações da pistola (pegada, saque e recarga), de referência",,"Pistol animations (grip, draw and reload), as reference","Animaciones de la pistola (empuñadura, desenfunde y recarga), como referencia",scripts/meta/Credits.cs
 Animações do AR-15,,AR-15 animations,Animaciones de la AR-15,scripts/meta/Credits.cs
@@ -985,6 +1161,7 @@ Apache 2.0,,Apache 2.0,Apache 2.0,scripts/meta/Credits.cs
 "AR-15: tiros, recarga e manuseio",,"AR-15: shots, reload and handling","AR-15: disparos, recarga y manejo",scripts/meta/Credits.cs
 Banco de dados,,Database,Base de datos,scripts/meta/Credits.cs
 Barlow e Barlow Condensed,,Barlow and Barlow Condensed,Barlow y Barlow Condensed,scripts/meta/Credits.cs
+Bordas de nível e fotos das armas,,Level frames and weapon photos,Marcos de nivel y fotos de las armas,scripts/meta/Credits.cs
 Braços e armas em primeira pessoa,,First-person arms and weapons,Brazos y armas en primera persona,scripts/meta/Credits.cs
 Braços e mãos,,Arms and hands,Brazos y manos,scripts/meta/Credits.cs
 "bumstrum, DJMaesen e teenjust500 (Sketchfab)",,"bumstrum, DJMaesen and teenjust500 (Sketchfab)","bumstrum, DJMaesen y teenjust500 (Sketchfab)",scripts/meta/Credits.cs
@@ -1021,9 +1198,7 @@ gerados por Jhonata Bonadio no ElevenLabs (elevenlabs.io),,generated by Jhonata 
 "Godot Engine — Juan Linietsky, Ariel Manzur e colaboradores",,"Godot Engine — Juan Linietsky, Ariel Manzur and contributors","Godot Engine — Juan Linietsky, Ariel Manzur y colaboradores",scripts/meta/Credits.cs
 Granada de choque M84,,M84 shock grenade,Granada de choque M84,scripts/meta/Credits.cs
 haoliu95 (Sketchfab),,haoliu95 (Sketchfab),haoliu95 (Sketchfab),scripts/meta/Credits.cs
-"HK UCP (modelo: Low-Poly HK UCP)",,"HK UCP (model: Low-Poly HK UCP)","HK UCP (modelo: Low-Poly HK UCP)",scripts/meta/Credits.cs
-TastyTony (Sketchfab),,TastyTony (Sketchfab),TastyTony (Sketchfab),scripts/meta/Credits.cs
-Bordas de nível e fotos das armas,,Level frames and weapon photos,Marcos de nivel y fotos de las armas,scripts/meta/Credits.cs
+HK UCP (modelo: Low-Poly HK UCP),,HK UCP (model: Low-Poly HK UCP),HK UCP (modelo: Low-Poly HK UCP),scripts/meta/Credits.cs
 Jeremy Tribby,,Jeremy Tribby,Jeremy Tribby,scripts/meta/Credits.cs
 Jhonata Bonadio,,Jhonata Bonadio,Jhonata Bonadio,scripts/meta/Credits.cs
 "Jhonata Bonadio, no rig do FPS Tutorial da InfimaGames",,"Jhonata Bonadio, on the InfimaGames FPS Tutorial rig","Jhonata Bonadio, en el rig del FPS Tutorial de InfimaGames",scripts/meta/Credits.cs
@@ -1042,13 +1217,11 @@ Letreiros: Stardos Stencil,,Signage: Stardos Stencil,Rótulos: Stardos Stencil,s
 Licença da Asset Store,,Asset Store license,Licencia de la Asset Store,scripts/meta/Credits.cs
 licença de uso do Mixamo,,Mixamo usage license,licencia de uso de Mixamo,scripts/meta/Credits.cs
 licença do GameDev Market,,GameDev Market license,licencia de GameDev Market,scripts/meta/Credits.cs
-Licença padrão da Fab,,Fab standard license,Licencia estándar de Fab,scripts/meta/Credits.cs
+Licenças da Fab e da Unity Asset Store,,Fab and Unity Asset Store licenses,Licencias de Fab y de la Unity Asset Store,scripts/meta/Credits.cs
 "Lobos azul e vermelho (modelo, esqueleto e textura)",,"Blue and red wolves (model, skeleton and texture)","Lobos azul y rojo (modelo, esqueleto y textura)",scripts/meta/Credits.cs
-"Low Poly FPS Bundle, de JustCreate (Fab)",,"Low Poly FPS Bundle, by JustCreate (Fab)","Low Poly FPS Bundle, de JustCreate (Fab)",(não está mais no código)
 M16A2 com braços e animações,,M16A2 with arms and animations,M16A2 con brazos y animaciones,scripts/meta/Credits.cs
-"Mapa Armazém (galpão, contêineres, objetos e textura)",,"Warehouse map (shed, containers, props and texture)","Mapa Almacén (galpón, contenedores, objetos y textura)",(não está mais no código)
-"Mapas Cidade, Cidade do Deserto, Estação de Trem e Obra (peças e textura)",,"Maps City, Desert City, Railway Station, Construction Site (pieces and texture)","Mapas Ciudad, Ciudad del Desierto, Estación de Tren, Obra (piezas y textura)",(não está mais no código)
 "Mapas, armas e mãos",,"Maps, weapons and hands","Mapas, armas y manos",scripts/meta/Credits.cs
+Mapas: peças e componentes,,Maps: pieces and components,Mapas: piezas y componentes,scripts/meta/Credits.cs
 MIT,,MIT,MIT,scripts/meta/Credits.cs
 Mixamo — Adobe,,Mixamo — Adobe,Mixamo — Adobe,scripts/meta/Credits.cs
 Motor do jogo,,Game engine,Motor del juego,scripts/meta/Credits.cs
@@ -1058,7 +1231,6 @@ Oculus Audio Pack 1 — Meta Platforms,,Oculus Audio Pack 1 — Meta Platforms,O
 Omnibus-Type,,Omnibus-Type,Omnibus-Type,scripts/meta/Credits.cs
 "P9 Manny FPS Animations, Blend_GUY (Sketchfab)",,"P9 Manny FPS Animations, Blend_GUY (Sketchfab)","P9 Manny FPS Animations, Blend_GUY (Sketchfab)",scripts/meta/Credits.cs
 pacote gratuito,,free pack,paquete gratuito,scripts/meta/Credits.cs
-pacote LowPolyFPS4 da Unity Asset Store,,LowPolyFPS4 pack from the Unity Asset Store,paquete LowPolyFPS4 de la Unity Asset Store,(não está mais no código)
 "pacote Stylized Sci-Fi Characters, da Unity Asset Store",,"Stylized Sci-Fi Characters pack, from the Unity Asset Store","paquete Stylized Sci-Fi Characters, de la Unity Asset Store",scripts/meta/Credits.cs
 "Passos, pulos, lobo, vozes, ambiente do hangar e do metrô (modificados)",,"Footsteps, jumps, wolf, voices, hangar and subway ambience (modified)","Pasos, saltos, lobo, voces, ambiente del hangar y del metro (modificados)",scripts/meta/Credits.cs
 Pavio da granada,,Grenade fuse,Mecha de la granada,scripts/meta/Credits.cs
@@ -1079,6 +1251,7 @@ sintetizados por código (tools/sons/raios.py),,synthesized in code (tools/sons/
 Sketchfab Standard,,Sketchfab Standard,Sketchfab Standard,scripts/meta/Credits.cs
 Sons,,Sounds,Sonidos,scripts/meta/Credits.cs
 Submetralhadora,,Submachine gun,Subfusil,scripts/meta/Credits.cs
+TastyTony (Sketchfab),,TastyTony (Sketchfab),TastyTony (Sketchfab),scripts/meta/Credits.cs
 "TastyTony, no FPS Tutorial da InfimaGames",,"TastyTony, in the InfimaGames FPS Tutorial","TastyTony, en el FPS Tutorial de InfimaGames",scripts/meta/Credits.cs
 Tecnologia,,Technology,Tecnología,scripts/meta/Credits.cs
 termos do plano do ElevenLabs,,ElevenLabs plan terms,términos del plan de ElevenLabs,scripts/meta/Credits.cs
@@ -1092,26 +1265,26 @@ Vernon Adams,,Vernon Adams,Vernon Adams,scripts/meta/Credits.cs
 WolfLeague (gerados para o jogo),,WolfLeague (generated for the game),WolfLeague (generados para el juego),scripts/meta/Credits.cs
 Ícones,,Icons,Íconos,scripts/meta/Credits.cs
 Ícones da interface,,Interface icons,Íconos de la interfaz,scripts/meta/Credits.cs
+Item comum,,Common item,Objeto común,scripts/meta/Loot.cs
+Item incomum,,Uncommon item,Objeto poco común,scripts/meta/Loot.cs
+Item lendário,,Legendary item,Objeto legendario,scripts/meta/Loot.cs
+Item raro,,Rare item,Objeto raro,scripts/meta/Loot.cs
+Item épico,,Epic item,Objeto épico,scripts/meta/Loot.cs
+{0} dias,,{0} days,{0} días,scripts/meta/Loot.cs
 Armazém,,Warehouse,Almacén,scripts/meta/Maps.cs
-Armazém (original),,Warehouse (original),Almacén (original),scripts/meta/Maps.cs
 Cidade,,City,Ciudad,scripts/meta/Maps.cs
 Cidade do Deserto,,Desert City,Ciudad del Desierto,scripts/meta/Maps.cs
 Distrito Neon,,Neon District,Distrito Neón,scripts/meta/Maps.cs
 Estação de Trem,,Railway Station,Estación de Tren,scripts/meta/Maps.cs
-Estação Polar,,Polar Station,Estación Polar,scripts/meta/Maps.cs
 Grande,,Large,Grande,scripts/meta/Maps.cs
-"Grande, 100 × 70 m, de dia. Um prédio de concreto em construção no meio do canteiro: corredor de 60 m, salas e salões no térreo, duas lajes abertas em cima (4 e 8 m) com escadas e muretas de tijolo. Em volta, material empilhado, andaimes e gruas.",,"Large, 100 × 70 m, daytime. A concrete building under construction in the middle of the site: a 60 m corridor, rooms and halls on the ground floor, two open slabs above (4 and 8 m) with stairs and low brick walls. Around it, stacked material, scaffolding and cranes.","Grande, 100 × 70 m, de día. Un edificio de hormigón en construcción en medio de la obra: pasillo de 60 m, salas y salones en la planta baja, dos losas abiertas arriba (4 y 8 m) con escaleras y muretes de ladrillo. Alrededor, material apilado, andamios y grúas.",(não está mais no código)
-"Grande, 110 × 70 m, neve e crepúsculo. Garagem central atravessável, alojamentos em fileiras, passarelas suspensas, tanques e torre de rádio.",,"Large, 110 × 70 m, snow and dusk. Drive-through central garage, rows of barracks, raised walkways, tanks and a radio tower.","Grande, 110 × 70 m, nieve y crepúsculo. Garaje central atravesable, barracas en hileras, pasarelas elevadas, tanques y torre de radio.",scripts/meta/Maps.cs
-"Grande, 110 × 75 m, sol alto. Uma cidadela talhada dentro da muralha: três vielas de ponta a ponta ligadas por becos de 2,5 m, a rua da feira e a praça do chafariz no meio. Casas de laje com escada de pedra; por cima da muralha, só o lobo.",,"Large, 110 × 75 m, high sun. A citadel carved inside the rampart: three lanes from end to end linked by 2.5 m alleys, the market street and the fountain square in the middle. Flat-roofed houses with stone stairs; on top of the rampart, only the wolf.","Grande, 110 × 75 m, sol alto. Una ciudadela tallada dentro de la muralla: tres callejuelas de punta a punta unidas por callejones de 2,5 m, la calle del mercado y la plaza de la fuente en el medio. Casas de azotea con escalera de piedra; por encima de la muralla, solo el lobo.",(não está mais no código)
-"Grande, 120 × 80 m, de dia. Um bairro inteiro: três ruas de ponta a ponta, o bulevar do centro e os becos de 2,5 m por dentro dos quarteirões — entre as lojas, em volta do prédio em obras de três andares, atrás do banco. Cada time nasce numa ponta da avenida.",,"Large, 120 × 80 m, daytime. A whole neighbourhood: three streets from end to end, the central boulevard and the 2.5 m alleys inside the blocks — between the shops, around the three-storey building under construction, behind the bank. Each team spawns at one end of the avenue.","Grande, 120 × 80 m, de día. Un barrio entero: tres calles de punta a punta, el bulevar del centro y los callejones de 2,5 m por dentro de las manzanas — entre las tiendas, alrededor del edificio en obras de tres pisos, detrás del banco. Cada equipo nace en una punta de la avenida.",(não está mais no código)
-"Grande, 120 × 95 m, fim de tarde, no centro da cidade. A rua e a praça, o prédio da estação com as torres de relógio — saguão, duas alas com corredor e salas —, duas plataformas, três linhas com trens parados e o pátio de carga. No centro, a passarela cruza as linhas por cima dos trens.",,"Large, 120 × 95 m, late afternoon, downtown. The street and the square, the station building with its clock towers — main hall, two wings with a corridor and rooms —, two platforms, three tracks with parked trains and the freight yard. In the centre, the footbridge crosses the tracks above the trains.","Grande, 120 × 95 m, atardecer, en el centro de la ciudad. La calle y la plaza, el edificio de la estación con las torres de reloj — vestíbulo, dos alas con pasillo y salas —, dos andenes, tres vías con trenes detenidos y el patio de carga. En el centro, la pasarela cruza las vías por encima de los trenes.",(não está mais no código)
+"Grande, 105 × 65 m, fim de tarde. Um pátio de estação fechado por paredes de 9 m: três linhas com trens parados ao norte, o saguão coberto no meio, mais duas linhas ao sul, e os prédios da estação em volta, com duas escadas para o piso de cima. O azul nasce a oeste, o laranja na ala leste.",,"Large, 105 × 65 m, late afternoon. A station yard enclosed by 9 m walls: three tracks with parked trains to the north, the covered hall in the middle, two more tracks to the south, and the station buildings around, with two stairs to the upper floor. Blue spawns to the west, orange in the east wing.","Grande, 105 × 65 m, final de la tarde. Un patio de estación cerrado por paredes de 9 m: tres vías con trenes detenidos al norte, el vestíbulo cubierto en el medio, dos vías más al sur, y los edificios de la estación alrededor, con dos escaleras al piso de arriba. El azul nace al oeste, el naranja en el ala este.",scripts/meta/Maps.cs
 "Grande, 124 × 100 m, de noite. Dois quarteirões de uma cidade do futuro, um de cada time, ligados pela avenida do meio e por duas ruas: lojas, o bar, a feira coberta, a praça do parque e um prédio de três lajes com escada por fora. Letreiros e faixas de LED iluminam as ruas; em volta, torres de até 100 m.",,"Large, 124 × 100 m, at night. Two blocks of a city of the future, one for each team, linked by the middle avenue and two streets: shops, the bar, the covered market, the park square and a three-floor building with an outside staircase. Signs and LED strips light the streets; around them, towers up to 100 m tall.","Grande, 124 × 100 m, de noche. Dos manzanas de una ciudad del futuro, una de cada equipo, unidas por la avenida central y dos calles: tiendas, el bar, el mercado cubierto, la plaza del parque y un edificio de tres losas con escalera por fuera. Letreros y franjas de LED iluminan las calles; alrededor, torres de hasta 100 m.",scripts/meta/Maps.cs
-"Médio, 72 × 52 m, fim de tarde. Praça com chafariz e feira, casas de reboco com terraço e vielas estreitas entre elas.",,"Medium, 72 × 52 m, late afternoon. A square with a fountain and a market, plastered houses with terraces and narrow alleys between them.","Mediano, 72 × 52 m, atardecer. Plaza con fuente y feria, casas revocadas con terraza y callejones estrechos entre ellas.",scripts/meta/Maps.cs
+"Grande, 86 × 92 m, de dia. Um bairro em volta de uma avenida de 80 m, entre a prefeitura e a torre do heliponto: casas de três e quatro andares, o estacionamento, a praça, a oficina, o pátio do prédio em obras e os becos por trás das casas. O azul nasce junto à prefeitura, o laranja no fim da avenida.",,"Large, 86 × 92 m, daytime. A neighborhood around an 80 m avenue, between the city hall and the helipad tower: three- and four-storey houses, the parking lot, the square, the garage, the yard of the building under construction and the alleys behind the houses. Blue spawns by the city hall, orange at the end of the avenue.","Grande, 86 × 92 m, de día. Un barrio alrededor de una avenida de 80 m, entre el ayuntamiento y la torre del helipuerto: casas de tres y cuatro pisos, el estacionamiento, la plaza, el taller, el patio del edificio en obras y los callejones detrás de las casas. El azul nace junto al ayuntamiento, el naranja al final de la avenida.",scripts/meta/Maps.cs
+"Médio, 64 × 64 m, sol alto. Uma cidadela dentro da muralha: casas de adobe de um e dois andares com escada de pedra, toldos, bancas de feira, a praça do chafariz e vielas de 3 a 6 m entre os blocos de casas. Os times nascem em cantos opostos; por cima da muralha ninguém passa.",,"Medium, 64 × 64 m, high sun. A citadel inside the wall: one- and two-storey adobe houses with stone stairs, awnings, market stalls, the fountain square and 3 to 6 m alleys between the house blocks. Teams spawn in opposite corners; nobody gets over the wall.","Mediano, 64 × 64 m, sol alto. Una ciudadela dentro de la muralla: casas de adobe de uno y dos pisos con escalera de piedra, toldos, puestos de feria, la plaza de la fuente y callejones de 3 a 6 m entre los bloques de casas. Los equipos nacen en esquinas opuestas; por encima de la muralla nadie pasa.",scripts/meta/Maps.cs
 "Médio, 75 × 45 m, galpão de contêineres de 13 m de altura. Túneis, pilhas com pranchas por cima, duas alas com pirâmides de contêineres até 8,7 m e corredores compridos junto às paredes.",,"Medium, 75 × 45 m, a container shed 13 m tall. Tunnels, stacks with planks on top, two wings with container pyramids up to 8.7 m and long corridors along the walls.","Mediano, 75 × 45 m, galpón de contenedores de 13 m de altura. Túneles, pilas con tablones encima, dos alas con pirámides de contenedores de hasta 8,7 m y pasillos largos junto a las paredes.",scripts/meta/Maps.cs
 Obra,,Construction Site,Obra,scripts/meta/Maps.cs
 Pequeno,,Small,Pequeño,scripts/meta/Maps.cs
-"Pequeno, 46 × 30 m, galpão fechado. Contêineres que viram túnel, pilhas de dois com pranchas por cima e claraboias no teto.",,"Small, 46 × 30 m, enclosed shed. Containers that turn into tunnels, two-high stacks with planks on top and skylights in the roof.","Pequeño, 46 × 30 m, galpón cerrado. Contenedores que se vuelven túnel, pilas de dos con tablones encima y claraboyas en el techo.",scripts/meta/Maps.cs
-Vila,,Village,Villa,scripts/meta/Maps.cs
+"Pequeno, 40 × 40 m em três pisos, de dia, no alto de um prédio acima das nuvens. Um canteiro de obras na laje: paredes de concreto pela metade, escadas para o segundo piso, um pedaço de terceiro, gruas, andaimes e material empilhado. Em volta, só o céu do pôr do sol e o mar de nuvens lá embaixo.",,"Small, 40 × 40 m on three floors, late afternoon, on top of a tower above the clouds. A construction site on the slab: half-built concrete walls, stairs to the second floor, a piece of a third, cranes, scaffolding and stacked material. All around, only the sunset sky and the sea of clouds far below.","Pequeño, 40 × 40 m en tres pisos, final de la tarde, en lo alto de un edificio sobre las nubes. Una obra en la losa: paredes de hormigón a medio levantar, escaleras al segundo piso, un trozo de tercero, grúas, andamios y material apilado. Alrededor, solo el cielo del atardecer y el mar de nubes allá abajo.",scripts/meta/Maps.cs
 Acerte 30 tiros na cabeça que matam,,Land 30 killing headshots,Acierta 30 disparos mortales en la cabeza,scripts/meta/Missions.cs
 Acerte 5 tiros na cabeça que matam,,Land 5 killing headshots,Acierta 5 disparos mortales en la cabeza,scripts/meta/Missions.cs
 Acerte 500 tiros na cabeça que matam,,Land 500 killing headshots,Acierta 500 disparos mortales en la cabeza,scripts/meta/Missions.cs
@@ -1173,8 +1346,6 @@ Promoção: {0},,Promotion: {0},Ascenso: {0},scripts/meta/Progression.cs
 Vitória,,Victory,Victoria,scripts/meta/Progression.cs
 Bronze,,Bronze,Bronce,scripts/meta/Ranks.cs
 Diamante,,Diamond,Diamante,scripts/meta/Ranks.cs
-Iniciante,,Beginner,Principiante,scripts/meta/Ranks.cs
-Mestre,,Master,Maestro,scripts/meta/Ranks.cs
 Ouro,,Gold,Oro,scripts/meta/Ranks.cs
 Platina,,Platinum,Platino,scripts/meta/Ranks.cs
 Prata,,Silver,Plata,scripts/meta/Ranks.cs
@@ -1196,17 +1367,14 @@ FORÇA DO SALTO,,JUMP STRENGTH,FUERZA DEL SALTO,scripts/ui/ChargeBar.cs
 TAB: ESCOLHER ALVO,,TAB: PICK TARGET,TAB: ELEGIR OBJETIVO,scripts/ui/ChargeBar.cs
 Agachar,,Crouch,Agacharse,scripts/ui/ControlsTable.cs
 Andar,,Move,Moverse,scripts/ui/ControlsTable.cs
-"Correr, de arma abaixada (humano)",,"Sprint, weapon lowered (human)","Correr, con el arma baja (humano)",scripts/ui/ControlsTable.cs
 Arma principal,,Primary weapon,Arma principal,scripts/ui/ControlsTable.cs
 Arma secundária,,Secondary weapon,Arma secundaria,scripts/ui/ControlsTable.cs
 Atacar,,Attack,Atacar,scripts/ui/ControlsTable.cs
-Clique direito,,Right click,Clic derecho,scripts/ui/ControlsTable.cs
-Clique esquerdo,,Left click,Clic izquierdo,scripts/ui/ControlsTable.cs
+Chat da partida online: todos · só o time,,Online match chat: all · team only,Chat de la partida en línea: todos · solo el equipo,scripts/ui/ControlsTable.cs
 "Coronhada (com a faca, golpeia; com a granada, lança)",,Butt strike (knife: slash; grenade: throw),"Culatazo (con el cuchillo, golpea; con la granada, lanza)",scripts/ui/ControlsTable.cs
-Ctrl,,Ctrl,Ctrl,scripts/ui/ControlsTable.cs
+"Correr, de arma abaixada (humano)",,"Sprint, weapon lowered (human)","Correr, con el arma baja (humano)",scripts/ui/ControlsTable.cs
 Equipar granada,,Equip grenade,Equipar granada,scripts/ui/ControlsTable.cs
 Esc,,Esc,Esc,scripts/ui/ControlsTable.cs
-Espaço,,Space,Espacio,scripts/ui/ControlsTable.cs
 Faca,,Knife,Cuchillo,scripts/ui/ControlsTable.cs
 "Lobo: corrida de quatro, 30% mais rápida",,"Wolf: four-legged sprint, 30% faster","Lobo: carrera a cuatro patas, 30% más rápida",scripts/ui/ControlsTable.cs
 "Lobo: especial — salta na mira (também no ar). Enche com abates e, devagar, com o tempo",,"Wolf: special — leaps at the crosshair (also mid-air). Fills with kills and, slowly, over time","Lobo: especial — salta hacia la mira (también en el aire). Se llena con bajas y, despacio, con el tiempo",scripts/ui/ControlsTable.cs
@@ -1216,14 +1384,11 @@ Placar (segurar),,Scoreboard (hold),Marcador (mantener),scripts/ui/ControlsTable
 Pular · saltar da parede,,Jump · jump off the wall,Saltar · saltar desde la pared,scripts/ui/ControlsTable.cs
 "Recarregar (humano) · uivar (lobo, segure até o fim)",,"Reload (human) · howl (wolf, hold until the end)","Recargar (humano) · aullar (lobo, mantén hasta el final)",scripts/ui/ControlsTable.cs
 Rádio do time (1 a 0 escolhe a fala),,Team radio (1 to 0 picks the line),Radio del equipo (1 a 0 elige la frase),scripts/ui/ControlsTable.cs
-Shift,,Shift,Shift,scripts/ui/ControlsTable.cs
 Soltar a arma da mão (cai à frente),,Drop the weapon in hand (falls in front),Soltar el arma de la mano (cae delante),scripts/ui/ControlsTable.cs
 Sustenta a corrida em parede,,Keeps the wall run going,Mantiene la carrera por la pared,scripts/ui/ControlsTable.cs
-Tab,,Tab,Tab,scripts/ui/ControlsTable.cs
 Virar lobo,,Turn wolf,Volverse lobo,scripts/ui/ControlsTable.cs
-W A S D,,W A S D,W A S D,scripts/ui/ControlsTable.cs
-W segurado,,Hold W,W mantenida,scripts/ui/ControlsTable.cs
-W W (segurando),,W W (holding),W W (manteniendo),scripts/ui/ControlsTable.cs
+{0} segurado,,Hold {0},{0} mantenida,scripts/ui/ControlsTable.cs
+{0} {0} (segurando),,{0} {0} (holding),{0} {0} (manteniendo),scripts/ui/ControlsTable.cs
 NÍVEL DOS BOTS,,BOT LEVEL,NIVEL DE LOS BOTS,scripts/ui/DifficultyMenu.cs
 Tab abre e fecha este menu,,Tab opens and closes this menu,Tab abre y cierra este menú,scripts/ui/DifficultyMenu.cs
 ABATE,,KILL,BAJA,scripts/ui/DuelCard.cs
@@ -1248,12 +1413,12 @@ Reiniciar,,Restart,Reiniciar,scripts/ui/GameMenu.cs
 Reiniciar a partida?,,Restart the match?,¿Reiniciar la partida?,scripts/ui/GameMenu.cs
 Reiniciar para todos?,,Restart for everyone?,¿Reiniciar para todos?,scripts/ui/GameMenu.cs
 Reiniciar partida,,Restart match,Reiniciar partida,scripts/ui/GameMenu.cs
+Sair da partida,,Leave match,Salir de la partida,scripts/ui/GameMenu.cs
+Sair da partida?,,Leave the match?,¿Salir de la partida?,scripts/ui/GameMenu.cs
 Sair do jogo,,Quit game,Salir del juego,scripts/ui/GameMenu.cs
 Sair do jogo?,,Quit the game?,¿Salir del juego?,scripts/ui/GameMenu.cs
 Sair para a sala,,Leave to room,Salir a la sala,scripts/ui/GameMenu.cs
 Sair para a sala?,,Leave to the room?,¿Salir a la sala?,scripts/ui/GameMenu.cs
-Sair da partida,,Leave match,Salir de la partida,scripts/ui/GameMenu.cs
-Sair da partida?,,Leave the match?,¿Salir de la partida?,scripts/ui/GameMenu.cs
 Voltar,,Back,Volver,scripts/ui/GameMenu.cs
 Agachado você não faz barulho de passo. Os bots escutam.,,"Crouched, your footsteps make no noise. The bots are listening.",Agachado no haces ruido al pisar. Los bots escuchan.,scripts/ui/LoadingScreen.cs
 Carregando,,Loading,Cargando,scripts/ui/LoadingScreen.cs
@@ -1267,9 +1432,7 @@ Posicionando os jogadores…,,Placing the players…,Posicionando a los jugadore
 Preparando a partida…,,Preparing the match…,Preparando la partida…,scripts/ui/LoadingScreen.cs
 Pronto,,Ready,Listo,scripts/ui/LoadingScreen.cs
 Segure o rugido até o fim e o escudo volta inteiro. Ele entrega onde você está.,,Hold the roar until the end and your shield comes back full. It gives away where you are.,Mantén el rugido hasta el final y el escudo vuelve entero. Delata dónde estás.,scripts/ui/LoadingScreen.cs
-Subtitle,,Subtitle,Subtitle,scripts/ui/LoadingScreen.cs
 Tiro na cabeça atravessa a resistência do lobo.,,Headshots go through the wolf's resistance.,Los disparos a la cabeza atraviesan la resistencia del lobo.,scripts/ui/LoadingScreen.cs
-Title,,Title,Title,scripts/ui/LoadingScreen.cs
 "Virar lobo não custa nada, mas dura 30 segundos: escolha a hora.",,"Turning wolf costs nothing, but it lasts 30 seconds: pick your moment.","Convertirse en lobo no cuesta nada, pero dura 30 segundos: elige el momento.",scripts/ui/LoadingScreen.cs
 {0} contra {1},,{0} versus {1},{0} contra {1},scripts/ui/LoadingScreen.cs
 {0} min,,{0} min,{0} min,scripts/ui/LoadingScreen.cs
@@ -1277,41 +1440,48 @@ Title,,Title,Title,scripts/ui/LoadingScreen.cs
 +{0} KP,,+{0} KP,+{0} KP,scripts/ui/LoadoutMenu.cs
 1 a 4 ou clique. O equipamento se paga ao renascer.,,1 to 4 or click. Gear is paid for on respawn.,1 a 4 o clic. El equipo se paga al reaparecer.,scripts/ui/LoadoutMenu.cs
 ABATIDO,,KILLED,ABATIDO,scripts/ui/LoadoutMenu.cs
+de {0},,of {0},de {0},scripts/ui/LoadoutMenu.cs
 disponível,,available,disponible,scripts/ui/LoadoutMenu.cs
 Entra em {0} s: {1},,Goes in {0} s: {1},Entra en {0} s: {1},scripts/ui/LoadoutMenu.cs
 Escolha o conjunto,,Choose the loadout,Elige el equipo,scripts/ui/LoadoutMenu.cs
 Faltam {0:0} KP,,{0:0} KP short,Faltan {0:0} KP,scripts/ui/LoadoutMenu.cs
 GRÁTIS,,FREE,GRATIS,scripts/ui/LoadoutMenu.cs
 Item vencido ou fora do inventário,,Item expired or not in inventory,Objeto caducado o fuera del inventario,scripts/ui/LoadoutMenu.cs
+JÁ PAGO,,PAID,PAGADO,scripts/ui/LoadoutMenu.cs
 KP DISPONÍVEL,,KP AVAILABLE,KP DISPONIBLE,scripts/ui/LoadoutMenu.cs
 Lobo bloqueado neste modo,,Wolf locked in this mode,Lobo bloqueado en este modo,scripts/ui/LoadoutMenu.cs
 "Lobo: grátis, a qualquer hora — tecla 3",,"Wolf: free, anytime — key 3","Lobo: gratis, en cualquier momento — tecla 3",scripts/ui/LoadoutMenu.cs
 Neste modo você é lobo a partida toda,,In this mode you're a wolf the whole match,En este modo eres lobo toda la partida,scripts/ui/LoadoutMenu.cs
 Numeric,,Numeric,Numeric,scripts/ui/LoadoutMenu.cs
+Subtitle,,Subtitle,Subtitle,scripts/ui/LoadoutMenu.cs
 {0} (as duas mãos),,{0} (both hands),{0} (las dos manos),scripts/ui/LoadoutMenu.cs
 {0} KP,,{0} KP,{0} KP,scripts/ui/LoadoutMenu.cs
 ÚLTIMO,,LAST,ÚLTIMO,scripts/ui/LoadoutMenu.cs
 CLIQUE: ALVO,,CLICK: TARGET,CLIC: OBJETIVO,scripts/ui/LockMark.cs
 CLIQUE: SALTAR  {0:0} M,,CLICK: LEAP  {0:0} M,CLIC: SALTAR  {0:0} M,scripts/ui/LockMark.cs
+Time,,Team,Equipo,scripts/ui/MatchChat.cs
+Todos,,All,Todos,scripts/ui/MatchChat.cs
+{0}[color=#{1}][b]{2}[/b][/color]: {3},,{0}[color=#{1}][b]{2}[/b][/color]: {3},{0}[color=#{1}][b]{2}[/b][/color]: {3},scripts/ui/MatchChat.cs
  · VOCÊ,, · YOU, · TÚ,scripts/ui/MatchHud.cs
 A PARTIDA COMEÇA EM,,THE MATCH STARTS IN,LA PARTIDA EMPIEZA EN,scripts/ui/MatchHud.cs
 Caption,,Caption,Caption,scripts/ui/MatchHud.cs
-Segure Tab para ver o placar,,Hold Tab to see the scoreboard,Mantén Tab para ver el marcador,scripts/ui/MatchHud.cs
+Segure {0} para ver o placar,,Hold {0} to see the scoreboard,Mantén {0} para ver el marcador,scripts/ui/MatchHud.cs
 VALENDO!,,GO!,¡YA!,scripts/ui/MatchHud.cs
 {0}  ·  {1}  ·  primeiro a {2}  ·  {3},,{0}  ·  {1}  ·  first to {2}  ·  {3},{0}  ·  {1}  ·  primero a {2}  ·  {3},scripts/ui/MatchHud.cs
    Ping {0} ms   loss {1:0}%,,   Ping {0} ms   loss {1:0}%,   Ping {0} ms   pérdida {1:0}%,scripts/ui/PerfOverlay.cs
 {0} FPS  {1:0.0} ms   GPU {2:0.0} ms   3D {3}%,,{0} FPS  {1:0.0} ms   GPU {2:0.0} ms   3D {3}%,{0} FPS  {1:0.0} ms   GPU {2:0.0} ms   3D {3}%,scripts/ui/PerfOverlay.cs
+BORDA CORAL,,CORAL BORDER,BORDE CORAL,scripts/ui/PromotionOverlay.cs
 Destravado: ,,Unlocked: ,Desbloqueado: ,scripts/ui/PromotionOverlay.cs
 Display,,Display,Display,scripts/ui/PromotionOverlay.cs
 NOVA BORDA,,NEW FRAME,NUEVO MARCO,scripts/ui/PromotionOverlay.cs
 NOVA ESTRELA,,NEW STAR,NUEVA ESTRELLA,scripts/ui/PromotionOverlay.cs
+Title,,Title,Title,scripts/ui/PromotionOverlay.cs
 +{0} XP,,+{0} XP,+{0} XP,scripts/ui/ResultScreen.cs
 Cash,,Cash,Cash,scripts/ui/ResultScreen.cs
 DERROTA,,DEFEAT,DERROTA,scripts/ui/ResultScreen.cs
 EMPATE,,DRAW,EMPATE,scripts/ui/ResultScreen.cs
 Esta partida não rendeu XP nem Cash.,,This match earned no XP or Cash.,Esta partida no dio XP ni Cash.,scripts/ui/ResultScreen.cs
 fim do tempo,,time's up,fin del tiempo,scripts/ui/ResultScreen.cs
-Jogar de novo,,Play again,Jugar de nuevo,scripts/ui/ResultScreen.cs
 melhor sequência,,best streak,mejor racha,scripts/ui/ResultScreen.cs
 MISSÕES CONCLUÍDAS,,MISSIONS COMPLETED,MISIONES COMPLETADAS,scripts/ui/ResultScreen.cs
 MVP DA PARTIDA,,MATCH MVP,MVP DE LA PARTIDA,scripts/ui/ResultScreen.cs
@@ -1325,7 +1495,6 @@ RECOMPENSA,,REWARD,RECOMPENSA,scripts/ui/ResultScreen.cs
 Sair para o lobby,,Leave to lobby,Salir al lobby,scripts/ui/ResultScreen.cs
 "Sem conta, a partida não rende XP nem Cash. Entre na sua conta em Online para ganhar.",,"Without an account, the match earns no XP or Cash. Sign in to your account in Online to earn.","Sin cuenta, la partida no da XP ni Cash. Entra en tu cuenta en En línea para ganar.",scripts/ui/ResultScreen.cs
 Sem MVP: ninguém pontuou nesta partida.,,No MVP: nobody scored this match.,Sin MVP: nadie puntuó en esta partida.,scripts/ui/ResultScreen.cs
-Só o mestre da sala reinicia a partida.,,Only the room host can restart the match.,Solo el anfitrión de la sala reinicia la partida.,scripts/ui/ResultScreen.cs
 VITÓRIA,,VICTORY,VICTORIA,scripts/ui/ResultScreen.cs
 VOCÊ,,YOU,TÚ,scripts/ui/ResultScreen.cs
 Voltar à sala,,Back to room,Volver a la sala,scripts/ui/ResultScreen.cs
@@ -1348,18 +1517,19 @@ Skeleton3D,,Skeleton3D,Skeleton3D,scripts/ui/ViewModel.Aim.cs
 Bolt,,Bolt,Bolt,scripts/ui/ViewModel.Rig.cs
 Grip,,Grip,Grip,scripts/ui/ViewModel.Rig.cs
 Magazine,,Magazine,Magazine,scripts/ui/ViewModel.Rig.cs
+SEM FÔLEGO,,WINDED,SIN ALIENTO,scripts/ui/hud/Hud.Breath.cs
 ARMADO · CLIQUE SALTA,,ARMED · CLICK TO LEAP,ARMADO · CLIC SALTA,scripts/ui/hud/Hud.Equipment.cs
 CLIQUE SALTA · {0:0.0} S,,CLICK TO LEAP · {0:0.0} S,CLIC SALTA · {0:0.0} S,scripts/ui/hud/Hud.Equipment.cs
 ESPECIAL,,SPECIAL,ESPECIAL,scripts/ui/hud/Hud.Equipment.cs
 FACA,,KNIFE,CUCHILLO,scripts/ui/hud/Hud.Equipment.cs
 GRANADA DE CHOQUE,,SHOCK GRENADE,GRANADA DE CHOQUE,scripts/ui/hud/Hud.Equipment.cs
-PRONTO · Q ARMA,,READY · Q TO ARM,LISTO · Q ARMA,scripts/ui/hud/Hud.Equipment.cs
 PRONTO · VIRE LOBO,,READY · TURN WOLF,LISTO · VUÉLVETE LOBO,scripts/ui/hud/Hud.Equipment.cs
-R · RECARREGAR,,R · RELOAD,R · RECARGAR,scripts/ui/hud/Hud.Equipment.cs
+PRONTO · {0} ARMA,,READY · {0} TO ARM,LISTO · {0} ARMA,scripts/ui/hud/Hud.Equipment.cs
 RECARREGANDO,,RELOADING,RECARGANDO,scripts/ui/hud/Hud.Equipment.cs
-SEGURE E · HABILIDADES,,HOLD E · ABILITIES,MANTÉN E · HABILIDADES,scripts/ui/hud/Hud.Equipment.cs
-SEGURE R · ESCUDO NO FIM,,HOLD R · SHIELD AT THE END,MANTÉN R · ESCUDO AL FINAL,scripts/ui/hud/Hud.Equipment.cs
+SEGURE {0} · ESCUDO NO FIM,,HOLD {0} · SHIELD AT THE END,MANTÉN {0} · ESCUDO AL FINAL,scripts/ui/hud/Hud.Equipment.cs
+SEGURE {0} · HABILIDADES,,HOLD {0} · ABILITIES,MANTÉN {0} · HABILIDADES,scripts/ui/hud/Hud.Equipment.cs
 SEM MUNIÇÃO,,NO AMMO,SIN MUNICIÓN,scripts/ui/hud/Hud.Equipment.cs
+{0} · RECARREGAR,,{0} · RELOAD,{0} · RECARGAR,scripts/ui/hud/Hud.Equipment.cs
 VINGANÇA,,REVENGE,VENGANZA,scripts/ui/hud/Hud.Feed.cs
 A PARTIDA TODA NESTE MODO,,THE WHOLE MATCH IN THIS MODE,TODA LA PARTIDA EN ESTE MODO,scripts/ui/hud/Hud.Form.cs
 BLOQUEADO NESTE MODO,,LOCKED IN THIS MODE,BLOQUEADO EN ESTE MODO,scripts/ui/hud/Hud.Form.cs
@@ -1367,13 +1537,11 @@ ESPERE {0:0} S,,WAIT {0:0} S,ESPERA {0:0} S,scripts/ui/hud/Hud.Form.cs
 Faltam {0:0} KP para transformar,,{0:0} KP short to transform,Faltan {0:0} KP para transformarte,scripts/ui/hud/Hud.Form.cs
 HUMANO,,HUMAN,HUMANO,scripts/ui/hud/Hud.Form.cs
 HUMANO EM {0:0} S,,HUMAN IN {0:0} S,HUMANO EN {0:0} S,scripts/ui/hud/Hud.Form.cs
-Lobo,,Wolf,Lobo,scripts/ui/hud/Hud.Form.cs
 LOBO,,WOLF,LOBO,scripts/ui/hud/Hud.Form.cs
 Lobo de novo em {0:0} s,,Wolf again in {0:0} s,Lobo de nuevo en {0:0} s,scripts/ui/hud/Hud.Form.cs
 LOBO · {0:0} S,,WOLF · {0:0} S,LOBO · {0:0} S,scripts/ui/hud/Hud.Form.cs
-LOBO · {0},,WOLF · {0},LOBO · {0},scripts/ui/hud/Hud.Form.cs
 O tempo de lobo acabou · lobo de novo em {0:0} s,,Wolf time is up · wolf again in {0:0} s,Se acabó el tiempo de lobo · lobo de nuevo en {0:0} s,scripts/ui/hud/Hud.Form.cs
-OU 2 · 4 · 5,,OR 2 · 4 · 5,O 2 · 4 · 5,scripts/ui/hud/Hud.Form.cs
+OU {0} · {1} · {2},,OR {0} · {1} · {2},O {0} · {1} · {2},scripts/ui/hud/Hud.Form.cs
 PRONTO,,READY,LISTO,scripts/ui/hud/Hud.Form.cs
 TRANSFORMANDO,,TRANSFORMING,TRANSFORMANDO,scripts/ui/hud/Hud.Form.cs
 VIRANDO LOBO,,TURNING WOLF,VOLVIÉNDOSE LOBO,scripts/ui/hud/Hud.Form.cs
@@ -1387,47 +1555,45 @@ A arma da mão cai à frente; dá para pegar outra do chão.,,The weapon in hand
 "A carga enche com abates também de humano. Cheia, vire lobo para usar.",,"The charge also fills with kills as a human. When full, turn wolf to use it.","La carga se llena con bajas también como humano. Llena, vuélvete lobo para usarla.",scripts/ui/hud/Hud.Guide.cs
 A reserva para quando o pente da principal acaba.,,The backup for when the primary's magazine runs out.,La reserva para cuando se acaba el cargador de la principal.,scripts/ui/hud/Hud.Guide.cs
 "Acabou o tempo, você volta a humano sozinho (a barra embaixo avisa nos últimos {0:0} s). Para virar lobo de novo, espere {1:0} s.",,"When time runs out you turn back to human on your own (the bar below warns you in the last {0:0} s). To turn wolf again, wait {1:0} s.","Al acabarse el tiempo vuelves a humano solo (la barra de abajo avisa en los últimos {0:0} s). Para convertirte en lobo de nuevo, espera {1:0} s.",scripts/ui/hud/Hud.Guide.cs
-Correr,,Sprint,Correr,scripts/ui/hud/Hud.Guide.cs
 Armas,,Weapons,Armas,scripts/ui/hud/Hud.Guide.cs
 Ataque,,Attack,Ataque,scripts/ui/hud/Hud.Guide.cs
 Bote,,Pounce,Zarpazo,scripts/ui/hud/Hud.Guide.cs
 "Clique atira, clique direito mira, R recarrega.",,"Click shoots, right click aims, R reloads.","Clic dispara, clic derecho apunta, R recarga.",scripts/ui/hud/Hud.Guide.cs
-"Clique direito, no ar",,"Right click, mid-air","Clic derecho, en el aire",scripts/ui/hud/Hud.Guide.cs
 "Com a carga cheia, Q arma os raios e trava no inimigo mais perto da mira. O clique salta nele, mesmo que ele se mexa. Do Q até cair, você leva metade do dano. Enche com abates e, devagar, com o tempo.",,"With a full charge, Q arms the lightning and locks onto the enemy nearest the crosshair. Clicking leaps at them, even if they move. From Q until you land, you take half damage. Fills with kills and, slowly, over time.","Con la carga llena, Q arma los rayos y fija al enemigo más cercano a la mira. El clic salta sobre él, aunque se mueva. Desde la Q hasta caer, recibes la mitad del daño. Se llena con bajas y, despacio, con el tiempo.",scripts/ui/hud/Hud.Guide.cs
 Corpo,,Melee,Cuerpo,scripts/ui/hud/Hud.Guide.cs
+Correr,,Sprint,Correr,scripts/ui/hud/Hud.Guide.cs
 Corrida de quatro,,Four-legged sprint,Carrera a cuatro patas,scripts/ui/hud/Hud.Guide.cs
 Corrida na parede,,Wall run,Carrera por la pared,scripts/ui/hud/Hud.Guide.cs
-"Custa KP. De lobo você é mais rápido, tem escudo e garras — e não atira.",,"Costs KP. As a wolf you're faster, have a shield and claws — and can't shoot.","Cuesta KP. Como lobo eres más rápido, tienes escudo y garras — y no disparas.",scripts/ui/hud/Hud.Guide.cs
 "De lobo você é mais rápido, mata em duas garradas e não atira — mas tem pouco escudo e dura {0:0} s; depois espera {1:0} s para virar de novo.",,"As a wolf you're faster, kill in two claw strikes and can't shoot — but you have little shield and it lasts {0:0} s; then you wait {1:0} s to turn again.","Como lobo eres más rápido, matas en dos zarpazos y no disparas — pero tienes poco escudo y dura {0:0} s; después esperas {1:0} s para convertirte de nuevo.",scripts/ui/hud/Hud.Guide.cs
 De perto e em silêncio.,,Up close and silent.,De cerca y en silencio.,scripts/ui/hud/Hud.Guide.cs
-"Mais rápido e de arma abaixada: correndo não atira. Ctrl agacha, em silêncio.",,"Faster, with the weapon lowered: no shooting while sprinting. Ctrl crouches, silently.","Más rápido y con el arma baja: corriendo no dispara. Ctrl se agacha, en silencio.",scripts/ui/hud/Hud.Guide.cs
 Dois toques no W e segure: 30% mais rápido.,,Double-tap W and hold: 30% faster.,Dos toques en W y mantén: 30% más rápido.,scripts/ui/hud/Hud.Guide.cs
 Equipe e clique para arremessar.,,Equip and click to throw.,Equipa y haz clic para lanzar.,scripts/ui/hud/Hud.Guide.cs
 Especial,,Special,Especial,scripts/ui/hud/Hud.Guide.cs
 Garrada,,Claw strike,Zarpazo,scripts/ui/hud/Hud.Guide.cs
 Granada,,Grenade,Granada,scripts/ui/hud/Hud.Guide.cs
 Habilidades,,Abilities,Habilidades,scripts/ui/hud/Hud.Guide.cs
+"Mais rápido e de arma abaixada: correndo não atira. Ctrl agacha, em silêncio.",,"Faster, with the weapon lowered: no shooting while sprinting. Ctrl crouches, silently.","Más rápido y con el arma baja: corriendo no dispara. Ctrl se agacha, en silencio.",scripts/ui/hud/Hud.Guide.cs
+"Mais rápido e de arma abaixada: correndo não atira. O fôlego dura {0:0} s; acabou, espere {1:0.#} s para correr de novo (o quadradinho à direita mostra quanto resta). Ctrl agacha, em silêncio.",,"Faster, with your weapon lowered: you can't shoot while running. Your breath lasts {0:0} s; once it runs out, wait {1:0.#} s to run again (the square on the right shows how much is left). Ctrl crouches, silently.","Más rápido y con el arma baja: corriendo no disparas. El aliento dura {0:0} s; cuando se acaba, espera {1:0.#} s para correr de nuevo (el cuadrito a la derecha muestra cuánto queda). Ctrl se agacha, en silencio.",scripts/ui/hud/Hud.Guide.cs
 Poder e movimento,,Power and movement,Poder y movimiento,scripts/ui/hud/Hud.Guide.cs
 Pule numa parede e segure W para correr por ela. Espaço salta da parede.,,Jump onto a wall and hold W to run along it. Space jumps off the wall.,Salta a una pared y mantén W para correr por ella. Espacio salta desde la pared.,scripts/ui/hud/Hud.Guide.cs
 Pulou ou caiu de cima? Mergulha em quem está embaixo de você.,,Jumped or dropped from above? Dive onto whoever is below you.,¿Saltaste o caíste desde arriba? Cae en picado sobre quien está debajo de ti.,scripts/ui/hud/Hud.Guide.cs
-"Q, de lobo",,"Q, as a wolf","Q, como lobo",scripts/ui/hud/Hud.Guide.cs
-"Q, depois clique",,"Q, then click","Q, luego clic",scripts/ui/hud/Hud.Guide.cs
 Segure até o fim ({0:0.0} s) e o escudo volta inteiro. Soltar antes cancela. O rugido entrega onde você está.,,Hold until the end ({0:0.0} s) and the shield comes back full. Letting go early cancels. The roar gives away where you are.,Mantén hasta el final ({0:0.0} s) y el escudo vuelve entero. Soltar antes cancela. El rugido delata dónde estás.,scripts/ui/hud/Hud.Guide.cs
-Segure R,,Hold R,Mantén R,scripts/ui/hud/Hud.Guide.cs
+Segure {0},,Hold {0},Mantén {0},scripts/ui/hud/Hud.Guide.cs
 Soltar a arma,,Drop weapon,Soltar el arma,scripts/ui/hud/Hud.Guide.cs
-Solte E para fechar,,Release E to close,Suelta E para cerrar,scripts/ui/hud/Hud.Guide.cs
+Solte {0} para fechar,,Release {0} to close,Suelta {0} para cerrar,scripts/ui/hud/Hud.Guide.cs
 Tempo de lobo,,Wolf time,Tiempo de lobo,scripts/ui/hud/Hud.Guide.cs
 Uivo,,Howl,Aullido,scripts/ui/hud/Hud.Guide.cs
 "Um golpe por clique, uma mão de cada vez.",,"One strike per click, one hand at a time.","Un golpe por clic, una mano a la vez.",scripts/ui/hud/Hud.Guide.cs
 "Um golpe por clique, uma mão de cada vez. {0:0} de dano.",,"One strike per click, one hand at a time. {0:0} damage.","Un golpe por clic, una mano a la vez. {0:0} de daño.",scripts/ui/hud/Hud.Guide.cs
-W na parede · Espaço,,W on the wall · Space,W en la pared · Espacio,scripts/ui/hud/Hud.Guide.cs
-"W W, segurando",,"W W, holding","W W, manteniendo",scripts/ui/hud/Hud.Guide.cs
 {0:0} s,,{0:0} s,{0:0} s,scripts/ui/hud/Hud.Guide.cs
-CLIQUE,,CLICK,CLIC,scripts/ui/hud/Hud.Layout.cs
-DIREITO,,RIGHT,DERECHO,scripts/ui/hud/Hud.Layout.cs
+{0} na parede · {1},,{0} on the wall · {1},{0} en la pared · {1},scripts/ui/hud/Hud.Guide.cs
+"{0} {0}, segurando",,"{0} {0}, holding","{0} {0}, manteniendo",scripts/ui/hud/Hud.Guide.cs
+"{0}, de lobo",,"{0}, as a wolf","{0}, como lobo",scripts/ui/hud/Hud.Guide.cs
+"{0}, depois clique",,"{0}, then click","{0}, luego clic",scripts/ui/hud/Hud.Guide.cs
+"{0}, no ar",,"{0}, mid-air","{0}, en el aire",scripts/ui/hud/Hud.Guide.cs
 Humano,,Human,Humano,scripts/ui/hud/Hud.Layout.cs
 KP,,KP,KP,scripts/ui/hud/Hud.Layout.cs
-Segure E · habilidades,,Hold E · abilities,Mantén E · habilidades,scripts/ui/hud/Hud.Layout.cs
+Segure {0} · habilidades,,Hold {0} · abilities,Mantén {0} · habilidades,scripts/ui/hud/Hud.Layout.cs
 RÁDIO DO TIME,,TEAM RADIO,RADIO DEL EQUIPO,scripts/ui/hud/Hud.Radio.cs
 METADE DO TEMPO · OS PAPÉIS TROCARAM,,HALFTIME · ROLES SWAPPED,MITAD DEL TIEMPO · LOS PAPELES CAMBIARON,scripts/ui/hud/Hud.cs
 Munição: {0},,Ammo: {0},Munición: {0},scripts/ui/hud/Hud.cs
@@ -1451,6 +1617,32 @@ Incomum,,Uncommon,Poco común,scripts/ui/kit/UiTokens.cs
 Lendário,,Legendary,Legendario,scripts/ui/kit/UiTokens.cs
 Raro,,Rare,Raro,scripts/ui/kit/UiTokens.cs
 Épico,,Epic,Épico,scripts/ui/kit/UiTokens.cs
+Abrir caixa,,Open crate,Abrir caja,scripts/ui/loot/LootboxOverlay.cs
+Abrir outra ({0}),,Open another ({0}),Abrir otra ({0}),scripts/ui/loot/LootboxOverlay.cs
+Caixa de brinde,,Gift Crate,Caja de regalo,scripts/ui/loot/LootboxOverlay.cs
+Caixa de recompensa,,Reward Crate,Caja de recompensa,scripts/ui/loot/LootboxOverlay.cs
+Chances,,Odds,Probabilidades,scripts/ui/loot/LootboxOverlay.cs
+Direto para a sua carteira.,,Straight to your wallet.,Directo a tu cartera.,scripts/ui/loot/LootboxOverlay.cs
+Direto para o seu nível.,,Straight to your level.,Directo a tu nivel.,scripts/ui/loot/LootboxOverlay.cs
+e mais {0},,and {0} more,y {0} más,scripts/ui/loot/LootboxOverlay.cs
+Espaço para abrir  ·  Esc para sair,,Space to open  ·  Esc to leave,Espacio para abrir  ·  Esc para salir,scripts/ui/loot/LootboxOverlay.cs
+Experiência,,Experience,Experiencia,scripts/ui/loot/LootboxOverlay.cs
+Fechar,,Close,Cerrar,scripts/ui/loot/LootboxOverlay.cs
+Garantia,,Guarantee,Garantía,scripts/ui/loot/LootboxOverlay.cs
+Garantia: um lendário a cada {0} caixas.,,Guarantee: a legendary every {0} crates.,Garantía: un legendario cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
+Garantia: um épico a cada {0} caixas e um lendário a cada {1}.,,Guarantee: an epic every {0} crates and a legendary every {1}.,Garantía: un épico cada {0} cajas y un legendario cada {1}.,scripts/ui/loot/LootboxOverlay.cs
+Garantia: um épico a cada {0} caixas.,,Guarantee: an epic every {0} crates.,Garantía: un épico cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
+Nenhum item desta raridade para o seu nível: virou Cash.,,No item of this rarity for your level: it became Cash.,Ningún objeto de esta rareza para tu nivel: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
+Não foi possível abrir a caixa.,,Could not open the crate.,No se pudo abrir la caja.,scripts/ui/loot/LootboxOverlay.cs
+Pode sair,,Possible prizes,Puede salir,scripts/ui/loot/LootboxOverlay.cs
+Sem caixas,,No crates,Sin cajas,scripts/ui/loot/LootboxOverlay.cs
+Um dos itens do brinde.,,One of the gift items.,Uno de los objetos del regalo.,scripts/ui/loot/LootboxOverlay.cs
+Ver no inventário,,View in inventory,Ver en el inventario,scripts/ui/loot/LootboxOverlay.cs
+Você já tem {0} para sempre: virou Cash.,,You already own {0} forever: it became Cash.,Ya tienes {0} para siempre: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
+Você não tem caixas,,You have no crates,No tienes cajas,scripts/ui/loot/LootboxOverlay.cs
+Você tem 1 caixa,,You have 1 crate,Tienes 1 caja,scripts/ui/loot/LootboxOverlay.cs
+Você tem {0} caixas,,You have {0} crates,Tienes {0} cajas,scripts/ui/loot/LootboxOverlay.cs
+XP,,XP,XP,scripts/ui/loot/LootboxOverlay.cs
 Trigger,,Trigger,Trigger,scripts/visual/HeldWeapon.Pin.cs
 Index,,Index,Index,scripts/visual/HeldWeapon.cs
 Left,,Left,Left,scripts/visual/HeldWeapon.cs
@@ -1461,173 +1653,10 @@ Ring,,Ring,Ring,scripts/visual/HeldWeapon.cs
 Spine2,,Spine2,Spine2,scripts/visual/HeldWeapon.cs
 Thumb,,Thumb,Thumb,scripts/visual/HeldWeapon.cs
 ASSISTINDO,,WATCHING,OBSERVANDO,scripts/visual/KillCam.Hud.cs
+CLIQUE: TELA DE UM ALIADO,,CLICK: AN ALLY'S VIEW,CLIC: PANTALLA DE UN ALIADO,scripts/visual/KillCam.Hud.cs
 CLIQUES: TROCAR ALIADO  ·  ESPAÇO: VOLTAR,,CLICKS: SWITCH ALLY  ·  SPACE: BACK,CLICS: CAMBIAR ALIADO  ·  ESPACIO: VOLVER,scripts/visual/KillCam.Hud.cs
 COMO HUMANO,,AS A HUMAN,COMO HUMANO,scripts/visual/KillCam.Hud.cs
 COMO LOBO,,AS A WOLF,COMO LOBO,scripts/visual/KillCam.Hud.cs
-CLIQUE: TELA DE UM ALIADO,,CLICK: AN ALLY'S VIEW,CLIC: PANTALLA DE UN ALIADO,scripts/visual/KillCam.Hud.cs
 ESPECTADOR,,SPECTATOR,ESPECTADOR,scripts/visual/KillCam.Hud.cs
 PRONTO PARA RENASCER,,READY TO RESPAWN,LISTO PARA REAPARECER,scripts/visual/KillCam.Hud.cs
 RENASCE EM,,RESPAWNS IN,REAPARECE EN,scripts/visual/KillCam.Hud.cs
-JÁ PAGO,,PAID,PAGADO,scripts/ui/LoadoutMenu.cs
-de {0},,of {0},de {0},scripts/ui/LoadoutMenu.cs
-Movimento,,Movement,Movimiento,scripts/core/KeyBindings.cs
-Combate,,Combat,Combate,scripts/core/KeyBindings.cs
-Andar para a frente,,Move forward,Avanzar,scripts/core/KeyBindings.cs
-Andar para trás,,Move back,Retroceder,scripts/core/KeyBindings.cs
-Andar para a esquerda,,Move left,Moverse a la izquierda,scripts/core/KeyBindings.cs
-Andar para a direita,,Move right,Moverse a la derecha,scripts/core/KeyBindings.cs
-Pular,,Jump,Saltar,scripts/core/KeyBindings.cs
-Andar devagar,,Walk slowly,Caminar despacio,scripts/core/KeyBindings.cs
-Mirar · bote,,Aim · air pounce,Apuntar · zarpazo,scripts/core/KeyBindings.cs
-Especial do lobo,,Wolf special,Especial del lobo,scripts/core/KeyBindings.cs
-Recarregar · uivar,,Reload · howl,Recargar · aullar,scripts/core/KeyBindings.cs
-Coronhada,,Butt strike,Culatazo,scripts/core/KeyBindings.cs
-Placar,,Scoreboard,Marcador,scripts/core/KeyBindings.cs
-Rádio do time,,Team radio,Radio del equipo,scripts/core/KeyBindings.cs
-Guia das habilidades,,Ability guide,Guía de habilidades,scripts/core/KeyBindings.cs
-Câmera livre (morto),,Free camera (dead),Cámara libre (muerto),scripts/core/KeyBindings.cs
-"Duas vezes seguidas e segurando, o lobo corre de quatro. Segurado, sustenta a corrida na parede.",,"Twice in a row and hold: the wolf runs on all fours. Held, it keeps the wall run going.","Dos veces seguidas y manteniendo: el lobo corre a cuatro patas. Mantenida, sostiene la carrera por la pared.",scripts/core/KeyBindings.cs
-"Pular, e saltar da parede com o lobo.",,"Jump, and leap off the wall as a wolf.","Saltar, y saltar de la pared como lobo.",scripts/core/KeyBindings.cs
-"Segurar para ficar agachado, nas duas formas.",,"Hold to stay crouched, in both forms.","Mantén para agacharte, en las dos formas.",scripts/core/KeyBindings.cs
-O humano anda devagar e em silêncio enquanto segura.,,The human walks slowly and silently while held.,El humano camina despacio y en silencio mientras la mantienes.,scripts/core/KeyBindings.cs
-"Atirar, golpear com a faca, lançar a granada, a garra do lobo.",,"Shoot, stab with the knife, throw the grenade, the wolf's claw.","Disparar, apuñalar, lanzar la granada, la garra del lobo.",scripts/core/KeyBindings.cs
-Mirar (humano) e o bote no ar (lobo).,,Aim (human) and the air pounce (wolf).,Apuntar (humano) y el zarpazo en el aire (lobo).,scripts/core/KeyBindings.cs
-"Salta na mira, também no ar. Enche com abates e, devagar, com o tempo.",,"Leaps at your aim, also mid-air. Fills with kills and, slowly, over time.","Salta hacia la mira, también en el aire. Se llena con bajas y, despacio, con el tiempo.",scripts/core/KeyBindings.cs
-Recarregar (humano) e o uivo do lobo (segurar até o fim).,,Reload (human) and the wolf's howl (hold to the end).,Recargar (humano) y el aullido del lobo (mantén hasta el final).,scripts/core/KeyBindings.cs
-"A coronhada, com arma de fogo na mão.",,"The butt strike, with a firearm in hand.","El culatazo, con un arma de fuego en la mano.",scripts/core/KeyBindings.cs
-"Solta a arma da mão, que cai à frente.",,"Drops the weapon in hand, which falls in front.","Suelta el arma de la mano, que cae delante.",scripts/core/KeyBindings.cs
-"O lobo é um slot, como as armas: apertar outro slot volta a humano.",,"The wolf is a slot, like the weapons: pressing another slot turns back to human.","El lobo es un espacio, como las armas: pulsar otro espacio vuelve a humano.",scripts/core/KeyBindings.cs
-Segurar para ver o placar.,,Hold to see the scoreboard.,Mantén para ver el marcador.,scripts/core/KeyBindings.cs
-"Abre a lista das falas; com ela aberta, as teclas de número escolhem (essas não se trocam).",,"Opens the list of lines; with it open, the number keys pick one (those can't be changed).","Abre la lista de frases; con ella abierta, las teclas de número eligen (esas no se cambian).",scripts/core/KeyBindings.cs
-Segurar para ver o que cada habilidade faz.,,Hold to see what each ability does.,Mantén para ver qué hace cada habilidad.,scripts/core/KeyBindings.cs
-"Morto, solta a câmera de espectador.",,"When dead, frees the spectator camera.","Muerto, libera la cámara de espectador.",scripts/core/KeyBindings.cs
-Botão do meio,,Middle button,Botón central,scripts/core/KeyBindings.cs
-Roda para cima,,Wheel up,Rueda arriba,scripts/core/KeyBindings.cs
-Roda para baixo,,Wheel down,Rueda abajo,scripts/core/KeyBindings.cs
-Botão lateral 1,,Side button 1,Botón lateral 1,scripts/core/KeyBindings.cs
-Botão lateral 2,,Side button 2,Botón lateral 2,scripts/core/KeyBindings.cs
-Botão {0},,Button {0},Botón {0},scripts/core/KeyBindings.cs
-MEIO,,MIDDLE,CENTRO,scripts/core/KeyBindings.cs
-Aperte uma tecla…,,Press a key…,Pulsa una tecla…,scripts/lobby/KeyCapture.cs
-{0} ?,,{0} ?,{0} ?,scripts/lobby/KeyCapture.cs
-Fixas,,Fixed,Fijas,scripts/lobby/OptionsScreen.cs
-Menu da partida,,Match menu,Menú de la partida,scripts/lobby/OptionsScreen.cs
-Falas do rádio,,Radio lines,Frases de radio,scripts/lobby/OptionsScreen.cs
-O Esc abre o menu e cancela a troca de uma tecla: ele não se troca.,,Esc opens the menu and cancels a key change: it can't be changed.,Esc abre el menú y cancela el cambio de tecla: no se cambia.,scripts/lobby/OptionsScreen.cs
-"Com o rádio aberto, as teclas de número escolhem a fala. Não se trocam.",,"With the radio open, the number keys pick the line. They can't be changed.","Con la radio abierta, las teclas de número eligen la frase. No se cambian.",scripts/lobby/OptionsScreen.cs
-"Tecla: {0}. Clique nela e aperte a nova, do teclado ou do mouse. Esc cancela.",,"Key: {0}. Click it and press the new one, on the keyboard or the mouse. Esc cancels.","Tecla: {0}. Haz clic y pulsa la nueva, del teclado o del ratón. Esc cancela.",scripts/lobby/OptionsScreen.cs
-Voltar à tecla de fábrica ({0}),,Back to the default key ({0}),Volver a la tecla de fábrica ({0}),scripts/lobby/OptionsScreen.cs
-{0} já é de «{1}». Trocar as duas? «{1}» fica com {2}.,,{0} is already «{1}». Swap them? «{1}» gets {2}.,{0} ya es de «{1}». ¿Intercambiar? «{1}» se queda con {2}.,scripts/lobby/OptionsScreen.cs
-{0} {0} (segurando),,{0} {0} (holding),{0} {0} (manteniendo),scripts/ui/ControlsTable.cs
-{0} segurado,,Hold {0},{0} mantenida,scripts/ui/ControlsTable.cs
-Segure {0} · habilidades,,Hold {0} · abilities,Mantén {0} · habilidades,scripts/ui/hud/Hud.Layout.cs
-{0} · RECARREGAR,,{0} · RELOAD,{0} · RECARGAR,scripts/ui/hud/Hud.Equipment.cs
-PRONTO · {0} ARMA,,READY · {0} TO ARM,LISTO · {0} ARMA,scripts/ui/hud/Hud.Equipment.cs
-SEGURE {0} · ESCUDO NO FIM,,HOLD {0} · SHIELD AT THE END,MANTÉN {0} · ESCUDO AL FINAL,scripts/ui/hud/Hud.Equipment.cs
-SEGURE {0} · HABILIDADES,,HOLD {0} · ABILITIES,MANTÉN {0} · HABILIDADES,scripts/ui/hud/Hud.Equipment.cs
-OU {0} · {1} · {2},,OR {0} · {1} · {2},O {0} · {1} · {2},scripts/ui/hud/Hud.Form.cs
-Segure {0} para ver o placar,,Hold {0} to see the scoreboard,Mantén {0} para ver el marcador,scripts/ui/MatchHud.cs
-Solte {0} para fechar,,Release {0} to close,Suelta {0} para cerrar,scripts/ui/hud/Hud.Guide.cs
-"{0}, no ar",,"{0}, mid-air","{0}, en el aire",scripts/ui/hud/Hud.Guide.cs
-"{0}, depois clique",,"{0}, then click","{0}, luego clic",scripts/ui/hud/Hud.Guide.cs
-Segure {0},,Hold {0},Mantén {0},scripts/ui/hud/Hud.Guide.cs
-"{0} {0}, segurando",,"{0} {0}, holding","{0} {0}, manteniendo",scripts/ui/hud/Hud.Guide.cs
-{0} na parede · {1},,{0} on the wall · {1},{0} en la pared · {1},scripts/ui/hud/Hud.Guide.cs
-"{0}, de lobo",,"{0}, as a wolf","{0}, como lobo",scripts/ui/hud/Hud.Guide.cs
-"O humano corre para a frente enquanto segura, de arma abaixada: correndo não atira.",,"The human sprints forward while held, weapon lowered: no shooting while sprinting.","El humano corre hacia adelante mientras la mantienes, con el arma baja: corriendo no dispara.",scripts/core/KeyBindings.cs
-"A coronhada com a arma de fogo; com a faca, golpeia; com a granada, lança.",,"The butt strike with a firearm; with the knife, slashes; with the grenade, throws.","El culatazo con el arma de fuego; con el cuchillo, golpea; con la granada, lanza.",scripts/core/KeyBindings.cs
-Mapas: peças e componentes,,Maps: pieces and components,Mapas: piezas y componentes,scripts/meta/Credits.cs
-JustCreate,,JustCreate,JustCreate,scripts/meta/Credits.cs
-Licenças da Fab e da Unity Asset Store,,Fab and Unity Asset Store licenses,Licencias de Fab y de la Unity Asset Store,scripts/meta/Credits.cs
-"Grande, 86 × 92 m, de dia. Um bairro em volta de uma avenida de 80 m, entre a prefeitura e a torre do heliponto: casas de três e quatro andares, o estacionamento, a praça, a oficina, o pátio do prédio em obras e os becos por trás das casas. O azul nasce junto à prefeitura, o laranja no fim da avenida.",,"Large, 86 × 92 m, daytime. A neighborhood around an 80 m avenue, between the city hall and the helipad tower: three- and four-storey houses, the parking lot, the square, the garage, the yard of the building under construction and the alleys behind the houses. Blue spawns by the city hall, orange at the end of the avenue.","Grande, 86 × 92 m, de día. Un barrio alrededor de una avenida de 80 m, entre el ayuntamiento y la torre del helipuerto: casas de tres y cuatro pisos, el estacionamiento, la plaza, el taller, el patio del edificio en obras y los callejones detrás de las casas. El azul nace junto al ayuntamiento, el naranja al final de la avenida.",scripts/meta/Maps.cs
-"Médio, 64 × 64 m, sol alto. Uma cidadela dentro da muralha: casas de adobe de um e dois andares com escada de pedra, toldos, bancas de feira, a praça do chafariz e vielas de 3 a 6 m entre os blocos de casas. Os times nascem em cantos opostos; por cima da muralha ninguém passa.",,"Medium, 64 × 64 m, high sun. A citadel inside the wall: one- and two-storey adobe houses with stone stairs, awnings, market stalls, the fountain square and 3 to 6 m alleys between the house blocks. Teams spawn in opposite corners; nobody gets over the wall.","Mediano, 64 × 64 m, sol alto. Una ciudadela dentro de la muralla: casas de adobe de uno y dos pisos con escalera de piedra, toldos, puestos de feria, la plaza de la fuente y callejones de 3 a 6 m entre los bloques de casas. Los equipos nacen en esquinas opuestas; por encima de la muralla nadie pasa.",scripts/meta/Maps.cs
-"Grande, 105 × 65 m, fim de tarde. Um pátio de estação fechado por paredes de 9 m: três linhas com trens parados ao norte, o saguão coberto no meio, mais duas linhas ao sul, e os prédios da estação em volta, com duas escadas para o piso de cima. O azul nasce a oeste, o laranja na ala leste.",,"Large, 105 × 65 m, late afternoon. A station yard enclosed by 9 m walls: three tracks with parked trains to the north, the covered hall in the middle, two more tracks to the south, and the station buildings around, with two stairs to the upper floor. Blue spawns to the west, orange in the east wing.","Grande, 105 × 65 m, final de la tarde. Un patio de estación cerrado por paredes de 9 m: tres vías con trenes detenidos al norte, el vestíbulo cubierto en el medio, dos vías más al sur, y los edificios de la estación alrededor, con dos escaleras al piso de arriba. El azul nace al oeste, el naranja en el ala este.",scripts/meta/Maps.cs
-"Pequeno, 40 × 40 m em três pisos, fim de tarde, no alto de um prédio de 50 m. Um canteiro de obras na laje: paredes de concreto pela metade, escadas para o segundo piso, um pedaço de terceiro, gruas, andaimes e material empilhado. Em volta e lá embaixo, as torres e as ruas do centro.",,"Small, 40 × 40 m on three floors, late afternoon, on top of a 50 m building. A construction site on the slab: half-built concrete walls, stairs to the second floor, a piece of a third, cranes, scaffolding and stacked material. Around and far below, the towers and streets of downtown.","Pequeño, 40 × 40 m en tres pisos, final de la tarde, en lo alto de un edificio de 50 m. Una obra en la losa: paredes de hormigón a medio levantar, escaleras al segundo piso, un trozo de tercero, grúas, andamios y material apilado. Alrededor y allá abajo, las torres y las calles del centro.",(não está mais no código)
-"Pequeno, 40 × 40 m em três pisos, de dia, no alto de um prédio acima das nuvens. Um canteiro de obras na laje: paredes de concreto pela metade, escadas para o segundo piso, um pedaço de terceiro, gruas, andaimes e material empilhado. Em volta, só o céu do pôr do sol e o mar de nuvens lá embaixo.",,"Small, 40 × 40 m on three floors, late afternoon, on top of a tower above the clouds. A construction site on the slab: half-built concrete walls, stairs to the second floor, a piece of a third, cranes, scaffolding and stacked material. All around, only the sunset sky and the sea of clouds far below.","Pequeño, 40 × 40 m en tres pisos, final de la tarde, en lo alto de un edificio sobre las nubes. Una obra en la losa: paredes de hormigón a medio levantar, escaleras al segundo piso, un trozo de tercero, grúas, andamios y material apilado. Alrededor, solo el cielo del atardecer y el mar de nubes allá abajo.",scripts/meta/Maps.cs
-SEM FÔLEGO,,WINDED,SIN ALIENTO,ui/hud/Hud.Breath.cs
-"Mais rápido e de arma abaixada: correndo não atira. O fôlego dura {0:0} s; acabou, espere {1:0.#} s para correr de novo (o quadradinho à direita mostra quanto resta). Ctrl agacha, em silêncio.",,"Faster, with your weapon lowered: you can't shoot while running. Your breath lasts {0:0} s; once it runs out, wait {1:0.#} s to run again (the square on the right shows how much is left). Ctrl crouches, silently.","Más rápido y con el arma baja: corriendo no disparas. El aliento dura {0:0} s; cuando se acaba, espera {1:0.#} s para correr de nuevo (el cuadrito a la derecha muestra cuánto queda). Ctrl se agacha, en silencio.",ui/hud/Hud.Guide.cs
-{0} (amigo),,{0} (friend),{0} (amigo),scripts/ui/MatchChat.cs
-(time),,(team),(equipo),scripts/lobby/RoomScreen.cs
-Chat para todos,,All chat,Chat general,scripts/core/KeyBindings.cs
-"Na partida online, abre o chat para a sala inteira. Enter manda, Esc fecha, Tab troca para o time.",,"In an online match, opens the chat to the whole room. Enter sends, Esc closes, Tab switches to team.","En una partida en línea, abre el chat para toda la sala. Enter envía, Esc cierra, Tab cambia al equipo.",scripts/core/KeyBindings.cs
-Chat do time,,Team chat,Chat del equipo,scripts/core/KeyBindings.cs
-"Na partida online, abre o chat só para o seu time.",,"In an online match, opens the chat for your team only.","En una partida en línea, abre el chat solo para tu equipo.",scripts/core/KeyBindings.cs
-Chat da partida online: todos · só o time,,Online match chat: all · team only,Chat de la partida en línea: todos · solo el equipo,scripts/ui/ControlsTable.cs
-"Pedidos, convites e mensagens à espera",,"Requests, invites and messages waiting","Solicitudes, invitaciones y mensajes pendientes",scripts/lobby/SocialDock.cs
-{0} mensagens novas,,{0} new messages,{0} mensajes nuevos,scripts/lobby/SocialDock.cs
-Conversar com {0},,Chat with {0},Chatear con {0},scripts/lobby/SocialDock.cs
-Voltar aos amigos,,Back to friends,Volver a los amigos,scripts/lobby/SocialDock.cs
-Mensagem para {0},,Message to {0},Mensaje para {0},scripts/lobby/SocialDock.cs
-Carregando a conversa…,,Loading the conversation…,Cargando la conversación…,scripts/lobby/SocialDock.cs
-Mensagens anteriores,,Earlier messages,Mensajes anteriores,scripts/lobby/SocialDock.cs
-Nenhuma mensagem ainda. Diga oi!,,No messages yet. Say hi!,Aún no hay mensajes. ¡Saluda!,scripts/lobby/SocialDock.cs
-{0} está desconectado: a mensagem fica guardada para quando ele entrar.,,{0} is offline: the message is kept for when they log in.,{0} está desconectado: el mensaje queda guardado para cuando entre.,scripts/lobby/SocialDock.cs
-Segunda primária · Conjunto 1,,Second primary · Set 1,Segunda primaria · Conjunto 1,scripts/meta/Catalog.cs
-Segunda primária · Conjunto 2,,Second primary · Set 2,Segunda primaria · Conjunto 2,scripts/meta/Catalog.cs
-Segunda primária · Conjunto 3,,Second primary · Set 3,Segunda primaria · Conjunto 3,scripts/meta/Catalog.cs
-Segunda primária · Conjunto 4,,Second primary · Set 4,Segunda primaria · Conjunto 4,scripts/meta/Catalog.cs
-"Libera o espaço 2 do conjunto padrão para uma primária. No padrão vale a regra dele: só arma comum, e de graça.",,"Unlocks slot 2 of the default set for a primary. The default set's rule still applies: common weapons only, and free.","Libera el espacio 2 del conjunto predeterminado para una primaria. En el predeterminado vale su regla: solo armas comunes, y gratis.",scripts/meta/Catalog.cs
-Libera o espaço 2 do conjunto 2 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 2 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 2 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,scripts/meta/Catalog.cs
-Libera o espaço 2 do conjunto 3 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 3 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 3 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,scripts/meta/Catalog.cs
-Libera o espaço 2 do conjunto 4 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela.,,Unlocks slot 2 of set 4 for a primary: two primaries in the same set. The second one costs its own KP.,Libera el espacio 2 del conjunto 4 para una primaria: dos primarias en el mismo conjunto. La segunda paga su propio KP.,scripts/meta/Catalog.cs
-Espaço de conjunto,,Set slot,Espacio de conjunto,scripts/lobby/ItemInfo.cs
-Espaços de conjunto,,Set slots,Espacios de conjunto,scripts/lobby/ShopScreen.cs
-Espaço 2 · pistola ou primária,,Slot 2 · pistol or primary,Espacio 2 · pistola o primaria,scripts/lobby/InventoryScreen.cs
-"Duas primárias em {0}: Segunda primária, na loja",,"Two primaries in {0}: Second primary, in the shop","Dos primarias en {0}: Segunda primaria, en la tienda",scripts/lobby/InventoryScreen.cs
-Ver na loja,,See in shop,Ver en la tienda,scripts/lobby/InventoryScreen.cs
-Escolha a pistola ou a segunda primária,,Choose the pistol or the second primary,Elige la pistola o la segunda primaria,scripts/lobby/InventoryScreen.cs
-Montar {0},,Build {0},Armar {0},scripts/lobby/InventoryScreen.cs
-A Segunda primária libera o espaço 2 de um conjunto para uma primária: clique nela e depois em Montar.,,The Second primary unlocks slot 2 of a set for a primary: click it and then Build.,La Segunda primaria libera el espacio 2 de un conjunto para una primaria: haz clic en ella y luego en Armar.,scripts/lobby/InventoryScreen.cs
-O espaço 2 deste conjunto só aceita pistola: libere a segunda primária na loja,,Slot 2 of this set only takes a pistol: unlock the second primary in the shop,El espacio 2 de este conjunto solo acepta pistola: libera la segunda primaria en la tienda,scripts/combat/LoadoutSet.cs
-Coral,,Coral,Coral,scripts/meta/Ranks.cs
-Bordas,,Borders,Bordes,scripts/lobby/FramesScreen.cs
-Todas as bordas,,All borders,Todos los bordes,scripts/lobby/ProfileScreen.cs
-Níveis {0} a {1},,Levels {0} to {1},Niveles {0} a {1},scripts/lobby/FramesScreen.cs
-A partir do nível {0},,From level {0},A partir del nivel {0},scripts/lobby/FramesScreen.cs
-Sua borda,,Your border,Tu borde,scripts/lobby/FramesScreen.cs
-Conquistada,,Earned,Conquistado,scripts/lobby/FramesScreen.cs
-Atual,,Current,Actual,scripts/lobby/FramesScreen.cs
-"Uma só, para quem chega ao fim: a faixa coral da liga. Preta, de obsidiana e ouro, com as luzes em vermelho e um brilho que não para.",,"One of a kind, for whoever reaches the end: the league's coral belt. Black, obsidian and gold, with red lights and a glow that never stops.","Única, para quien llega al final: la faja coral de la liga. Negra, de obsidiana y oro, con luces rojas y un brillo que no para.",scripts/lobby/FramesScreen.cs
-As dez bordas de cada metal se repetem a cada 100 níveis; a estrela embaixo conta as centenas.,,The ten borders of each metal repeat every 100 levels; the star below counts the hundreds.,Los diez bordes de cada metal se repiten cada 100 niveles; la estrella de abajo cuenta las centenas.,scripts/lobby/FramesScreen.cs
-"Clique numa borda da lista para vê-la aqui, com a sua foto. É a borda que todos veem no seu retrato: na sala, no placar e no HUD.",,"Click a border in the list to see it here, with your photo. It is the border everyone sees on your portrait: in the room, on the scoreboard and in the HUD.","Haz clic en un borde de la lista para verlo aquí, con tu foto. Es el borde que todos ven en tu retrato: en la sala, en el marcador y en el HUD.",scripts/lobby/FramesScreen.cs
-BORDA CORAL,,CORAL BORDER,BORDE CORAL,scripts/ui/PromotionOverlay.cs
-Caixa de recompensa,,Reward Crate,Caja de recompensa,scripts/meta/Catalog.cs
-Caixa,,Crate,Caja,scripts/meta/Catalog.cs
-"Abra para ganhar Cash, XP ou um item, do comum ao lendário. Você ganha uma a cada nível.",,"Open it to win Cash, XP or an item, from common to legendary. You earn one every level.","Ábrela para ganar Cash, XP o un objeto, de común a legendario. Ganas una en cada nivel.",scripts/meta/Catalog.cs
-Você não tem caixas,,You have no crates,No tienes cajas,scripts/ui/loot/LootboxOverlay.cs
-Você tem 1 caixa,,You have 1 crate,Tienes 1 caja,scripts/ui/loot/LootboxOverlay.cs
-Você tem {0} caixas,,You have {0} crates,Tienes {0} cajas,scripts/ui/loot/LootboxOverlay.cs
-Sem caixas,,No crates,Sin cajas,scripts/ui/loot/LootboxOverlay.cs
-Abrir caixa,,Open crate,Abrir caja,scripts/ui/loot/LootboxOverlay.cs
-Espaço para abrir  ·  Esc para sair,,Space to open  ·  Esc to leave,Espacio para abrir  ·  Esc para salir,scripts/ui/loot/LootboxOverlay.cs
-Chances,,Odds,Probabilidades,scripts/ui/loot/LootboxOverlay.cs
-Item comum,,Common item,Objeto común,scripts/meta/Loot.cs
-Item incomum,,Uncommon item,Objeto poco común,scripts/meta/Loot.cs
-Item raro,,Rare item,Objeto raro,scripts/meta/Loot.cs
-Item épico,,Epic item,Objeto épico,scripts/meta/Loot.cs
-Item lendário,,Legendary item,Objeto legendario,scripts/meta/Loot.cs
-Garantia: um épico a cada {0} caixas e um lendário a cada {1}.,,Guarantee: an epic every {0} crates and a legendary every {1}.,Garantía: un épico cada {0} cajas y un legendario cada {1}.,scripts/ui/loot/LootboxOverlay.cs
-Garantia: um épico a cada {0} caixas.,,Guarantee: an epic every {0} crates.,Garantía: un épico cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
-Garantia: um lendário a cada {0} caixas.,,Guarantee: a legendary every {0} crates.,Garantía: un legendario cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
-Não foi possível abrir a caixa.,,Could not open the crate.,No se pudo abrir la caja.,scripts/ui/loot/LootboxOverlay.cs
-Abrir outra ({0}),,Open another ({0}),Abrir otra ({0}),scripts/ui/loot/LootboxOverlay.cs
-Ver no inventário,,View in inventory,Ver en el inventario,scripts/ui/loot/LootboxOverlay.cs
-Garantia,,Guarantee,Garantía,scripts/ui/loot/LootboxOverlay.cs
-Você já tem {0} para sempre: virou Cash.,,You already own {0} forever: it became Cash.,Ya tienes {0} para siempre: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
-Nenhum item desta raridade para o seu nível: virou Cash.,,No item of this rarity for your level: it became Cash.,Ningún objeto de esta rareza para tu nivel: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
-Direto para o seu nível.,,Straight to your level.,Directo a tu nivel.,scripts/ui/loot/LootboxOverlay.cs
-Direto para a sua carteira.,,Straight to your wallet.,Directo a tu cartera.,scripts/ui/loot/LootboxOverlay.cs
-{0} dias,,{0} days,{0} días,scripts/meta/Loot.cs
-Caixa nova! Abra no inventário.,,New crate! Open it in the inventory.,¡Caja nueva! Ábrela en el inventario.,scripts/lobby/LobbyShell.cs
-{0} caixas novas! Abra no inventário.,,{0} new crates! Open them in the inventory.,¡{0} cajas nuevas! Ábrelas en el inventario.,scripts/lobby/LobbyShell.cs
-1 caixa,,1 crate,1 caja,scripts/lobby/ItemInfo.cs
-{0} caixas,,{0} crates,{0} cajas,scripts/lobby/ItemInfo.cs
-Caixa de brinde,,Gift Crate,Caja de regalo,scripts/meta/Catalog.cs
-Um presente por abrir o jogo. Abra para ganhar um dos itens do brinde.,,A gift for opening the game. Open it to win one of the gift items.,Un regalo por abrir el juego. Ábrela para ganar uno de los objetos del regalo.,scripts/meta/Catalog.cs
-HK UCP,,HK UCP,HK UCP,scripts/meta/Catalog.cs
-"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala para errar.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots: each one hits light, but there are rounds to spare.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar: cada uno pega poco, pero sobran balas para fallar.",scripts/meta/Catalog.cs
-Pode sair,,Possible prizes,Puede salir,scripts/ui/loot/LootboxOverlay.cs
-e mais {0},,and {0} more,y {0} más,scripts/ui/loot/LootboxOverlay.cs
-Um dos itens do brinde.,,One of the gift items.,Uno de los objetos del regalo.,scripts/ui/loot/LootboxOverlay.cs
-"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots; each one hits light.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar; cada uno pega poco.",resources/weapons/ucp.tres
-Novo,,New,Nuevo,scripts/lobby/ItemCard.cs

@@ -51,7 +51,7 @@ public static class AdminPlayerRoutes
 				}).ToArray()),
 				["events"] = new JsonArray(f.Events.Select(e => (JsonNode)AdminSecurityRoutes.ToJson(e)).ToArray()),
 				["sameIp"] = new JsonArray(f.SameIp.Where(a => a.Id != f.Player.Summary.Id)
-					.Select(a => (JsonNode)new JsonObject { ["id"] = a.Id, ["name"] = a.Name }).ToArray())
+					.Select(a => (JsonNode)new JsonObject { ["id"] = a.Id, ["name"] = a.Name, ["tag"] = a.Tag }).ToArray())
 			};
 		});
 
@@ -115,7 +115,7 @@ public static class AdminPlayerRoutes
 
 	private static JsonObject Summary(PlayerSummary p, Services s) => new()
 	{
-		["id"] = p.Id, ["name"] = p.Name, ["xp"] = p.Xp, ["presas"] = p.Presas, ["sangue"] = p.Sangue,
+		["id"] = p.Id, ["name"] = p.Name, ["tag"] = p.Tag, ["xp"] = p.Xp, ["presas"] = p.Presas, ["sangue"] = p.Sangue,
 		["matches"] = p.Matches, ["createdAt"] = Api.Date(p.CreatedAt), ["lastLoginAt"] = Api.Date(p.LastLoginAt),
 		["banned"] = p.Banned, ["bannedUntil"] = Api.Date(p.BannedUntil), ["online"] = s.Lobby.IsOnline(p.Id)
 	};

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
-import { Empty, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { Empty, ErrorNote, Loading, PageHeader, PlayerName } from "@/components/common";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
@@ -40,6 +40,22 @@ const actions: Record<string, string> = {
 	"ip.desbloqueou": "Desbloqueou IP",
 };
 
+/**
+ * O alvo como o servidor o gravou. O de um jogador vem "Nome#0042 (conta 12)"
+ * (desde 28/11; antes, "Nome (#12)", sem a tag): a tag sai no tom apagado,
+ * como no resto do painel. O resto (administrador, item, IP) fica como veio.
+ */
+function AuditTarget({ text }: { text: string }) {
+	const player = /^(\S+)#(\d{4})(\s.*)?$/.exec(text);
+	if (!player) return <>{text}</>;
+	return (
+		<>
+			<PlayerName name={player[1]} tag={Number(player[2])} />
+			{player[3] && <span className="text-ink-3">{player[3]}</span>}
+		</>
+	);
+}
+
 export function Audit() {
 	const [query, setQuery] = useState("");
 	const audit = useQuery({
@@ -53,7 +69,7 @@ export function Audit() {
 			<PageHeader title="Auditoria" description="Tudo o que foi feito pelo painel: quem fez, em quem, quando e de que endereço. Ninguém apaga nem edita esta lista pelo painel." />
 			<div className="relative mb-3 w-full max-w-md">
 				<Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
-				<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Procurar por pessoa, ação ou alvo" className="pl-9" aria-label="Procurar na auditoria" />
+				<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Procurar por pessoa, ação ou alvo (Nome#0042)" className="pl-9" aria-label="Procurar na auditoria" />
 			</div>
 			<Card>
 				{audit.isPending ? (
@@ -82,7 +98,9 @@ export function Audit() {
 									<Td className="whitespace-nowrap text-ink-2">{when(a.at)}</Td>
 									<Td className="font-medium">{a.admin}</Td>
 									<Td className="whitespace-nowrap">{actions[a.action] ?? a.action}</Td>
-									<Td>{a.target}</Td>
+									<Td>
+										<AuditTarget text={a.target} />
+									</Td>
 									<Td className="max-w-[56ch] text-ink-2">{a.detail}</Td>
 									<Td className="num text-ink-3">{a.ip}</Td>
 								</Tr>

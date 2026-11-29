@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Empty, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { AccountNumber, Empty, ErrorNote, Loading, PageHeader, PlayerName } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -29,9 +29,9 @@ export function BanList({ bans, hideAccount }: { bans: Ban[]; hideAccount?: bool
 						{!hideAccount && (
 							<Td>
 								<Link to={`/jogadores/${b.accountId}`} className="font-medium hover:underline">
-									{b.account}
+									<PlayerName name={b.account} tag={b.accountTag} />
 								</Link>{" "}
-								<span className="num text-[13px] text-ink-3">#{b.accountId}</span>
+								<AccountNumber id={b.accountId} />
 							</Td>
 						)}
 						<Td>{b.active ? <Badge tone="danger">Em vigor</Badge> : b.liftedAt ? <Badge>Levantado por {b.liftedBy}</Badge> : <Badge>Cumprido</Badge>}</Td>

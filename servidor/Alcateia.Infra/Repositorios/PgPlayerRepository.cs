@@ -20,7 +20,7 @@ namespace Alcateia.Infra.Repositorios;
 public sealed partial class PgPlayerRepository : IPlayerRepository
 {
 	private const string Summary =
-		"select a.id, a.name, a.created_at, a.last_login_at, a.banned, a.banned_until, a.ban_reason, a.last_ip, p.* " +
+		"select a.id, a.name, a.tag, a.created_at, a.last_login_at, a.banned, a.banned_until, a.ban_reason, a.last_ip, p.* " +
 		"from accounts a join profiles p on p.account_id = a.id ";
 
 	private const string IsBanned = "(a.banned and (a.banned_until is null or a.banned_until > now()))";
@@ -37,6 +37,13 @@ public sealed partial class PgPlayerRepository : IPlayerRepository
 		if (query.Length > 0)
 		{
 			if (long.TryParse(query, out long id)) { args.Add(id); where.Add($"a.id = ${args.Count}"); }
+			else if (TagOnly(query, out int tag)) { args.Add(tag); where.Add($"a.tag = ${args.Count}"); }
+			else if (AccountRules.TryParseHandle(query, out string name, out tag))
+			{
+				// Nome#0042, como o jogador passa para os amigos: o nome inteiro e a tag.
+				args.Add(AccountRules.Key(name)); where.Add($"a.name_key = ${args.Count}");
+				args.Add(tag); where.Add($"a.tag = ${args.Count}");
+			}
 			else if (query.Contains('.') || query.Contains(':')) { args.Add(query); where.Add($"a.last_ip = ${args.Count}"); }
 			else { args.Add(AccountRules.Key(query).Replace("_", "\\_").Replace("%", "") + "%"); where.Add($"a.name_key like ${args.Count}"); }
 		}
@@ -48,6 +55,19 @@ public sealed partial class PgPlayerRepository : IPlayerRepository
 		var list = new List<PlayerSummary>();
 		for (int i = 0; i < r.Rows.Count; i++) list.Add(SummaryOf(r, i));
 		return list;
+	}
+
+	/// <summary>Só a tag, com o # na frente (<c>#0042</c>): sem o #, um número
+	/// sozinho continua sendo o número da conta. Muitas contas dividem a mesma
+	/// tag (ela não é única; o nome é), e a busca mostra todas.</summary>
+	private static bool TagOnly(string query, out int tag)
+	{
+		tag = 0;
+		if (query.Length is < 2 or > 5 || query[0] != '#') return false;
+		foreach (char c in query[1..])
+			if (c is < '0' or > '9') return false;
+		tag = int.Parse(query[1..]);
+		return true;
 	}
 
 	public async Task<PlayerDetail> Detail(long accountId)
@@ -62,7 +82,7 @@ public sealed partial class PgPlayerRepository : IPlayerRepository
 	{
 		DateTime? until = r.Date(i, "banned_until");
 		bool banned = r.Bool(i, "banned") && (until == null || until > DateTime.UtcNow);
-		return new PlayerSummary(r.Long(i, "id"), r.Text(i, "name"), r.Long(i, "xp"), r.Long(i, "presas"), r.Long(i, "sangue"),
+		return new PlayerSummary(r.Long(i, "id"), r.Text(i, "name"), r.Int(i, "tag"), r.Long(i, "xp"), r.Long(i, "presas"), r.Long(i, "sangue"),
 			r.Int(i, "matches"), r.Date(i, "created_at").Value, r.Date(i, "last_login_at"), until, banned);
 	}
 
@@ -243,11 +263,11 @@ public sealed partial class PgPlayerRepository : IPlayerRepository
 
 	public Task NoteIp(long accountId, string ip) => _db.Exec("update accounts set last_ip = $2 where id = $1", accountId, ip ?? "");
 
-	public async Task<IReadOnlyList<(long Id, string Name)>> AccountsByIp(string ip, int limit)
+	public async Task<IReadOnlyList<(long Id, string Name, int Tag)>> AccountsByIp(string ip, int limit)
 	{
-		if (string.IsNullOrEmpty(ip)) return Array.Empty<(long, string)>();
-		PgResult r = await _db.Query("select id, name from accounts where last_ip = $1 order by id desc limit $2", ip, Math.Clamp(limit, 1, 100));
-		return Enumerable.Range(0, r.Rows.Count).Select(i => (r.Long(i, "id"), r.Text(i, "name"))).ToList();
+		if (string.IsNullOrEmpty(ip)) return Array.Empty<(long, string, int)>();
+		PgResult r = await _db.Query("select id, name, tag from accounts where last_ip = $1 order by id desc limit $2", ip, Math.Clamp(limit, 1, 100));
+		return Enumerable.Range(0, r.Rows.Count).Select(i => (r.Long(i, "id"), r.Text(i, "name"), r.Int(i, "tag"))).ToList();
 	}
 
 	// ------------------------------------------------------------ números

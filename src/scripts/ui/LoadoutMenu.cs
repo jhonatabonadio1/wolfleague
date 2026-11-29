@@ -395,13 +395,14 @@ public partial class LoadoutMenu : CanvasLayer
 
 		// Na sala só de pistolas, o que entra é a pistola, não a primária.
 		bool pistols = RoomConfig.Rules.Weapons == WeaponRule.SoPistolas;
-		string art = pistols ? set.Pistol : set.Primary;
+		string art = pistols ? set.Secondary : set.Primary;
 		WeaponArt primary = WeaponArt.Make(art, new Vector2(CardWidth - 2 * UiTokens.S3, 72), dim: !usable);
 		primary.MouseFilter = Control.MouseFilterEnum.Ignore;
 		stack.AddChild(primary);
 
 		VBoxContainer items = UiKit.Column(2);
-		items.AddChild(Item(IconKind.Gun, pistols ? Loc.F("{0} (as duas mãos)", Arsenal.NameOf(set.Pistol)) : Arsenal.NameOf(set.Primary)));
+		items.AddChild(Item(IconKind.Gun, pistols ? Loc.F("{0} (as duas mãos)", Arsenal.NameOf(set.Secondary)) : Arsenal.NameOf(set.Primary)));
+		if (!pistols && set.HasSecondPrimary) items.AddChild(Item(IconKind.Gun, Arsenal.NameOf(set.Primary2)));
 		if (!pistols) items.AddChild(Item(IconKind.Gun, Arsenal.NameOf(set.Secondary)));
 		if (!pistols)
 			foreach (string id in set.Utilities)

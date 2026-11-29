@@ -58,7 +58,7 @@ public static class AdminOverviewRoutes
 		app.Get(s, "/rooms", (ctx, who) =>
 		{
 			who.Require(Permission.View);
-			return System.Threading.Tasks.Task.FromResult<JsonNode>(new JsonObject { ["rooms"] = s.Lobby.Rooms() });
+			return System.Threading.Tasks.Task.FromResult<JsonNode>(new JsonObject { ["rooms"] = s.Lobby.Rooms(withTags: true) });
 		});
 
 		app.MapGet("/metrics", async ctx =>

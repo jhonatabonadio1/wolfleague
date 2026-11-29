@@ -102,10 +102,10 @@ public sealed partial class PgPlayerRepository
 			counts.Add(new LootCount(by.Text(i, "kind"), by.Int(i, "rarity"), by.Int(i, "boxes"), by.Long(i, "amount")));
 
 		PgResult last = await _db.Query(
-			"select o.*, a.name from loot_openings o join accounts a on a.id = o.account_id order by o.id desc limit $1", Math.Clamp(recent, 1, 200));
+			"select o.*, a.name, a.tag from loot_openings o join accounts a on a.id = o.account_id order by o.id desc limit $1", Math.Clamp(recent, 1, 200));
 		var list = new List<LootOpening>();
 		for (int i = 0; i < last.Rows.Count; i++)
-			list.Add(new LootOpening(last.Long(i, "id"), last.Date(i, "at").Value, last.Long(i, "account_id"), last.Text(i, "name"), PrizeOf(last, i)));
+			list.Add(new LootOpening(last.Long(i, "id"), last.Date(i, "at").Value, last.Long(i, "account_id"), last.Text(i, "name"), last.Int(i, "tag"), PrizeOf(last, i)));
 
 		return new LootReport(waiting.Long(0, "boxes"), counts, list);
 	}

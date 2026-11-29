@@ -3,7 +3,7 @@ import { ArrowLeft, Ban, ChevronsUp, Coins, Gift, PlugZap, ShieldCheck, Trash2 }
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ActionDialog } from "@/components/ConfirmDialog";
-import { Empty, ErrorNote, ItemArt, Loading, Rarity, Stat } from "@/components/common";
+import { AccountNumber, Empty, ErrorNote, ItemArt, Loading, PlayerName, Rarity, Stat } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
-import { currencyNames, eventNames, n, relative, when } from "@/lib/format";
+import { currencyNames, eventNames, handle, n, relative, when } from "@/lib/format";
 import { useContent, useRefresh } from "@/lib/queries";
 import { useSession } from "@/lib/session";
 import type { CatalogItem, PlayerFile } from "@/lib/types";
@@ -75,6 +75,9 @@ export function PlayerDetail() {
 	if (file.isError) return <ErrorNote error={file.error} retry={() => void file.refetch()} />;
 	const { player, inventory, ledger, bans, matches, events, sameIp } = file.data;
 
+	// Nome#0042 nos títulos das ações: quem confirma um banimento vê a tag, e
+	// não confunde duas contas de nome parecido.
+	const who = handle(player.name, player.tag);
 	const items = new Map<string, CatalogItem>((content.data?.catalog ?? []).map((i) => [i.id, i]));
 	const done = () => refresh("player", "players", "overview", "bans");
 	const open = (which: typeof dialog) => {
@@ -98,8 +101,10 @@ export function PlayerDetail() {
 			<header className="mb-5 flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<div className="flex flex-wrap items-center gap-3">
-						<h1 className="display text-2xl">{player.name}</h1>
-						<span className="num text-ink-3">#{player.id}</span>
+						<h1 className="display text-2xl">
+							<PlayerName name={player.name} tag={player.tag} />
+						</h1>
+						<AccountNumber id={player.id} className="text-sm" />
 						<PlayerState player={player} />
 					</div>
 					<p className="mt-1 text-ink-2">
@@ -339,7 +344,7 @@ export function PlayerDetail() {
 								{sameIp.map((other) => (
 									<Button key={other.id} asChild size="sm">
 										<Link to={`/jogadores/${other.id}`}>
-											{other.name} <span className="num text-ink-3">#{other.id}</span>
+											<PlayerName name={other.name} tag={other.tag} /> <AccountNumber id={other.id} />
 										</Link>
 									</Button>
 								))}
@@ -364,7 +369,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "ban"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Banir ${player.name}`}
+				title={`Banir ${who}`}
 				description="A conexão cai agora, os logins dele param de valer e ele não entra até o fim do prazo. O motivo aparece para ele ao tentar entrar."
 				action="Banir"
 				danger
@@ -383,7 +388,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "unban"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Desbanir ${player.name}`}
+				title={`Desbanir ${who}`}
 				description="Ele volta a poder entrar com a senha dele."
 				action="Desbanir"
 				done={`${player.name} foi desbanido.`}
@@ -393,7 +398,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "kick"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Derrubar a conexão de ${player.name}`}
+				title={`Derrubar a conexão de ${who}`}
 				description="Ele sai do saguão e todos os logins dele param de valer. Pode entrar de novo com a senha."
 				action="Derrubar conexão"
 				done="Conexão derrubada."
@@ -403,7 +408,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "currency"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Moeda de ${player.name}`}
+				title={`Moeda de ${who}`}
 				description={`Hoje ele tem ${n(player.presas)} Presas e ${n(player.sangue)} de Sangue.`}
 				action={direction === "dar" ? "Dar" : "Tirar"}
 				danger={direction === "tirar"}
@@ -430,7 +435,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "level"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Nível de ${player.name}`}
+				title={`Nível de ${who}`}
 				description={`Hoje ele está no nível ${n(player.level)}, com ${n(player.xp)} XP. O XP vai para o começo do nível escolhido, subindo ou descendo. O prêmio de subir de nível não é pago, e no jogo o nível novo aparece quando ele abrir o perfil, a loja ou terminar uma partida.`}
 				action="Mudar nível"
 				danger={wantedLevel < player.level}
@@ -449,7 +454,7 @@ export function PlayerDetail() {
 			<ActionDialog
 				open={dialog === "item"}
 				onOpenChange={(o) => !o && setDialog(null)}
-				title={`Dar item para ${player.name}`}
+				title={`Dar item para ${who}`}
 				action="Dar item"
 				done="Item entregue."
 				disabled={!itemId}

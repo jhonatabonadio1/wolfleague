@@ -304,19 +304,20 @@ public sealed partial class HostedMatch
 		return fallback;
 	}
 
-	/// <summary>Primária no espaço 2 só com a segunda primária liberada (28/11).
-	/// O servidor não sabe de que conjunto ela veio: basta a conta ter o item de
-	/// um deles. Sem ele, o espaço 2 volta à pistola de série e conta contra a conta.</summary>
+	/// <summary>O espaço 2 é sempre de pistola: a segunda primária (28/11) tem
+	/// espaço próprio e vai na mão pelo espaço 1 — o estado só manda a primária
+	/// que está na mão. Primária aqui vira a pistola de série e conta contra a
+	/// conta. O servidor não confere se a conta tem o item da segunda primária
+	/// quando a primária muda no meio da vida: pegar uma do chão também muda
+	/// (decisão 0008, não é à prova de trapaça); confere o KP dela.</summary>
 	private string SecondSlot(long account, string id)
 	{
-		if (!LoadoutSet.IsPrimaryWeapon(id) || !_owned.TryGetValue(account, out HashSet<string> own)) return id;
-		for (int set = 0; set < Profile.SetCount; set++)
-			if (own.Contains(Catalog.SecondPrimaryId(set))) return id;
+		if (!LoadoutSet.IsPrimaryWeapon(id)) return id;
 		// O estado chega várias vezes por segundo: conta uma vez só, como a arma não paga.
 		if (_unpaidNoted.Add((account, "slot2:" + id)))
 		{
 			if (Referee.Find(account) is { } seat) seat.RejectedHits++;
-			GD.Print($"Match {Key}: account {account} brought {id} in the second slot without the unlock; using {Arsenal.DefaultSecondary}.");
+			GD.Print($"Match {Key}: account {account} brought {id} in the pistol slot; using {Arsenal.DefaultSecondary}.");
 		}
 		return Arsenal.DefaultSecondary;
 	}
@@ -333,6 +334,9 @@ public sealed partial class HostedMatch
 		// O que pode ir no conjunto padrão é de graça: com ele na mão, o jogador
 		// pode ter vindo pelo padrão (a M4A4 custa 200 num conjunto pago, 0 no padrão).
 		int price = Arsenal.CostOf(id);
+		// Anota a primária desta vida antes de tudo: a primeira, mesmo de graça
+		// ou já paga, é a do conjunto; só a outra pode ser a segunda.
+		bool second = !string.IsNullOrEmpty(id) && !PickedUp(account, id) && FreeSecondPrimary(account, id, Referee.Find(account)?.Deaths ?? 0);
 		if (string.IsNullOrEmpty(id) || price <= 0 || LoadoutSet.AllowedInDefault(id)) return id;
 		// Arma pega do chão nesta partida nunca é compra: quem a trouxe pagou
 		// (ou ganhou), e quem a pegou leva de graça (26/11, junção da arma
@@ -341,7 +345,7 @@ public sealed partial class HostedMatch
 		if (Referee.Find(account) is not { IsBot: false } seat) return id;
 
 		var (kp, spent) = _kp.TryGetValue(account, out var entry) ? entry : (new MatchKp(), 0);
-		if (kp.IsUnlocked(id)) return id;
+		if (kp.IsUnlocked(id) || second) return id;
 
 		int earned = MatchKp.MostEarned(seat.Kills, seat.KillsWolf, seat.Assists, seat.Deaths);
 		if (spent + price <= earned)
@@ -358,6 +362,39 @@ public sealed partial class HostedMatch
 		}
 		_kp[account] = (kp, spent);
 		return fallback;
+	}
+
+	/// <summary>A primária de cada conta nesta vida (as mortes contam a vida) e a
+	/// segunda, de graça, que a tecla 1 trouxe.</summary>
+	private readonly Dictionary<long, (int Life, string First, string Second)> _primaries = new();
+
+	/// <summary>
+	/// A segunda primária não paga KP (Jhon, 28/11). O servidor não sabe o
+	/// conjunto: o estado só manda a primária da mão. A primeira que aparece numa
+	/// vida é a do conjunto e paga; uma outra, na mesma vida, de quem tem o item
+	/// Segunda primária de algum conjunto, é a segunda e sai de graça — uma por
+	/// vida (decisão 0008: não é à prova de trapaça).
+	/// </summary>
+	private bool FreeSecondPrimary(long account, string id, int life)
+	{
+		if (!LoadoutSet.IsPrimaryWeapon(id)) return false;
+		if (!_primaries.TryGetValue(account, out var seen) || seen.Life != life)
+		{
+			_primaries[account] = (life, id, null);
+			return false;
+		}
+		if (id == seen.Second) return true;
+		if (id == seen.First || seen.Second != null || !OwnsSecondPrimary(account)) return false;
+		_primaries[account] = (life, seen.First, id);
+		return true;
+	}
+
+	private bool OwnsSecondPrimary(long account)
+	{
+		if (!_owned.TryGetValue(account, out HashSet<string> own)) return false;
+		for (int set = 0; set < Profile.SetCount; set++)
+			if (own.Contains(Catalog.SecondPrimaryId(set))) return true;
+		return false;
 	}
 
 	/// <summary>O KP que a conta ainda pode gastar nesta partida, pelo placar

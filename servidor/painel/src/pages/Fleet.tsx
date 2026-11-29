@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
-import { Empty, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { Empty, ErrorNote, Loading, PageHeader, PlayerName } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
@@ -98,7 +98,7 @@ export function Fleet() {
 											{r.settings.title || `Sala ${r.id}`}
 										</span>
 									</Td>
-									<Td className="text-ink-2">{r.host}</Td>
+									<Td className="text-ink-2">{r.host && <PlayerName name={r.host} tag={r.hostTag} />}</Td>
 									<Td className="text-ink-2">{mapName(r.settings.map)}</Td>
 									<Td>
 										<Badge tone={r.state === "playing" ? "good" : "neutral"}>{states[r.state] ?? r.state}</Badge>

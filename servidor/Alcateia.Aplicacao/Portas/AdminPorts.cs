@@ -93,8 +93,10 @@ public interface IGameDataRepository
 	Task<bool> SeedSetting(string key, string json);
 }
 
-/// <summary>Uma conta na busca do painel.</summary>
-public sealed record PlayerSummary(long Id, string Name, long Xp, long Presas, long Sangue, int Matches, DateTime CreatedAt,
+/// <summary>Uma conta na busca do painel. <paramref name="Tag"/>: os quatro
+/// números depois do nome (<c>Nome#0042</c>); o painel mostra os dois, como o
+/// jogo na lista de amigos (Jhon, 28/11).</summary>
+public sealed record PlayerSummary(long Id, string Name, int Tag, long Xp, long Presas, long Sangue, int Matches, DateTime CreatedAt,
 	DateTime? LastLoginAt, DateTime? BannedUntil, bool Banned);
 
 /// <summary>Uma conta por inteiro, para o painel e para o jogo.</summary>
@@ -159,7 +161,7 @@ public interface IPlayerRepository
 	Task RemoveSessions(long accountId);
 	Task NoteIp(long accountId, string ip);
 	Task<ServerNumbers> Numbers();
-	Task<IReadOnlyList<(long Id, string Name)>> AccountsByIp(string ip, int limit);
+	Task<IReadOnlyList<(long Id, string Name, int Tag)>> AccountsByIp(string ip, int limit);
 }
 
 /// <summary>Cifra o que não pode ficar legível no banco (o segredo do TOTP).</summary>

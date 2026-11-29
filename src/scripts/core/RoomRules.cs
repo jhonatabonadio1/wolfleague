@@ -18,7 +18,8 @@ public static class RoomRules
 		if (set == null || set.IsDefault) return true;
 
 		if (RoomConfig.Rules.Weapons == WeaponRule.SemPesadas
-			&& (IsHeavy(Arsenal.Get(set.Primary)) || IsHeavy(Arsenal.Get(set.Secondary))))
+			&& (IsHeavy(Arsenal.Get(set.Primary)) || IsHeavy(Arsenal.Get(set.Secondary))
+				|| set.HasSecondPrimary && IsHeavy(Arsenal.Get(set.Primary2))))
 		{
 			why = "Arma pesada proibida nesta sala";
 			return false;
@@ -32,8 +33,7 @@ public static class RoomRules
 	{
 		if (RoomConfig.Rules.Weapons == WeaponRule.SoPistolas)
 		{
-			// A primária no espaço 2 (segunda primária, 28/11) não é pistola: fica a de série.
-			WeaponDefinition pistol = Arsenal.Get(set?.Pistol) ?? Arsenal.Get(Arsenal.DefaultSecondary);
+			WeaponDefinition pistol = Arsenal.Get(set?.Secondary) ?? Arsenal.Get(Arsenal.DefaultSecondary);
 			weapon.Equip(pistol, pistol, 0);
 			return;
 		}

@@ -7,6 +7,12 @@ const dayMonth = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-di
 const hour = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 export const n = (value: number) => number.format(value);
+
+/** A tag como o jogo a escreve: quatro algarismos (AccountRules.TagText, no servidor). */
+export const tagText = (tag: number) => String(tag).padStart(4, "0");
+
+/** Nome#0042, como o jogador se apresenta aos amigos (AccountRules.Handle). Sem tag, só o nome. */
+export const handle = (name: string, tag?: number | null) => (tag == null ? name : `${name}#${tagText(tag)}`);
 export const short = (value: number) => (Math.abs(value) < 10_000 ? number.format(value) : compact.format(value));
 
 export function when(iso: string | null | undefined) {

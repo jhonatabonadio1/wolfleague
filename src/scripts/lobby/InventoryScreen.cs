@@ -154,7 +154,7 @@ public partial class InventoryScreen : LobbyScreen
 				"Serviços são itens de usar uma vez, como a troca de nome. Os que você comprou aparecem ao lado: " +
 				"clique num deles e depois em Usar."));
 			column.AddChild(UiKit.Paragraph(
-				"A Segunda primária libera o espaço 2 de um conjunto para uma primária: clique nela e depois em Montar."));
+				"A Segunda primária abre um espaço a mais para uma primária num conjunto, sem tirar a pistola: clique nela e depois em Montar."));
 			column.AddChild(UiKit.Spacer());
 		}
 
@@ -232,11 +232,16 @@ public partial class InventoryScreen : LobbyScreen
 		// Lugares do conjunto.
 		column.AddChild(UiKit.Gap(UiTokens.S1));
 		column.AddChild(Step(2, "Clique no espaço que quer trocar"));
-		column.AddChild(SlotRow("Primária", Catalog.Get(current.Primary), () => Filter(0, 1),
-			null, choosing: _sub == 1));
-		// O espaço 2 com a segunda primária liberada (28/11) aceita pistola ou primária.
+		// A segunda primária (28/11) é um espaço a mais, embaixo da primeira: a
+		// pistola continua. Na partida, a tecla 1 troca entre as duas.
 		bool second = current.SecondPrimaryUnlocked;
-		column.AddChild(SlotRow(second ? "Espaço 2 · pistola ou primária" : "Secundária", Catalog.Get(current.Secondary), () => Filter(0, 2), null,
+		column.AddChild(SlotRow(second ? "Primária 1" : "Primária", Catalog.Get(current.Primary), () => Filter(0, 1),
+			null, choosing: _sub == 1));
+		if (second)
+			column.AddChild(SlotRow("Primária 2 · tecla 1 troca", Catalog.Get(current.Primary2), () => Filter(0, PrimaryTwo),
+				current.HasSecondPrimary ? () => { current.Primary2 = ""; Profile.Save(); Refresh(); } : null,
+				choosing: _sub == PrimaryTwo, free: true));
+		column.AddChild(SlotRow("Secundária", Catalog.Get(current.Secondary), () => Filter(0, 2), null,
 			choosing: _sub == 2));
 		column.AddChild(SlotRow("Corpo a corpo", Catalog.Get(Arsenal.IsKnife(current.Melee) ? current.Melee : Arsenal.KnifeId), () => Filter(0, 4), null, choosing: _sub == 4));
 
@@ -311,7 +316,7 @@ public partial class InventoryScreen : LobbyScreen
 	/// <summary>Um lugar do conjunto: arte pequena, nome, tipo e custo.
 	/// Clicar filtra a grade da direita para o que cabe ali.</summary>
 	private Control SlotRow(string slot, CatalogItem item, Action browse, Action remove, bool fixedSlot = false, string emptyName = "Vazio",
-		bool choosing = false)
+		bool choosing = false, bool free = false)
 	{
 		var row = new PanelContainer
 		{
@@ -345,9 +350,16 @@ public partial class InventoryScreen : LobbyScreen
 		}
 		else
 		{
-			WeaponArt art = WeaponArt.Make(item.Id, new Vector2(112, 52));
-			art.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
-			line.AddChild(art);
+			// A arma na vitrine da raridade dela, como no cartão (Jhon, 28/11: "ao
+			// invés de só exibir as armas, coloque o fundo da raridade dela").
+			var frame = new Control { CustomMinimumSize = new Vector2(112, 52), MouseFilter = MouseFilterEnum.Ignore, ClipContents = true };
+			frame.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+			frame.AddChild(UiKit.Fill(ItemBackdrop.Make(ItemInfo.RarityColor(item), item.Rarity, Profile.IsExpired(item.Id), item.Id)));
+			WeaponArt art = UiKit.Fill(WeaponArt.Make(item.Id, Vector2.Zero, dim: Profile.IsExpired(item.Id), showcase: true));
+			art.OffsetLeft = art.OffsetTop = 4;
+			art.OffsetRight = art.OffsetBottom = -4;
+			frame.AddChild(art);
+			line.AddChild(frame);
 		}
 
 		VBoxContainer text = UiKit.Column(0);
@@ -360,7 +372,10 @@ public partial class InventoryScreen : LobbyScreen
 		text.AddChild(name);
 		line.AddChild(text);
 
-		if (item != null)
+		// A segunda primária não paga KP (28/11): no lugar do preço, "Sem KP".
+		if (item != null && free)
+			line.AddChild(UiKit.Text("Sem KP", "Numeric", UiTokens.Success));
+		else if (item != null)
 		{
 			string wp = ItemInfo.WpCost(item);
 			if (wp != "") line.AddChild(UiKit.Text(wp, "Numeric", UiTokens.Accent));
@@ -406,7 +421,8 @@ public partial class InventoryScreen : LobbyScreen
 	private string Choosing() => (_side, _sub) switch
 	{
 		(0, 1) => "Escolha a primária",
-		(0, 2) => CurrentSet.SecondPrimaryUnlocked ? "Escolha a pistola ou a segunda primária" : "Escolha a secundária",
+		(0, 2) => "Escolha a secundária",
+		(0, PrimaryTwo) => "Escolha a segunda primária",
 		(0, 3) => "Escolha a granada",
 		(0, 4) => "Corpo a corpo",
 		(0, _) => "Todas as suas armas",
@@ -431,7 +447,7 @@ public partial class InventoryScreen : LobbyScreen
 		// própria: ao lado do título a tela não cabia em 1920.
 		string[] filters = SubTabs[Mathf.Clamp(_side, 0, SubTabs.Length - 1)];
 		if (filters.Length > 1)
-			column.AddChild(Tabs.Make(filters, Mathf.Min(_sub, filters.Length - 1), i => { _sub = i; Refresh(); }));
+			column.AddChild(Tabs.Make(filters, _sub == PrimaryTwo ? 1 : Mathf.Min(_sub, filters.Length - 1), i => { _sub = i; Refresh(); }));
 
 		GridContainer grid = UiKit.ScrollGrid(column, 3);
 
@@ -452,7 +468,8 @@ public partial class InventoryScreen : LobbyScreen
 		return (_side, _sub) switch
 		{
 			(0, 1) => owned.Where(ItemInfo.IsPrimary),
-			(0, 2) => owned.Where(i => ItemInfo.IsSecondary(i) || CurrentSet.SecondPrimaryUnlocked && ItemInfo.IsPrimary(i)),
+			(0, 2) => owned.Where(ItemInfo.IsSecondary),
+			(0, PrimaryTwo) => owned.Where(ItemInfo.IsPrimary),
 			(0, 3) => owned.Where(i => i.Kind == ItemKind.Utility),
 			(0, 4) => owned.Where(i => Arsenal.IsKnife(i.Id)),
 			(0, _) => owned.Where(i => i.Kind is ItemKind.Weapon or ItemKind.Utility),
@@ -486,7 +503,7 @@ public partial class InventoryScreen : LobbyScreen
 	/// comparação das barras.</summary>
 	private CatalogItem CompareTarget(CatalogItem item)
 	{
-		if (ItemInfo.IsPrimary(item)) return Catalog.Get(IntoSecond(item) ? CurrentSet.Secondary : CurrentSet.Primary);
+		if (ItemInfo.IsPrimary(item)) return Catalog.Get(IntoSecond(item) && CurrentSet.HasSecondPrimary ? CurrentSet.Primary2 : CurrentSet.Primary);
 		if (ItemInfo.IsSecondary(item)) return Catalog.Get(CurrentSet.Secondary);
 		if (item.Kind == ItemKind.Character)
 			return Catalog.Get(Profile.CharacterIdFor(item.Team == 0 ? Teams.Orange : item.Team));
@@ -536,7 +553,7 @@ public partial class InventoryScreen : LobbyScreen
 		ItemKind.Service => false,
 		ItemKind.Photo => Avatars.Selected == Avatars.IdOf(item.Id),
 		ItemKind.SetSlot => false,
-		_ => CurrentSet.Primary == item.Id || CurrentSet.Secondary == item.Id || CurrentSet.Melee == item.Id || CurrentSet.Utilities.Contains(item.Id)
+		_ => CurrentSet.Primary == item.Id || CurrentSet.Primary2 == item.Id || CurrentSet.Secondary == item.Id || CurrentSet.Melee == item.Id || CurrentSet.Utilities.Contains(item.Id)
 	};
 
 	private void Equip(CatalogItem item)
@@ -561,10 +578,10 @@ public partial class InventoryScreen : LobbyScreen
 				return;
 
 			case ItemKind.SetSlot:
-				// Abre o conjunto dele já no espaço 2, com as primárias na grade.
+				// Abre o conjunto dele já no espaço da segunda primária, com as primárias na grade.
 				_setIndex = SetOf(item).Index;
 				_selectedId = null;
-				Filter(0, 2);
+				Filter(0, PrimaryTwo);
 				return;
 
 			case ItemKind.Photo:
@@ -597,8 +614,18 @@ public partial class InventoryScreen : LobbyScreen
 		}
 
 		LoadoutSet test = set.Clone();
-		if (ItemInfo.IsPrimary(item) && IntoSecond(item)) test.Secondary = item.Id;
-		else if (ItemInfo.IsPrimary(item)) test.Primary = item.Id;
+		if (ItemInfo.IsPrimary(item) && IntoSecond(item))
+		{
+			// A que já é a primeira troca de lugar com a segunda.
+			if (test.Primary == item.Id) (test.Primary, test.Primary2) = (test.Primary2, item.Id);
+			else test.Primary2 = item.Id;
+			if (string.IsNullOrEmpty(test.Primary)) test.Primary = Arsenal.DefaultPrimary;
+		}
+		else if (ItemInfo.IsPrimary(item))
+		{
+			if (test.Primary2 == item.Id) test.Primary2 = test.Primary;
+			test.Primary = item.Id;
+		}
 		else if (ItemInfo.IsSecondary(item)) test.Secondary = item.Id;
 		else if (Arsenal.IsKnife(item.Id)) test.Melee = item.Id;
 		else if (item.Kind == ItemKind.Utility) test.Utilities = new List<string> { item.Id };
@@ -610,6 +637,7 @@ public partial class InventoryScreen : LobbyScreen
 		}
 
 		set.Primary = test.Primary;
+		set.Primary2 = test.Primary2;
 		set.Secondary = test.Secondary;
 		set.Melee = test.Melee;
 		set.Utilities = test.Utilities;
@@ -618,10 +646,13 @@ public partial class InventoryScreen : LobbyScreen
 		return true;
 	}
 
-	/// <summary>A primária vai para o espaço 2: é ele que está aberto e o
-	/// conjunto tem a segunda primária liberada.</summary>
+	/// <summary>O filtro do espaço da segunda primária (depois das abas, que vão até 4).</summary>
+	private const int PrimaryTwo = 5;
+
+	/// <summary>A primária vai para o espaço da segunda: é ele que está aberto
+	/// e o conjunto o tem liberado.</summary>
 	private bool IntoSecond(CatalogItem item) =>
-		_side == 0 && _sub == 2 && ItemInfo.IsPrimary(item) && CurrentSet.SecondPrimaryUnlocked;
+		_side == 0 && _sub == PrimaryTwo && ItemInfo.IsPrimary(item) && CurrentSet.SecondPrimaryUnlocked;
 
 	/// <summary>O conjunto que um item Segunda primária libera.</summary>
 	private static LoadoutSet SetOf(CatalogItem item)
@@ -654,6 +685,7 @@ public partial class InventoryScreen : LobbyScreen
 				foreach (LoadoutSet set in Profile.Sets)
 				{
 					if (set.Primary == item.Id) set.Primary = Arsenal.DefaultPrimary;
+					if (set.Primary2 == item.Id) set.Primary2 = "";
 					if (set.Secondary == item.Id) set.Secondary = Arsenal.DefaultSecondary;
 					if (set.Melee == item.Id) set.Melee = Arsenal.KnifeId;
 					set.Utilities.Remove(item.Id);

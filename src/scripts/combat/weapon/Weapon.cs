@@ -295,8 +295,10 @@ public partial class Weapon : Node3D
 		_wasOnFloor = onFloor;
 	}
 
-	/// <summary>Chamado ao apertar 1, 2, 3 ou 4.</summary>
-	public void SelectSlot(Slot slot)
+	/// <summary>Chamado ao apertar 1, 2, 3 ou 4. Com <paramref name="cycle"/>
+	/// (a tecla do jogador), apertar 1 já de primária troca para a segunda
+	/// primária do conjunto (28/11); o bot pede o espaço e não troca.</summary>
+	public void SelectSlot(Slot slot, bool cycle = false)
 	{
 		// Golpe de lobo não se interrompe, nem para voltar a humano.
 		if (IsStriking) return;
@@ -355,6 +357,13 @@ public partial class Weapon : Node3D
 				SelectSlot(Slot.Knife);
 				return;
 			}
+		}
+
+		// Já de primária e humano: a tecla 1 troca uma primária pela outra.
+		if (cycle && slot == Slot.Primary && HumanSlot == Slot.Primary && !_form.IsWolf && HasStowedPrimary)
+		{
+			SwapPrimary();
+			return;
 		}
 
 		if (slot != HumanSlot && IsReloading) CancelReload();

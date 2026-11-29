@@ -33,6 +33,25 @@ public partial class App : Application
 
 			Program.ShowRequested += () => Dispatcher.UIThread.Post(ShowWindow);
 
+			// No Mac, abrir o cliente que já está aberto (clicar no Dock, no
+			// Launchpad, no Finder) não começa outro processo: o sistema só avisa
+			// este ("reopen"). Sem ouvir o aviso, a janela fechada para a bandeja
+			// não voltava, e só forçando o encerramento o cliente abria de novo
+			// (Jhon, 28/11).
+			if (TryGetFeature(typeof(IActivatableLifetime)) is IActivatableLifetime activatable)
+				activatable.Activated += (_, e) =>
+				{
+					if (e.Kind == ActivationKind.Reopen) Dispatcher.UIThread.Post(ShowWindow);
+				};
+
+			// Sair pelo sistema (Cmd+Q, "Encerrar" no Dock, desligar o computador)
+			// é sair de verdade: sem isto, fechar a janela virava "ir para a
+			// bandeja" e a saída era cancelada.
+			desktop.ShutdownRequested += (_, _) =>
+			{
+				if (_window != null) _window.Quitting = true;
+			};
+
 			// Aberto com --minimizado (junto com o sistema): fica na bandeja, sem janela.
 			if (Program.StartHidden && _window.HasTray) _window.Attach();
 			else _window.Show();

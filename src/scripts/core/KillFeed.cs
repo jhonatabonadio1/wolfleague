@@ -151,6 +151,7 @@ public static class KillFeed
 			"lobo" => "de lobo",
 			Arsenal.KnifeId => "na faca",
 			Arsenal.GrenadeId => "com granada",
+			// As versões (a Faca Obsidiana, a Granada Ouro) caem no nome do item.
 			_ => Catalog.Get(kill.Weapon) is CatalogItem item ? Loc.F("com {0}", item.Name) : Describe(kill.Cause)
 		};
 

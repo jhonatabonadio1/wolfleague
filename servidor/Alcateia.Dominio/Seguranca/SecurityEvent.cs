@@ -77,6 +77,12 @@ public static class EventKind
 public sealed record SecurityEvent(DateTime At, string Kind, int Severity, string Ip, long? AccountId, string Actor, string Path, string Detail)
 {
 	public long Id { get; init; }
+
+	/// <summary>O nome e a tag de hoje da conta do evento, lidos do banco
+	/// junto com ele (só para o painel mostrar <c>Nome#0042</c>; não se gravam
+	/// no evento). Null: evento sem conta, ou conta que não existe mais.</summary>
+	public string AccountName { get; init; }
+	public int? AccountTag { get; init; }
 }
 
 /// <summary>Uma faixa bloqueada, como está guardada.</summary>
@@ -87,4 +93,7 @@ public sealed record Ban(long Id, long AccountId, string AccountName, string Rea
 	string AdminName, DateTime? LiftedAt, string LiftedBy)
 {
 	public bool ActiveAt(DateTime now) => LiftedAt == null && (Until == null || Until > now);
+
+	/// <summary>A tag da conta banida (<see cref="Contas.AccountRules.Handle"/>), para o painel.</summary>
+	public int AccountTag { get; init; }
 }

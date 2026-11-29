@@ -63,21 +63,28 @@ public sealed class PgSecurityRepository : ISecurityRepository
 
 	public async Task<IReadOnlyList<SecurityEvent>> Events(EventFilter f)
 	{
-		var where = new List<string> { "severity >= $1" };
+		var where = new List<string> { "e.severity >= $1" };
 		var args = new List<object> { f.MinSeverity };
-		if (!string.IsNullOrEmpty(f.KindPrefix)) { args.Add(f.KindPrefix + "%"); where.Add($"kind like ${args.Count}"); }
-		if (!string.IsNullOrEmpty(f.Ip)) { args.Add(f.Ip); where.Add($"ip = ${args.Count}"); }
-		if (f.BeforeId > 0) { args.Add(f.BeforeId); where.Add($"id < ${args.Count}"); }
-		if (f.AccountId != null) { args.Add(f.AccountId.Value); where.Add($"account_id = ${args.Count}"); }
+		if (!string.IsNullOrEmpty(f.KindPrefix)) { args.Add(f.KindPrefix + "%"); where.Add($"e.kind like ${args.Count}"); }
+		if (!string.IsNullOrEmpty(f.Ip)) { args.Add(f.Ip); where.Add($"e.ip = ${args.Count}"); }
+		if (f.BeforeId > 0) { args.Add(f.BeforeId); where.Add($"e.id < ${args.Count}"); }
+		if (f.AccountId != null) { args.Add(f.AccountId.Value); where.Add($"e.account_id = ${args.Count}"); }
 		args.Add(Math.Clamp(f.Limit, 1, 500));
 
+		// O nome e a tag de hoje da conta, para o painel mostrar Nome#0042: o
+		// evento guarda só o número (e o nome que se digitou, em actor).
 		PgResult r = await _db.Query(
-			$"select * from security_events where {string.Join(" and ", where)} order by id desc limit ${args.Count}", args.ToArray());
+			"select e.*, a.name as account_name, a.tag as account_tag from security_events e left join accounts a on a.id = e.account_id " +
+			$"where {string.Join(" and ", where)} order by e.id desc limit ${args.Count}", args.ToArray());
 		var list = new List<SecurityEvent>();
 		for (int i = 0; i < r.Rows.Count; i++)
 			list.Add(new SecurityEvent(r.Date(i, "at").Value, r.Text(i, "kind"), r.Int(i, "severity"), r.Text(i, "ip"),
 				r.Null(i, "account_id") ? null : r.Long(i, "account_id"), r.Text(i, "actor"), r.Text(i, "path"), r.Text(i, "detail"))
-			{ Id = r.Long(i, "id") });
+			{
+				Id = r.Long(i, "id"),
+				AccountName = r.Null(i, "account_tag") ? null : r.Text(i, "account_name"),
+				AccountTag = r.Null(i, "account_tag") ? null : r.Int(i, "account_tag")
+			});
 		return list;
 	}
 
@@ -111,7 +118,7 @@ public sealed class PgSecurityRepository : ISecurityRepository
 	{
 		PgResult r = await _db.Query(
 			"with made as (insert into bans (account_id, reason, until, admin_id, admin_name) values ($1, $2, $3, $4, $5) returning *) " +
-			"select made.*, a.name as account_name from made join accounts a on a.id = made.account_id",
+			"select made.*, a.name as account_name, a.tag as account_tag from made join accounts a on a.id = made.account_id",
 			accountId, reason, until, adminId, adminName);
 		return BanOf(r, 0);
 	}
@@ -133,7 +140,7 @@ public sealed class PgSecurityRepository : ISecurityRepository
 		args.Add(Math.Clamp(limit, 1, 500));
 
 		PgResult r = await _db.Query(
-			$"select b.*, a.name as account_name from bans b join accounts a on a.id = b.account_id where {string.Join(" and ", where)} " +
+			$"select b.*, a.name as account_name, a.tag as account_tag from bans b join accounts a on a.id = b.account_id where {string.Join(" and ", where)} " +
 			$"order by b.id desc limit ${args.Count}", args.ToArray());
 		var list = new List<Ban>();
 		for (int i = 0; i < r.Rows.Count; i++) list.Add(BanOf(r, i));
@@ -148,5 +155,6 @@ public sealed class PgSecurityRepository : ISecurityRepository
 
 	private static Ban BanOf(PgResult r, int i) =>
 		new(r.Long(i, "id"), r.Long(i, "account_id"), r.Text(i, "account_name"), r.Text(i, "reason"), r.Date(i, "created_at").Value,
-			r.Date(i, "until"), r.Text(i, "admin_name"), r.Date(i, "lifted_at"), r.Text(i, "lifted_by"));
+			r.Date(i, "until"), r.Text(i, "admin_name"), r.Date(i, "lifted_at"), r.Text(i, "lifted_by"))
+		{ AccountTag = r.Int(i, "account_tag") };
 }

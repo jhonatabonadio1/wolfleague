@@ -5,6 +5,11 @@ using System.Collections.Generic;
 /// O que está na mão: equipar o conjunto, munição, recarga, trocar,
 /// soltar (G) e pegar do chão. A munição acaba: pente e reserva, a
 /// reserva enche ao renascer e cresce com a de uma arma igual caída.
+///
+/// A segunda primária do conjunto (28/11) fica guardada nas costas
+/// (<see cref="StowedPrimaryDef"/>), com o pente e a reserva dela: a tecla 1,
+/// já de primária, troca uma pela outra (<see cref="SwapPrimary"/>). A da mão é
+/// sempre a <see cref="PrimaryDef"/>, então tiro, recarga, rede e HUD não mudam.
 /// </summary>
 public partial class Weapon
 {
@@ -26,6 +31,16 @@ public partial class Weapon
 	/// <summary>Balas de reserva de cada arma, fora o pente.</summary>
 	public int PrimaryReserve { get; private set; }
 	public int SecondaryReserve { get; private set; }
+
+	/// <summary>A segunda primária, guardada: entra na mão pela tecla 1.</summary>
+	public WeaponDefinition StowedPrimaryDef { get; private set; }
+	public int StowedPrimaryAmmo { get; private set; }
+	public int StowedPrimaryReserve { get; private set; }
+	public bool HasStowedPrimary => StowedPrimaryDef != null;
+
+	/// <summary>O conjunto trouxe duas primárias: o espaço da segunda existe
+	/// nesta vida, mesmo vazio (soltou uma), e uma primária do chão cabe nele.</summary>
+	private bool _twoPrimaries;
 
 	/// <summary>A reserva da arma na mão.</summary>
 	public int Reserve => HumanSlot == Slot.Primary ? PrimaryReserve : HumanSlot == Slot.Secondary ? SecondaryReserve : 0;
@@ -129,6 +144,8 @@ public partial class Weapon
 	/// <summary>Pente e reserva cheios nas duas armas (ao renascer).</summary>
 	public void RefillAmmo()
 	{
+		StowedPrimaryAmmo = StowedPrimaryDef?.Magazine ?? 0;
+		StowedPrimaryReserve = StowedPrimaryDef?.Reserve ?? 0;
 		PrimaryAmmo = PrimaryMag;
 		SecondaryAmmo = SecondaryMag;
 		PrimaryReserve = PrimaryDef?.Reserve ?? 0;
@@ -142,12 +159,17 @@ public partial class Weapon
 		EmitSignal(SignalName.AmmoChanged, AmmoInMag, MagSize, false);
 	}
 
-	/// <summary>Equipa primária, secundária e granadas. Nulo cai no
-	/// conjunto padrão, que é o que bot e jogador sem escolha usam.</summary>
-	public void Equip(WeaponDefinition primary, WeaponDefinition secondary, int grenades)
+	/// <summary>Equipa primária, secundária e granadas (e a segunda primária,
+	/// guardada, quando o conjunto tem). Nulo cai no conjunto padrão, que é o
+	/// que bot e jogador sem escolha usam.</summary>
+	public void Equip(WeaponDefinition primary, WeaponDefinition secondary, int grenades, WeaponDefinition primary2 = null)
 	{
 		PrimaryDef = primary ?? Arsenal.Get(Arsenal.DefaultPrimary);
 		SecondaryDef = secondary ?? Arsenal.Get(Arsenal.DefaultSecondary);
+		StowedPrimaryDef = primary2 != null && primary2 != PrimaryDef ? primary2 : null;
+		StowedPrimaryAmmo = StowedPrimaryDef?.Magazine ?? 0;
+		StowedPrimaryReserve = StowedPrimaryDef?.Reserve ?? 0;
+		_twoPrimaries = StowedPrimaryDef != null;
 
 		PrimaryAmmo = PrimaryMag;
 		SecondaryAmmo = SecondaryMag;
@@ -194,7 +216,29 @@ public partial class Weapon
 			return;
 		}
 
-		Equip(Arsenal.Get(set.Primary), Arsenal.Get(set.Secondary), set.GrenadeCount());
+		Equip(Arsenal.Get(set.Primary), Arsenal.Get(set.Secondary), set.GrenadeCount(),
+			set.HasSecondPrimary ? Arsenal.Get(set.Primary2) : null);
+	}
+
+	/// <summary>
+	/// Troca a primária da mão pela guardada (a tecla 1, já de primária): a da
+	/// mão vai para as costas com o pente que tinha, e a outra sobe como numa
+	/// troca de arma — o tempo de guardar a que sai e os 0,2 s de sacar.
+	/// </summary>
+	private void SwapPrimary()
+	{
+		if (StowedPrimaryDef == null) return;
+		if (IsReloading) CancelReload();
+
+		float holster = Held?.HolsterTime ?? 0f;
+		(PrimaryDef, StowedPrimaryDef) = (StowedPrimaryDef, PrimaryDef);
+		(PrimaryAmmo, StowedPrimaryAmmo) = (StowedPrimaryAmmo, PrimaryAmmo);
+		(PrimaryReserve, StowedPrimaryReserve) = (StowedPrimaryReserve, PrimaryReserve);
+		_bloom = 0;
+		_streak = 0;
+
+		_cooldown = holster + 0.2f;
+		AnnounceHeld();
 	}
 
 	private bool Usable(Slot slot) => slot switch
@@ -235,6 +279,16 @@ public partial class Weapon
 		Remove(HumanSlot);
 		EmitSignal(SignalName.Dropped, def.Id);
 
+		// Com a segunda primária guardada, é ela que vem para a mão.
+		if (HumanSlot == Slot.Primary && StowedPrimaryDef != null)
+		{
+			PrimaryDef = StowedPrimaryDef;
+			PrimaryAmmo = StowedPrimaryAmmo;
+			PrimaryReserve = StowedPrimaryReserve;
+			StowedPrimaryDef = null;
+			StowedPrimaryAmmo = StowedPrimaryReserve = 0;
+		}
+
 		HumanSlot = BestSlot();
 		_cooldown = 0.25f;
 		AnnounceHeld();
@@ -243,14 +297,17 @@ public partial class Weapon
 
 	/// <summary>Cabe esta arma? Só se o espaço dela estiver vazio — como
 	/// no CS: para trocar, solte a sua primeiro. Ou é igual à sua e a
-	/// reserva não está cheia: aí vale a munição dela.</summary>
+	/// reserva não está cheia: aí vale a munição dela. Quem tem o espaço da
+	/// segunda primária e o deixou vazio leva uma primária ali.</summary>
 	public bool CanTake(WeaponDefinition def)
 	{
 		if (def == null || _form.IsWolf || _health.IsDead) return false;
 		bool secondary = Arsenal.IsSecondary(def.Id);
 		WeaponDefinition mine = secondary ? SecondaryDef : PrimaryDef;
 		if (mine == null) return true;
-		return mine.Id == def.Id && (secondary ? SecondaryReserve : PrimaryReserve) < mine.Reserve;
+		if (!secondary && StowedPrimaryDef?.Id == def.Id) return StowedPrimaryReserve < StowedPrimaryDef.Reserve;
+		if (mine.Id == def.Id) return (secondary ? SecondaryReserve : PrimaryReserve) < mine.Reserve;
+		return !secondary && _twoPrimaries && StowedPrimaryDef == null;
 	}
 
 	/// <summary>
@@ -263,6 +320,26 @@ public partial class Weapon
 		if (!CanTake(def)) return false;
 
 		bool secondary = Arsenal.IsSecondary(def.Id);
+
+		// Igual à guardada: a munição dela vai para a reserva da guardada.
+		if (!secondary && StowedPrimaryDef?.Id == def.Id)
+		{
+			int gain = Mathf.Max(ammo, 0) + Mathf.Max(reserve, 0);
+			StowedPrimaryReserve = Mathf.Min(StowedPrimaryReserve + gain, StowedPrimaryDef.Reserve);
+			EmitSignal(SignalName.AmmoTaken, def.Id);
+			return true;
+		}
+
+		// Outra primária, com a da mão ocupada: vai para o espaço da segunda,
+		// guardada (a tecla 1 a traz).
+		if (!secondary && PrimaryDef != null && PrimaryDef.Id != def.Id)
+		{
+			StowedPrimaryDef = def;
+			StowedPrimaryAmmo = Mathf.Clamp(ammo, 0, def.Magazine);
+			StowedPrimaryReserve = Mathf.Clamp(reserve, 0, def.Reserve);
+			EmitSignal(SignalName.PickedUp, def.Id);
+			return true;
+		}
 
 		// Igual à sua: só a munição dela (pente e reserva) entra na reserva.
 		WeaponDefinition mine = secondary ? SecondaryDef : PrimaryDef;

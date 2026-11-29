@@ -49,7 +49,7 @@ FP = os.path.join(ARMAS, 'fp')
 # As peles: a arma de origem, o desenho, o nome e o tamanho do atlas (px).
 PELES = dict(
     # as armas sem pele: o acabamento de fábrica (a base é ela mesma: grava por cima do conjunto e da ficha dela)
-    ar15=dict(base='ar15', estilo='ar15_fabrica', nome='AR-15', tamanho=2048, textura='T_AR15'),
+    ar15=dict(base='ar15', estilo='ar15_fabrica', nome='AR-15', tamanho=2048, textura='T_AR15', metal=0.7),   # mais metal que as outras: "mais aparência de metal" (Jhon, 28/11)
     m4a4=dict(base='m4a4', estilo='fabrica', nome='M4A4', tamanho=2048),
     ak74=dict(base='ak74', estilo='fabrica', nome='AK-74', tamanho=2048),
     scar=dict(base='scar', estilo='fabrica', nome='SCAR-H', tamanho=2048),
@@ -857,9 +857,7 @@ def fabrica(X):
     cima, a quina gasta até o metal e o canto fundo mais escuro."""
     m = material(X); M = {n: m == k for k, n in enumerate(_NOMES_MAT)}; n = X.n
     cor = np.zeros((n, 3)); rug = np.full(n, 0.5); met = np.zeros(n); alt = np.zeros(n); gasto = np.tile(lin('#9aa3ad'), (n, 1)); forca = np.full(n, 0.5)
-    largo = fbm(X.P * 22, 3, s=801)                                       # a variação larga de tom (um palmo)
-    fino = fbm(X.P * 900, 2, s=802)                                       # o grão (1 mm)
-    escova = fbm(X.P * np.array([1400.0, 1400.0, 26.0]), 3, s=803)        # riscos ao comprido do cano
+    largo, fino, escova = graos(X)
 
     def por(sel, c, r, me, a=0.0, g=None, f=None):
         cor[sel] = c if np.ndim(c) == 1 else c[sel]; rug[sel] = r if np.ndim(r) == 0 else r[sel]; met[sel] = me
@@ -889,22 +887,38 @@ def fabrica(X):
     por(M['lente'], mix(lin('#0a1830'), lin('#2f6fb0'), suave(0.2, 0.9, X.alt)), 0.05, 0.6, 0.0, lin('#9fd0ff'), 0.2)
     por(M['oliva'], mix(lin('#3a4a2a'), lin('#56683c'), largo), 0.5 + 0.1 * fino, 0.1, 0.00003 * fino, lin('#a9b58c'), 0.5)
     por(M['casca'], mix(lin('#8e1a14'), lin('#b3261c'), 0.3 + 0.5 * largo), 0.42 + 0.08 * fino, 0.0, 0.00002 * fino, lin('#e08a7a'), 0.25)
+    return uso_de_fabrica(X, cor, rug, met, alt, gasto, forca)
+
+
+def graos(X):
+    """Os três ruídos do acabamento de fábrica: a variação larga de tom (um palmo), o grão (1 mm) e os riscos ao comprido
+    do cano (o aço escovado)."""
+    return fbm(X.P * 22, 3, s=801), fbm(X.P * 900, 2, s=802), fbm(X.P * np.array([1400.0, 1400.0, 26.0]), 3, s=803)
+
+
+def uso_de_fabrica(X, cor, rug, met, alt, gasto, forca, sob=None, risco=None):
+    """O que a arma de fábrica ganha por cima da cor de cada material, igual em todas (o ``fabrica`` e o AR-15): a luz de
+    cima, as manchas de mão, os riscos finos, a quina gasta até a cor ``gasto`` (``forca``: quanto cada material gasta) e
+    o fio de luz na quina. ``sob``: onde o gasto mostra metal (sem ele, onde já é metal). ``risco``: 0..1 dos riscos (sem
+    ele, os de sempre: um ruído esticado na diagonal, só no metal e na tinta)."""
+    n = X.n
     # a luz de cima pintada na cor (o que olha para o céu é mais claro, a barriga mais escura) e um degradê pela altura
     cor = cor * (0.90 + 0.20 * X.Ns[:, 1] + 0.10 * (X.alt - 0.5))[:, None]
     # manchas largas de uso: mais lustroso onde a mão pega, um pouco mais claro
     uso = suave(0.55, 0.8, fbm(X.P * 34, 3, s=810)); rug = rug - 0.08 * uso; cor = cor * (1 + 0.10 * uso)[:, None]
-    # riscos finos, poucos, na diagonal (só no metal e na tinta)
-    risco = fbm(X.P @ np.array([[900.0, 30.0, 0.0], [-30.0, 700.0, 60.0], [0.0, -60.0, 24.0]]), 2, s=811)
-    risco = suave(0.84, 0.90, risco) * (met > 0.1) * 0.22 * suave(0.45, 0.7, fbm(X.P * 30, 2, s=812))
+    if risco is None:                                                     # riscos finos, poucos, na diagonal (só no metal e na tinta)
+        risco = fbm(X.P @ np.array([[900.0, 30.0, 0.0], [-30.0, 700.0, 60.0], [0.0, -60.0, 24.0]]), 2, s=811)
+        risco = suave(0.84, 0.90, risco) * (met > 0.1) * 0.22 * suave(0.45, 0.7, fbm(X.P * 30, 2, s=812))
     d = np.maximum(desgaste(X) * forca, risco * forca)
-    cor = mix(cor, gasto, d * 0.7); rug = rug - 0.1 * d; met = np.maximum(met, 0.9 * d * (met > 0.5))
+    sob = met > 0.5 if sob is None else sob
+    cor = mix(cor, gasto, d * 0.7); rug = rug - 0.1 * d; met = np.maximum(met, 0.9 * d * sob)
     fio = quinas(X, 0.0009)                                               # o fio de luz na quina: a cor do próprio material, mais clara
     claro = np.clip(cor * 1.7 + 0.02, 0, 1)
     cor = mix(cor, claro, fio * 0.5)
     return cor, np.zeros((n, 3)), np.clip(rug, 0.04, 1), met, alt
 
 
-# ---------------------------------------------------------------- o acabamento estilizado (a UCP e o AR-15, 28/11)
+# ---------------------------------------------------------------- o acabamento estilizado (a UCP, 28/11; o AR-15 saiu dele)
 # Jhon, 28/11: "a textura dela [a UCP] e da ar15 é um tom de cor só"; depois, com os modelos de origem na mão ("coloquei
 # na raiz 2 modelos glb dessas armas para você ver a textura e repintar essas duas armas baseada nela, obviamente com
 # texturas melhor. se você ver, a ucp não tem a cor amarela e a ar15 não tem detalhes em verde"). As duas são do
@@ -915,7 +929,9 @@ def fabrica(X):
 # cima, cinza-claro.
 # Aqui cada peça leva a cor do material dela na referência (um pouco mais clara: lá a luz do Sketchfab é mais forte que a
 # do jogo) e o acabamento do que ela é: o polímero fosco, o metal com um brilho suave, a quina pegando luz, o canto
-# fundo e o chanfro no relevo (``pintar``) — limpo, sem desgaste nem sujeira, como as referências.
+# fundo e o chanfro no relevo (``pintar``) — limpo, sem desgaste nem sujeira, como as referências. O AR-15 ficou assim
+# "um tom de cor só" por peça, chapado ao lado da M4A4 na loja: ele guarda as cores daqui, mas com o acabamento de
+# fábrica (``ar15_fabrica``, abaixo).
 def estilizado(X, tabela, chave, pontilhado=None):
     """``tabela``: {chave: (cor sRGB, aspereza, metal)}; ``chave``: a de cada texel. Por cima, um nada de diferença de
     tom de uma ilha da malha para outra, a luz de cima pintada de leve e a quina mais clara. ``pontilhado``: 0..1 onde
@@ -969,32 +985,86 @@ def ucp_fabrica(X):
 
 
 # O AR-15 é a "Low-Poly AAC Honey Badger": a paleta dele (``dados/ar15.npz``) tem as cores dos materiais de lá, uma por
-# peça. (cor da paleta, sRGB) -> (material de lá: a cor nova, aspereza, metal)
+# peça. (cor da paleta, sRGB) -> (material de lá: a cor nova, aspereza, metal, o acabamento — ``AR15_ACABAMENTOS``).
+# A cor é a de lá; a aspereza e o metal não (Jhon, 28/11: "apenas deixe ela com mais aparência de metal"): lá quase tudo
+# era fosco e meio plástico (metal 0,15 no receptor, 0 na coronha), e ao lado da M4A4 o AR-15 lia como brinquedo. Tudo o
+# que é alumínio ou aço na arma de verdade é metal aqui (0,7 a 0,9 — o receptor de tinta um pouco menos), com aspereza
+# de metal acetinado; só o punho fica polímero.
 AR15_CORES = {
-    (127, 115, 94): ('#c2b190', 0.50, 0.15),    # Material.003: o receptor de baixo, areia
-    (113, 102, 84): ('#b3a283', 0.50, 0.15),    # Material.004: o receptor de cima, areia um tom abaixo
-    (60, 59, 59): ('#3c3c3d', 0.46, 0.45),      # Material.012: o guarda-mão, alumínio preto
-    (63, 62, 62): ('#3c3c3d', 0.46, 0.45),
-    (56, 55, 55): ('#38393a', 0.46, 0.50),      # Material.017
-    (44, 43, 43): ('#2e2e2f', 0.50, 0.50),      # Material.008: as miras, os pinos, as alavancas, a base da coronha
-    (41, 41, 42): ('#2b2d2e', 0.42, 0.60),      # Material.013: o silenciador, grafite
-    (34, 33, 33): ('#242425', 0.72, 0.0),       # material_0: o punho, polímero preto
-    (0, 0, 0): ('#404041', 0.50, 0.30),         # Material.009: o carregador (e o ferrolho e os cartuchos, abaixo)
-    (69, 70, 70): ('#5e6263', 0.66, 0.0),       # Material.010: a coronha, cinza
-    (88, 69, 53): ('#6e5645', 0.48, 0.40),      # Material.014: o tubo de gás e o cano dentro do guarda-mão, marrom (era verde)
-    (90, 81, 67): ('#7d715e', 0.50, 0.35),      # Material.007: o tubo da coronha e a alavanca de manejo
-    (95, 83, 75): ('#86756a', 0.48, 0.35),      # Material.005: a tampa da janela e os trilhos da coronha
-    (89, 91, 90): ('#6b6e6d', 0.34, 0.85),      # Material.011: as argolas da bandoleira
-    (104, 103, 103): ('#7a7b7c', 0.30, 0.90),   # Material.016: o bloco de gás
-    (95, 73, 62): ('#c07848', 0.28, 1.0),       # Material.001: as pontas de cobre
+    (127, 115, 94): ('#c2b190', 0.32, 0.75, 'tinta'),      # Material.003: o receptor de baixo, areia
+    (113, 102, 84): ('#b3a283', 0.32, 0.75, 'tinta'),      # Material.004: o receptor de cima, areia um tom abaixo
+    (60, 59, 59): ('#3c3c3d', 0.36, 0.85, 'anodizado'),    # Material.012: o guarda-mão, alumínio preto
+    (63, 62, 62): ('#3c3c3d', 0.36, 0.85, 'anodizado'),
+    (56, 55, 55): ('#38393a', 0.36, 0.85, 'anodizado'),    # Material.017
+    (44, 43, 43): ('#2e2e2f', 0.38, 0.85, 'aco'),          # Material.008: as miras, os pinos, as alavancas, a base da coronha
+    (41, 41, 42): ('#2b2d2e', 0.42, 0.80, 'anodizado'),    # Material.013: o silenciador, grafite
+    (34, 33, 33): ('#242425', 0.66, 0.0, 'polimero'),      # material_0: o punho, polímero preto (o único que não é metal)
+    (0, 0, 0): ('#404041', 0.38, 0.80, 'anodizado'),       # Material.009: o carregador (e o ferrolho e os cartuchos, abaixo)
+    (69, 70, 70): ('#5e6263', 0.40, 0.80, 'anodizado'),    # Material.010: a coronha, alumínio cinza
+    (88, 69, 53): ('#6e5645', 0.34, 0.85, 'aco'),          # Material.014: o tubo de gás e o cano dentro do guarda-mão, marrom (era verde)
+    (90, 81, 67): ('#7d715e', 0.38, 0.75, 'tinta'),        # Material.007: o tubo da coronha e a alavanca de manejo
+    (95, 83, 75): ('#86756a', 0.38, 0.75, 'tinta'),        # Material.005: a tampa da janela e os trilhos da coronha
+    (89, 91, 90): ('#6b6e6d', 0.32, 0.90, 'aco'),          # Material.011: as argolas da bandoleira
+    (104, 103, 103): ('#7a7b7c', 0.30, 0.90, 'aco'),       # Material.016: o bloco de gás
+    (95, 73, 62): ('#c07848', 0.28, 1.0, 'latao'),         # Material.001: as pontas de cobre
 }
-AR15_EXTRA = dict(ferrolho=('#4a4745', 0.38, 0.80), latao=('#d0a24a', 0.26, 1.0))   # Material.015 e Material
+AR15_EXTRA = dict(ferrolho=('#4a4745', 0.38, 0.80, 'aco'), latao=('#d0a24a', 0.26, 1.0, 'latao'))   # Material.015 e Material
+# O acabamento de cada tipo de peça, no desenho do ``fabrica`` (Jhon, 28/11: "aplique a textura de alta definição na ar15,
+# assim como tem na m4a4"; "cuidado com a textura, quero padrão AAA+"): (o grão — 'fino', o de 1 mm, ou 'escova', o risco
+# ao comprido —, quanto o tom varia em volta da cor da referência, quanto o grão sobe no relevo (m), a cor que a quina
+# gasta e o risco mostram, quanto gasta, se o gasto mostra metal).
+# A tinta areia é o Cerakote sobre o alumínio anodizado: a quina e o risco gastam até o metal (cinza, metálico), não até
+# um bege mais claro — é o que desenha a peça clara de perto; e é lisa, sem relevo no grão (o de 1 mm, no relevo, fazia
+# manchas de reboco na luz). O anodizado preto gasta até o alumínio cru; o polímero só clareia, sem metal.
+AR15_ACABAMENTOS = dict(
+    tinta=('fino', 0.30, 0.0, '#6f7276', 0.80, True),
+    anodizado=('escova', 0.60, 0.000012, '#a4aab1', 0.70, True),
+    aco=('escova', 0.60, 0.000014, '#bcc3cc', 0.70, True),
+    polimero=('fino', 0.36, 0.00004, '#55575d', 0.35, False),
+    latao=('escova', 0.40, 0.0, '#fff0c0', 0.40, True),
+)
+# Os riscos de verdade, três levas: (o rumo no plano da face (rad), o tamanho da célula (m): um risco no máximo por célula)
+RISCOS = ((0.12, 0.007), (1.35, 0.009), (-0.55, 0.012))
+
+
+def riscos_finos(X, s=0):
+    """0..1: riscos que são traços — segmentos retos de 3 a 15 mm, de 0,15 a 0,35 mm de largura, afinando nas pontas,
+    quase todos num rumo de cada leva —, juntos em poucos lugares, como o uso deixa. (O risco do ``fabrica`` é um ruído
+    esticado: no metal escuro lê como risco, mas na tinta clara virava mancha.) Desenhados no plano de cada face, por
+    ilha da malha: não atravessam de uma peça para a outra."""
+    tot = np.zeros(X.n)
+    for k, (rumo, celula) in enumerate(RISCOS):
+        c, sn = np.cos(rumo), np.sin(rumo); q = (X.plano @ np.array([[c, -sn], [sn, c]])) / celula; i = np.floor(q).astype(np.int64)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                cx, cy = i[:, 0] + dx, i[:, 1] + dy
+                def h(t): return _h(cx, cy, X.ilha, s=890 + 10 * k + t + s)
+                tem = h(0) < 0.40
+                th = (h(3) - 0.5) * 0.45; d = np.stack([np.cos(th), np.sin(th)], 1); meia = 0.22 + 0.85 * h(4)
+                v = q - np.stack([cx + h(1), cy + h(2)], 1); t = np.clip((v * d).sum(1), -meia, meia)
+                dist = np.linalg.norm(v - t[:, None] * d, axis=1) * celula
+                largura = (0.00015 + 0.0002 * h(5)) * np.sqrt(np.clip(1 - (t / meia) ** 2, 0, 1))
+                tot = np.maximum(tot, (1 - suave(0.4, 1.0, dist / np.maximum(largura, 1e-6))) * tem * (0.35 + 0.65 * h(6)))
+    return tot * suave(0.42, 0.66, fbm(X.P * 26, 3, s=875 + s))
+
+
+def ar15_exposto(X, receptor):
+    """0..1: o quanto cada lugar pega uso — o alto (o trilho, as miras), o baixo (a base do carregador, o pé do punho), a
+    coronha atrás, a boca do guarda-mão e do silenciador na frente, a boca do poço do carregador. No meio das faces
+    largas o gasto quase não entra: a quina gasta por igual é o que denuncia a textura feita por programa."""
+    cima = suave(0.70, 0.95, X.alt); baixo = suave(0.25, 0.03, X.alt)
+    tras = suave(0.92, 1.0, X.u); frente = suave(0.215, 0.235, X.u) * suave(0.30, 0.25, X.u) + suave(0.04, 0.0, X.u)    # a boca do guarda-mão e a do silenciador
+    poco = receptor * suave(-0.040, -0.058, X.P[:, 1])
+    return np.clip(np.maximum.reduce([cima, baixo, tras, frente, poco]), 0, 1)
 
 
 def ar15_fabrica(X):
-    """O AR-15 como a "Low-Poly AAC Honey Badger" do TastyTony: os receptores areia, o guarda-mão, o punho, as miras e o
-    silenciador pretos e grafite, a coronha cinza, o tubo e a tampa em cinza-areia, o tubo de gás marrom, o carregador
-    cinza-escuro, o ferrolho de aço e os cartuchos de latão — nenhum verde."""
+    """O AR-15 como a "Low-Poly AAC Honey Badger" do TastyTony, com o acabamento de fábrica das outras armas: os
+    receptores areia (tinta sobre alumínio, acetinada), o guarda-mão, as miras, o carregador e o silenciador pretos e
+    grafite (alumínio anodizado, escovado ao comprido), a coronha de alumínio cinza, o punho de polímero, o tubo de gás
+    marrom, o ferrolho de aço e os cartuchos de latão — nenhum verde, nenhuma marcação. Cada peça varia de tom em volta
+    da cor da referência, gasta nas quinas que pegam uso e nos riscos (a tinta até o metal), lustra onde a mão pega e
+    pega luz no fio (``uso_de_fabrica``)."""
     cores = list(AR15_CORES); k, _ = _chave_da_paleta(X, cores, None)
     tabela = {i: v for i, v in enumerate(AR15_CORES.values())}; tabela.update(AR15_EXTRA)
     chave = np.array([*range(len(cores)), 'fora'], dtype=object)[k]                            # fora da paleta: o preto do guarda-mão
@@ -1002,7 +1072,24 @@ def ar15_fabrica(X):
     mag = X.peca == 2
     chave[mag & (X.area_ilha < 0.003) & (k == cores.index((0, 0, 0)))] = 'latao'              # os cartuchos (Material)
     chave[X.peca == 1] = 'ferrolho'                                                            # Material.015
-    return estilizado(X, tabela, chave)
+    n = X.n; largo, fino, escova = graos(X); j = _h(X.ilha, s=826) - 0.5                       # j: um nada de tom de uma peça para a outra
+    cor = np.zeros((n, 3)); rug = np.zeros(n); met = np.zeros(n); alt = np.zeros(n); gasto = np.zeros((n, 3)); forca = np.zeros(n); sob = np.zeros(n, bool)
+    tipo_de = np.empty(n, dtype=object)
+    for c, (hexa, r, m, tipo) in tabela.items():
+        sel = chave == c
+        if not sel.any(): continue
+        grao, varia, relevo, g, f, metal_sob = AR15_ACABAMENTOS[tipo]; gr = (fino if grao == 'fino' else escova)[sel]
+        # o tom: a cor da referência no meio, mais escura e mais clara pelo palmo, pelo grão e de peça para peça
+        # (o risco da escova aparece forte, como no aço da M4A4; o grão fino, de leve: na tinta clara ele virava mancha)
+        peso = 1.0 if grao == 'escova' else 0.4
+        tom = 1 + varia * (0.8 * (largo[sel] - 0.5) + 0.9 * peso * (gr - 0.5) + 0.25 * j[sel])
+        cor[sel] = lin(hexa) * tom[:, None]; rug[sel] = r + 0.16 * peso * (gr - 0.5) - 0.04 * (largo[sel] - 0.5); met[sel] = m
+        alt[sel] = relevo * gr; gasto[sel] = lin(g); forca[sel] = f; sob[sel] = metal_sob; tipo_de[sel] = tipo
+    receptor = (k == cores.index((127, 115, 94))) & (chave != 'ferrolho')
+    # o gasto só onde a arma pega uso; os riscos, linhas finas, mais no metal que no polímero
+    forca = forca * (0.30 + 0.85 * ar15_exposto(X, receptor))
+    risco = riscos_finos(X) * np.where(tipo_de == 'polimero', 0.35, 1.0) * 0.40
+    return uso_de_fabrica(X, cor, rug, met, alt, gasto, forca, sob, risco)
 
 
 # ---------------------------------------------------------------- as peles do AR-15

@@ -109,7 +109,7 @@ public static class LootConfig
 public sealed record LootReceipt(LootPrize Prize, long Presas, long Xp, int BoxesLeft);
 
 /// <summary>Uma caixa aberta, para o painel.</summary>
-public sealed record LootOpening(long Id, DateTime At, long AccountId, string AccountName, LootPrize Prize);
+public sealed record LootOpening(long Id, DateTime At, long AccountId, string AccountName, int AccountTag, LootPrize Prize);
 
 /// <summary>Quantas caixas saíram com cada prêmio num período.</summary>
 public sealed record LootCount(string Kind, int Rarity, int Count, long Amount);

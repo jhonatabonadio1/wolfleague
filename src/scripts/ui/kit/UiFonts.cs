@@ -32,6 +32,7 @@ public static class UiFonts
 	private static readonly Font GameNumeric = Vary(GameMedium, tabular: true);
 	private static readonly Font GameNumericDisplay = Vary(GameDisplay, tabular: true);
 	private static readonly Font GameLabel = Vary(GameMedium, spacing: 1);
+	private static readonly Font GameLabelBold = Vary(GameBold, spacing: 1, embolden: 0.6f);
 
 	// ---------------------------------------------------------------- menus
 	private static readonly Font Figtree = Load("Figtree-Variable.ttf");
@@ -45,6 +46,7 @@ public static class UiFonts
 	private static readonly Font MenuNumeric = Vary(Figtree, weight: 600, tabular: true);
 	private static readonly Font MenuNumericDisplay = Vary(KanitItalic, tabular: true);
 	private static readonly Font MenuLabel = Vary(Figtree, weight: 600, spacing: 1);
+	private static readonly Font MenuLabelBold = Vary(Figtree, weight: 800, spacing: 1);
 	/// <summary>As que já são itálicas de desenho: não levam a inclinação
 	/// por transformação (<see cref="HudStyle.Slanted"/>).</summary>
 	private static readonly HashSet<Font> Italics = new() { KanitItalic, KanitHeavy, MenuNumericDisplay };
@@ -86,6 +88,11 @@ public static class UiFonts
 	/// alta pequena continuar legível.</summary>
 	public static Font Label => UiTokens.Menu ? MenuLabel : GameLabel;
 
+	/// <summary>O rótulo em negrito, engrossado: a caixa alta bem pequena (o nome
+	/// da pintura no feed de abates) precisa do peso para não sumir ("texto mais
+	/// grosso", Jhon, 28/11).</summary>
+	public static Font LabelBold => UiTokens.Menu ? MenuLabelBold : GameLabelBold;
+
 	/// <summary>Etiqueta: caixa alta pequena (abas do header, cabeçalho de
 	/// coluna, "// MISSÕES DO DIA"). A mesma letra dos rótulos.</summary>
 	public static Font Tag => Label;
@@ -100,10 +107,10 @@ public static class UiFonts
 	/// <summary>Uma variação de um arquivo de fonte: peso (nas variáveis),
 	/// algarismos tabulares, espaço entre letras. Sempre direto sobre o
 	/// arquivo, nunca variação de variação.</summary>
-	private static Font Vary(Font font, int weight = 0, bool tabular = false, int spacing = 0)
+	private static Font Vary(Font font, int weight = 0, bool tabular = false, int spacing = 0, float embolden = 0f)
 	{
 		TextServer server = TextServerManager.GetPrimaryInterface();
-		var variation = new FontVariation { BaseFont = font, SpacingGlyph = spacing };
+		var variation = new FontVariation { BaseFont = font, SpacingGlyph = spacing, VariationEmbolden = embolden };
 		if (weight > 0)
 			variation.VariationOpentype = new Godot.Collections.Dictionary { { server.NameToTag("wght"), weight } };
 		if (tabular)

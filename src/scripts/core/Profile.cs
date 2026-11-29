@@ -424,7 +424,7 @@ public static class Profile
 
 	/// <summary>Está em uso em algum conjunto, ou equipado no lobo?</summary>
 	public static bool IsEquipped(string id) =>
-		Sets.Any(s => s.Primary == id || s.Secondary == id || s.Melee == id || s.Utilities.Contains(id))
+		Sets.Any(s => s.Primary == id || s.Primary2 == id || s.Secondary == id || s.Melee == id || s.Utilities.Contains(id))
 		|| WolfUpgrades.Contains(id) || id == Arsenal.KnifeId
 		|| BlueCharacter == id || OrangeCharacter == id;
 
@@ -530,13 +530,11 @@ public static class Profile
 	}
 
 	/// <summary>Esta arma pode estar neste espaço de um conjunto: existe,
-	/// é do espaço certo, o jogador a tem e, no padrão, ela é liberada. O
-	/// espaço 2 aceita também primária quando o conjunto tem a segunda
-	/// primária liberada (<paramref name="secondPrimary"/>, 28/11).</summary>
-	private static bool Fits(string id, bool secondary, bool isDefault, bool ownership, bool secondPrimary = false)
+	/// é do espaço certo, o jogador a tem e, no padrão, ela é liberada.</summary>
+	private static bool Fits(string id, bool secondary, bool isDefault, bool ownership)
 	{
 		if (string.IsNullOrEmpty(id) || Arsenal.Get(id) == null || Catalog.Get(id) == null) return false;
-		if (Arsenal.IsSecondary(id) != secondary && !(secondary && secondPrimary)) return false;
+		if (Arsenal.IsSecondary(id) != secondary) return false;
 		if (ownership && !Owns(id)) return false;
 		return !isDefault || LoadoutSet.AllowedInDefault(id);
 	}
@@ -627,11 +625,22 @@ public static class Profile
 	{
 		set.Utilities ??= new List<string>();
 		if (!Fits(set.Primary, secondary: false, isDefault, ownership)) set.Primary = Arsenal.DefaultPrimary;
-		// A primária no espaço 2 fica enquanto o item do conjunto for dele; sem
+		// Na Alpha 19 a segunda primária ia no lugar da pistola: o arquivo
+		// daquela versão a traz na Secundária. Ela passa para o espaço dela, e a
+		// pistola volta.
+		set.Primary2 ??= "";
+		if (LoadoutSet.IsPrimaryWeapon(set.Secondary))
+		{
+			if (string.IsNullOrEmpty(set.Primary2)) set.Primary2 = set.Secondary;
+			set.Secondary = Arsenal.DefaultSecondary;
+		}
+		if (!Fits(set.Secondary, secondary: true, isDefault, ownership)) set.Secondary = Arsenal.DefaultSecondary;
+		// A segunda primária fica enquanto o item do conjunto for dele; sem
 		// conta não se sabe, e ela fica (como o resto que depende de possuir).
 		bool secondPrimary = !ownership || set.SecondPrimaryUnlocked;
-		if (!Fits(set.Secondary, secondary: true, isDefault, ownership, secondPrimary) || set.Secondary == set.Primary)
-			set.Secondary = Arsenal.DefaultSecondary;
+		if (set.HasSecondPrimary && (!secondPrimary || set.Primary2 == set.Primary
+			|| !Fits(set.Primary2, secondary: false, isDefault, ownership)))
+			set.Primary2 = "";
 		// A faca do conjunto: uma que exista, que ele tenha e, no padrão, comum.
 		if (!Arsenal.IsKnife(set.Melee) || (ownership && !Owns(set.Melee)) || (isDefault && !LoadoutSet.AllowedInDefault(set.Melee))) set.Melee = Arsenal.KnifeId;
 		set.Utilities.RemoveAll(id => Arsenal.GetUtility(id) == null || Catalog.Get(id) == null

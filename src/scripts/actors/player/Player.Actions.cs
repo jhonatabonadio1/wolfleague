@@ -109,7 +109,7 @@ public partial class Player
 			return;
 		}
 
-		if (_intent.Slot is Slot slot) _weapon.SelectSlot(slot);
+		if (_intent.Slot is Slot slot) _weapon.SelectSlot(slot, cycle: true);
 
 		// Só a arma principal é automática. A secundária e a garrada
 		// exigem um clique por golpe.

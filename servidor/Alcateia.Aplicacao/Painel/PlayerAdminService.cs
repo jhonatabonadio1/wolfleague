@@ -17,7 +17,7 @@ namespace Alcateia.Aplicacao.Painel;
 /// <summary>A ficha de um jogador, como o painel a mostra.</summary>
 public sealed record PlayerFile(PlayerDetail Player, bool Online, IReadOnlyList<OwnedItem> Inventory, IReadOnlyList<LedgerEntry> Ledger,
 	IReadOnlyList<Ban> Bans, IReadOnlyList<MatchHistoryEntry> Matches, IReadOnlyList<SecurityEvent> Events,
-	IReadOnlyList<(long Id, string Name)> SameIp);
+	IReadOnlyList<(long Id, string Name, int Tag)> SameIp);
 
 /// <summary>
 /// O que o painel faz com um jogador: procurar, ver a ficha, banir e
@@ -197,5 +197,8 @@ public sealed class PlayerAdminService
 	private async Task<PlayerDetail> Existing(long accountId) =>
 		await _players.Detail(accountId) ?? throw new Failure(FailureKind.NotFound, "conta_inexistente", "Essa conta não existe.");
 
-	private static string Target(PlayerDetail p) => $"{p.Summary.Name} (#{p.Summary.Id})";
+	// Na auditoria, o jogador como ele se apresenta (Nome#0042) e o número da
+	// conta: o nome pode mudar, a tag e o número não. "conta N", e não "#N",
+	// para o número não se confundir com a tag.
+	private static string Target(PlayerDetail p) => $"{AccountRules.Handle(p.Summary.Name, p.Summary.Tag)} (conta {p.Summary.Id})";
 }

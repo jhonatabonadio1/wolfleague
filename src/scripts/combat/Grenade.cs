@@ -92,6 +92,10 @@ public partial class Grenade : RigidBody3D
 	/// aparência; a explosão é a mesma.</summary>
 	public string ModelId { get; set; } = Arsenal.GrenadeId;
 
+	/// <summary>O que vai no abate: a versão da granada (a Ouro), para o feed
+	/// escrever o nome dela como o das armas pintadas (28/11).</summary>
+	private string KillId => Arsenal.IsGrenade(ModelId) ? ModelId : Arsenal.GrenadeId;
+
 	/// <summary>Online: a granada de outro jogador, encenada aqui. Faz o
 	/// clarão, o barulho e o atordoamento em você; o dano vem da máquina
 	/// de quem arremessou.</summary>
@@ -337,7 +341,7 @@ public partial class Grenade : RigidBody3D
 			}
 			else if (health != null && health.IsRemote)
 			{
-				health.SendHit(CenterDamage * falloff, GlobalPosition, false, KillCause.Grenade, Arsenal.GrenadeId, Thrower?.GetParent());
+				health.SendHit(CenterDamage * falloff, GlobalPosition, false, KillCause.Grenade, KillId, Thrower?.GetParent());
 				if (enemy) ThrowerWeapon?.ConfirmHit(CenterDamage * falloff);
 			}
 			else
@@ -351,14 +355,14 @@ public partial class Grenade : RigidBody3D
 				// A própria granada: fere mesmo com a proteção de quem nasceu
 				// (a proteção é contra os outros) e, se matar, o feed diz "de
 				// granada" (Health.TakeOwnDamage).
-				if (health != null && health == Thrower) health.TakeOwnDamage(CenterDamage * falloff, GlobalPosition, KillCause.Grenade, Arsenal.GrenadeId);
+				if (health != null && health == Thrower) health.TakeOwnDamage(CenterDamage * falloff, GlobalPosition, KillCause.Grenade, KillId);
 				else health?.TakeDamage(CenterDamage * falloff, 0, GlobalPosition);
 				net?.EndLocalHit();
 				if (enemy) ThrowerWeapon?.ConfirmHit(CenterDamage * falloff);
 
 				if (wasAlive && health.IsDead && Thrower != null && health != Thrower)
 				{
-					if (net != null) net.LocalKill(health, Thrower.GetParent(), KillCause.Grenade, Arsenal.GrenadeId, false);
+					if (net != null) net.LocalKill(health, Thrower.GetParent(), KillCause.Grenade, KillId, false);
 					else ReportKill(health);
 				}
 			}
@@ -459,7 +463,7 @@ public partial class Grenade : RigidBody3D
 		KillFeed.Report(new Kill(
 			Thrower.PublicName, Thrower.Team,
 			victim.PublicName, victim.Team,
-			KillCause.Grenade, Arsenal.GrenadeId));
+			KillCause.Grenade, KillId));
 	}
 
 	/// <summary>Clarão que cresce e some. Peça descartável — vira

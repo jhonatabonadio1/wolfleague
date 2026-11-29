@@ -88,6 +88,7 @@ public static class AdminContentRoutes
 					one["at"] = Api.Date(o.At);
 					one["accountId"] = o.AccountId;
 					one["account"] = o.AccountName;
+					one["accountTag"] = o.AccountTag;
 					return (JsonNode)one;
 				}).ToArray())
 			};

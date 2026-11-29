@@ -186,7 +186,9 @@ public partial class Weapon
 	private string KillWeapon(Health target)
 	{
 		string id = _form.IsWolf ? _wolfHit
-			: HumanSlot == Slot.Knife ? Arsenal.KnifeId
+			// A versão da faca (a Obsidiana): o feed escreve o nome dela, como o das
+			// armas pintadas (28/11). O servidor não confere esse id.
+			: HumanSlot == Slot.Knife ? MeleeId
 			: Held?.Id ?? "";
 
 		string marks = "";

@@ -2,7 +2,7 @@ import { Plus, RotateCcw, Search, TriangleAlert, Undo2, X } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Empty, ErrorNote, ItemArt, Loading, PageHeader, Stat } from "@/components/common";
+import { AccountNumber, Empty, ErrorNote, ItemArt, Loading, PageHeader, PlayerName, Stat } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -843,9 +843,9 @@ function Results({ loot, byId, opened, waiting }: { loot: LootPanel; byId: Map<s
 									<Td className="whitespace-nowrap text-ink-2">{when(o.at)}</Td>
 									<Td className="whitespace-nowrap">
 										<Link to={`/jogadores/${o.accountId}`} className="font-medium hover:underline">
-											{o.account}
+											<PlayerName name={o.account} tag={o.accountTag} />
 										</Link>{" "}
-										<span className="num text-[13px] text-ink-3">#{o.accountId}</span>
+										<AccountNumber id={o.accountId} />
 									</Td>
 									<Td>
 										<span className="flex flex-wrap items-center gap-2">

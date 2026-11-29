@@ -16,8 +16,8 @@ public enum ItemKind
 	Service,
 	/// <summary>Foto de perfil (<see cref="Avatars"/>): só a aparência, vale para sempre.</summary>
 	Photo,
-	/// <summary>Espaço de conjunto (28/11): libera o espaço 2 de um conjunto
-	/// para uma primária (<see cref="Catalog.SecondPrimaryId"/>). No servidor,
+	/// <summary>Espaço de conjunto (28/11): abre num conjunto o espaço de uma
+	/// segunda primária (<see cref="Catalog.SecondPrimaryId"/>). No servidor,
 	/// <c>"set_slot"</c>.</summary>
 	SetSlot
 }
@@ -300,22 +300,23 @@ public static class Catalog
 		// ---------------------------------------------------- espaços de conjunto
 		// Jhon, 28/11: "liberar slot 2 da arma secundária, conj 1, 2, 3 e 4, um
 		// mais caro que o outro; quando comprar, poderá colocar mais de 1 arma
-		// primária por conjunto". Um item por conjunto, só permanente. O espaço 2
-		// liberado aceita pistola ou primária; a primária ali paga o KP dela como
-		// em qualquer espaço. No padrão (conjunto 1) vale a regra dele: só arma
-		// comum, de graça (Jhon, 28/11).
+		// primária por conjunto". Um item por conjunto, só permanente. Ele abre um
+		// espaço a mais, de primária, e a pistola fica (Jhon, 28/11: "caso compre,
+		// abrirá outro slot de arma primária, mantendo o da pistola"); na partida,
+		// a tecla 1 troca entre as duas. A segunda não paga KP ("a arma primária 2
+		// do conjunto não tem cobrança do KP"): quem paga é o item. No padrão (conjunto 1) vale a regra dele: só arma comum, de graça.
 		new() { Id = "espaco2_conj1", Name = "Segunda primária · Conjunto 1", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
 			Rarity = 1, Prices = new[] { -1, -1, -1, -1, 5000 },
-			Description = "Libera o espaço 2 do conjunto padrão para uma primária. No padrão vale a regra dele: só arma comum, e de graça." },
+			Description = "Abre um espaço de segunda primária no conjunto padrão, sem tirar a pistola. No padrão vale a regra dele: só arma comum, e de graça." },
 		new() { Id = "espaco2_conj2", Name = "Segunda primária · Conjunto 2", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
 			Rarity = 2, Prices = new[] { -1, -1, -1, -1, 8000 },
-			Description = "Libera o espaço 2 do conjunto 2 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+			Description = "Abre um espaço de segunda primária no conjunto 2, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP." },
 		new() { Id = "espaco2_conj3", Name = "Segunda primária · Conjunto 3", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
 			Rarity = 3, Prices = new[] { -1, -1, -1, -1, 12000 },
-			Description = "Libera o espaço 2 do conjunto 3 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+			Description = "Abre um espaço de segunda primária no conjunto 3, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP." },
 		new() { Id = "espaco2_conj4", Name = "Segunda primária · Conjunto 4", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
 			Rarity = 4, Prices = new[] { -1, -1, -1, -1, 18000 },
-			Description = "Libera o espaço 2 do conjunto 4 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+			Description = "Abre um espaço de segunda primária no conjunto 4, sem tirar a pistola: na partida, a tecla 1 troca entre as duas. A segunda não paga KP." },
 
 		// ---------------------------------------------------- serviços
 		new() { Id = "troca_nome", Name = "Troca de nome", Type = "Serviço", Kind = ItemKind.Service,
@@ -380,8 +381,8 @@ public static class Catalog
 
 	public static string NameOf(string id) => Get(id)?.Name ?? Arsenal.NameOf(id);
 
-	/// <summary>O item que libera o espaço 2 do conjunto <paramref name="set"/>
-	/// (0 a 3) para uma primária.</summary>
+	/// <summary>O item que abre o espaço da segunda primária do conjunto <paramref name="set"/>
+	/// (0 a 3).</summary>
 	public static string SecondPrimaryId(int set) => $"espaco2_conj{set + 1}";
 
 	/// <summary>Preço numa duração, ou −1 se não vendido nela. Já com o

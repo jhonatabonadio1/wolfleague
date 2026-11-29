@@ -3,7 +3,7 @@ import { ShieldBan, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ColumnChart, Legend } from "@/components/charts/ColumnChart";
-import { Empty, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { Empty, ErrorNote, Loading, PageHeader, PlayerName } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -127,7 +127,14 @@ export function Security() {
 									<Td>
 										{e.accountId ? (
 											<Link to={`/jogadores/${e.accountId}`} className="hover:underline">
-												{e.kind.startsWith("partida.") ? `Conta #${e.accountId}` : e.actor || `#${e.accountId}`}
+												{/* A conta como ela é hoje (Nome#0042); se não existe mais, o nome que o evento guardou ou o número. */}
+												{e.account != null ? (
+													<PlayerName name={e.account} tag={e.accountTag} />
+												) : e.kind.startsWith("partida.") || !e.actor ? (
+													`Conta nº ${e.accountId}`
+												) : (
+													e.actor
+												)}
 											</Link>
 										) : (
 											<span className="text-ink-2">{e.kind.startsWith("partida.") ? "" : e.actor}</span>

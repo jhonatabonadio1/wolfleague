@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Empty, ErrorNote, Loading, PageHeader } from "@/components/common";
+import { AccountNumber, Empty, ErrorNote, Loading, PageHeader, PlayerName } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,12 +30,15 @@ export function Players() {
 
 	return (
 		<>
-			<PageHeader title="Jogadores" description="Procure pelo começo do nome, pelo número da conta ou pelo último IP. Sem busca, aparecem os que entraram por último." />
+			<PageHeader
+				title="Jogadores"
+				description="Procure pelo começo do nome, pelo nome com a tag (Nome#0042), só pela tag com o # (#0042), pelo número da conta ou pelo último IP. Sem busca, aparecem os que entraram por último."
+			/>
 
 			<div className="mb-3 flex flex-wrap items-center gap-4">
 				<div className="relative w-full max-w-md">
 					<Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
-					<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, número da conta ou IP" className="pl-9" autoFocus aria-label="Procurar jogador" />
+					<Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, Nome#0042, #0042, número da conta ou IP" className="pl-9" autoFocus aria-label="Procurar jogador" />
 				</div>
 				<label className="flex items-center gap-2 text-ink-2">
 					<Switch checked={banned} onCheckedChange={setBanned} />
@@ -51,7 +54,7 @@ export function Players() {
 						<ErrorNote error={players.error} retry={() => void players.refetch()} />
 					</div>
 				) : players.data.players.length === 0 ? (
-					<Empty title="Ninguém encontrado">{query ? "Confira a grafia: a busca é pelo começo do nome." : "Ainda não há contas no servidor."}</Empty>
+					<Empty title="Ninguém encontrado">{query ? "Confira a grafia: a busca é pelo começo do nome; com a tag, pelo nome inteiro e a tag." : "Ainda não há contas no servidor."}</Empty>
 				) : (
 					<Table>
 						<thead>
@@ -71,7 +74,7 @@ export function Players() {
 							{players.data.players.map((p) => (
 								<Tr key={p.id} className="cursor-pointer" onClick={() => navigate(`/jogadores/${p.id}`)}>
 									<Td>
-										<span className="font-medium">{p.name}</span> <span className="num text-[13px] text-ink-3">#{p.id}</span>
+										<PlayerName name={p.name} tag={p.tag} className="font-medium" /> <AccountNumber id={p.id} />
 									</Td>
 									<Td>
 										<PlayerState player={p} />

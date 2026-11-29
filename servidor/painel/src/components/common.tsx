@@ -1,7 +1,7 @@
 import { AlertTriangle, Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { messageOf } from "@/lib/api";
-import { rarityNames } from "@/lib/format";
+import { rarityNames, tagText } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** O alto de cada tela: o nome dela, uma linha que diz para que serve e as ações. */
@@ -14,6 +14,30 @@ export function PageHeader({ title, description, children }: { title: string; de
 			</div>
 			{children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
 		</header>
+	);
+}
+
+/**
+ * O jogador como o jogo o mostra na lista de amigos: o nome e, colada nele
+ * num tom mais apagado, a tag (Nome#0042). Duas contas podem ter o mesmo
+ * nome escrito parecido ou a mesma tag; os dois juntos dizem quem é. Sem
+ * tag (a conta não existe mais), só o nome.
+ */
+export function PlayerName({ name, tag, className }: { name: string; tag?: number | null; className?: string }) {
+	return (
+		<span className={cn("whitespace-nowrap", className)}>
+			{name}
+			{tag != null && <span className="num font-normal text-ink-3">#{tagText(tag)}</span>}
+		</span>
+	);
+}
+
+/** O número da conta, ao lado do nome. "nº 12", e não "#12", para não se confundir com a tag. */
+export function AccountNumber({ id, className }: { id: number; className?: string }) {
+	return (
+		<span className={cn("num text-[13px] text-ink-3", className)} title="Número da conta">
+			nº {id}
+		</span>
 	);
 }
 

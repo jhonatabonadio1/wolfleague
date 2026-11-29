@@ -56,6 +56,8 @@ export interface Overview {
 export interface PlayerRow {
 	id: number;
 	name: string;
+	/** Os quatro números depois do nome (Nome#0042): a tag da conta, que não muda. */
+	tag: number;
 	xp: number;
 	rank: number;
 	/** O nível (1 a 3000), o XP em que ele começa e o do próximo (nulo no último): contados no servidor (RankRule). */
@@ -94,6 +96,7 @@ export interface Ban {
 	id: number;
 	accountId: number;
 	account: string;
+	accountTag: number;
 	reason: string;
 	createdAt: string;
 	until: string | null;
@@ -113,6 +116,9 @@ export interface SecurityEvent {
 	actor: string;
 	path: string;
 	detail: string;
+	/** O nome e a tag de hoje da conta do evento; nulos sem conta (ou se ela não existe mais). */
+	account: string | null;
+	accountTag: number | null;
 }
 
 export interface MatchLine {
@@ -137,7 +143,7 @@ export interface PlayerFile {
 	bans: Ban[];
 	matches: MatchLine[];
 	events: SecurityEvent[];
-	sameIp: { id: number; name: string }[];
+	sameIp: { id: number; name: string; tag: number }[];
 }
 
 export interface CatalogItem {
@@ -291,6 +297,8 @@ export interface Room {
 	capacity: number;
 	state: string;
 	host: string;
+	/** A tag do dono: só o painel recebe (a lista de salas do jogo não leva a tag). */
+	hostTag: number | null;
 }
 
 /** Um item da lista escolhida do sorteio, e por quantos dias ele vem (0 é para sempre). */
@@ -354,6 +362,7 @@ export interface LootOpening {
 	at: string;
 	accountId: number;
 	account: string;
+	accountTag: number;
 	kind: string;
 	rarity: number;
 	itemId: string | null;

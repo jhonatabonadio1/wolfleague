@@ -92,7 +92,7 @@ public static class AdminSecurityRoutes
 	public static JsonObject ToJson(SecurityEvent e) => new()
 	{
 		["id"] = e.Id, ["at"] = Api.Date(e.At), ["kind"] = e.Kind, ["severity"] = e.Severity, ["ip"] = e.Ip, ["accountId"] = e.AccountId,
-		["actor"] = e.Actor, ["path"] = e.Path, ["detail"] = e.Detail
+		["actor"] = e.Actor, ["path"] = e.Path, ["detail"] = e.Detail, ["account"] = e.AccountName, ["accountTag"] = e.AccountTag
 	};
 
 	public static JsonObject ToJson(IpBlock b) => new()
@@ -103,7 +103,7 @@ public static class AdminSecurityRoutes
 
 	public static JsonObject ToJson(Ban b) => new()
 	{
-		["id"] = b.Id, ["accountId"] = b.AccountId, ["account"] = b.AccountName, ["reason"] = b.Reason, ["createdAt"] = Api.Date(b.CreatedAt),
+		["id"] = b.Id, ["accountId"] = b.AccountId, ["account"] = b.AccountName, ["accountTag"] = b.AccountTag, ["reason"] = b.Reason, ["createdAt"] = Api.Date(b.CreatedAt),
 		["until"] = Api.Date(b.Until), ["admin"] = b.AdminName, ["liftedAt"] = Api.Date(b.LiftedAt), ["liftedBy"] = b.LiftedBy,
 		["active"] = b.ActiveAt(System.DateTime.UtcNow)
 	};
