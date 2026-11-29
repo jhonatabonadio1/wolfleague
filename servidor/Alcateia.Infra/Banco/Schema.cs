@@ -373,6 +373,62 @@ public static class Schema
 		);
 		create index direct_messages_pair on direct_messages (least(sender, recipient), greatest(sender, recipient), id desc);
 		create index direct_messages_unread on direct_messages (recipient, sender) where read_at is null;
+		",
+
+		// 10 — as caixas de recompensa (Jhon, 28/11: "sempre ganhar um lootbox
+		// ao subir de patente e ganhar 1 lootbox ao se cadastrar"). A caixa é
+		// um item consumível do inventário (o item 'caixa'); aqui fica cada
+		// abertura — o que saiu, para o painel e para o pedido repetido não
+		// abrir outra — e, no perfil, há quantas caixas a conta não vê um
+		// épico e um lendário (a garantia, LootRules.Roll). As contas que já
+		// existiam ganham a caixa de boas-vindas delas.
+		@"
+		alter table profiles add column loot_dry_epic int not null default 0;
+		alter table profiles add column loot_dry_legendary int not null default 0;
+
+		create table loot_openings (
+			id bigserial primary key,
+			account_id bigint not null references accounts(id) on delete cascade,
+			at timestamptz not null default now(),
+			box_id text not null,
+			request_id text,
+			kind text not null,
+			rarity int not null,
+			item_id text,
+			days int not null default 0,
+			amount bigint not null default 0,
+			duplicate boolean not null default false,
+			pity boolean not null default false,
+			expires_at timestamptz,
+			unique (account_id, request_id)
+		);
+		create index loot_openings_account on loot_openings(account_id, id desc);
+		create index loot_openings_at on loot_openings(at);
+
+		insert into inventory (account_id, item_id, source, uses)
+			select id, 'caixa', 'cadastro', 1 from accounts
+			on conflict (account_id, item_id) do update set uses = inventory.uses + 1;
+		",
+
+		// 11 — a caixa de brinde e a caixa na loja (Jhon, 28/11: "o usuário pode
+		// comprar lootboxes pela loja também, também quer a opção de selecionar
+		// alguns itens para dar de brinde ao abrir o jogo"). loot_gifts é quem já
+		// recebeu a caixa de brinde de cada período (o dia, ou a campanha): a
+		// chave impede a segunda. E o banco que subiu com o passo 10 antes de a
+		// caixa ter preço ficou com ela sem preço — a semente não mexe em item
+		// que já existe —, então a loja a mostrava sem ter como comprar: aqui ela
+		// ganha os 500 de Cash de fábrica, só se ninguém pôs preço nela.
+		@"
+		create table if not exists loot_gifts (
+			account_id bigint not null references accounts(id) on delete cascade,
+			period_key text not null,
+			item_id text not null,
+			at timestamptz not null default now(),
+			primary key (account_id, period_key)
+		);
+
+		update catalog_items set prices = '[-1, -1, -1, -1, 500]'::jsonb, hot = true, updated_at = now()
+			where id = 'caixa' and prices = '[]'::jsonb;
 		"
 	};
 

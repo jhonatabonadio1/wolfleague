@@ -43,7 +43,9 @@ public partial class ShopScreen : LobbyScreen
 
 	/// <summary>O que aparece na loja: o que não vem com a conta e que o
 	/// servidor não desligou.</summary>
-	private static IEnumerable<CatalogItem> ForSale => Catalog.All.Where(i => !i.Starter && ServerData.ItemOn(i.Id));
+	// Só o que tem preço: item que não se vende (a caixa de brinde, que se ganha ao abrir
+	// o jogo) aparecia na vitrine com um traço no lugar do preço e sem como comprar.
+	private static IEnumerable<CatalogItem> ForSale => Catalog.All.Where(i => !i.Starter && i.ForSale && ServerData.ItemOn(i.Id));
 
 	protected override bool FollowsAccount => true;
 
@@ -55,6 +57,7 @@ public partial class ShopScreen : LobbyScreen
 		new("Humano", "Secundárias", () => ForSale.Where(i => ItemInfo.IsSecondary(i) && i.Kind == ItemKind.Weapon)),
 		new("Humano", "Facas", () => ForSale.Where(i => Arsenal.IsKnife(i.Id))),
 		new("Humano", "Granadas", () => ForSale.Where(i => i.Kind == ItemKind.Utility)),
+		new("Humano", "Espaços de conjunto", () => ForSale.Where(i => i.Kind == ItemKind.SetSlot)),
 		new("Lobo", "Melhorias de lobo", () => ForSale.Where(i => i.Kind == ItemKind.WolfUpgrade)),
 		new("Conta", "Serviços", () => ForSale.Where(i => i.Kind == ItemKind.Service)),
 		new("Conta", "Fotos de perfil", () => ForSale.Where(i => i.Kind == ItemKind.Photo))
@@ -70,14 +73,17 @@ public partial class ShopScreen : LobbyScreen
 		if (item == null) return;
 
 		_selectedId = item.Id;
-		_category = item.Kind switch
+		// Pelo nome da categoria, não pela posição: a lista cresce (28/11, os espaços de conjunto).
+		string name = item.Kind switch
 		{
-			ItemKind.WolfUpgrade => 6,
-			ItemKind.Service => 7,
-			ItemKind.Photo => 8,
-			ItemKind.Utility => 5,
-			_ => Arsenal.IsKnife(item.Id) ? 4 : ItemInfo.IsSecondary(item) ? 3 : 2
+			ItemKind.WolfUpgrade => "Melhorias de lobo",
+			ItemKind.Service => "Serviços",
+			ItemKind.Photo => "Fotos de perfil",
+			ItemKind.Utility => "Granadas",
+			ItemKind.SetSlot => "Espaços de conjunto",
+			_ => Arsenal.IsKnife(item.Id) ? "Facas" : ItemInfo.IsSecondary(item) ? "Secundárias" : "Primárias"
 		};
+		_category = Math.Max(0, Array.FindIndex(Categories, c => c.Name == name));
 		_duration = DefaultDuration(item);
 	}
 

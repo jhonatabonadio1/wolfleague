@@ -4,7 +4,12 @@ SVD Dragunov, Desert Eagle e a granada V40 Mini — cinco .fbx e um .blend, cada
 malha e os ossos das peças que se mexem) em ``.npz`` que o resto das ferramentas lê sem
 Blender (``tools/armas/reais.py``).
 
-    blender -b -P tools/armas/blender/reais.py -- <pasta com os arquivos> assets/pacotes/reais
+    blender -b -P tools/armas/blender/reais.py -- <pasta com os arquivos> assets/pacotes/reais [ids...]
+
+Em 27/11 vieram mais quatro (``source.zip`` e outro ``Archive 2.zip``): o SKS Sage (fuzil semiautomático com
+luneta, empunhadura e silenciador), o PGM Timberwolf (fuzil de ferrolho, com a luneta numa malha solta), a
+Baikal MP153 (escopeta semiautomática; veio sem cor e sem a malha dos cartuchos) e a HK UCP (pistola).
+Com ``ids`` no fim (``sks timberwolf mp153 ucp``), só essas são convertidas — as de 19/11 ficam como estão.
 
 Cada ``.npz``: os triângulos no espaço do arquivo (``pos``, ``normal``), de que material
 (``mat``) e de que osso (``osso``) é cada um, os nomes e as cores dos materiais como vieram
@@ -14,13 +19,17 @@ objeto no lugar do osso.
 import bpy, sys, os
 import numpy as np
 
-ARQUIVOS = {'M4a4.fbx': 'm4a4', 'AK-74.fbx': 'ak74', 'FN Scar H.fbx': 'scar', 'SVD Dragunov.fbx': 'svd', 'Deagle.fbx': 'deagle', 'V40 Mini.blend': 'v40'}
+ARQUIVOS = {'M4a4.fbx': 'm4a4', 'AK-74.fbx': 'ak74', 'FN Scar H.fbx': 'scar', 'SVD Dragunov.fbx': 'svd', 'Deagle.fbx': 'deagle', 'V40 Mini.blend': 'v40',
+            'SKS Sage.fbx': 'sks', 'PGM Timberwolf.blend': 'timberwolf', 'Baikal MP153.fbx': 'mp153', 'HK UCP.fbx': 'ucp'}
 
 
 def converter(caminho, destino):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    if caminho.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=caminho)
-    else: bpy.ops.import_scene.fbx(filepath=caminho)
+    # (o .blend vem de fora: abre sem rodar nada do que ele traga)
+    if caminho.endswith('.blend'): bpy.ops.wm.open_mainfile(filepath=caminho, use_scripts=False)
+    else:
+        try: bpy.ops.import_scene.fbx(filepath=caminho)
+        except (AttributeError, RuntimeError): bpy.ops.wm.fbx_import(filepath=caminho)      # sem o importador antigo ligado (--factory-startup)
     pos, normal, mat, osso = [], [], [], []; materiais, cores, ossos, cabecas = [], [], [], []
     def indice(lista, nome):
         if nome not in lista: lista.append(nome)
@@ -53,7 +62,7 @@ def converter(caminho, destino):
 
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
-    origem, destino = args[0], args[1]; os.makedirs(destino, exist_ok=True)
+    origem, destino = args[0], args[1]; so = set(args[2:]); os.makedirs(destino, exist_ok=True)
     for raiz, _, nomes in os.walk(origem):
         for nome in nomes:
-            if nome in ARQUIVOS: converter(os.path.join(raiz, nome), os.path.join(destino, ARQUIVOS[nome] + '.npz'))
+            if nome in ARQUIVOS and (not so or ARQUIVOS[nome] in so): converter(os.path.join(raiz, nome), os.path.join(destino, ARQUIVOS[nome] + '.npz'))

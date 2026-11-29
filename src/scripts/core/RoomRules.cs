@@ -32,7 +32,8 @@ public static class RoomRules
 	{
 		if (RoomConfig.Rules.Weapons == WeaponRule.SoPistolas)
 		{
-			WeaponDefinition pistol = Arsenal.Get(set?.Secondary) ?? Arsenal.Get(Arsenal.DefaultSecondary);
+			// A primária no espaço 2 (segunda primária, 28/11) não é pistola: fica a de série.
+			WeaponDefinition pistol = Arsenal.Get(set?.Pistol) ?? Arsenal.Get(Arsenal.DefaultSecondary);
 			weapon.Equip(pistol, pistol, 0);
 			return;
 		}

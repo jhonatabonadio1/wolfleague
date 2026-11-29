@@ -42,6 +42,8 @@ public partial class LobbyShell : Control
 		if (Instance == this) Instance = null;
 		GetTree().NodeAdded -= OnNodeAdded;
 		AccountSync.Promoted -= ShowPromotions;
+		AccountSync.BoxesGained -= OnBoxesGained;
+		AccountSync.GiftArrived -= OpenGiftWhenReady;
 		Backend.SessionChanged -= OnSessionChanged;
 		Social.Invited -= OnInvited;
 		Social.GroupInvited -= OnGroupInvited;
@@ -123,9 +125,13 @@ public partial class LobbyShell : Control
 		// A conta (carteira, itens, missões) mora no servidor: com um login
 		// guardado, já vem ao abrir; e voltando de uma partida, vem de novo.
 		AccountSync.Promoted += ShowPromotions;
+		AccountSync.BoxesGained += OnBoxesGained;
+		AccountSync.GiftArrived += OpenGiftWhenReady;
 		Backend.SessionChanged += OnSessionChanged;
 		_ = AccountSync.Resume();
 		ShowPromotions();
+		// Um brinde que chegou enquanto o lobby não estava na tela (na volta de uma partida).
+		if (AccountSync.GiftWaiting) OpenGiftWhenReady();
 
 		GoStart();
 	}
@@ -134,7 +140,8 @@ public partial class LobbyShell : Control
 	/// pagou uma partida): uma comemoração de cada vez.</summary>
 	private void ShowPromotions()
 	{
-		if (!IsInsideTree() || _promoting || AccountSync.PendingPromotions.Count == 0) return;
+		// Com uma caixa abrindo, a comemoração espera a tela dela fechar.
+		if (!IsInsideTree() || _promoting || LootboxOverlay.Showing || AccountSync.PendingPromotions.Count == 0) return;
 		int rank = AccountSync.PendingPromotions[0];
 		AccountSync.PendingPromotions.RemoveAt(0);
 		// Nível comum só aparece na barra; a tela é para borda ou estrela nova.
@@ -148,6 +155,51 @@ public partial class LobbyShell : Control
 	}
 
 	private bool _promoting;
+
+	/// <summary>Abre a tela da caixa de recompensa (do inventário, ou a de
+	/// brinde sozinha ao entrar). Uma de cada vez.</summary>
+	public void OpenLootbox(string boxId = null)
+	{
+		if (!IsInsideTree() || LootboxOverlay.Showing) return;
+		if (!Backend.LoggedIn) { Toast(AccountSync.NeedsAccount, UiTokens.Danger); return; }
+		LootboxOverlay.Open(_overlay, boxId ?? Loot.NextBox, () =>
+		{
+			// O que a caixa deu (item, Cash, nível) já está na conta: a tela de
+			// baixo se refaz, e a comemoração de nível que esperava aparece.
+			Current?.Refresh();
+			Callable.From(ShowPromotions).CallDeferred();
+		});
+	}
+
+	/// <summary>
+	/// O brinde de quem abre o jogo: a tela da caixa de brinde abre sozinha
+	/// assim que o lobby estiver livre (fora do login, sem outra caixa nem
+	/// comemoração na tela, fora de sala). Desiste depois de uns 20 s — a
+	/// caixa continua no inventário e no botão do header.
+	/// </summary>
+	private async void OpenGiftWhenReady()
+	{
+		for (int tries = 0; tries < 40 && IsInsideTree() && AccountSync.GiftWaiting; tries++)
+		{
+			if (Backend.LoggedIn && Current is not null and not LoginScreen && !LootboxOverlay.Showing && !_promoting && !LobbyLink.InRoom)
+			{
+				AccountSync.GiftWaiting = false;
+				OpenLootbox(Loot.GiftId);
+				return;
+			}
+			await ToSignal(GetTree().CreateTimer(0.5), SceneTreeTimer.SignalName.Timeout);
+		}
+	}
+
+	/// <summary>Chegou caixa nova (subiu de nível, o painel deu): avisa. A aba
+	/// Inventário do header ganha o selo de novo até ser aberta.</summary>
+	private void OnBoxesGained(int count)
+	{
+		if (!IsInsideTree() || Current is LoginScreen || LootboxOverlay.Showing) return;
+		Sfx.Ui(Sfx.First("ui_recompensa", "ui_compra"));
+		Toast(count == 1 ? Loc.T("Caixa nova! Abra no inventário.")
+			: Loc.F("{0} caixas novas! Abra no inventário.", count), UiTokens.Accent);
+	}
 
 	/// <summary>Saiu da conta (ou ela venceu, ou foi derrubada): volta ao login.</summary>
 	private void OnSessionChanged()
@@ -491,6 +543,7 @@ public partial class LobbyShell : Control
 
 	/// <summary>A foto de perfil, numa tela só dela.</summary>
 	public void GoPhotos() => Go(new PhotoScreen());
+	public void GoFrames(string focus = null) => Go(focus == null ? new FramesScreen() : new FramesScreen(focus));
 
 	/// <summary>A tela de login, com um recado (a sessão venceu, saiu da conta).</summary>
 	public void GoLogin(string notice = null) => Go(new LoginScreen(notice));
@@ -519,7 +572,7 @@ public partial class LobbyShell : Control
 	/// <summary>
 	/// Abre uma tela direto pela linha de comando, para testar e
 	/// fotografar sem clicar: <c>-- --tela=loja</c>. Telas: entrada (o login),
-	/// inicio, jogar, salas, sala, loja, inventario, perfil, fotos, missoes, opcoes, creditos, carregando.
+	/// inicio, jogar, salas, sala, loja, inventario, perfil, fotos, bordas, missoes, opcoes, creditos, carregando.
 	/// </summary>
 	private bool DevScreen()
 	{
@@ -545,6 +598,7 @@ public partial class LobbyShell : Control
 			case "creditos": GoCredits(); break;
 			case "jogar": Go(new PlayScreen()); break;
 			case "fotos": GoPhotos(); break;
+			case "bordas": GoFrames(focus); break;
 			case "carregando":
 				// A tela de carregamento, com uma sala de treino cheia de bots.
 				GoHome();

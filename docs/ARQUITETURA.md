@@ -842,8 +842,9 @@ do código:
 | `actors/bot/Bot.Remote.cs` | O bot como boneco de outro jogador |
 | `combat/weapon/Weapon.Remote.cs` | A arma do boneco: encena, não fere |
 | `lobby/OnlineScreen.cs` | A lista de salas online (a terceira porta da tela JOGAR) |
-| `lobby/HomeScreen.cs`, `PlayScreen.cs`, `PhotoScreen.cs` | O início (banners e notícias, de `meta/News.cs`), a tela JOGAR e a foto de perfil |
+| `lobby/HomeScreen.cs`, `PlayScreen.cs`, `PhotoScreen.cs`, `FramesScreen.cs` | O início (banners e notícias, de `meta/News.cs`), a tela JOGAR, a foto de perfil e a lista de bordas de nível |
 | `lobby/SocialDock.cs`, `MatchSearch.cs` | O painel social (amigos, pedidos, convites e a conversa com cada amigo; os espelhos são `net/Social.cs` e `net/DirectChat.cs`) e a busca do jogo rápido — os dois moram na moldura (`LobbyShell`), não numa tela |
+| `ui/loot/LootboxOverlay.cs`, `LootStage.cs` | A abertura da caixa de recompensa, por cima do lobby (`LobbyShell.OpenLootbox`): o overlay manda (botão, pedido ao servidor, sons, cartão do prêmio) e o palco é o 3D (a caixa de `assets/ui/caixa/caixa.glb`, luz, feixe, faíscas). O espelho da regra é `meta/Loot.cs`; a regra é do servidor (`Dominio/Loja/Loot.cs`) |
 | `ui/MatchChat.cs` | O chat da partida online (Enter todos, T o time), que é o da sala pelo saguão; digitando, `MatchChat.Typing` cala o teclado do jogo (`CharacterIntent.FromInput`) |
 
 Os três pontos onde o jogo offline foi aberto para a rede, e só eles:

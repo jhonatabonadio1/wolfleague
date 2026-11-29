@@ -79,8 +79,11 @@ public static class WeaponModel
 		return root;
 	}
 
-	/// <summary>Pistola fica na mão; o resto pede as duas.</summary>
-	public static bool IsPistol(string id) => Sfx.ModelOf(id) == "deagle";
+	/// <summary>Pistola fica na mão; o resto pede as duas. Quem diz é a
+	/// classe da arma (28/11, com a segunda pistola do jogo; era "o modelo é a
+	/// Desert Eagle"). A pele usa a ficha da arma de base se não tiver a dela.</summary>
+	public static bool IsPistol(string id) =>
+		(Arsenal.Get(id) ?? Arsenal.Get(Sfx.ModelOf(id)))?.Class == WeaponClass.Pistol;
 
 	/// <summary>Onde vai a mão direita ou a esquerda nesta arma.</summary>
 	public static HandPlace Hand(string id, bool right)

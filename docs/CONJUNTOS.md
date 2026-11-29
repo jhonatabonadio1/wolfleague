@@ -36,6 +36,31 @@ montar em tempo real, a decisão perde custo e vira otimização sem fim.
 | Utilitário 1 | a granada (qualquer versão) | não |
 | Utilitário 2 | granada de luz ou fumaça apenas | não |
 
+### Segunda primária (28/11)
+
+O espaço 2 (Secundária) aceita **uma primária no lugar da pistola** quando o
+jogador tem o item **Segunda primária** daquele conjunto (Jhon, 28/11: "liberar
+slot 2 da arma secundária, conj 1, 2, 3 e 4, um mais caro que o outro").
+Um item por conjunto (`espaco2_conj1` a `espaco2_conj4`, tipo
+`ItemKind.SetSlot`, `"set_slot"` no servidor), só permanente, de 5.000 a 18.000
+Presas (`AJUSTES.md`, seção 5). O item de um conjunto não libera os outros.
+
+- A primária no espaço 2 **paga o KP dela**, como em qualquer espaço: o custo
+  continua a soma simples.
+- **No conjunto 1 (padrão) vale a regra dele**: só arma comum, e de graça
+  (decisão do Jhon, 28/11). Hoje a única primária comum é a M4A4, que já está
+  no espaço 1: o item do conjunto 1 só passa a servir quando entrar outra
+  primária comum.
+- A mesma arma não vai nos dois espaços.
+- Sala "Só pistolas": a primária do espaço 2 não entra; fica a pistola de série
+  (`LoadoutSet.Pistol`).
+- Online, o servidor de partida só aceita primária no espaço 2 se a conta tem o
+  item de algum conjunto (ele não sabe de que conjunto veio:
+  `HostedMatch.SecondSlot`); sem ele, vira a pistola de série e conta contra a
+  conta.
+- Perdeu o item (descartou), a primária do espaço 2 volta para a pistola na
+  próxima vez que a conta carrega (`Profile.Sanitize`).
+
 O segundo utilitário existe na regra (`UtilityInfo.AllowedInSecondSlot`),
 mas nenhuma granada de hoje cabe nele: na prática, uma granada por
 conjunto.
@@ -48,7 +73,7 @@ combinação — o jogador precisa conseguir somar de cabeça olhando a tela.
 ```
 Conjunto "Longa distância"
   Primária      SVD Dragunov         600
-  Secundária    Desert Eagle           0
+  Secundária    HK UCP                 0
   Corpo a corpo Faca                   —
   Utilitário 1  Granada               60
   ─────────────────────────────────────
@@ -63,7 +88,8 @@ O jogador possui **4 conjuntos salvos**.
 
 ### Conjunto 1 — Padrão
 - Custo fixo **0**
-- Aceita **apenas armas comuns** (a M4A4, a Desert Eagle e a faca
+- Aceita **apenas armas comuns** (a M4A4, a HK UCP — a pistola que vem com a conta
+  desde 28/11; a Desert Eagle é rara — e a faca
   comum) e qualquer versão da granada (`LoadoutSet.AllowedInDefault`;
   Jhon, 19/11: "somente arma comum pode")
 - Não pode receber arma incomum ou melhor, mesmo que o jogador a possua
@@ -173,8 +199,8 @@ mutações que vierem (Couraçado, Espectro...) é que devem custar
 Verificações antes de salvar:
 
 1. Primária preenchida
-2. Secundária preenchida
-3. Sem itens duplicados no mesmo conjunto
+2. Secundária preenchida (pistola, ou primária com a Segunda primária do conjunto)
+3. Sem itens duplicados no mesmo conjunto (nem a mesma arma nos espaços 1 e 2)
 4. Todos os itens presentes no inventário do jogador
 5. Máximo de 2 utilitários; o segundo, só luz ou fumaça
 6. Conjunto 1 aceita apenas armas comuns e as granadas liberadas
@@ -193,7 +219,7 @@ Sugestões pré-montadas para jogadores novos, exibidas como ponto de partida.
 ### Assalto — 440 WP
 ```
 AK-74            380
-Desert Eagle       0
+HK UCP             0
 Granada           60
 ──────────────────────
 Total            440
@@ -203,7 +229,7 @@ Entrada direta. O melhor TTK do jogo com secundária gratuita.
 ### Pesado — 510 WP
 ```
 SCAR-H           450
-Desert Eagle       0
+HK UCP             0
 Granada           60
 ──────────────────────
 Total            510
@@ -213,7 +239,7 @@ Segura o corredor de longe; de perto, a pistola resolve.
 ### Longa distância — 660 WP
 ```
 SVD Dragunov     600
-Desert Eagle       0
+HK UCP             0
 Granada           60
 ──────────────────────
 Total            660
@@ -236,7 +262,7 @@ public sealed class LoadoutSet
 	public string Name { get; set; } = "Novo conjunto";
 	public bool IsDefault { get; set; }
 	public string Primary { get; set; } = Arsenal.DefaultPrimary;     // m4a4
-	public string Secondary { get; set; } = Arsenal.DefaultSecondary; // deagle
+	public string Secondary { get; set; } = Arsenal.DefaultSecondary; // ucp
 	public string Melee { get; set; } = Arsenal.KnifeId;              // faca
 	public List<string> Utilities { get; set; } = new();
 
@@ -258,6 +284,9 @@ public sealed class LoadoutSet
 	public bool Validate(out string error) { ... }
 }
 ```
+
+Cada conjunto sabe a própria posição (`Index`, posta pelo perfil, fora do
+arquivo): é por ela que `SecondPrimaryUnlocked` procura o item do conjunto.
 
 O perfil do jogador guarda apenas os 4 conjuntos (`Profile.Sets`,
 `Profile.SetCount`) e o inventário.

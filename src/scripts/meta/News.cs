@@ -37,7 +37,7 @@ public static class News
 			"Virar lobo não custa nada e mata em duas garradas. São 30 segundos de cada vez: faça valer.",
 			"cidade", "Ver as melhorias de lobo", Target.Inventory),
 		new("Corrida", "Fôlego no Shift",
-			"O humano corre quatro segundos e precisa respirar. A corrida longa continua sendo do lobo.",
+			"O humano corre sete segundos e precisa respirar. A corrida longa continua sendo do lobo.",
 			"deserto", "Ver as salas", Target.Play),
 		new("Loja", "Vitrine do dia",
 			"Armas, visuais e fotos de perfil em promoção, trocando todo dia.",

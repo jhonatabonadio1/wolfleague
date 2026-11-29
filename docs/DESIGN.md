@@ -2052,6 +2052,107 @@ uso, estatísticas de treino. Opções ficam à parte, em
 
 ---
 
+### Caixas de recompensa (28/11)
+
+Pedido do Jhon: "um sistema de lootbox... sempre ganhar um lootbox ao
+subir de patente e ganhar 1 ao se cadastrar... animação de abertura, e
+sons também. Liberar dopamina... padrão AAA+... deve brilhar bem,
+principalmente ao abrir".
+
+- **A caixa é um item do inventário** (`caixa`, consumível, em Especial):
+  uma ao criar a conta, uma a cada nível alcançado (as contas que já
+  existiam ganharam a delas na migração). Abrir gasta uma.
+- **A loja vende mais** (Jhon: "o usuário pode comprar lootboxes pela loja
+  também"): 500 de Cash cada, em Conta → Serviços e no destaque. Em média
+  volta menos de um quinto disso em Cash — comprar caixa não imprime
+  dinheiro; o que se compra é a chance do item. **Nunca por IPs**: caixa de
+  sorteio paga com dinheiro de verdade é jogo de azar, e a regra recusa
+  mesmo vindo do painel (`Shop.Check`).
+- **A caixa de brinde** (`caixa_brinde`; Jhon: "selecionar alguns itens
+  para dar de brinde ao abrir o jogo, que são sorteados pela lootbox"): o
+  painel escolhe os itens e liga; quem abre o jogo ganha uma — **uma por
+  dia** (o dia do jogo, meia-noite de Brasília) ou **uma vez por campanha**
+  (mudar o nome da campanha dá de novo a todos) — e a tela dela abre
+  sozinha no lobby. Sorteia um dos itens escolhidos, todos com a mesma
+  chance, entre os que a patente usa e o jogador ainda não tem para sempre;
+  já tem todos, vira o Cash do repetido; não mexe na garantia. De fábrica
+  vem desligada. Não se vende.
+- **O sorteio é do servidor** (`LootRules.Roll`, decisões 0013 e 0015): o
+  jogo só diz "abrir". O prêmio já está na conta quando a resposta chega;
+  a animação só o revela. Pedido repetido devolve o mesmo prêmio.
+- **O que sai**: Cash, XP ou um item, do comum ao lendário. De fábrica:
+  42% Cash, 18% XP, 18% comum, 14% incomum, 6% raro, 1,7% épico e 0,3%
+  lendário ("o mais comum é vir itens simples e dinheiro"). O painel muda
+  tudo (`docs/AJUSTES.md`, seção 10).
+- **O que mantém equilibrado** — as cinco regras:
+  1. **O valor alto é raro dentro do próprio prêmio**: o Cash e o XP vão
+     do mínimo ao máximo puxados para baixo (o cubo de um número de 0 a
+     1): metade das caixas de Cash fica no primeiro oitavo da faixa.
+  2. **A garantia**: a 40ª caixa seguida sem épico é um épico (ou um
+     lendário, na proporção dos pesos), e a 200ª sem lendário é um
+     lendário. A sorte decide quando, não se. Com ela, sai um épico ou
+     melhor a cada ~29 caixas e um lendário a cada ~150.
+  3. **Repetido não se perde**: quem já tem o item para sempre leva o
+     Cash da raridade (60 / 150 / 400 / 1.000 / 2.500); quem tem por
+     tempo ganha mais tempo, como na loja. O sorteio prefere o que o
+     jogador ainda não tem.
+  4. **Só sai o que a patente usa**: item acima do nível do jogador não
+     entra no sorteio dele. Raridade sem item que sirva paga o Cash dela.
+  5. **Item vem por tempo, lendário para sempre**: comum e incomum 3
+     dias, raro 7, épico 15, lendário permanente (o painel muda por
+     raridade e por item). Uma caixa vale, em média, perto do Cash de uma
+     partida e meia — e fica mais escassa com o nível (um nível custa 1
+     partida no começo e 10 depois do nível 91): generosa para quem
+     chega, um agrado para quem fica.
+- **As chances são públicas**: vêm com os dados do jogo e a tela da caixa
+  as mostra antes de abrir, com a garantia.
+- **A abertura** (`LootboxOverlay` + `LootStage`): um palco 3D por cima do
+  lobby. A caixa cai e amassa no chão; ao abrir, treme 1,6 s com a luz
+  subindo (e a cor da raridade vazando pela junta no fim); explode — a
+  tampa salta (no lendário, voa), o feixe sobe na cor da raridade, clarão,
+  anel de choque, faíscas, e do épico para cima chove brilho; o cartão do
+  prêmio sai de dentro dela. Cash e XP contam para cima com tique. Cada
+  tempo tem o som dele, e cada raridade tem uma assinatura que cresce do
+  comum ao lendário (`src/tools/sons/caixa.py`, 16 sons). O que dá o
+  acabamento: névoa no ar do palco (os cones das luzes), o tranco de 70 ms
+  no instante da abertura, o reflexo de lente na junta, a tela sacudindo, o
+  **nome da raridade batendo no alto da tela** (do raro para cima), o
+  **segundo pulso** de luz junto do acorde do épico e do lendário, o cartão
+  com halo que respira, reflexo que varre e faíscas subindo por trás, o
+  zumbido da caixa esperando e a aura depois do prêmio alto, e a música do
+  menu abaixando enquanto a tela está aberta. A caixa só abre com a
+  resposta do servidor em mãos; a carteira do header só muda quando o
+  prêmio aparece.
+- **Onde se abre**: no inventário (Especial → Abrir caixa). Caixa nova
+  avisa com um aviso no topo, e a aba **Inventário** do header ganha um
+  número com quantos itens chegaram desde a última vez que ela foi aberta
+  — caixa, compra, prêmio (Jhon, 28/11: "só coloque um 1 no ícone de
+  inventário, ou 2, sempre que tiver coisa nova"; era um botão com a caixa
+  ao lado da carteira, que ficava por cima das abas). Abrindo, o inventário
+  vai à seção do item mais novo e os itens novos levam a etiqueta **Novo**,
+  que some ao clicar neles ou ao sair da tela.
+- **O desenho da caixa é próprio** (`src/tools/caixa/caixa.py`, feito por
+  código no Blender): estojo blindado azul-noite com ferragens de aço e
+  latão, painéis emoldurados, grades de ventilação, rebites e **o lobo do
+  logotipo no centro** — na placa da frente e no medalhão da tampa, aceso
+  na cor da luz da caixa (Jhon, 28/11: "ao centro dela, coloque o ícone do
+  logotipo, do lobo"; `assets/ui/icones/wolf.png`, posto pelo palco em
+  `LootStage.Logo`). **Sem texto** (Jhon, 28/11: "sem texto na caixa"). Nada de
+  terceiros. **A pintura** (Jhon: "com cara de que acabou de sair do
+  Blender... quero algo mais elaborado, textura melhor"): o modelo não tem
+  textura desenhada — o roteiro assa nos vértices a sombra (oclusão) e as
+  quinas, e o shader do palco (`LootStage.CrateCode`) pinta com isso:
+  degradê pela altura, sombra nas frestas, luz nas quinas, tinta comida e
+  riscos finos. A foto do inventário usa a mesma receita.
+- **O palco tem cenário**: piso de placas de metal com junta e parede de
+  lajes com filetes de luz ao fundo, lavada por uma luz que toma a cor do
+  prêmio na abertura. A caixa de brinde aparece em vinho. A caixa e o palco
+  foram clareados em 28/11 ("tô achando muito escuro"): tinta mais clara,
+  mais luz principal, de preenchimento e ambiente, e a borda da tela menos
+  escurecida.
+- **Para ver sem gastar caixa**: `src/scenes/debug/vitrine_caixa.tscn`
+  (`-- --raridade=4`).
+
 ## Interface: o kit
 
 Guia completo, com as decisões de cada tela: `docs/UI.md`. Toda tela

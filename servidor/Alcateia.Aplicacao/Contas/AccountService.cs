@@ -48,6 +48,9 @@ public sealed class AccountService
 	/// <summary>O Cash de uma conta nova, lido do painel a cada cadastro (null: o de fábrica).</summary>
 	public Func<long> StarterCash { get; set; }
 
+	/// <summary>As caixas de recompensa de uma conta nova, lidas do painel a cada cadastro (null: nenhuma).</summary>
+	public Func<int> StarterBoxes { get; set; }
+
 	/// <summary>Cifra o segredo da segunda etapa. Sem ela (um serviço montado
 	/// sem chave mestra), a segunda etapa não se liga.</summary>
 	public ICipher Cipher { get; set; }
@@ -58,7 +61,8 @@ public sealed class AccountService
 	public async Task<(Account Account, string Token)> Register(string name, string password)
 	{
 		name = AccountRules.CheckNew(name, password);
-		Account created = await _accounts.TryCreate(name, AccountRules.Key(name), _passwords.Hash(password), StarterCash?.Invoke() ?? AccountRules.StarterPresas)
+		Account created = await _accounts.TryCreate(name, AccountRules.Key(name), _passwords.Hash(password), StarterCash?.Invoke() ?? AccountRules.StarterPresas,
+				StarterBoxes?.Invoke() ?? 0)
 			?? throw new Failure(FailureKind.Conflict, "nome_em_uso", "Já existe uma conta com esse nome.");
 		return (created, await NewSession(created));
 	}

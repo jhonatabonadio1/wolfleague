@@ -4,7 +4,8 @@ using System.Collections.Generic;
 /// <summary>
 /// Peças do conjunto animado mexidas por código, por cima da animação: o
 /// carregador que cai e volta e o ferrolho puxado na recarga de código do
-/// AR-15 (o pacote dele não tem animação de recarga).
+/// AR-15 (o pacote dele não tem animação de recarga), e o ferrolho que fica
+/// aberto depois do último tiro (<see cref="Hold"/>).
 ///
 /// É um modificador do esqueleto: roda depois de a animação pôr a pose,
 /// então soma ao que ela pôs em vez de brigar com ela. Os deslocamentos
@@ -14,6 +15,12 @@ using System.Collections.Generic;
 public partial class RigPieces : SkeletonModifier3D
 {
 	private readonly Dictionary<int, Vector3> _offsets = new();
+	private readonly Dictionary<int, Vector3> _holds = new();
+
+	/// <summary>A quanto do repouso ficou o último osso segurado, em metros
+	/// (0 sem nenhum): o que foi para a tela. A pose que o esqueleto devolve
+	/// depois do quadro é a da animação, sem os modificadores.</summary>
+	public float HeldAt { get; private set; }
 	private float _unitsPerMeter = 1f;
 
 	/// <summary>Põe o modificador no esqueleto do conjunto. <paramref name="rigRoot"/>
@@ -35,12 +42,33 @@ public partial class RigPieces : SkeletonModifier3D
 		else _offsets[bone] = meters * _unitsPerMeter;
 	}
 
+	/// <summary>Segura o osso <paramref name="bone"/> a pelo menos
+	/// <paramref name="meters"/> do repouso, na direção dada (espaço do pai);
+	/// zero solta. Não soma: se a animação já o levou mais longe nessa
+	/// direção, vale a animação — o ferrolho aberto no último tiro fica
+	/// atrás, e o tiro que o joga para trás não o leva duas vezes.</summary>
+	public void Hold(int bone, Vector3 meters)
+	{
+		if (bone < 0) return;
+		if (meters.IsZeroApprox()) _holds.Remove(bone);
+		else _holds[bone] = meters * _unitsPerMeter;
+	}
+
 	public override void _ProcessModificationWithDelta(double delta)
 	{
 		Skeleton3D skeleton = GetSkeleton();
 		if (skeleton == null) return;
 		foreach (var (bone, offset) in _offsets)
 			skeleton.SetBonePosePosition(bone, skeleton.GetBonePosePosition(bone) + offset);
+		foreach (var (bone, hold) in _holds)
+		{
+			Vector3 axis = hold.Normalized();
+			Vector3 at = skeleton.GetBonePosePosition(bone);
+			float gone = (at - skeleton.GetBoneRest(bone).Origin).Dot(axis);
+			if (gone < hold.Length()) skeleton.SetBonePosePosition(bone, at + axis * (hold.Length() - gone));
+			HeldAt = Mathf.Max(gone, hold.Length()) / _unitsPerMeter;
+		}
+		if (_holds.Count == 0) HeldAt = 0f;
 	}
 
 	/// <summary>A transformação de <paramref name="node"/> no espaço de

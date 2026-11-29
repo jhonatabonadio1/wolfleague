@@ -33,7 +33,9 @@ public partial class PromotionOverlay : Control
 		column.Alignment = BoxContainer.AlignmentMode.Center;
 		center.AddChild(column);
 
-		Label head = UiKit.Text(Ranks.LevelOf(_rank) % 100 == 0 ? "NOVA ESTRELA" : "NOVA BORDA", "Display", UiTokens.Accent);
+		// A Coral (nível 3000) tem a chamada dela: é a única borda que não volta a aparecer.
+		Label head = UiKit.Text(Ranks.IsCoral(_rank) ? "BORDA CORAL" : Ranks.LevelOf(_rank) % 100 == 0 ? "NOVA ESTRELA" : "NOVA BORDA", "Display",
+			Ranks.IsCoral(_rank) ? Ranks.CoralColor : UiTokens.Accent);
 		head.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild(head);
 

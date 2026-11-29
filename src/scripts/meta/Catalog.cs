@@ -15,7 +15,11 @@ public enum ItemKind
 	Character,
 	Service,
 	/// <summary>Foto de perfil (<see cref="Avatars"/>): só a aparência, vale para sempre.</summary>
-	Photo
+	Photo,
+	/// <summary>Espaço de conjunto (28/11): libera o espaço 2 de um conjunto
+	/// para uma primária (<see cref="Catalog.SecondPrimaryId"/>). No servidor,
+	/// <c>"set_slot"</c>.</summary>
+	SetSlot
 }
 
 /// <summary>As durações da loja. O preço por dia cai com a duração — o
@@ -117,9 +121,11 @@ public static class Catalog
 		new() { Id = "ar15", Name = "AR-15", Type = "Fuzil de assalto", Kind = ItemKind.Weapon,
 			Rarity = 1, Starter = true,
 			Description = "Preciso no tiro a tiro, previsível na rajada. Não é o melhor em nada e não é ruim em nada." },
+		// Rara e à venda desde 28/11 (Jhon: "a desert eagle agora precisa comprar, é rara. a ucp vira a
+		// padrão"): a pistola que vem com a conta passou a ser a HK UCP.
 		new() { Id = "deagle", Name = "Desert Eagle", Type = "Pistola", Kind = ItemKind.Weapon,
-			Rarity = 0, Starter = true,
-			Description = "A secundária de todo conjunto. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um." },
+			Rarity = 2, MinRank = 2, Prices = new[] { 150, 750, 2200, 5000, 12000 },
+			Description = "Rara. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um." },
 		// As armas de 19/11 (os modelos que o Jhon trouxe: M4A4, AK-74, SCAR-H,
 		// SVD; tools/armas/reais.py). A M4A4 vem com o perfil; a AK-74 e a SVD
 		// são incomuns e a SCAR-H é épica — essas três se compram (Jhon, 19/11).
@@ -135,6 +141,12 @@ public static class Catalog
 		new() { Id = "svd", Name = "SVD Dragunov", Type = "Fuzil de precisão", Kind = ItemKind.Weapon,
 			Rarity = 1, MinRank = 1, Prices = new[] { 200, 1000, 3000, 6600, 15500 },
 			Description = "Semiautomático com luneta. Dois no corpo ou um na cabeça; fora da mira, a bala vai para qualquer lado." },
+		// As armas de 27/11 (source.zip e o segundo Archive 2.zip; docs/ARSENAL.md, "As armas de 27/11").
+		// A pistola que vem com a conta desde 28/11 (Jhon: "a ucp vira a padrão"; "essa pistola não
+		// precisa de outras texturas"): comum, de graça, só a pintura de fábrica.
+		new() { Id = "ucp", Name = "HK UCP", Type = "Pistola", Kind = ItemKind.Weapon,
+			Rarity = 0, Starter = true,
+			Description = "A pistola de todo conjunto. Vinte tiros 4,6 mm rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala para errar." },
 		new() { Id = Arsenal.KnifeId, Name = "Faca", Type = "Corpo a corpo", Kind = ItemKind.Weapon,
 			Rarity = 0, Starter = true,
 			Description = "Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição." },
@@ -285,10 +297,45 @@ public static class Catalog
 		new() { Id = "foto_lobo_fogo", Name = "Foto Lobo de Fogo", Type = "Foto de perfil", Kind = ItemKind.Photo,
 			Rarity = 4, Prices = new[] { -1, -1, -1, -1, 2500 }, Description = "O ícone Lobo de Fogo no seu retrato." },
 
+		// ---------------------------------------------------- espaços de conjunto
+		// Jhon, 28/11: "liberar slot 2 da arma secundária, conj 1, 2, 3 e 4, um
+		// mais caro que o outro; quando comprar, poderá colocar mais de 1 arma
+		// primária por conjunto". Um item por conjunto, só permanente. O espaço 2
+		// liberado aceita pistola ou primária; a primária ali paga o KP dela como
+		// em qualquer espaço. No padrão (conjunto 1) vale a regra dele: só arma
+		// comum, de graça (Jhon, 28/11).
+		new() { Id = "espaco2_conj1", Name = "Segunda primária · Conjunto 1", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
+			Rarity = 1, Prices = new[] { -1, -1, -1, -1, 5000 },
+			Description = "Libera o espaço 2 do conjunto padrão para uma primária. No padrão vale a regra dele: só arma comum, e de graça." },
+		new() { Id = "espaco2_conj2", Name = "Segunda primária · Conjunto 2", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
+			Rarity = 2, Prices = new[] { -1, -1, -1, -1, 8000 },
+			Description = "Libera o espaço 2 do conjunto 2 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+		new() { Id = "espaco2_conj3", Name = "Segunda primária · Conjunto 3", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
+			Rarity = 3, Prices = new[] { -1, -1, -1, -1, 12000 },
+			Description = "Libera o espaço 2 do conjunto 3 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+		new() { Id = "espaco2_conj4", Name = "Segunda primária · Conjunto 4", Type = "Espaço de conjunto", Kind = ItemKind.SetSlot,
+			Rarity = 4, Prices = new[] { -1, -1, -1, -1, 18000 },
+			Description = "Libera o espaço 2 do conjunto 4 para uma primária: duas primárias no mesmo conjunto. A segunda paga o KP dela." },
+
 		// ---------------------------------------------------- serviços
 		new() { Id = "troca_nome", Name = "Troca de nome", Type = "Serviço", Kind = ItemKind.Service,
 			Rarity = 1, Consumable = true, Prices = new[] { -1, -1, -1, -1, 1500 },
-			Description = "Troca o seu nickname uma vez. O nome é fixo sem este item." }
+			Description = "Troca o seu nickname uma vez. O nome é fixo sem este item." },
+		// A caixa de recompensa (28/11): ganha-se uma ao criar a conta e uma a
+		// cada nível, e a loja vende mais ("o usuário pode comprar lootboxes pela
+		// loja também") — por Cash, nunca por IPs (o servidor recusa). Em média
+		// volta menos de um quinto do preço em Cash: comprar caixa não imprime
+		// dinheiro. Abre-se no inventário (LootboxOverlay); o sorteio é do
+		// servidor (Loot.cs; no servidor, LootRules).
+		new() { Id = "caixa", Name = "Caixa de recompensa", Type = "Caixa", Kind = ItemKind.Service,
+			Rarity = 2, Consumable = true, Hot = true, Prices = new[] { -1, -1, -1, -1, 500 },
+			Description = "Abra para ganhar Cash, XP ou um item, do comum ao lendário. Você ganha uma a cada nível." },
+		// A caixa de brinde (28/11): quem abre o jogo ganha uma (por dia, ou uma
+		// vez por campanha — o painel decide), e ela sorteia um dos itens que o
+		// painel escolheu. Não se vende.
+		new() { Id = "caixa_brinde", Name = "Caixa de brinde", Type = "Caixa", Kind = ItemKind.Service,
+			Rarity = 3, Consumable = true,
+			Description = "Um presente por abrir o jogo. Abra para ganhar um dos itens do brinde." }
 	});
 
 	/// <summary>
@@ -332,6 +379,10 @@ public static class Catalog
 	public static IEnumerable<CatalogItem> OfKind(ItemKind kind) => _items.Where(i => i.Kind == kind);
 
 	public static string NameOf(string id) => Get(id)?.Name ?? Arsenal.NameOf(id);
+
+	/// <summary>O item que libera o espaço 2 do conjunto <paramref name="set"/>
+	/// (0 a 3) para uma primária.</summary>
+	public static string SecondPrimaryId(int set) => $"espaco2_conj{set + 1}";
 
 	/// <summary>Preço numa duração, ou −1 se não vendido nela. Já com o
 	/// desconto que estiver valendo no servidor (promoção do painel ou

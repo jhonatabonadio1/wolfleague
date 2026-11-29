@@ -789,6 +789,7 @@ public partial class HeldWeapon : Node3D
 		double at = _rig.Playing == now.Name ? _rig.ClipTime : 0;
 		float w = _rig.BlendWeight;
 		HoldClip before = w < 1f ? _clipSet.Get(_rig.PrevPlaying) : null;
+		UpdateGrenadeBody(now, at, delta);
 		_clipFade = Mathf.Min(1f, _clipFade + (float)delta / Mathf.Max(PoseBlendTime, 0.01f));
 		float fade = _clipFade * _clipFade * (3f - 2f * _clipFade);
 
@@ -890,6 +891,7 @@ public partial class HeldWeapon : Node3D
 		ChestAsBaked(fade);
 		LeanIntoCrouch();
 		LeanIntoRun();
+		LeanIntoGrenade();
 		PitchChest();
 	}
 

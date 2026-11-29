@@ -135,21 +135,21 @@ public partial class Grenade : RigidBody3D
 	[Export] public float BounceGap = 0.07f;
 
 	/// <summary>O pavio que se ouve (Jhon, 26/11: "som de explosão de granada
-	/// melhor, com fuse perceptível"): um chiado em laço, preso à granada, do
-	/// arremesso até a explosão; e no primeiro toque, quando o pavio começa a
+	/// melhor, com fuse perceptível"): no primeiro toque, quando o pavio começa a
 	/// contar (<see cref="Fuse"/>), o fim do pavio — o chiado sobe e cliques
 	/// que se aceleram até estourar. Quem está perto sabe que vai estourar
-	/// agora. Sons de <c>src/tools/sons/granada.py</c>.</summary>
+	/// agora. Sons de <c>src/tools/sons/granada.py</c>. O chiado em laço do
+	/// arremesso até a explosão (<c>granada_pavio</c>) saiu em 28/11 (Jhon:
+	/// "tire esse barulho de quando joga granada, tipo um chiado"): a granada voa
+	/// muda e se ouve pelos quiques e pelo fim do pavio.</summary>
 	[ExportGroup("Pavio")]
-	[Export] public string FuseSound = "granada_pavio";
 	[Export] public string FuseEndSound = "granada_pavio_fim";
 
 	/// <summary>Até onde o pavio se ouve (m): é aviso de perto, não informação
 	/// do outro lado do mapa.</summary>
 	[Export] public float FuseRange = 22f;   // (14 até 27/11, idem)
 
-	/// <summary>Volume do chiado e do fim do pavio (dB).</summary>
-	[Export] public float FuseDb = -2f;
+	/// <summary>Volume do fim do pavio (dB).</summary>
 	[Export] public float FuseEndDb = 0f;
 
 	/// <summary>Quanto dura o arquivo do fim do pavio (s). Se o
@@ -157,8 +157,7 @@ public partial class Grenade : RigidBody3D
 	/// acabar junto com a explosão.</summary>
 	[Export] public float FuseEndLength = 1.2f;
 
-	/// <summary>O chiado e o fim do pavio tocando (nulos sem arquivo). Para os testes.</summary>
-	public Node FusePlayer { get; private set; }
+	/// <summary>O fim do pavio tocando (nulo sem arquivo). Para os testes.</summary>
 	public Node FuseEndPlayer { get; private set; }
 
 	/// <summary>Cada batida que soou: o tempo de voo e a velocidade dela. Para os testes.</summary>
@@ -189,9 +188,6 @@ public partial class Grenade : RigidBody3D
 		// O primeiro toque também se vê pela frente (ver _PhysicsProcess): quicando,
 		// o toque e a saída cabem num passo só e o aviso de contato pode não vir.
 		BodyEntered += _ => Land(GlobalPosition);
-
-		// O pavio chiando, do arremesso até a explosão (sai junto com a granada).
-		FusePlayer = Sfx.Attached(this, FuseSound, FuseRange, own: false, FuseDb);
 
 		// A granada de verdade no lugar da bola (pedido do Jhon, 18/11).
 		Node3D model = WeaponModel.Build(Arsenal.IsGrenade(ModelId) ? ModelId : Arsenal.GrenadeId);

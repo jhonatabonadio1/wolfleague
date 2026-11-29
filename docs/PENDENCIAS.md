@@ -7,6 +7,35 @@ pendências técnicas que já se conhecem.
 Resolveu um item? Tire daqui e escreva no `CHANGELOG.md`. Achou um novo?
 Ponha aqui, com o que se sabe dele.
 
+## Caixas de recompensa (28/11)
+
+- **Ninguém ouviu os sons** (`caixa_*.wav`): foram sintetizados e ajustados por medida (pico, volume, grave, brilho).
+  O ouvido é o do Jhon; o que cada camada faz e onde mexer está no cabeçalho de `src/tools/sons/caixa.py`.
+- **A abertura foi vista em fotos** da vitrine (`vitrine_caixa.tscn`: comum, épico e lendário), não jogada com conta:
+  falta abrir uma caixa de verdade pelo inventário, e ver o aviso de caixa nova e o número da aba Inventário ao subir de nível.
+- **A página Caixas do painel** passou na checagem de tipos e foi desenhada com dados de mentira; não foi aberta num
+  navegador contra o servidor.
+- **O sorteio automático não tem item comum**: hoje todo item comum do catálogo vem com a conta, então quem tira
+  "comum" leva 60 de Cash. Entrando item comum à venda, ele entra sozinho.
+- **Nível comum não tem tela**: a comemoração só aparece em nível marcante; nos outros, a caixa chega com o aviso do
+  topo e o número na aba Inventário. Se for pouco, a tela de promoção pode ganhar um "Abrir caixa".
+- **O brinde e a compra não foram jogados**: o servidor foi conferido (compra, brinde diário e por campanha), mas a
+  tela do brinde abrindo sozinha ao entrar no lobby e a caixa na loja não foram vistas com conta de verdade. A aba
+  do brinde no painel passou na checagem de tipos, sem navegador.
+- **Os dois laços** (`caixa_zumbido`, `caixa_aura`) foram feitos para emendar sem corte, mas a emenda não foi
+  medida nem ouvida (o ajudante que os fez parou antes de relatar).
+- **A pintura da caixa é de shader, sem textura desenhada**: se ainda parecer lisa, o passo seguinte é abrir o
+  mapa de textura (UV) e assar cor, aspereza e relevo em imagem, ou pintar à mão por cima.
+- **Testes sugeridos** (decisão 0020; nenhum foi escrito, esperam o Jhon aceitar):
+  - `caixa: abrir gasta uma, o pedido repetido devolve o mesmo prêmio, sem caixa recusa, a conta fecha` (servidor) —
+    sem ele, uma caixa aberta duas vezes ou um prêmio sem extrato passam em silêncio — 1 teste, ~1 s.
+  - `caixa: a garantia, o repetido que vira Cash e o item acima da patente` (servidor, com os números do sorteio
+    dados pelo teste) — é a conta de borda que não se vê jogando — 1 teste, ~1 s.
+  - `brinde: um por dia ou por campanha, sorteia só o escolhido, e a caixa nunca custa IPs` (servidor) — sem ele,
+    um brinde entregue duas vezes passa em silêncio — 1 teste, ~1 s.
+  - crescer o `TelasDoLobby` (regressão) para abrir a `LootboxOverlay` com o prêmio da vitrine — pega erro no Output
+    da abertura (shader, material, nó) — nenhum processo a mais.
+
 ## Mapas da cena de demonstração e resposta do lobo (27/11)
 
 - **Ninguém jogou uma partida** na Cidade, no Deserto, na Estação nem na Obra novos (a cena de demonstração de cada
@@ -177,7 +206,6 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
 
 - **Rugido do lobo AAA+**: melhorar o efeito do rugido (R).
 - **Loja e perfil**: ajustar a visualização das duas telas, e o ícone do perfil.
-- **Lista de tiers**: uma tela para o jogador ver todas as bordas do jogo (a de cada faixa de nível).
 - **Quatro armas novas, pela metade** (pedido de 27/11: "coloque a animação completa e implemente a source.zip na raiz,
   primeira, segunda pessoa, segurar, recarregar, mirar e etc. capriche. e a archive 2 tmb. extremamente detalhado, e
   depois crie 2 skins para cada, gold e outra que vc escolher", "e a melhoria na textura também", "padrão AAA+";
@@ -207,6 +235,13 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
     `== "deagle"`), o modo `Bolt` de verdade (sai da luneta no ciclo), `recarga_entra`/`recarga_sai` no
     `ViewModel.Rig` e `recarga_um` no `HeldRig`, os sons (`tools/sons/reais.py`), as fotos (`fotos_armas.gd`,
     `WeaponPhotos.Ids`), i18n, `exportar_dados.py`, créditos, docs e os testes (`SkinTests` tem a tabela das peles à mão).
+  - **Andamento (28/11)**: a pesquisa das quatro está no `ARSENAL.md` ("As armas de 27/11"). **UCP pronta** (primeira e
+    terceira pessoa, textura de fábrica, `.tres`, loja, sons, idiomas; ferrolho aberto no último tiro). Faltam nela: a foto
+    da loja pelo `fotos_armas.tscn` (a que está é de `tools/armas/foto.py`, sem janela) e alguém jogar. **As 8 peles
+    (ouro e mais uma de cada) ficam para depois das quatro armas de base** (Jhon, 28/11). **Licença: a da UCP está
+    resolvida** (28/11: é a "Low-Poly HK UCP" do TastyTony, CC BY 4.0, no `Credits.cs`); **a das outras três, a
+    confirmar — não vão num lançamento público antes disso.** UCP, 28/11: tiro seco, mais coice e a pintura do modelo
+    de origem (CHANGELOG); falta alguém jogar com ela.
 - **Teste proposto (decisão 0020), esperando o sim do Jhon**: no servidor, "o painel muda o nível: XP no começo do nível, auditoria, recusa sem motivo e fora de 1–3000, e o aviso `conta` chega à conexão do saguão do jogador" (crescer o `PanelTests` existente).
 
 ### Armas, lobos e site (anotado em 24/11)

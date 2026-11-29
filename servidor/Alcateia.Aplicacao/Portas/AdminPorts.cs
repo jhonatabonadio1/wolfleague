@@ -88,6 +88,9 @@ public interface IGameDataRepository
 	Task<int> SeedChallenges(IEnumerable<Challenge> challenges);
 	Task<IReadOnlyDictionary<string, string>> Settings();
 	Task SaveSetting(string key, string json);
+	/// <summary>Grava a configuração só se ela ainda não existe (a semente).
+	/// Verdadeiro se gravou.</summary>
+	Task<bool> SeedSetting(string key, string json);
 }
 
 /// <summary>Uma conta na busca do painel.</summary>
@@ -104,6 +107,9 @@ public sealed record PurchaseContext(long Xp, long Presas, long Sangue, OwnedIte
 public sealed record PurchaseDecision(string Currency, int Price, DateTime? ExpiresAt, int Uses = 0);
 
 public sealed record PurchaseReceipt(string ItemId, string Currency, int Price, long Balance, DateTime? ExpiresAt);
+
+/// <summary>O que a conta tem na hora de abrir uma caixa: a regra sorteia com isto.</summary>
+public sealed record BoxContext(long Xp, int DryEpic, int DryLegendary, IReadOnlyDictionary<string, OwnedItem> Owned);
 
 /// <summary>Os números da visão geral.</summary>
 public sealed record ServerNumbers(long Accounts, long NewToday, long ActiveDay, long MatchesToday, long Matches, long PresasInGame, long SangueInGame,
@@ -132,6 +138,18 @@ public interface IPlayerRepository
 	/// <paramref name="requestId"/>, o mesmo pedido repetido devolve o recibo
 	/// da primeira vez e não cobra de novo.</summary>
 	Task<PurchaseReceipt> Purchase(long accountId, string itemId, Func<PurchaseContext, PurchaseDecision> decide, string requestId = null);
+	/// <summary>Abre uma caixa, tudo ou nada: trava a conta, gasta um uso do
+	/// item <paramref name="boxId"/> (recusa se não há), pergunta o prêmio à
+	/// regra (<paramref name="decide"/>), entrega (Cash e XP com extrato e
+	/// prêmio de nível; item no inventário) e anota a abertura. Com
+	/// <paramref name="requestId"/>, o mesmo pedido de novo devolve o prêmio
+	/// da primeira vez e não gasta outra caixa.</summary>
+	Task<Jogo.LootReceipt> OpenBox(long accountId, string boxId, string requestId, Func<BoxContext, LootPrize> decide);
+	/// <summary>Entrega o item uma vez só por período: quem já recebeu com
+	/// esta chave não recebe de novo. Verdadeiro se entregou agora.</summary>
+	Task<bool> GrantOnce(long accountId, string periodKey, string itemId, int uses);
+	/// <summary>As caixas por abrir, o que saiu nos últimos <paramref name="days"/> dias e as últimas aberturas.</summary>
+	Task<Jogo.LootReport> LootReport(int days, int recent);
 	Task<IReadOnlyList<LedgerEntry>> Ledger(long accountId, int limit);
 	Task<IReadOnlyList<(string ChallengeId, string PeriodKey, int Progress, bool Claimed)>> Progress(long accountId);
 	Task AddProgress(long accountId, string challengeId, string periodKey, int amount);

@@ -316,6 +316,42 @@ que cada coisa é.
   pelo painel (`POST /admin/v1/players/{id}/2fa/reset`, com registro na
   auditoria).
 
+## Caixas de recompensa (28/11)
+
+A caixa é o item `caixa` do catálogo (consumível: `uses` é quantas a
+conta tem). Entra no inventário em três lugares: no cadastro
+(`PgAccountRepository.TryCreate`), a cada nível alcançado — na mesma
+transação que deu o XP, junto do prêmio de nível
+(`PgPlayerRepository.PayPromotions`) — e pelo painel (dar item).
+
+`POST /v1/lootbox/open` `{ requestId }` abre uma: `LootService.Open` monta
+a tabela e os itens que podem sair, e `PgPlayerRepository.OpenBox` trava
+o perfil, gasta um uso, pergunta o prêmio a `LootRules.Roll` (com o
+gerador de números do sistema), entrega (Cash com extrato `caixa`, item
+no inventário, XP com o prêmio de nível — que pode trazer outra caixa),
+atualiza as contagens da garantia (`profiles.loot_dry_epic` e
+`loot_dry_legendary`) e anota a abertura em `loot_openings`. Com o mesmo
+`requestId`, devolve o prêmio da primeira vez. Sem caixa, `sem_caixa`
+(409).
+
+A tabela é a configuração `caixas` (formato em `LootConfig`), editada em
+`PUT /admin/v1/settings/caixas` (papel de conteúdo) e conferida por
+`LootRules.Check`; vai para o jogo em `/v1/gamedata`, com as chances. O
+painel lê `GET /admin/v1/loot` (a tabela, os itens que podem sair, o que
+saiu no período e as últimas aberturas). As regras do sorteio estão em
+`docs/DESIGN.md`, "Caixas de recompensa". **Migrações 10 e 11** (a 11 cria `loot_gifts` e põe o preço na caixa de quem subiu a 10 antes de ela ter preço).
+
+**Na loja:** a `caixa` tem preço (500 de Cash) e se compra por
+`POST /v1/shop/buy` como qualquer consumível (soma um uso). `Shop.Check`
+recusa IPs para qualquer caixa.
+
+**O brinde:** `POST /v1/lootbox/gift` é o "o jogo abriu" (o jogo chama ao
+entrar na conta): se `caixas.gift` está ligado e tem item, e a conta ainda
+não recebeu neste período (`loot_gifts`, chave conta + `dia:AAAA-MM-DD` ou
+`campanha:nome`), entra uma `caixa_brinde`. Abre-se pela mesma rota, com
+`box: "caixa_brinde"` (`LootRules.RollGift`). `PUT /settings/caixas` junta
+o que recebe com a tabela valendo: mandar só `gift` não mexe nas chances.
+
 ## O que ainda não faz
 
 - **No modo de repasse (o padrão) não é à prova de trapaça** — a vida e

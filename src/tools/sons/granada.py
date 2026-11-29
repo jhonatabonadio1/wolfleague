@@ -7,11 +7,13 @@ AAA+, com fuse perceptível"):
 
 - (as explosões saíram daqui em 27/11: vêm de uma gravação, por granada_explosao.py — a
   sintetizada soava "de tijolo", Jhon. Este roteiro guarda o eco e a sala que ela usa.)
-- granada_pavio                    o pavio queimando, em laço (chiado com estalinhos): toca
-                                   preso à granada do arremesso até a explosão.
+- granada_pavio                    o pavio queimando, em laço (chiado com estalinhos). Sem uso
+                                   desde 28/11: a granada voa muda (Jhon: "tire esse barulho de
+                                   quando joga granada, tipo um chiado").
 - granada_pavio_fim                os últimos 1,2 s (o pavio que conta depois do primeiro
-                                   toque): o chiado sobe e cliques que se aceleram, para quem
-                                   está perto saber que vai estourar agora.
+                                   toque): cliques que se aceleram, para quem está perto saber
+                                   que vai estourar agora. Até 28/11 o chiado subia por baixo
+                                   deles (Jhon: "pode tirar do pavio também").
 
 Ruído filtrado e senoides (numpy e scipy); nenhuma gravação, nada de terceiros.
 Mono, 44,1 kHz. Cada variação tem a sua semente: rodar de novo dá os mesmos arquivos.
@@ -88,10 +90,15 @@ def pavio(seed):
 
 
 def pavio_fim(seed, dur=1.2):
-    """Os últimos 1,2 s: o chiado sobe e cliques secos que se aceleram até o fim."""
+    """Os últimos 1,2 s: cliques secos que se aceleram até o fim.
+
+    O chiado que subia por baixo saiu (28/11), mas a conta é a mesma de antes: ele ainda é
+    sorteado (os cliques saem do mesmo sorteio, os mesmos) e entra no volume da mistura, para
+    os cliques ficarem com o volume que tinham — normalizados sozinhos, subiam muito."""
     rng = np.random.default_rng(seed)
     t = tempo(dur)
-    x = chiado(rng, dur, forte=1.6) * (0.6 + 0.9 * (t / dur) ** 2)
+    chi = chiado(rng, dur, forte=1.6) * (0.6 + 0.9 * (t / dur) ** 2)
+    x = np.zeros(len(t))
     # cliques: o intervalo encolhe de 0,32 s para 0,05 s
     quando, passo = 0.0, 0.32
     while quando < dur - 0.03:
@@ -101,12 +108,15 @@ def pavio_fim(seed, dur=1.2):
         k = min(m, len(x) - i); x[i:i + k] += c[:k] * 1.8 * (0.7 + 0.3 * quando / dur)
         quando += passo
         passo = max(0.05, passo * 0.72)
+    mistura = chi + x
+    mistura = mistura - mistura.mean()
     x = x - x.mean()
-    x *= 10 ** (-23.0 / 20) / (np.sqrt((x ** 2).mean()) + 1e-9)
+    x *= 10 ** (-23.0 / 20) / (np.sqrt((mistura ** 2).mean()) + 1e-9)
     x[-int(0.01 * SR):] *= np.linspace(1, 0, int(0.01 * SR))
     return np.clip(x, -0.95, 0.95)
 
 
 if __name__ == "__main__":
-    gravar("granada_pavio", pavio(401))
+    if "--pavio" in sys.argv:
+        gravar("granada_pavio", pavio(401))   # sem uso desde 28/11
     gravar("granada_pavio_fim", pavio_fim(402))

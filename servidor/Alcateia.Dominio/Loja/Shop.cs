@@ -10,9 +10,11 @@ namespace Alcateia.Dominio.Loja;
 public static class ItemKinds
 {
 	// A melhoria de lobo era "tattoo" (de "tatuagem") até 27/11; o passo 4 do
-	// Schema migrou o banco.
-	public const string Weapon = "weapon", Utility = "utility", WolfUpgrade = "wolf_upgrade", Breed = "breed", Character = "character", Service = "service", Photo = "photo";
-	public static readonly string[] All = { Weapon, Utility, WolfUpgrade, Breed, Character, Service, Photo };
+	// Schema migrou o banco. O espaço de conjunto (a segunda primária, 28/11)
+	// mexe no combate: como a arma, só se compra com Presas.
+	public const string Weapon = "weapon", Utility = "utility", WolfUpgrade = "wolf_upgrade", Breed = "breed", Character = "character", Service = "service", Photo = "photo",
+		SetSlot = "set_slot";
+	public static readonly string[] All = { Weapon, Utility, WolfUpgrade, Breed, Character, Service, Photo, SetSlot };
 }
 
 public static class Currency
@@ -82,6 +84,10 @@ public static class Shop
 		if (!Currency.Valid(item.Currency)) throw Invalid("moeda_invalida", "Moeda inválida.");
 		if (item.Currency == Currency.Sangue && !SangueAllowed(item.Kind))
 			throw Invalid("sangue_nao_compra_poder", "IPs só compram personagem e serviço: moeda paga nunca compra poder.");
+		// Caixa de sorteio comprada com moeda paga é jogo de azar a dinheiro:
+		// só se ganha jogando ou se compra com o Cash ganho no jogo.
+		if (LootRules.IsBox(item.Id) && item.Currency == Currency.Sangue)
+			throw Invalid("caixa_nao_custa_sangue", "A caixa de recompensa nunca custa IPs.");
 		if (item.Prices.Count != 0 && item.Prices.Count != DurationDays.Length) throw Invalid("precos_invalidos", "São cinco preços: 1, 7, 30, 90 dias e permanente.");
 		if (item.Prices.Any(p => p > 10_000_000)) throw Invalid("precos_invalidos", "Preço alto demais.");
 	}

@@ -38,6 +38,10 @@ public static class SettingKeys
 	/// um mapa (a capa dele); <c>go</c> é para onde o botão leva (jogar, loja,
 	/// inventario, missoes ou vazio). Vazias, o jogo mostra as que vêm nele.</summary>
 	public const string News = "noticias";
+	/// <summary>A caixa de recompensa (28/11): as chances de cada prêmio, as
+	/// faixas de Cash e de XP, a garantia e os itens do sorteio. O formato
+	/// está em <see cref="LootConfig"/>.</summary>
+	public const string Loot = "caixas";
 
 	public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
 	{
@@ -48,7 +52,8 @@ public static class SettingKeys
 		[Challenges] = "{\"daily\":3,\"weekly\":5}",
 		[Showcase] = "{\"count\":4,\"percent\":20}",
 		[Rewards] = "{\"base\":150,\"kill\":10,\"assist\":5,\"win\":100,\"draw\":50,\"mvp\":50,\"starter\":0}",
-		[News] = "{\"banners\":[],\"noticias\":[]}"
+		[News] = "{\"banners\":[],\"noticias\":[]}",
+		[Loot] = LootConfig.Default
 	};
 }
 
@@ -116,6 +121,11 @@ public sealed class GameData
 		if (!Settings.TryGetValue(SettingKeys.Rewards, out JsonNode r)) return d;
 		return new(Int(r["base"], d.Base), Int(r["kill"], d.Kill), Int(r["assist"], d.Assist), Int(r["win"], d.Win), Int(r["draw"], d.Draw), Int(r["mvp"], d.Mvp));
 	}
+
+	private LootTable _loot;
+
+	/// <summary>A tabela da caixa de recompensa valendo (a do painel, ou a de fábrica).</summary>
+	public LootTable Loot => _loot ??= LootConfig.Parse(Settings.TryGetValue(SettingKeys.Loot, out JsonNode l) ? l : null);
 
 	/// <summary>O Cash de uma conta nova.</summary>
 	public long StarterCash => Settings.TryGetValue(SettingKeys.Rewards, out JsonNode r) ? Int(r["starter"], 0) : 0;
@@ -189,13 +199,20 @@ public sealed class GameDataService
 
 	/// <summary>Põe no banco o que veio com o jogo e ainda não está lá, e
 	/// acerta o que é do jogo (a arte, os modos de cada mapa).</summary>
+	/// <param name="news">As notícias que vêm no jogo: viram a configuração
+	/// "noticias" se ela ainda não existe (servidor novo, ou que subiu antes de
+	/// as notícias irem na semente). Até 28/11 o banco começava sem notícia
+	/// nenhuma: o jogo mostrava as dele e o painel, a lista vazia — os dois não
+	/// batiam. Depois de gravadas, quem manda é o painel; a semente nunca mais
+	/// as toca, nem se o painel apagar todas.</param>
 	public async Task Seed(IEnumerable<CatalogEntry> items, IEnumerable<GameMap> maps, IEnumerable<Challenge> challenges,
-		IReadOnlyList<string> releasedModes = null)
+		IReadOnlyList<string> releasedModes = null, JsonObject news = null)
 	{
 		if (releasedModes != null && releasedModes.Count > 0) _releasedModes = releasedModes;
 		await _repository.SeedItems(items);
 		await _repository.SeedMaps(maps);
 		await _repository.SeedChallenges(challenges);
+		if (news != null) await _repository.SeedSetting(SettingKeys.News, news.ToJsonString());
 		await Reload();
 	}
 

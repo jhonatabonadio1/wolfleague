@@ -48,22 +48,38 @@ public partial class InventoryScreen : LobbyScreen
 		new[] { "Todos" }
 	};
 
-	public InventoryScreen() { }
+	/// <summary>O que chegou desde a última vez que o inventário foi aberto,
+	/// marcado "Novo" enquanto se está aqui (abrir a tela já zera o número da
+	/// aba, então a lista é guardada antes). Clicar no item tira a marca.</summary>
+	private readonly HashSet<string> _fresh = new();
+
+	/// <summary>Sem foco: com coisa nova, abre na seção da mais nova.</summary>
+	public InventoryScreen()
+	{
+		if (Profile.NewOwned().FirstOrDefault() is OwnedItem newest && Catalog.Get(newest.Id) is CatalogItem item)
+		{
+			_side = SideOf(item);
+			_sub = 0;
+		}
+	}
 
 	public InventoryScreen(string focus)
 	{
 		_selectedId = focus;
 		CatalogItem item = Catalog.Get(focus);
 		if (item == null) return;
-		_side = item.Kind switch
-		{
-			ItemKind.WolfUpgrade => 1,
-			ItemKind.Character => 2,
-			ItemKind.Service or ItemKind.Photo => 3,
-			_ => 0
-		};
+		_side = SideOf(item);
 		_sub = 0;
 	}
+
+	/// <summary>A seção do inventário em que o item mora.</summary>
+	private static int SideOf(CatalogItem item) => item.Kind switch
+	{
+		ItemKind.WolfUpgrade => 1,
+		ItemKind.Character => 2,
+		ItemKind.Service or ItemKind.Photo or ItemKind.SetSlot => 3,
+		_ => 0
+	};
 
 	private LoadoutSet CurrentSet => Profile.Sets[Mathf.Clamp(_setIndex, 0, Profile.Sets.Count - 1)];
 
@@ -71,6 +87,11 @@ public partial class InventoryScreen : LobbyScreen
 
 	protected override void Build()
 	{
+		// Abrir (ou a tela se refazer com algo que chegou) apaga o selo "novo" da
+		// aba; o que era novo fica marcado nos cartões enquanto se está aqui.
+		foreach (OwnedItem item in Profile.NewOwned()) _fresh.Add(item.Id);
+		if (Profile.HasAccount) Callable.From(Profile.SeeInventory).CallDeferred();
+
 		VBoxContainer page = Page(UiTokens.S3);
 
 		// Uma escolha só no alto: o que se está arrumando.
@@ -132,6 +153,8 @@ public partial class InventoryScreen : LobbyScreen
 			column.AddChild(UiKit.Paragraph(
 				"Serviços são itens de usar uma vez, como a troca de nome. Os que você comprou aparecem ao lado: " +
 				"clique num deles e depois em Usar."));
+			column.AddChild(UiKit.Paragraph(
+				"A Segunda primária libera o espaço 2 de um conjunto para uma primária: clique nela e depois em Montar."));
 			column.AddChild(UiKit.Spacer());
 		}
 
@@ -211,13 +234,24 @@ public partial class InventoryScreen : LobbyScreen
 		column.AddChild(Step(2, "Clique no espaço que quer trocar"));
 		column.AddChild(SlotRow("Primária", Catalog.Get(current.Primary), () => Filter(0, 1),
 			null, choosing: _sub == 1));
-		column.AddChild(SlotRow("Secundária", Catalog.Get(current.Secondary), () => Filter(0, 2), null, choosing: _sub == 2));
+		// O espaço 2 com a segunda primária liberada (28/11) aceita pistola ou primária.
+		bool second = current.SecondPrimaryUnlocked;
+		column.AddChild(SlotRow(second ? "Espaço 2 · pistola ou primária" : "Secundária", Catalog.Get(current.Secondary), () => Filter(0, 2), null,
+			choosing: _sub == 2));
 		column.AddChild(SlotRow("Corpo a corpo", Catalog.Get(Arsenal.IsKnife(current.Melee) ? current.Melee : Arsenal.KnifeId), () => Filter(0, 4), null, choosing: _sub == 4));
 
 		string utility = current.Utilities.FirstOrDefault();
 		column.AddChild(SlotRow("Granada", Catalog.Get(utility), () => Filter(0, 3),
 			utility == null ? null : () => { current.Utilities.Clear(); Profile.Save(); Refresh(); }, choosing: _sub == 3));
 		column.AddChild(LockedRow("Granada 2", "Luz e fumaça: em breve"));
+		if (!second)
+		{
+			HBoxContainer hint = UiKit.Row(UiTokens.S2);
+			hint.AddChild(UiKit.Caption(Loc.F("Duas primárias em {0}: Segunda primária, na loja", current.Name)));
+			hint.AddChild(UiKit.Spacer());
+			hint.AddChild(UiKit.Button("Ver na loja", ButtonKind.Tertiary, () => Shell.GoShop(Catalog.SecondPrimaryId(current.Index))));
+			column.AddChild(hint);
+		}
 
 		column.AddChild(UiKit.Spacer());
 
@@ -372,7 +406,7 @@ public partial class InventoryScreen : LobbyScreen
 	private string Choosing() => (_side, _sub) switch
 	{
 		(0, 1) => "Escolha a primária",
-		(0, 2) => "Escolha a secundária",
+		(0, 2) => CurrentSet.SecondPrimaryUnlocked ? "Escolha a pistola ou a segunda primária" : "Escolha a secundária",
 		(0, 3) => "Escolha a granada",
 		(0, 4) => "Corpo a corpo",
 		(0, _) => "Todas as suas armas",
@@ -403,7 +437,7 @@ public partial class InventoryScreen : LobbyScreen
 
 		List<CatalogItem> items = Items().ToList();
 		foreach (CatalogItem item in items)
-			grid.AddChild(ItemCard.Make(item, CardMode.Inventory, item.Id == _selectedId, Select));
+			grid.AddChild(ItemCard.Make(item, CardMode.Inventory, item.Id == _selectedId, Select, _fresh.Contains(item.Id)));
 
 		if (items.Count == 0)
 			column.AddChild(UiKit.Paragraph("Nada aqui ainda. A loja vende armas, granadas e melhorias de lobo por Cash."));
@@ -418,19 +452,20 @@ public partial class InventoryScreen : LobbyScreen
 		return (_side, _sub) switch
 		{
 			(0, 1) => owned.Where(ItemInfo.IsPrimary),
-			(0, 2) => owned.Where(ItemInfo.IsSecondary),
+			(0, 2) => owned.Where(i => ItemInfo.IsSecondary(i) || CurrentSet.SecondPrimaryUnlocked && ItemInfo.IsPrimary(i)),
 			(0, 3) => owned.Where(i => i.Kind == ItemKind.Utility),
 			(0, 4) => owned.Where(i => Arsenal.IsKnife(i.Id)),
 			(0, _) => owned.Where(i => i.Kind is ItemKind.Weapon or ItemKind.Utility),
 			(1, _) => owned.Where(i => i.Kind == ItemKind.WolfUpgrade),
 			(2, _) => owned.Where(i => i.Kind == ItemKind.Character),
-			_ => owned.Where(i => i.Kind is ItemKind.Service or ItemKind.Photo)
+			_ => owned.Where(i => i.Kind is ItemKind.Service or ItemKind.Photo or ItemKind.SetSlot)
 		};
 	}
 
 	private void Select(CatalogItem item)
 	{
 		_selectedId = item.Id;
+		_fresh.Remove(item.Id);
 		Refresh();
 	}
 
@@ -451,7 +486,7 @@ public partial class InventoryScreen : LobbyScreen
 	/// comparação das barras.</summary>
 	private CatalogItem CompareTarget(CatalogItem item)
 	{
-		if (ItemInfo.IsPrimary(item)) return Catalog.Get(CurrentSet.Primary);
+		if (ItemInfo.IsPrimary(item)) return Catalog.Get(IntoSecond(item) ? CurrentSet.Secondary : CurrentSet.Primary);
 		if (ItemInfo.IsSecondary(item)) return Catalog.Get(CurrentSet.Secondary);
 		if (item.Kind == ItemKind.Character)
 			return Catalog.Get(Profile.CharacterIdFor(item.Team == 0 ? Teams.Orange : item.Team));
@@ -487,8 +522,9 @@ public partial class InventoryScreen : LobbyScreen
 	{
 		ItemKind.WolfUpgrade => Profile.WolfUpgrades.Contains(item.Id) ? "Equipada" : "Equipar melhoria de lobo",
 		ItemKind.Character => IsEquippedHere(item) ? Loc.F("Em uso {0}", TeamLabel(item)) : Loc.F("Usar {0}", TeamLabel(item)),
-		ItemKind.Service => "Usar",
+		ItemKind.Service => Loot.IsBox(item) ? "Abrir caixa" : "Usar",
 		ItemKind.Photo => IsEquippedHere(item) ? "Foto em uso" : "Usar como foto",
+		ItemKind.SetSlot => Loc.F("Montar {0}", SetOf(item).Name),
 		_ => IsEquippedHere(item) ? Loc.F("Equipada em {0}", CurrentSet.Name) : Loc.F("Equipar em {0}", CurrentSet.Name)
 	};
 
@@ -499,6 +535,7 @@ public partial class InventoryScreen : LobbyScreen
 			&& (item.Team is 0 or Teams.Orange ? Profile.OrangeCharacter == item.Id : true),
 		ItemKind.Service => false,
 		ItemKind.Photo => Avatars.Selected == Avatars.IdOf(item.Id),
+		ItemKind.SetSlot => false,
 		_ => CurrentSet.Primary == item.Id || CurrentSet.Secondary == item.Id || CurrentSet.Melee == item.Id || CurrentSet.Utilities.Contains(item.Id)
 	};
 
@@ -517,7 +554,17 @@ public partial class InventoryScreen : LobbyScreen
 				break;
 
 			case ItemKind.Service:
-				Shell.GoProfile();
+				// A caixa de recompensa abre aqui mesmo; os outros serviços (a
+				// troca de nome) se usam no perfil.
+				if (Loot.IsBox(item)) Shell.OpenLootbox(item.Id);
+				else Shell.GoProfile();
+				return;
+
+			case ItemKind.SetSlot:
+				// Abre o conjunto dele já no espaço 2, com as primárias na grade.
+				_setIndex = SetOf(item).Index;
+				_selectedId = null;
+				Filter(0, 2);
 				return;
 
 			case ItemKind.Photo:
@@ -550,7 +597,8 @@ public partial class InventoryScreen : LobbyScreen
 		}
 
 		LoadoutSet test = set.Clone();
-		if (ItemInfo.IsPrimary(item)) test.Primary = item.Id;
+		if (ItemInfo.IsPrimary(item) && IntoSecond(item)) test.Secondary = item.Id;
+		else if (ItemInfo.IsPrimary(item)) test.Primary = item.Id;
 		else if (ItemInfo.IsSecondary(item)) test.Secondary = item.Id;
 		else if (Arsenal.IsKnife(item.Id)) test.Melee = item.Id;
 		else if (item.Kind == ItemKind.Utility) test.Utilities = new List<string> { item.Id };
@@ -568,6 +616,19 @@ public partial class InventoryScreen : LobbyScreen
 		Profile.Save();
 		Shell.Toast(Loc.F("{0} equipada em {1}", item.Name, set.Name));
 		return true;
+	}
+
+	/// <summary>A primária vai para o espaço 2: é ele que está aberto e o
+	/// conjunto tem a segunda primária liberada.</summary>
+	private bool IntoSecond(CatalogItem item) =>
+		_side == 0 && _sub == 2 && ItemInfo.IsPrimary(item) && CurrentSet.SecondPrimaryUnlocked;
+
+	/// <summary>O conjunto que um item Segunda primária libera.</summary>
+	private static LoadoutSet SetOf(CatalogItem item)
+	{
+		for (int i = 0; i < Profile.Sets.Count; i++)
+			if (Catalog.SecondPrimaryId(i) == item.Id) return Profile.Sets[i];
+		return Profile.Sets[0];
 	}
 
 	/// <summary>O item sai da conta, no servidor; a tela se refaz quando ele confirma.</summary>

@@ -248,6 +248,7 @@ public partial class Weapon
 		if (_health.IsDead || GrenadeScene == null) return;
 
 		var grenade = GrenadeScene.Instantiate<RigidBody3D>();
+		grenade.AddToGroup(Groups.Grenades);
 		if (grenade is Grenade armed)
 		{
 			armed.Thrower = _health;

@@ -63,8 +63,6 @@ public partial class ResultScreen : CanvasLayer
 		return screen;
 	}
 
-	/// <summary>Volume da música da tela de resultado, em dB.</summary>
-	private const float ResultMusicDb = -2f;
 
 	/// <summary>O retrato com a borda do nível na faixa do MVP e no card da
 	/// recompensa, em px (Jhon, 25/11: "os escudos devem ser um pouco maiores e
@@ -135,10 +133,8 @@ public partial class ResultScreen : CanvasLayer
 		_hero.Visible = false;
 		_page.Visible = true;
 
-		// A música calma entra devagar, por baixo da vinheta de vitória ou
-		// derrota que ainda está terminando.
-		AudioStreamPlayer music = Sfx.Music(this, "musica_resultado", -40f);
-		music?.CreateTween().TweenProperty(music, "volume_db", ResultMusicDb, 3.0);
+		// Sem música (Jhon, 28/11: "tire a música da tela de resultados"): só a vinheta de vitória ou
+		// derrota, que ainda está terminando. A calma (musica_resultado) entrava aqui por baixo dela.
 		Motion.FadeIn(_page, UiTokens.Normal);
 
 		// O primário nasce sob o cursor: jogar de novo é um clique, sem

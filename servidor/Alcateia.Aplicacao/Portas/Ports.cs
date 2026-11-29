@@ -11,8 +11,9 @@ namespace Alcateia.Aplicacao.Portas;
 public interface IAccountRepository
 {
 	/// <summary>Cria a conta e o perfil juntos, sorteando a tag. Null se o
-	/// nome já existe.</summary>
-	Task<Account> TryCreate(string name, string nameKey, string passwordHash, long starterPresas);
+	/// nome já existe. <paramref name="starterBoxes"/>: as caixas de
+	/// recompensa com que a conta nasce.</summary>
+	Task<Account> TryCreate(string name, string nameKey, string passwordHash, long starterPresas, int starterBoxes = 0);
 
 	/// <summary>A conta com esta chave de nome e o hash da senha dela, ou null.</summary>
 	Task<(Account Account, string PasswordHash)?> FindByName(string nameKey);

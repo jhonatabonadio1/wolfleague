@@ -14,8 +14,10 @@ namespace Alcateia.Infra.Repositorios;
 /// <summary>As contas vistas pelo painel e a economia de cada uma:
 /// carteira (profiles), inventário, extrato e progresso nos desafios.
 /// Tudo o que mexe em saldo trava a linha do perfil (<c>for update</c>):
-/// duas compras ao mesmo tempo não gastam o mesmo dinheiro.</summary>
-public sealed class PgPlayerRepository : IPlayerRepository
+/// duas compras ao mesmo tempo não gastam o mesmo dinheiro.
+///
+/// As caixas de recompensa estão em <c>PgPlayerRepository.Loot.cs</c>.</summary>
+public sealed partial class PgPlayerRepository : IPlayerRepository
 {
 	private const string Summary =
 		"select a.id, a.name, a.created_at, a.last_login_at, a.banned, a.banned_until, a.ban_reason, a.last_ip, p.* " +
@@ -220,11 +222,16 @@ public sealed class PgPlayerRepository : IPlayerRepository
 	});
 
 	/// <summary>Subiu de patente: paga as Presas de cada patente alcançada
-	/// (com linha no extrato). Dentro da transação de quem deu o XP.</summary>
+	/// (com linha no extrato) e entrega as caixas de recompensa de cada uma
+	/// (Jhon, 28/11: "sempre ganhar um lootbox ao subir de patente"). Dentro
+	/// da transação de quem deu o XP.</summary>
 	internal static async Task PayPromotions(PgConnection c, long accountId, long xpBefore, long xpAfter, string reference)
 	{
 		long presas = RankRule.PromotionPresas(xpBefore, xpAfter);
 		if (presas > 0) await Adjust(c, accountId, Currency.Presas, presas, "promocao", reference, null);
+
+		int boxes = (RankRule.RankFor(xpAfter) - RankRule.RankFor(xpBefore)) * (BoxesPerLevel?.Invoke() ?? 0);
+		if (boxes > 0) await Grant(c, accountId, LootRules.BoxId, null, "nivel", boxes);
 	}
 
 	// ------------------------------------------------------------ banimento e sessões

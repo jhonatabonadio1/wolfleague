@@ -171,6 +171,9 @@ public sealed class PgGameDataRepository : IGameDataRepository
 		return Enumerable.Range(0, r.Rows.Count).ToDictionary(i => r.Text(i, "key"), i => r.Text(i, "value"));
 	}
 
+	public async Task<bool> SeedSetting(string key, string json) =>
+		(await _db.Query("insert into settings (key, value) values ($1, $2::jsonb) on conflict (key) do nothing", key, json)).Affected > 0;
+
 	public Task SaveSetting(string key, string json) => _db.Exec(
 		"insert into settings (key, value) values ($1, $2::jsonb) on conflict (key) do update set value = excluded.value, updated_at = now()", key, json);
 }

@@ -15,6 +15,15 @@ using System.Collections.Generic;
 /// numa de fora, um por arma, correndo em volta; P para a roda no lugar (os
 /// passos seguem) e o jogador corre e olha por onde quiser.
 ///
+/// Com <see cref="Crouching"/> (cena <c>scenes/debug/vitrine_agachado.tscn</c>) é o agachado:
+/// a Eve na frente e o Barut atrás, de fuzil, um parado, um andando de lado (para a direita e
+/// para a esquerda) e um de costas (para trás e de volta para a frente), na velocidade do
+/// agachado do jogo.
+///
+/// Com <see cref="Grenades"/> (cena <c>scenes/debug/vitrine_granada.tscn</c>) é a granada: a Eve
+/// na frente e o Barut atrás, cada um três vezes — de frente, de lado e de costas para o jogador —,
+/// armando, segurando armada, lançando e sacando a arma de volta.
+///
 /// As Eves são bonecos de rede (<see cref="Bot.Remote"/>), tocados pelos
 /// mesmos recados que chegam numa partida online: não ferem ninguém, e a
 /// granada delas é só de enfeite.
@@ -41,6 +50,18 @@ public partial class VitrineEve : Node3D
 	/// frente e os Baruts atrás (cena <c>scenes/debug/vitrine_coronhada.tscn</c>).</summary>
 	[Export] public bool Butts;
 	[Export] public float ButtEvery = 1.6f;
+
+	/// <summary>A granada vista de frente, de lado e de costas, Eves na frente e Baruts atrás.</summary>
+	[Export] public bool Grenades;
+	/// <summary>Na vitrine da granada, todos parados com ela na mão (para ver e fotografar a pose).</summary>
+	[Export] public bool GrenadeStill;
+
+	/// <summary>O agachado: parado, de lado e de costas, Eves na frente e Baruts atrás.</summary>
+	[Export] public bool Crouching;
+	/// <summary>A velocidade do humano agachado (m/s; a tabela do CLAUDE.md) e quanto cada ida dura (s).</summary>
+	[Export] public float CrouchSpeed = 1.27f;
+	[Export] public float CrouchLeg = 1.6f;
+	[Export] public float CrouchRest = 1.0f;
 	[Export] public float RunSpeed = 4.91f;
 	/// <summary>O meio das rodas (m à frente do jogador) e os raios.</summary>
 	[Export] public float RingAhead = 10f;
@@ -63,6 +84,8 @@ public partial class VitrineEve : Node3D
 		public Vector3 At;
 		public float Yaw, Clock, Offset, Radius, Angle;
 		public int Step;
+		/// <summary>No agachado: 0 parado, 1 de lado, 2 de costas.</summary>
+		public int Move;
 	}
 
 	private readonly List<Station> _stations = new();
@@ -115,6 +138,49 @@ public partial class VitrineEve : Node3D
 				float angle = i * Mathf.Tau / list.Length;
 				AddStation(title, primary, secondary, slot, kind, Teams.Blue, _center, InnerRing, angle);
 				AddStation(title, primary, secondary, slot, kind, Teams.Orange, _center, OuterRing, angle);
+			}
+			return;
+		}
+
+		if (Grenades)
+		{
+			int row = 0;
+			foreach (int team in new[] { Teams.Blue, Teams.Orange })
+			{
+				Vector3 line = origin + forward * (Ahead + row * 3f);
+				string who = team == Teams.Blue ? "Eve" : "Barut";
+				// de frente para o jogador, de lado (o braço direito, o da granada, para ele) e de costas
+				(string name, float turn)[] views = { ("de frente", 0f), ("de lado", 90f), ("de costas", 180f) };
+				for (int m = 0; m < views.Length; m++)
+				{
+					Vector3 at = OnFloor(line + right * ((m - 1) * 2.6f));
+					Vector3 look = (-forward).Rotated(Vector3.Up, Mathf.DegToRad(views[m].turn));
+					Station station = AddStation(who + " — " + views[m].name, "ar15", "deagle", Slot.Grenade, Kind.Grenade, team, at, 0f, 0f);
+					station.Yaw = Mathf.Atan2(-look.X, -look.Z);
+					station.Offset = row * 0.5f;
+				}
+				row++;
+			}
+			return;
+		}
+
+		if (Crouching)
+		{
+			int row = 0;
+			foreach (int team in new[] { Teams.Blue, Teams.Orange })
+			{
+				Vector3 line = origin + forward * (Ahead + row * 3f);
+				string who = team == Teams.Blue ? "Eve" : "Barut";
+				string[] moves = { "parado", "de lado", "de costas" };
+				for (int m = 0; m < 3; m++)
+				{
+					Vector3 at = OnFloor(line + right * ((m - 1) * 3.2f));
+					Vector3 look = (-forward).Rotated(Vector3.Up, Mathf.DegToRad(TurnAway));
+					Station station = AddStation(who + " — " + moves[m], "ar15", "deagle", Slot.Primary, Kind.Firearm, team, at, 0f, 0f);
+					station.Yaw = Mathf.Atan2(-look.X, -look.Z);
+					station.Move = m;
+				}
+				row++;
 			}
 			return;
 		}
@@ -234,6 +300,7 @@ public partial class VitrineEve : Node3D
 			s.Clock += (float)delta;
 			float t = s.Clock - s.Offset;
 			if (Butts) { Butt(s, t); continue; }
+			if (Crouching) { Crouch(s, s.Clock); continue; }
 			switch (s.Kind)
 			{
 				case Kind.Firearm: Firearm(s, t); break;
@@ -241,6 +308,42 @@ public partial class VitrineEve : Node3D
 				default: Grenade(s, t); break;
 			}
 		}
+	}
+
+	/// <summary>Agachado: vai <see cref="CrouchLeg"/> s, para, volta, para — a posição sai do relógio
+	/// (somar a velocidade quadro a quadro escorregava a estação para longe).</summary>
+	private void Crouch(Station s, float t)
+	{
+		float cycle = 2f * (CrouchLeg + CrouchRest);
+		float c = Mathf.PosMod(t, cycle);
+		float sign, along;
+		string what;
+		if (c < CrouchLeg) { sign = 1f; along = c; }
+		else if (c < CrouchLeg + CrouchRest) { sign = 0f; along = CrouchLeg; }
+		else if (c < 2f * CrouchLeg + CrouchRest) { sign = -1f; along = 2f * CrouchLeg + CrouchRest - c; }
+		else { sign = 0f; along = 0f; }
+		if (s.Move == 0) { sign = 0f; along = 0f; }
+
+		var facing = new Vector3(-Mathf.Sin(s.Yaw), 0f, -Mathf.Cos(s.Yaw));
+		Vector3 dir = s.Move == 1 ? facing.Cross(Vector3.Up).Normalized() : -facing;
+		// A ida da roda centrada no lugar da estação.
+		Vector3 at = s.At + dir * (along - CrouchLeg * 0.5f) * CrouchSpeed * (s.Move == 0 ? 0f : 1f);
+		Vector3 velocity = dir * sign * CrouchSpeed;
+
+		if (s.Move == 0) what = "parado";
+		else if (sign == 0f) what = "parado (entre as idas)";
+		else if (s.Move == 1) what = sign > 0 ? "para a direita" : "para a esquerda";
+		else what = sign > 0 ? "para trás" : "para a frente";
+
+		Bot b = s.Body;
+		// A posição que chega é o centro da cápsula do dono, que desce ao agachar: o desenho sobe
+		// RemoteCrouchDrop, então desce-se o mesmo aqui para os pés ficarem no chão.
+		b.RemoteUpdate(at + Vector3.Down * b.RemoteCrouchDrop, velocity, s.Yaw, 0f, true, Form.Human, s.Slot, s.Primary, s.Secondary, 200f, 200f, 0f, 0f, false);
+		b.RemoteMotion(false, true, false, false, false);
+		b.RemoteGear(30, false, 2, 0f, 0f);
+		b.CollisionLayer = 0;
+		s.Label.Position = at + Vector3.Up * 1.9f;
+		s.Label.Text = s.Title + "\n" + what;
 	}
 
 	/// <summary>Parado com a arma, e a coronhada a cada <see cref="ButtEvery"/> segundos.</summary>
@@ -296,6 +399,11 @@ public partial class VitrineEve : Node3D
 	/// <summary>Arma (puxa o pino e engatilha), segura armada, lança e saca a arma de volta.</summary>
 	private void Grenade(Station s, float t)
 	{
+		if (GrenadeStill)
+		{
+			Send(s, Slot.Grenade, false, false, false, "parada");
+			return;
+		}
 		const float Cycle = 7.5f;
 		float c = Mathf.PosMod(t, Cycle);
 		bool ready = c >= 1.0f && c < 3.0f;

@@ -100,7 +100,9 @@ public static class GameDataTests
 			Check.Equal(RankRule.RankFor(inventory["xp"].GetValue<long>()), inventory["rank"].GetValue<int>(), "a patente vem junto");
 			JsonNode name = inventory["items"].AsArray().First(i => i["id"].GetValue<string>() == "troca_nome");
 			Check.Equal(2, name["uses"].GetValue<int>(), "consumível soma usos");
-			Check.Equal(2, inventory["items"].AsArray().Count, "a AK-74 e a troca de nome");
+			// Desde 28/11 toda conta nasce com a caixa de recompensa de boas-vindas
+			// (o item "caixa"): o inventário tem ela, além do que se comprou.
+			Check.Equal(3, inventory["items"].AsArray().Count, "a AK-74, a troca de nome e a caixa de boas-vindas");
 
 			long[] ledger = (await w.Db.Query("select amount from ledger where account_id = $1 order by id", p.Id)).Rows.Select(r => long.Parse(r[0])).ToArray();
 			Check.Equal("-200,-1000,-15500,-1500,-1500", string.Join(",", ledger), "cada compra no extrato");
@@ -161,17 +163,20 @@ public static class GameDataTests
 			await p.Call(HttpMethod.Post, "/v1/shop/buy", new JsonObject { ["itemId"] = "ak74", ["duration"] = 0 });
 			Check.Equal(200, (await p.Call(HttpMethod.Delete, "/v1/inventory/ak74")).Status, "jogar a AK-74 fora");
 			Check.Equal(404, (await p.Call(HttpMethod.Delete, "/v1/inventory/ak74")).Status, "o que não se tem não se descarta");
-			Check.Equal(0, (await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Count, "saiu do inventário");
+			// Não se conta o inventário inteiro: desde 28/11 a conta tem caixas de
+			// recompensa (a de boas-vindas e uma por nível alcançado).
+			Check.True(!(await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Any(i => i["id"].GetValue<string>() == "ak74"), "saiu do inventário");
 
 			// Trocar de nome.
 			Check.Equal("sem_troca_de_nome", Code(await p.Call(HttpMethod.Post, "/v1/account/name", new JsonObject { ["name"] = "Novo_Nome" })), "sem o item não troca");
 			await p.Call(HttpMethod.Post, "/v1/shop/buy", new JsonObject { ["itemId"] = "troca_nome", ["duration"] = 4 });
 			Check.Equal("nome_em_uso", Code(await p.Call(HttpMethod.Post, "/v1/account/name", new JsonObject { ["name"] = "ocupado" })), "nome de outra conta não");
 			Check.Equal("nome_invalido", Code(await p.Call(HttpMethod.Post, "/v1/account/name", new JsonObject { ["name"] = "a b" })), "nome inválido não");
-			Check.Equal(1, (await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"][0]["uses"].GetValue<int>(), "troca recusada não gasta o item");
+			// Pelo id, não pela posição nem pela contagem: desde 28/11 o inventário tem também caixas de recompensa.
+			Check.Equal(1, (await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().First(i => i["id"].GetValue<string>() == "troca_nome")["uses"].GetValue<int>(), "troca recusada não gasta o item");
 			var renamed = await p.Call(HttpMethod.Post, "/v1/account/name", new JsonObject { ["name"] = "Novo_Nome" });
 			Check.Equal("Novo_Nome", renamed.Body["name"].GetValue<string>(), "nome trocado");
-			Check.Equal(0, (await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Count, "o item foi gasto");
+			Check.True(!(await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Any(i => i["id"].GetValue<string>() == "troca_nome"), "o item foi gasto");
 			Check.Equal("Novo_Nome", (await p.Call(HttpMethod.Get, "/v1/profile")).Body["name"].GetValue<string>(), "o perfil já diz o nome novo");
 			Check.Equal(200, (await w.Server().Call(HttpMethod.Post, "/v1/sessions", new JsonObject { ["name"] = "novo_nome", ["password"] = "senha-boa-123" })).Status, "entra com o nome novo");
 			Check.Equal(401, (await w.Server().Call(HttpMethod.Post, "/v1/sessions", new JsonObject { ["name"] = "Velho_Nome", ["password"] = "senha-boa-123" })).Status, "o antigo não existe mais");

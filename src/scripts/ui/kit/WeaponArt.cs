@@ -234,7 +234,8 @@ void fragment() {
 			case "svd_tempestade": RifleAr15(); break;
 			case "deagle":
 			case "deagle_cobra":
-			case "deagle_fenix": Pistol(); break;
+			case "deagle_fenix":
+			case "ucp": Pistol(); break;
 			case Arsenal.KnifeId:
 			case "faca_damasco":
 			case "faca_obsidiana": Knife(); break;

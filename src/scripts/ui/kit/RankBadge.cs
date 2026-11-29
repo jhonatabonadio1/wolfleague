@@ -25,7 +25,7 @@ public partial class RankBadge : Control
 
 	private int _rank;
 	private string _avatar;
-	private bool _bare;
+	private bool _bare, _still;
 
 	// Por cima do retrato e da borda (desenhados aqui): o brilho da borda
 	// (níveis altos) e, por cima dele, a placa do número com as estrelas.
@@ -42,12 +42,22 @@ public partial class RankBadge : Control
 		AddChild(_plate);
 	}
 
-	/// <summary>Brilho e placa só no retrato grande (40 px ou mais); a placa some com <see cref="Bare"/>.</summary>
+	/// <summary>Brilho e placa só no retrato grande (40 px ou mais); a placa
+	/// some com <see cref="Bare"/>, o brilho com <see cref="Still"/>.</summary>
 	private void Sync()
 	{
 		bool big = _rank >= 0 && Mathf.Min(Size.X, Size.Y) >= 40f;
-		_shine.Rank = big ? _rank : Ranks.None;
+		_shine.Rank = big && !_still ? _rank : Ranks.None;
 		_plate.Rank = big && !_bare ? _rank : Ranks.None;
+	}
+
+	/// <summary>Sem o brilho animado: a borda que ainda não é sua, na lista
+	/// de bordas (setenta shaders piscando ao mesmo tempo cansam a vista e
+	/// a placa de vídeo; e o que não se conquistou fica parado).</summary>
+	public bool Still
+	{
+		get => _still;
+		set { _still = value; Sync(); }
 	}
 
 	public override void _Notification(int what)
@@ -82,12 +92,13 @@ public partial class RankBadge : Control
 		set { _bare = value; Sync(); }
 	}
 
-	public static RankBadge Make(int rank, int size = 32, bool bare = false, string avatar = null)
+	public static RankBadge Make(int rank, int size = 32, bool bare = false, string avatar = null, bool still = false)
 	{
 		var badge = new RankBadge
 		{
 			CustomMinimumSize = new Vector2(size, size),
 			Bare = bare,
+			Still = still,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
 			MouseFilter = MouseFilterEnum.Pass,
 			TextureFilter = TextureFilterEnum.LinearWithMipmaps,
@@ -107,7 +118,7 @@ public partial class RankBadge : Control
 		return texture;
 	}
 
-	public static Texture2D FrameOf(int rank) => Load($"{FrameDir}{Ranks.Family(rank)}_{Ranks.Tier(rank)}.png");
+	public static Texture2D FrameOf(int rank) => Load($"{FrameDir}{Ranks.FrameId(rank)}.png");
 
 	/// <summary>O hexágono de ponta para cima, centrado em c.</summary>
 	public static Vector2[] Hex(Vector2 c, float r)
@@ -171,25 +182,23 @@ public partial class RankBadge : Control
 		// a placa e o brilho são os filhos (LevelPlate, FrameShine)
 	}
 
-	/// <summary>A placa do número e, embaixo, as estrelas (quem chama é o <see cref="LevelPlate"/>).</summary>
+	/// <summary>A placa do número e, embaixo, as estrelas (quem chama é o
+	/// <see cref="LevelPlate"/>): metal pintado (<see cref="MetalPaint"/>),
+	/// como as bordas, com o número branco por cima.</summary>
 	public static void DrawPlate(CanvasItem on, Vector2 top, float height, int rank, Font font)
 	{
 		Color metal = Ranks.ColorOf(rank);
-		string number = Ranks.Shown(rank).ToString();
+		string number = Ranks.ShownText(rank);
 		int size = Mathf.Max(8, Mathf.RoundToInt(height * 0.78f));
 		float width = Mathf.Max(height * 1.7f, font.GetStringSize(number, HorizontalAlignment.Left, -1, size).X + height * 0.8f);
 
 		var plate = new Rect2(top.X - width / 2f, top.Y - height / 2f, width, height);
-		var box = new StyleBoxFlat
-		{
-			BgColor = new Color("0a1119"), BorderColor = metal,
-			CornerDetail = 3
-		};
-		box.SetBorderWidthAll(Mathf.Max(1, Mathf.RoundToInt(height * 0.09f)));
-		box.SetCornerRadiusAll(Mathf.RoundToInt(height * 0.22f));
-		on.DrawStyleBox(box, plate);
+		// a sombra da placa sobre a borda, e a placa de metal
+		on.DrawRect(new Rect2(plate.Position + new Vector2(0, height * 0.08f), plate.Size), new Color(0, 0, 0, 0.45f));
+		MetalPaint.Box(on, plate, metal);
 		Vector2 text = new(plate.Position.X, plate.Position.Y + height / 2f + font.GetAscent(size) * 0.36f);
-		on.DrawString(font, text, number, HorizontalAlignment.Center, width, size, Ranks.InkOf(rank));
+		on.DrawString(font, text + new Vector2(0, Mathf.Max(1f, height * 0.03f)), number, HorizontalAlignment.Center, width, size, new Color(0, 0, 0, 0.6f));
+		on.DrawString(font, text, number, HorizontalAlignment.Center, width, size, Colors.White);
 
 		int stars = Ranks.Stars(rank);
 		if (stars == 0) return;
@@ -197,10 +206,6 @@ public partial class RankBadge : Control
 		float step = r * 2.1f;
 		float y = plate.End.Y + r * 1.15f;
 		for (int i = 0; i < stars; i++)
-		{
-			Vector2 sc = new(top.X + (i - (stars - 1) / 2f) * step, y);
-			on.DrawColoredPolygon(Star(sc + new Vector2(0, r * 0.12f), r * 1.12f), new Color(0, 0, 0, 0.55f));
-			on.DrawColoredPolygon(Star(sc, r), metal.Lightened(0.15f));
-		}
+			MetalPaint.Star(on, new Vector2(top.X + (i - (stars - 1) / 2f) * step, y), r, metal);
 	}
 }

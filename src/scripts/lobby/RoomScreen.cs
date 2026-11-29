@@ -557,7 +557,7 @@ public partial class RoomScreen : LobbyScreen
 		grid.AddChild(Rule("Bots", Picker(new[] { "Fáceis", "Médios", "Difíceis" }, (int)S.Difficulty, SetDifficulty)));
 
 		// Níveis de 1 a 3000: o filtro anda em degraus (o começo de cada
-		// metal e algumas paradas no Iniciante), não nível a nível.
+		// metal e algumas paradas no bronze baixo), não nível a nível.
 		string[] stepNames = LevelSteps.Select(r => Loc.F("Nível {0}", Ranks.LevelOf(r))).ToArray();
 		OptionButton min = Picker(stepNames, StepOf(S.MinRank), i => SetRankRange(LevelSteps[i], S.MaxRank));
 		OptionButton max = Picker(stepNames, StepOf(S.MaxRank), i => SetRankRange(S.MinRank, LevelSteps[i]));

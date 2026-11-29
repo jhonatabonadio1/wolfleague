@@ -27,6 +27,7 @@ public sealed class LobbyScreensTest : RegressionTest
 			("loja", () => shell.GoShop()),
 			("inventário", () => shell.GoInventory()),
 			("perfil", shell.GoProfile),
+			("bordas", () => shell.GoFrames()),
 			("missões", shell.GoMissions),
 			("opções", shell.GoOptions),
 			("online", shell.GoOnline),
@@ -91,7 +92,11 @@ public sealed class ProfilePersistsTest : RegressionTest
 
 			// O padrão não aceita o AR-15 nem as lendárias: só arma comum, e de graça.
 			b.Check(!LoadoutSet.AllowedInDefault("ar15") && !LoadoutSet.AllowedInDefault("ar15_ultimate"), "o AR-15 e as skins dele não vão no padrão");
-			b.Check(LoadoutSet.AllowedInDefault("m4a4") && LoadoutSet.AllowedInDefault("deagle"), "as armas comuns vão no padrão");
+			b.Check(LoadoutSet.AllowedInDefault("m4a4") && LoadoutSet.AllowedInDefault("ucp"), "as armas comuns vão no padrão");
+			// A UCP vem com a conta e a Desert Eagle é rara, à venda (Jhon, 28/11: "a desert eagle agora precisa comprar, é rara. a ucp vira a padrão").
+			b.Check(Arsenal.DefaultSecondary == "ucp" && Catalog.Get("ucp").Starter && Catalog.Get("ucp").Rarity == 0, "a UCP é a pistola padrão, comum, de graça");
+			b.Check(!Catalog.Get("deagle").Starter && Catalog.Get("deagle").Prices != null && Catalog.Get("deagle").Rarity == 2 && !LoadoutSet.AllowedInDefault("deagle"),
+				"a Desert Eagle é rara, à venda, e não vai no padrão");
 			// AK-74 e SVD incomuns, SCAR-H épica: se compram e não vão no padrão (Jhon, 19/11).
 			b.Check(!LoadoutSet.AllowedInDefault("ak74") && !LoadoutSet.AllowedInDefault("svd") && !LoadoutSet.AllowedInDefault("scar"), "AK-74, SVD e SCAR-H não vão no padrão");
 			b.Check(Catalog.Get("ak74").Prices != null && Catalog.Get("svd").Prices != null && Catalog.Get("scar").Prices != null

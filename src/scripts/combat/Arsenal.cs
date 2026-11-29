@@ -44,7 +44,8 @@ public static class Arsenal
 	public static readonly string[] Primaries = { "ar15", "ar15_ultimate", "ar15_ouro", "ar15_diamante", "ar15_8bit", "ar15_lava", "m4a4", "ak74", "scar", "svd",
 		// As versões épicas e lendárias de 19/11 (tools/armas/peles.py): a mesma arma, outra pintura, um pouco mais forte.
 		"m4a4_neon", "m4a4_dragao", "ak74_tigre", "ak74_imperial", "scar_artico", "scar_galaxia", "svd_carbono", "svd_tempestade" };
-	public static readonly string[] Secondaries = { "deagle", "deagle_cobra", "deagle_fenix" };
+	// (a HK UCP, de 28/11: a segunda pistola do jogo — tools/armas/conjuntos.py, PISTOLAS)
+	public static readonly string[] Secondaries = { "deagle", "deagle_cobra", "deagle_fenix", "ucp" };
 
 	/// <summary>A arma vai para o espaço da secundária? É o que decide em
 	/// que espaço entra uma arma pega do chão.</summary>
@@ -82,7 +83,9 @@ public static class Arsenal
 	/// (era a M16A2, que continua no arsenal).</summary>
 	/// A M4A4 desde 19/11 (pedido do Jhon: "a arma padrão agora é a M4A4").
 	public const string DefaultPrimary = "m4a4";
-	public const string DefaultSecondary = "deagle";
+	/// <summary>A pistola que vem com a conta: a HK UCP desde 28/11 (Jhon: "a desert eagle agora
+	/// precisa comprar, é rara. a ucp vira a padrão"); era a Desert Eagle.</summary>
+	public const string DefaultSecondary = "ucp";
 
 	public static readonly UtilityInfo[] Utilities =
 	{

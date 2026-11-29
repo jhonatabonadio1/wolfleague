@@ -304,6 +304,23 @@ public sealed partial class HostedMatch
 		return fallback;
 	}
 
+	/// <summary>Primária no espaço 2 só com a segunda primária liberada (28/11).
+	/// O servidor não sabe de que conjunto ela veio: basta a conta ter o item de
+	/// um deles. Sem ele, o espaço 2 volta à pistola de série e conta contra a conta.</summary>
+	private string SecondSlot(long account, string id)
+	{
+		if (!LoadoutSet.IsPrimaryWeapon(id) || !_owned.TryGetValue(account, out HashSet<string> own)) return id;
+		for (int set = 0; set < Profile.SetCount; set++)
+			if (own.Contains(Catalog.SecondPrimaryId(set))) return id;
+		// O estado chega várias vezes por segundo: conta uma vez só, como a arma não paga.
+		if (_unpaidNoted.Add((account, "slot2:" + id)))
+		{
+			if (Referee.Find(account) is { } seat) seat.RejectedHits++;
+			GD.Print($"Match {Key}: account {account} brought {id} in the second slot without the unlock; using {Arsenal.DefaultSecondary}.");
+		}
+		return Arsenal.DefaultSecondary;
+	}
+
 	/// <summary>
 	/// A arma foi paga com KP nesta partida? O jogo paga no renascer (a tela de
 	/// conjuntos); aqui o servidor confere contra o que a conta pode ter
@@ -809,7 +826,7 @@ public sealed partial class HostedMatch
 		}
 
 		primary = PaidWeapon(account, AllowedWeapon(account, primary, Arsenal.DefaultPrimary), Arsenal.DefaultPrimary);
-		secondary = PaidWeapon(account, AllowedWeapon(account, secondary, Arsenal.DefaultSecondary), Arsenal.DefaultSecondary);
+		secondary = PaidWeapon(account, AllowedWeapon(account, SecondSlot(account, secondary), Arsenal.DefaultSecondary), Arsenal.DefaultSecondary);
 
 		byte[] relayed = NetWire.Relay(packet, account);
 		if (!_bodies.TryGetValue(account, out ServerBody body) || !body.Placed)

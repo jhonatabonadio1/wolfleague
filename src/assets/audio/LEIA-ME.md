@@ -112,6 +112,28 @@ Os bots não ouvem estes, então eles não carregam informação de longe.
 | `ui_negado` | Clicou num conjunto que você não pode pagar |
 | `musica_menu` | Música do menu principal, em loop |
 
+### A caixa de recompensa
+
+Feitos por `src/tools/sons/caixa.py` (estéreo, sem gravação). Na ordem em
+que tocam na abertura:
+
+| Arquivo | Quando | Dura |
+|---|---|---|
+| `caixa_chegar` | A caixa cai no chão: baque grave e o ferro | 0,70 s |
+| `caixa_tremer` | A caixa treme e carrega antes de abrir; a tensão sobe e o som acaba no auge, seco — o `caixa_abrir` entra em cima | 1,60 s exatos |
+| `caixa_abrir` | A caixa abre: a explosão (boom, estalo, silvo e brilho) | 1,80 s |
+| `caixa_comum` `caixa_incomum` `caixa_raro` `caixa_epico` `caixa_lendario` | O prêmio aparece, conforme a raridade dele. Uma família só (o mesmo sino e o mesmo coro, em Ré maior), cada uma maior que a anterior: uma nota, duas, a tríade, arpejo com acorde, e o lendário com boom, coro e cintilar | 0,70 / 0,90 / 1,30 / 2,00 / 3,20 s |
+| `caixa_item` | O cartão do prêmio sobe e trava no lugar (o clique cai em 0,305 s) | 0,45 s |
+| `caixa_moeda` (`_1` a `_3`) | O Cash ou o XP contando: um tique por passo do número, em rajada | 0,09 s |
+| `caixa_zumbido` | **Laço** (emenda sem corte): a caixa parada, esperando ser aberta | 4,00 s |
+| `caixa_aura` | **Laço**: a aura que fica depois de um prêmio épico ou lendário | 4,00 s |
+| `caixa_titulo` | O nome da raridade bate na tela (do raro para cima) | 0,60 s |
+| `caixa_pulso` | O segundo pulso de luz, junto do acorde do épico e do lendário | 0,90 s |
+
+Só o `caixa_moeda` tem variações numeradas. Os outros são afinados e têm
+tempo certo: se forem tocados com o tom sorteado (±6%, o padrão do `Sfx`),
+a família das raridades sai do tom e o `caixa_tremer` deixa de durar 1,60 s.
+
 ## Volumes
 
 Os sons saem em três canais — **SFX**, **Interface** e **Musica** —

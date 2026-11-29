@@ -125,6 +125,13 @@ public partial class ProfileScreen : LobbyScreen
 			column.AddChild(next);
 		}
 
+		// Todas as bordas, da primeira à Coral (Jhon, 28/11: "em algum lugar no
+		// menu deve ter a lista de bordas para ele acompanhar o que ele pode conquistar").
+		Button frames = UiKit.Button("Todas as bordas", ButtonKind.Tertiary, () => Shell.GoFrames());
+		frames.CustomMinimumSize = new Vector2(0, 28);
+		frames.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+		column.AddChild(frames);
+
 		column.AddChild(UiKit.Divider());
 
 		// Título exibível: ganho nas missões permanentes.

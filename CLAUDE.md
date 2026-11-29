@@ -502,6 +502,15 @@ opcional, por conta. E o jogador não instala mais o jogo: instala o
 o que mudou e abre o jogo já logado. `docs/SERVIDOR.md`, "Amigos, grupo e
 conta"; `cliente/LEIA-ME.md`.
 
+**Caixas de recompensa (28/11).** Toda conta ganha uma caixa ao nascer e
+uma a cada nível; abre-se no inventário (a aba ganha um número com o que chegou de novo),
+e sai Cash, XP ou item (do comum ao lendário); a loja vende mais por
+Cash (nunca IPs), e há a caixa de brinde de quem abre o jogo, com os
+itens escolhidos no painel. O sorteio é do servidor
+(`LootRules`, com garantia de épico e de lendário), as chances e os itens
+se regulam no painel (página Caixas), e a abertura é um palco 3D com som
+(`ui/loot/`). `docs/DESIGN.md`, "Caixas de recompensa".
+
 **Ainda fora** (o guia `docs/UI.md` descreve): canais, matilha,
 compra paga (Sangue), temporadas, moderação, perfil da loja no
 servidor. Na criação de sala, os modos além de Equipe, a regra "Só

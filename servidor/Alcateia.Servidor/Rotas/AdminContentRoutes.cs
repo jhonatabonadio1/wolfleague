@@ -49,6 +49,50 @@ public static class AdminContentRoutes
 			};
 		});
 
+		// As caixas de recompensa: a tabela valendo, os itens que podem sair
+		// (o sorteio automático já resolvido), as chances e o que saiu de
+		// verdade no período. A tabela se grava em PUT /settings/caixas.
+		app.Get(s, "/loot", async (ctx, who) =>
+		{
+			GameData d = s.Content.Current(who);
+			LootTable table = d.Loot;
+			int days = int.TryParse(ctx.Request.Query["days"], out int asked) ? asked : 30;
+			LootReport report = await s.Loot.Report(days);
+
+			return new JsonObject
+			{
+				["config"] = LootConfig.ToJson(table),
+				["defaults"] = JsonNode.Parse(LootConfig.Default),
+				["boxId"] = LootRules.BoxId,
+				["giftId"] = LootRules.GiftId,
+				["pool"] = new JsonArray(LootRules.Pool(table, d.Catalog).Select(c => (JsonNode)new JsonObject
+				{
+					["id"] = c.ItemId, ["rarity"] = c.Rarity, ["days"] = c.Days, ["minRank"] = c.MinRank, ["consumable"] = c.Consumable
+				}).ToArray()),
+				// O que o automático daria, mesmo com uma lista valendo: a prévia do painel.
+				["autoPool"] = new JsonArray(LootRules.Pool(table with { Items = null }, d.Catalog).Select(c => (JsonNode)new JsonObject
+				{
+					["id"] = c.ItemId, ["rarity"] = c.Rarity, ["days"] = c.Days, ["minRank"] = c.MinRank, ["consumable"] = c.Consumable
+				}).ToArray()),
+				["chances"] = new JsonArray(LootRules.Chances(table).Select(c => (JsonNode)c).ToArray()),
+				["waiting"] = report.Waiting,
+				["days"] = Math.Clamp(days, 1, 365),
+				["counts"] = new JsonArray(report.Counts.Select(c => (JsonNode)new JsonObject
+				{
+					["kind"] = c.Kind, ["rarity"] = c.Rarity, ["count"] = c.Count, ["amount"] = c.Amount
+				}).ToArray()),
+				["recent"] = new JsonArray(report.Recent.Select(o =>
+				{
+					JsonObject one = GameRoutes.ToJson(o.Prize);
+					one["id"] = o.Id;
+					one["at"] = Api.Date(o.At);
+					one["accountId"] = o.AccountId;
+					one["account"] = o.AccountName;
+					return (JsonNode)one;
+				}).ToArray())
+			};
+		});
+
 		app.Put(s, "/catalog/{id}", async (ctx, who, body) =>
 		{
 			string id = AdminApi.Route(ctx, "id");

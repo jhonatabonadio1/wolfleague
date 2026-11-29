@@ -1,12 +1,20 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Content, Overview } from "@/lib/types";
+import type { Content, LootPanel, Overview } from "@/lib/types";
 
 /** A visão geral, renovada sozinha: é o que o alto do painel e a primeira tela mostram. */
 export const useOverview = () => useQuery({ queryKey: ["overview"], queryFn: () => api.get<Overview>("/overview"), refetchInterval: 5_000 });
 
 /** O conteúdo do jogo (catálogo, mapas, promoções, desafios, configurações). */
 export const useContent = () => useQuery({ queryKey: ["content"], queryFn: () => api.get<Content>("/content"), staleTime: 15_000 });
+
+/**
+ * As caixas de recompensa: a tabela valendo, o que pode sair e o que saiu nos
+ * últimos dias. Ao trocar o período, os números de antes ficam na tela até os
+ * novos chegarem — a tela tem um formulário aberto, e não pode piscar.
+ */
+export const useLoot = (days: number) =>
+	useQuery({ queryKey: ["loot", days], queryFn: () => api.get<LootPanel>(`/loot?days=${days}`), staleTime: 15_000, placeholderData: keepPreviousData });
 
 /** Depois de mudar algo: diz quais listas ficaram velhas. */
 export function useRefresh() {

@@ -11,17 +11,34 @@ using Godot;
 ///
 /// | L | metal | estrelas | número na placa |
 /// |---|---|---|---|
-/// | 1–99 | Iniciante (cinza) | 0 | L |
+/// | 1–99 | Bronze | 0 | L |
 /// | 100–599 | Bronze | 1 a 5, uma a cada 100 | L % 100 |
 /// | 600–1099 | Prata | 1 a 5 | L % 100 |
 /// | 1100–1599 | Ouro | … | … |
 /// | 1600–2099 | Platina | | |
 /// | 2100–2599 | Diamante | | |
-/// | 2600–3000 | Mestre | | |
+/// | 2600–2999 | Mestre | | |
+/// | 3000 | **Coral** | 5 | 3000 |
+///
+/// Os níveis 1 a 99 eram "Iniciante" (ferro); saiu a pedido do Jhon (28/11:
+/// "tire esse iniciante, começa a partir do bronze"). A faixa continua
+/// existindo na conta (<see cref="Family"/> 0: sem estrela, prêmio menor
+/// na promoção — o servidor faz a mesma conta), mas o que se vê é o
+/// Bronze (<see cref="Metal"/>), como no Overwatch: a borda de bronze do 1
+/// ao 599, a primeira estrela no 100.
 ///
 /// O nível 520 aparece "20 ★★★★★" em bronze. A borda (assets/ui/bordas/)
-/// muda a cada 10 níveis dentro do metal (asas, louros, coroa) — 7 metais
-/// × 10 desenhos, gerados por tools/bordas.py.
+/// muda a cada 10 níveis dentro do metal (placas, asas, presas, coroa) — 7
+/// metais × 10 desenhos, gerados por tools/bordas.py, e as dez se repetem a
+/// cada 100 níveis (a estrela conta as centenas).
+///
+/// **O nível 3000 tem uma borda só dele, a Coral** (Jhon, 28/11: "a moldura
+/// do nível 3000 tem que ser algo único e chamativo, é a faixa coral do jiu
+/// no meu game"): vermelho e preto com ouro, `coral.png`, com o brilho
+/// animado próprio (<c>FrameShine</c>). Para a conta de Presas e de estrelas
+/// ela continua Mestre (<see cref="Family"/> não muda: o servidor usa a
+/// mesma); só o nome, a cor e a borda são da Coral. A lista de todas as
+/// bordas é a tela <c>FramesScreen</c> (perfil → "Todas as bordas").
 ///
 /// A curva: do nível L ao L+1 custa 100 + 10 × (L−1) XP, até o teto de
 /// 1.000 (a partir do 91). Uma partida rende uns 70 a 100 XP
@@ -43,25 +60,49 @@ public static class Ranks
 	private const int CostStart = 100, CostStep = 10, CostCap = 1000;
 	private const int Ramp = (CostCap - CostStart) / CostStep;   // 90 níveis até o teto
 
-	public static readonly string[] MetalNames = { "Iniciante", "Bronze", "Prata", "Ouro", "Platina", "Diamante", "Mestre" };
+	/// <summary>Os metais que se veem, por <see cref="Metal"/> − 1: 1 Bronze … 6 Mestre.</summary>
+	public static readonly string[] MetalNames = { "Bronze", "Prata", "Ouro", "Platina", "Diamante", "Mestre" };
 
-	/// <summary>A cor de cada metal: a da borda, a da placa e a das estrelas.</summary>
+	/// <summary>A cor de cada metal (por <see cref="Metal"/> − 1): a da borda,
+	/// a da placa e a das estrelas (28/11: Platina é cromo branco-azulado,
+	/// Diamante cristal ciano, Mestre ametista — as de `tools/bordas.py`).</summary>
 	public static readonly Color[] MetalColors =
 	{
-		new("aeb6c2"), new("c98a5e"), new("cdd6e1"), new("f2c14e"), new("7fd6e6"), new("a98bff"), new("ff6a3d")
+		new("c98a5e"), new("cdd6e1"), new("f2c14e"), new("c6dbff"), new("7fe3ff"), new("b982ff")
 	};
+
+	/// <summary>O primeiro e o último metal que se veem.</summary>
+	public const int FirstMetal = 1, LastMetal = 6;
+
+	/// <summary>A Coral: o nome e a cor da borda do nível 3000. A borda é
+	/// preta com ouro (Jhon, 28/11: "o último nível borda black"); a cor que
+	/// a representa em texto, placa e estrelas é a das luzes dela, o
+	/// vermelho-coral.</summary>
+	public const string CoralName = "Coral";
+	public static readonly Color CoralColor = new("ff4f55");
+
+	/// <summary>Desenhos de borda por metal (um a cada 10 níveis).</summary>
+	public const int TiersPerFamily = 10;
 
 	public static int Clamp(int rank) => Mathf.Clamp(rank, 0, Count - 1);
 
 	/// <summary>O nível que se mostra (1 a 3000).</summary>
 	public static int LevelOf(int rank) => Clamp(rank) + 1;
 
-	/// <summary>O metal: 0 Iniciante, 1 Bronze ... 6 Mestre.</summary>
+	/// <summary>O nível máximo, 3000: a borda Coral.</summary>
+	public static bool IsCoral(int rank) => rank >= Count - 1;
+
+	/// <summary>A faixa da conta: 0 do 1 ao 99 (sem estrela), 1 Bronze com
+	/// estrela ... 6 Mestre. É a conta do prêmio de promoção, a mesma do
+	/// servidor (<c>RankRule.Family</c>); o que se mostra é <see cref="Metal"/>.</summary>
 	public static int Family(int rank)
 	{
 		int level = LevelOf(rank);
-		return level < 100 ? 0 : Mathf.Min(1 + (level - 100) / 500, MetalNames.Length - 1);
+		return level < 100 ? 0 : Mathf.Min(1 + (level - 100) / 500, LastMetal);
 	}
+
+	/// <summary>O metal que se vê, 1 Bronze ... 6 Mestre: a faixa 0 (níveis 1 a 99) é Bronze.</summary>
+	public static int Metal(int rank) => Mathf.Max(FirstMetal, Family(rank));
 
 	/// <summary>Estrelas embaixo da borda: uma a cada 100 níveis, de 1 a 5 por metal.</summary>
 	public static int Stars(int rank)
@@ -73,23 +114,44 @@ public static class Ranks
 	/// <summary>O desenho da borda dentro do metal, 0 a 9: muda a cada 10 níveis.</summary>
 	public static int Tier(int rank) => LevelOf(rank) % 100 / 10;
 
+	/// <summary>O arquivo da borda em <c>assets/ui/bordas/</c>, sem o <c>.png</c>:
+	/// "3_7" (metal_desenho), ou "coral" no nível 3000.</summary>
+	public static string FrameId(int rank) => IsCoral(rank) ? "coral" : $"{Metal(rank)}_{Tier(rank)}";
+
+	/// <summary>O primeiro rank que usa o desenho <paramref name="tier"/> do
+	/// <paramref name="metal"/> (a lista de bordas mostra esse nível). No
+	/// Bronze o desenho 0 vai do 1 ao 9 e o 1 começa no 10; nos outros metais
+	/// o desenho 0 é a centena cheia (600, 1100...).</summary>
+	public static int FirstRankOf(int metal, int tier)
+	{
+		int level = metal <= FirstMetal ? Mathf.Max(1, tier * 10) : 100 + (metal - 1) * 500 + tier * 10;
+		return Clamp(level - 1);
+	}
+
 	/// <summary>Quanto a borda brilha (<c>FrameShine</c>: reflexo e estrelinhas),
-	/// de 0 a 1. Nada no Iniciante e no começo do Bronze; cresce com o
-	/// metal e, dentro dele, com o desenho — a prata começa em 0,18, o ouro
-	/// em 0,36, o Mestre chega a 1.</summary>
+	/// de 0 a 1. Nada no começo do Bronze; cresce com o metal e, dentro
+	/// dele, com o desenho — a prata começa em 0,18, o ouro em 0,36, o
+	/// Mestre e a Coral chegam a 1.</summary>
 	public static float Shine(int rank)
 	{
-		float shine = (Family(rank) - 1) * 0.18f + Tier(rank) * 0.02f;
+		if (IsCoral(rank)) return 1f;
+		float shine = (Metal(rank) - 1) * 0.18f + Tier(rank) * 0.02f;
 		return shine < 0.1f ? 0f : Mathf.Min(shine, 1f);
 	}
 
-	/// <summary>O número da placa: o nível sem as centenas (as estrelas contam elas).</summary>
-	public static int Shown(int rank) => LevelOf(rank) < 100 ? LevelOf(rank) : LevelOf(rank) % 100;
+	/// <summary>O número da placa: o nível sem as centenas (as estrelas contam
+	/// elas). A Coral mostra o 3000 inteiro: é o número que importa.</summary>
+	public static int Shown(int rank) => IsCoral(rank) ? Count : LevelOf(rank) < 100 ? LevelOf(rank) : LevelOf(rank) % 100;
+
+	/// <summary>O número da placa escrito: a partir do 100 tem sempre dois
+	/// dígitos ("00 ★★★★★" é o 2000, "07 ★" o 107), como um contador — o "0"
+	/// sozinho nas centenas cheias parecia erro (Jhon, 28/11, print do chip).</summary>
+	public static string ShownText(int rank) => IsCoral(rank) || LevelOf(rank) < 100 ? Shown(rank).ToString() : Shown(rank).ToString("00");
 
 	// Já no idioma do jogo (Loc): quem usa só mostra.
 	public static string NameOf(int rank) => rank < 0 ? Loc.T("Bot") : Loc.F("Nível {0}", LevelOf(rank));
-	public static string FamilyName(int rank) => Loc.T(MetalNames[Family(rank)]);
-	public static Color ColorOf(int rank) => rank < 0 ? new Color("8a93a0") : MetalColors[Family(rank)];
+	public static string FamilyName(int rank) => IsCoral(rank) ? Loc.T(CoralName) : Loc.T(MetalNames[Metal(rank) - 1]);
+	public static Color ColorOf(int rank) => rank < 0 ? new Color("8a93a0") : IsCoral(rank) ? CoralColor : MetalColors[Metal(rank) - 1];
 
 	/// <summary>A cor do metal para **texto**: um pouco mais clara.</summary>
 	public static Color InkOf(int rank) => ColorOf(rank).Lightened(0.18f);

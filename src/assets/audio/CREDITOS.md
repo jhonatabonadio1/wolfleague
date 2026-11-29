@@ -57,6 +57,8 @@ as versões por superfície (`_metal`, `_neve`, `_madeira`, `_terra`),
 | `tiro_m3`, `recarga_fim_m3`, `cartucho` | Benelli Nova |
 | `tiro_m9`, `recarga_m9`, `recarga_fim_m9` | Walther PPQ |
 | `recarga_deagle`, `recarga_vazia_deagle` (27/11, recortados de `src/tools/sons/fontes/recarga_deagle_original.wav` por `src/tools/sons/recarga_deagle.py`) | Walther PPQ (a recarga da M9, mais grave) |
+| `recarga_ucp`, `recarga_vazia_ucp`, `recarga_fim_ucp` (28/11, `src/tools/sons/armas_2711.py`: recortados de `fontes/recarga_deagle_original.wav` nos instantes do clipe da UCP) | Walther PPQ |
+| `tiro_ucp_1..3`, `tiro_proprio_ucp_1..3`, `tiro_distante_ucp` (28/11, `src/tools/sons/armas_2711.py`, dos recortes em `src/tools/sons/fontes/ffsl_*.wav`: o estalo da .22 por cima do corpo da .380, sem o grave, 8 dB abaixo da Desert Eagle; "Prepared SFX" `R_35P`, `R_30P`, `F_47P`, `F_41P`) | Ruger Mark III (.22) e Bersa (.380) |
 | `tiro_distante_*` | Versões "mid distance" das mesmas armas |
 
 **Kenney** ([kenney.nl](https://kenney.nl)), CC0: UI Audio
@@ -213,4 +215,11 @@ material de terceiros. `coronhada_1..3` saem do **Oculus Audio Pack 1**
 AMBUrbn_CityEuroDaytime, AMBCnst_ConstructionSiteMedium, AMBForst_ForestBirds 01–03, WINDVege_LightWindTreesBirds,
 MACHMisc_MachineHum 01–02, TRNElec_TrainPassby e ANMLDog_DogBark. As buzinas, o vento do deserto, o zumbido dos letreiros e
 os carros voadores são sintetizados no próprio script.
+
+## Caixa de recompensa (28/11)
+
+`caixa_chegar`, `caixa_tremer`, `caixa_abrir`, `caixa_comum`, `caixa_incomum`, `caixa_raro`, `caixa_epico`,
+`caixa_lendario`, `caixa_item`, `caixa_moeda_1..3`, `caixa_zumbido`, `caixa_aura`, `caixa_titulo` e `caixa_pulso` são **sintetizados por código** (`src/tools/sons/caixa.py`:
+senoides e ruído filtrado, com a reverberação feita no próprio roteiro). Nenhuma gravação; sem material nem
+licença de terceiros.
 

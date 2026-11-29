@@ -12,6 +12,7 @@ import { Fleet } from "@/pages/Fleet";
 import { Help } from "@/pages/Help";
 import { IpBlocks } from "@/pages/IpBlocks";
 import { Login } from "@/pages/Login";
+import { Lootboxes } from "@/pages/Lootboxes";
 import { Maps } from "@/pages/Maps";
 import { Overview } from "@/pages/Overview";
 import { PlayerDetail } from "@/pages/PlayerDetail";
@@ -52,6 +53,7 @@ function Panel({ theme }: { theme: ReturnType<typeof useTheme> }) {
 				<Route path="/mapas" element={<Maps />} />
 				<Route path="/promocoes" element={<Promotions />} />
 				<Route path="/desafios" element={<Challenges />} />
+				<Route path="/caixas" element={<Lootboxes />} />
 				<Route path="/noticias" element={<News />} />
 				<Route path="/seguranca" element={<Security />} />
 				<Route path="/seguranca/ips" element={<IpBlocks />} />

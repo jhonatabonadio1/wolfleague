@@ -132,6 +132,7 @@ public static class ServerData
 		JsonNode settings = data["settings"];
 		Notice = settings?["aviso"]?["text"]?.GetValue<string>() ?? "";
 		News = settings?["noticias"]?.DeepClone();
+		Loot = settings?["caixas"]?.DeepClone();
 		Maintenance = settings?["manutencao"]?["on"]?.GetValue<bool>() ?? false;
 		MinVersion = settings?["versao_minima"]?["version"]?.GetValue<string>() ?? "0.0.0";
 		XpBonus = Number(settings?["bonus"]?["xp"]);
@@ -147,6 +148,11 @@ public static class ServerData
 		}
 		Loaded = true;
 	}
+
+	/// <summary>A tabela da caixa de recompensa como o painel a deixou (as
+	/// chances de cada prêmio): quem a lê é o <see cref="global::Loot"/>.
+	/// Nula sem servidor.</summary>
+	public static JsonNode Loot { get; private set; }
 
 	/// <summary>O Cash que cada coisa rende numa partida (do painel, ou o de fábrica).</summary>
 	public static Rewards.CashRates Cash { get; private set; } = Rewards.CashRates.Default;
@@ -170,6 +176,7 @@ public static class ServerData
 		Promos.Clear();
 		Notice = "";
 		News = null;
+		Loot = null;
 		Maintenance = false;
 		MinVersion = "0.0.0";
 		XpBonus = PresasBonus = 1;

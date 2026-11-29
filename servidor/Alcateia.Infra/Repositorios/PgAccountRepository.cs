@@ -17,7 +17,7 @@ public sealed class PgAccountRepository : IAccountRepository
 
 	public PgAccountRepository(PgPool db) => _db = db;
 
-	public async Task<Account> TryCreate(string name, string nameKey, string passwordHash, long starterPresas)
+	public async Task<Account> TryCreate(string name, string nameKey, string passwordHash, long starterPresas, int starterBoxes = 0)
 	{
 		try
 		{
@@ -29,6 +29,10 @@ public sealed class PgAccountRepository : IAccountRepository
 					name, nameKey, passwordHash);
 				long account = made.Long(0, "id");
 				await c.Query("insert into profiles (account_id, presas) values ($1, $2)", account, starterPresas);
+				// A caixa de boas-vindas (Jhon, 28/11: "ganhar 1 lootbox ao se cadastrar").
+				if (starterBoxes > 0)
+					await c.Query("insert into inventory (account_id, item_id, source, uses) values ($1, $2, 'cadastro', $3)",
+						account, Dominio.Loja.LootRules.BoxId, starterBoxes);
 				return new Account(account, name, made.Int(0, "tag"));
 			});
 		}

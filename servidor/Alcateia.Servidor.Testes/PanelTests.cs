@@ -215,7 +215,8 @@ public static class PanelTests
 			var file = await admin.Get($"/players/{p.Id}");
 			Check.Equal(2, file.Body["ledger"].AsArray().Count, "o extrato tem as duas canetadas");
 			Check.Equal(200, (await admin.Delete($"/players/{p.Id}/items/ar15_ouro")).Status, "tirar o item");
-			Check.Equal(0, (await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Count, "saiu do inventário");
+			// Não se conta o inventário inteiro: desde 28/11 a conta nasce com a caixa de boas-vindas.
+			Check.True(!(await p.Call(HttpMethod.Get, "/v1/inventory")).Body["items"].AsArray().Any(i => i["id"].GetValue<string>() == "ar15_ouro"), "saiu do inventário");
 			Check.True((await Audit(admin)).Contains("jogador.deu_moeda") && (await Audit(admin)).Contains("jogador.deu_item"), "na auditoria");
 		}),
 

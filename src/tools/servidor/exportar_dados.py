@@ -34,7 +34,7 @@ def _constants():
 
 
 CONSTANTS = _constants()
-KINDS = {"Weapon": "weapon", "Utility": "utility", "WolfUpgrade": "wolf_upgrade", "Breed": "breed", "Character": "character", "Service": "service", "Photo": "photo"}
+KINDS = {"Weapon": "weapon", "Utility": "utility", "WolfUpgrade": "wolf_upgrade", "Breed": "breed", "Character": "character", "Service": "service", "Photo": "photo", "SetSlot": "set_slot"}
 MODES = {"Equipe": "equipe", "MataMata": "mata_mata", "Dominacao": "dominacao", "Cacada": "cacada", "Sobrevivencia": "sobrevivencia"}
 METRICS = {"Matches": "matches", "Wins": "wins", "Kills": "kills", "KillsWolf": "kills_wolf", "KillsHuman": "kills_human",
            "Headshots": "headshots", "Assists": "assists", "Minutes": "minutes", "Mvps": "mvps"}
@@ -174,11 +174,40 @@ def released_modes():
     return found or ["equipe"]
 
 
+NEWS_TARGETS = {"Play": "jogar", "Shop": "loja", "Inventory": "inventario", "Missions": "missoes", "None": ""}
+STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def news():
+    """As notícias que vêm no jogo (DefaultBanners e DefaultStories, em
+    scripts/meta/News.cs), no formato da configuração "noticias" do painel.
+    O servidor as grava só se ainda não houver notícia nenhuma: assim o painel
+    mostra o mesmo que o jogo, e o que se publicar depois nunca é sobrescrito."""
+    text = (ROOT / "scripts/meta/News.cs").read_text(encoding="utf-8")
+
+    def entries(name):
+        opening = text.index("{", text.index(name))
+        body = text[opening + 1:closing(text, opening)]
+        return [m.group(1) for m in re.finditer(r"new\((.*?)\)\s*,?\s*$", body, re.S | re.M)]
+
+    banners = []
+    for args in entries("DefaultBanners"):
+        tag, title, body, image, cta = [s.replace('\\"', '"') for s in STRING.findall(args)][:5]
+        go = NEWS_TARGETS[re.search(r"Target\.(\w+)", args).group(1)]
+        banners.append({"category": tag, "title": title, "body": body, "image": image, "cta": cta, "go": go, "on": True})
+    stories = []
+    for args in entries("DefaultStories"):
+        tag, title, body, image, date = [s.replace('\\"', '"') for s in STRING.findall(args)][:5]
+        stories.append({"category": tag, "title": title, "body": body, "image": image, "date": date, "on": True})
+    return {"banners": banners, "noticias": stories}
+
+
 def main():
-    data = {"releasedModes": released_modes(), "catalog": catalog(), "maps": maps(), "challenges": challenges()}
+    data = {"releasedModes": released_modes(), "catalog": catalog(), "maps": maps(), "challenges": challenges(), "news": news()}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT.parent)}: {len(data['catalog'])} itens, {len(data['maps'])} mapas, {len(data['challenges'])} desafios; "
+    print(f"{OUT.relative_to(ROOT.parent)}: {len(data['catalog'])} itens, {len(data['maps'])} mapas, {len(data['challenges'])} desafios, "
+          f"{len(data['news']['banners'])} banners e {len(data['news']['noticias'])} notícias; "
           f"modos liberados: {', '.join(data['releasedModes'])}")
     missing = [i["id"] for i in data["catalog"] if not i["image"]] + [m["id"] for m in data["maps"] if not m["image"]]
     if missing:

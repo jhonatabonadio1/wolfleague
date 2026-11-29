@@ -18,8 +18,11 @@ public static class SeedData
 {
 	/// <param name="ReleasedModes">Os modos que o jogo deixa escolher hoje. Um mapa
 	/// pode ter sido feito para um modo que ainda não existe.</param>
+	/// <param name="News">As notícias que vêm no jogo (banners e notícias curtas), no
+	/// formato da configuração "noticias": o servidor as grava se ainda não houver
+	/// nenhuma, para o painel mostrar o mesmo que o jogo. Null numa semente antiga.</param>
 	public sealed record Seed(IReadOnlyList<CatalogEntry> Catalog, IReadOnlyList<GameMap> Maps, IReadOnlyList<Challenge> Challenges,
-		IReadOnlyList<string> ReleasedModes);
+		IReadOnlyList<string> ReleasedModes, JsonObject News = null);
 
 	public static Seed Load()
 	{
@@ -41,7 +44,7 @@ public static class SeedData
 			null, 0, c["title"]?.GetValue<string>(), true, null, null, Int(c, "sort"))).ToList();
 
 		string[] released = root["releasedModes"] is JsonArray modes ? modes.Select(m => m.GetValue<string>()).ToArray() : new[] { "equipe" };
-		return new Seed(catalog, maps, challenges, released);
+		return new Seed(catalog, maps, challenges, released, root["news"]?.DeepClone() as JsonObject);
 	}
 
 	private static string Text(JsonNode node, string field) => node[field]?.GetValue<string>() ?? "";

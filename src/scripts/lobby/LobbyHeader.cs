@@ -337,6 +337,10 @@ public partial class LobbyHeader : PanelContainer
 
 		if (_tabs.TryGetValue(IconKind.Missions, out NavTab missions))
 			missions.Badge = Profile.Missions.ClaimableCount;
+		// O que chegou ao inventário desde a última vez que ele foi aberto (caixa
+		// nova, item comprado, prêmio): até 99, o resto não cabe no selo.
+		if (_tabs.TryGetValue(IconKind.Inventory, out NavTab inventory))
+			inventory.Badge = Mathf.Min(Profile.NewItems, 99);
 	}
 
 	/// <summary>Atualiza o selo de missões (chamado após resgatar).</summary>

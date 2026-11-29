@@ -118,7 +118,8 @@ public sealed class ContentService
 	public async Task SaveSetting(AdminContext who, string key, JsonNode value)
 	{
 		// As notícias são conteúdo (quem cuida da loja e dos mapas publica); o resto é do servidor.
-		who.Require(key == SettingKeys.News ? Permission.Content : Permission.Manage);
+		// A caixa também: é economia do jogo, como o catálogo.
+		who.Require(key is SettingKeys.News or SettingKeys.Loot ? Permission.Content : Permission.Manage);
 		if (!SettingKeys.Defaults.ContainsKey(key ?? "")) throw new Failure(FailureKind.NotFound, "configuracao_inexistente", "Não conheço essa configuração.");
 		if (value is not JsonObject o) throw new Failure(FailureKind.Invalid, "valor_invalido", "Valor inválido.");
 
@@ -129,6 +130,7 @@ public sealed class ContentService
 			SettingKeys.Notice => new JsonObject { ["text"] = Cut(o["text"]?.GetValue<string>(), 300) },
 			SettingKeys.Challenges => new JsonObject { ["daily"] = Count(o["daily"]), ["weekly"] = Count(o["weekly"]) },
 			SettingKeys.Showcase => new JsonObject { ["count"] = Count(o["count"]), ["percent"] = Percent(o["percent"]) },
+			SettingKeys.Loot => Loot(o),
 			SettingKeys.News => new JsonObject { ["banners"] = NewsList(o["banners"], MaxBanners, banner: true), ["noticias"] = NewsList(o["noticias"], MaxStories, banner: false) },
 			SettingKeys.Rewards => new JsonObject
 			{
@@ -145,6 +147,19 @@ public sealed class ContentService
 		await _repository.SaveSetting(key, clean.ToJsonString());
 		await _data.Reload();
 		await _audit.Note(who, "configuracao.alterou", key, clean.ToJsonString());
+	}
+
+	/// <summary>A tabela da caixa vinda do painel: lida campo a campo (o que
+	/// falta fica de fábrica), conferida pela regra e regravada limpa.</summary>
+	private JsonObject Loot(JsonObject o)
+	{
+		// Por cima da tabela valendo: o que o pedido não traz fica como está
+		// (o formulário das chances não manda o brinde, e o do brinde só manda o brinde).
+		JsonObject merged = LootConfig.ToJson(_data.Current.Loot);
+		foreach (var field in o) merged[field.Key] = field.Value?.DeepClone();
+		LootTable table = LootConfig.Parse(merged);
+		LootRules.Check(table, _data.Current.Items);
+		return LootConfig.ToJson(table);
 	}
 
 	/// <summary>Quantos banners e quantas notícias o painel guarda, no máximo

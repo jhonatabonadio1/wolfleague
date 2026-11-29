@@ -25,6 +25,26 @@ public sealed class LoadoutSet
 	public string Melee { get; set; } = Arsenal.KnifeId;
 	public List<string> Utilities { get; set; } = new();
 
+	/// <summary>Qual dos quatro conjuntos este é (0 a 3), posto pelo perfil a
+	/// cada leitura: o espaço 2 liberado é por conjunto (<see cref="Catalog.SecondPrimaryId"/>).
+	/// Não vai para o arquivo — é a posição na lista.</summary>
+	[System.Text.Json.Serialization.JsonIgnore]
+	public int Index { get; set; }
+
+	/// <summary>O espaço 2 deste conjunto aceita primária: o jogador tem o
+	/// item Segunda primária dele (Jhon, 28/11).</summary>
+	public bool SecondPrimaryUnlocked => Profile.Owns(Catalog.SecondPrimaryId(Index));
+
+	/// <summary>Tem uma primária no espaço 2 (em vez da pistola).</summary>
+	public bool HasSecondPrimary => IsPrimaryWeapon(Secondary);
+
+	/// <summary>A pistola do conjunto: a do espaço 2, ou a de série quando ali
+	/// há uma primária (a sala só de pistolas, 28/11).</summary>
+	public string Pistol => Arsenal.IsSecondary(Secondary) ? Secondary : Arsenal.DefaultSecondary;
+
+	/// <summary>Arma de fogo que não é do espaço da pistola.</summary>
+	public static bool IsPrimaryWeapon(string id) => Arsenal.Get(id) != null && !Arsenal.IsSecondary(id);
+
 	/// <summary>Soma simples dos itens — sem desconto nem bônus de
 	/// combinação. O jogador tem que conseguir somar de cabeça olhando a
 	/// tela. O padrão custa zero sempre.</summary>
@@ -83,6 +103,8 @@ public sealed class LoadoutSet
 			error = Loc.F("Máximo {0} utilitários", MaxUtilities);
 		else if (HasDuplicates())
 			error = "Item repetido no mesmo conjunto";
+		else if (HasSecondPrimary && !SecondPrimaryUnlocked)
+			error = "O espaço 2 deste conjunto só aceita pistola: libere a segunda primária na loja";
 		else if (Utilities.Count == MaxUtilities && Arsenal.GetUtility(Utilities[1]) is UtilityInfo second
 				 && !second.AllowedInSecondSlot)
 			error = "O segundo utilitário só aceita granada de luz ou de fumaça";
@@ -125,6 +147,9 @@ public sealed class LoadoutSet
 
 	private bool HasDuplicates()
 	{
+		// A mesma arma nos dois espaços (o espaço 2 com primária, 28/11).
+		if (Primary == Secondary) return true;
+
 		var seen = new HashSet<string>();
 		foreach (string id in Utilities)
 			if (!seen.Add(id)) return true;
@@ -157,6 +182,7 @@ public sealed class LoadoutSet
 		Primary = Primary,
 		Secondary = Secondary,
 		Melee = Melee,
+		Index = Index,
 		Utilities = new List<string>(Utilities)
 	};
 }

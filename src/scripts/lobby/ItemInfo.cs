@@ -28,6 +28,7 @@ public static class ItemInfo
 			ItemKind.WolfUpgrade => "Melhoria de lobo",
 			ItemKind.Character => "Personagem",
 			ItemKind.Photo => "Foto de perfil",
+			ItemKind.SetSlot => "Espaço de conjunto",
 			_ => "Serviço"
 		};
 	}
@@ -45,6 +46,8 @@ public static class ItemInfo
 		OwnedItem owned = Profile.Find(item.Id);
 		if (owned == null) return "";
 
+		// A caixa de recompensa conta caixas, não usos.
+		if (Loot.IsBox(item)) return owned.Uses == 1 ? "1 caixa" : Loc.F("{0} caixas", owned.Uses);
 		if (item.Consumable) return owned.Uses == 1 ? "1 uso" : Loc.F("{0} usos", owned.Uses);
 		if (owned.IsPermanent) return "Permanente";
 

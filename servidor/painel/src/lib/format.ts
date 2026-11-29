@@ -45,6 +45,7 @@ export const kindNames: Record<string, string> = {
 	character: "Personagens",
 	service: "Serviços",
 	photo: "Fotos de perfil",
+	set_slot: "Espaços de conjunto",
 };
 
 export const durationNames = ["1 dia", "7 dias", "30 dias", "90 dias", "Para sempre"];

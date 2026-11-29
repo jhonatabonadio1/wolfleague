@@ -232,6 +232,16 @@ public static class Backend
 	public static Task<Reply> Buy(string itemId, Duration duration, string requestId) =>
 		Call(HttpMethod.Post, "/v1/shop/buy", new JsonObject { ["itemId"] = itemId, ["duration"] = (int)duration, ["requestId"] = requestId });
 
+	/// <summary>Abre uma caixa de recompensa. O sorteio é do servidor: a
+	/// resposta diz o que saiu, já na conta. O número do pedido faz o mesmo
+	/// pedido mandado de novo devolver o mesmo prêmio, sem abrir outra.</summary>
+	public static Task<Reply> OpenBox(string boxId, string requestId) =>
+		Call(HttpMethod.Post, "/v1/lootbox/open", new JsonObject { ["requestId"] = requestId, ["box"] = boxId });
+
+	/// <summary>"O jogo abriu": o servidor entrega a caixa de brinde do período
+	/// (o dia, ou a campanha), se há brinde e a conta ainda não o recebeu.</summary>
+	public static Task<Reply> ClaimGift() => Call(HttpMethod.Post, "/v1/lootbox/gift", new JsonObject());
+
 	/// <summary>Joga fora um item do inventário da conta.</summary>
 	public static Task<Reply> Discard(string itemId) => Call(HttpMethod.Delete, $"/v1/inventory/{Uri.EscapeDataString(itemId)}");
 

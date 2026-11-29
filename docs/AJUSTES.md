@@ -478,6 +478,19 @@ fábrica dos ganhos moram em `src/scripts/domain/MatchKp.cs` (`PerKill`,
 gasto com eles, então mude lá, não só no Inspetor. Renasce
 sempre humano.
 
+### Segunda primária (espaço 2 liberado, 28/11)
+
+`src/scripts/meta/Catalog.cs`, bloco "espaços de conjunto". Um item por
+conjunto, só permanente; libera o espaço 2 daquele conjunto para uma primária
+(`docs/CONJUNTOS.md`, seção 2). Num servidor já povoado, mude o preço no painel.
+
+| Item | Preço (Presas, permanente) |
+|---|---|
+| `espaco2_conj1` (o padrão: só arma comum, de graça) | 5.000 |
+| `espaco2_conj2` | 8.000 |
+| `espaco2_conj3` | 12.000 |
+| `espaco2_conj4` | 18.000 |
+
 ---
 
 ### Dano de queda (26/11)
@@ -654,6 +667,54 @@ sem `recarga_vazia`, a vazia tem o mesmo tempo da tática. O som
 começo junto e para se a recarga parar; o da Desert Eagle sai de
 `src/tools/sons/recarga_deagle.py`.
 
+### As armas de 27/11 (UCP, SKS, Timberwolf, MP-153)
+
+Entram uma de cada vez (28/11 em diante); a tabela cresce com elas. A ficha de
+cada uma e como a arma de verdade funciona estão no `docs/ARSENAL.md`.
+
+| Campo | HK UCP |
+|---|---|
+| Classe | pistola |
+| `WpCost` | 150 |
+| `Damage` / `HeadshotMultiplier` | 26 / 2,3 |
+| `Rpm` / `Mode` | 420 / Semi |
+| `Magazine` / `Reserve` | 20 / 60 |
+| `ReloadTactical` / `Empty` (s; = os clipes) | 1,8 / 2,15 |
+| `DrawTime` / `HolsterTime` (s) | 0,4 / 0,3 |
+| `SpreadBase` / `PerShot` / `Max` (°) | 0,4 / 0,75 / 4 (eram 0,35 / 3,5) |
+| `SpreadRecovery` (°/s) / `SpreadDelay` (s) | 6 / 0,08 (era 7: no ritmo máximo, 0,14 s, voltava mais que o tiro somava e a dispersão nunca crescia) |
+| `MoveSpreadMultiplier` / `Crouch` | 1,4 / 0,8 |
+| `MoveSpread` / `AirSpread` (°) | 0,2 / 2 |
+| `RecoilVertical` / `Late` (tiros antes) | 1,05 / 1,3 (2) — eram 0,75 / 0,6 (3): em sequência sobe mais, não menos |
+| `RecoilHorizontal` | 0,25 (era 0,15) |
+| Desvio fixo: `Late` / do tiro / por perna / primeiro | 0,35 / 5 / 4 / esquerda (eram 0,22 / 6) |
+| `RecoilRecovery` | 8 (era 7) |
+| `StarRecoil` | 2,5 (era 3,5) |
+| `Range` (m) / queda (m → fração) | 100 / 20–40 → 0,65 |
+| `SpeedMultiplier` / `NoiseRadius` (m) | 1,08 / 42 |
+| `AimFov` / `AimSpread` / `AimSpeed` / `AimLift` | 65 / 0,6 / 0,7 / 0,005 |
+
+Na primeira pessoa (`src/tools/armas/conjuntos.py`):
+
+| Onde | Valor | O quê |
+|---|---|---|
+| `PISTOLAS['ucp']['lugar']` | 0,075 / −0,066 / −0,300 (m, no olho) | Onde a UCP fica parada |
+| `PISTOLAS['ucp']['eixo']`, `curso` | 15° de inclinação, 11 cm | O poço do carregador (medido na malha) e quanto ele anda até soltar do punho |
+| `PISTOLAS['ucp']['tiro']` | 0,22 s, 38% do coice da referência, câmera 0,11 (eram 0,26 s, 28%, 0,08) | O clipe do tiro: o cano sobe 9,7° e a arma recua 2,4 cm (eram 6,9° e 1,7; a Desert Eagle: 0,30 s, 40%, 9,8° e 2,5 cm) |
+| `PISTOLAS['ucp']['recarga']` | 1,8 s / 2,15 s | As durações dos clipes `recarga` e `recarga_vazia` (o `.tres` leva as mesmas) |
+| `PISTOLAS['ucp']['aberto']` → `"aberto"` em `bracos.json` | 3,02 cm | Quanto o ferrolho fica atrás com o pente vazio (`ViewModel.UpdateHoldOpen`, `RigPieces.Hold`); é onde a recarga vazia começa |
+| `MIRAS['ucp']`, `BAIXO['ucp']`, `COICE_NA_MIRA['ucp']` | 11,8 cm, 11 mm, 0,28 (era 0,25) | A mira: a alça e a massa como as da Desert Eagle; o coice mirado, um pouco mais |
+
+A textura (`src/tools/armas/peles.py`, `ucp_fabrica` e `ar15_fabrica`, 28/11): a cor de cada peça é a do material dela no modelo de origem do TastyTony (`UCP_CORES`, `AR15_CORES`: cor sRGB, aspereza, metal), um pouco mais clara; a UCP em atlas de 2048 px. Mudou uma cor? `peles.py ucp` (ou `ar15`), `foto.py ucp ar15`.
+
+O som do tiro (`src/tools/sons/armas_2711.py`, `UCP_NIVEL*`): pico e RMS de 300 ms em dBFS, (−9,8, −21,1) de fora, (−9,2, −20,5) o seu, (−13,3, −25,6) de longe — 8 dB abaixo da Desert Eagle.
+
+Depois de mudar: `SEM_PELES=1 conjuntos.py ucp --ficha …/bracos.json`, `correr.py …/fp/ucp.glb`,
+`coronhada_pistola.py …/fp/ucp.glb`, `peles.py ucp` (a textura de fábrica; `peles.reaplicar`
+devolve o UV sem repintar), `mao_manny_anim.py eve ucp` e `barut ucp`, `sons/armas_2711.py ucp`
+(os ruídos da recarga nos instantes do clipe) e `juntas.py ucp` (as articulações contra as
+armas aprovadas). A foto da loja sem janela: `foto.py ucp`.
+
 ---
 
 ## 8. Faca, granada e soltar arma
@@ -678,8 +739,8 @@ começo junto e para se a recarga parar; o da Desert Eagle sai de
 | `Grenade.MaxDamage` | 300 (era 420) | Dano no centro, caindo até a borda: mata quem tem 200 de vida a até 3 m (era 4,7); a 4 m tira 164, a 6 m 100. Decisão do Jhon, 26/11: "granada forte demais" |
 | `Grenade.SightGap` | 0,06 m | Parede, barreira e fresta protegem (26/11): a explosão só fere quem ela enxerga, por algum dos 6 pontos do corpo (cabeça, peito, meio, joelhos e os lados do peito), com uma bola deste diâmetro (fresta mais fina não deixa passar). Com 0,1 a bola raspava na borda de um muro baixo e a cabeça que aparecia 4 cm acima não levava nada |
 | `Grenade.SightLift` (constante) | 0,15 m | De onde sai a conferência: este tanto acima do ponto da explosão (a granada pousada fica rente ao chão). O servidor autoritativo usa o mesmo (`HitCheck`), com um raio só |
-| `Grenade.FuseSound` / `FuseEndSound` | `granada_pavio` / `granada_pavio_fim` | O pavio (26/11): o chiado em laço, preso à granada do arremesso até a explosão, e no primeiro toque o fim do pavio (o chiado sobe e cliques que se aceleram). Sons de `src/tools/sons/granada.py` |
-| `Grenade.FuseRange` / `FuseDb` / `FuseEndDb` | 14 m / −2 dB / 0 dB | Até onde o pavio se ouve (o fim do pavio, 1,3 vez isso) e o volume |
+| `Grenade.FuseEndSound` | `granada_pavio_fim` | O pavio (26/11): no primeiro toque, o fim do pavio — cliques que se aceleram até estourar. Os chiados saíram em 28/11: o em laço do arremesso até a explosão (`FuseSound`, `granada_pavio`; a granada voa muda) e o que subia por baixo dos cliques (os cliques ficaram no mesmo volume). Sons de `src/tools/sons/granada.py` |
+| `Grenade.FuseRange` / `FuseEndDb` | 22 m / 0 dB | Até onde o fim do pavio se ouve (1,3 vez isso) e o volume |
 | `Grenade.FuseEndLength` | 1,2 s | A duração do arquivo do fim do pavio: com outro `Fuse`, ele toca mais rápido ou mais devagar para acabar junto com a explosão |
 | `WorldAudio.ExplosionFar` / `ExplosionRoof` / `ExplosionReach` | 30 m / 6 m / 140 m | A explosão: mais longe que `ExplosionFar`, a versão de longe (`granada_explosao_distante`); com teto sólido até `ExplosionRoof` acima, a da sala (`granada_explosao_dentro`); senão a de perto. Ouve-se até `ExplosionReach` (era o raio do ruído, 54 m) |
 | `Grenade.Kind` | `Frag` | Explosiva desde 19/11 (o id ainda é `choque`). `Shock`, a de choque de 18/11, está guardada: `ShockDamage` 60, `StunDuration` 2,5 s e `StunSlowFactor` 0,3 só valem nela |
@@ -697,6 +758,11 @@ O tamanho e a pegada da granada (23/11):
 | `src/tools/armas/conjuntos.py` | `GRANADA_ATRAS` | pulso 21,5 cm à direita, 5 cm acima e 11 cm à frente do olho | A mão armada, quase toda fora da tela |
 | `Grenade` | `ModelScale` | 1,4 | A granada voando (só a aparência; a colisão não muda) |
 | `HeldWeapon` | `GrenadeHeldGrow` | 1 | A granada na mão em terceira pessoa, sobre a da primeira pessoa (era 1,4; desde 24/11 do mesmo tamanho, 1,40 da de verdade) |
+| `HeldWeapon` | `GrenadeReadyLean` / `Twist` / `Elbow` | 9° / 7° / −14° | A granada em terceira pessoa, pronta (parado, andando, sacando): o tronco para a frente, o peito virado para a direita (o ombro direito atrás), por cima do clipe (28/11; `HeldWeapon.GrenadeBody.cs`); a mão direita está na cintura, e o cotovelo direito fecha para junto do corpo |
+| `HeldWeapon` | `GrenadeLeftWrist` / `GrenadeLeftElbowAim` / `GrenadeLeftElbowAlign` | (0,09; 0,44; 0,13) m / (0,45; 1; −0,02) / 1 | Pronta, o braço esquerdo (`ArmIK`): onde fica o punho a partir do ombro (para fora, para baixo, para a frente) e para onde o cotovelo aponta; e quanto do caminho a partir do clipe. O clipe deixava o cotovelo 14 cm atrás do corpo; assim ele desce afastado do corpo, na altura da cintura, e a mão fica ao lado da coxa (28/11, acertado por fotos) |
+| `HeldWeapon` | `GrenadeWindLean` / `Twist` / `Tilt` / `Elbow` | 2° / 26° / 6° / 32° | Armando e armada: o tronco volta, torce para a direita e o alto vai para a direita; o cotovelo abre mais |
+| `HeldWeapon` | `GrenadeThrowLean` / `Twist` / `Tilt` / `Elbow` | 24° / −20° / −7° / 12° | No lance: o tronco destorce para a esquerda e cai para a frente, até `GrenadeThrowAt` (0,4) do clipe |
+| `HeldWeapon` | `GrenadeHeadKeep` / `GrenadeBodyTime` / `GrenadeBodyOutTime` | 0,8 / 0,06 s / 0,15 s | Quanto do giro do tronco a cabeça desfaz (o olhar fica na mira), e em quanto tempo o corpo chega à pose, entrando e saindo da granada |
 | `HeldWeapon` | `DrawShowAt` | 0,85 | Na troca de arma, quanto do caminho até a pose do saque a mão anda antes de a arma nova aparecer nela (sai do bolso, da bainha, de trás) |
 | `mao_manny_anim.py` | `GRANADA_CRESCE` / `GRANADA_MAO_ABRE` | 1 / 0 | O mesmo número no Blender (o dedo que puxa o pino entra na argola do tamanho do jogo) e quanto a mão abre para a granada (0, a pegada da primeira pessoa; era 0,3 com ela 1,4 vez maior) |
 | `src/tools/armas/peles.py` | `PIXEL_BLOCO` | 2,6 cm | O tamanho do bloco da AR-15 8 Bit (era 1,3) |
@@ -843,6 +909,33 @@ Calibrar com a régua: `dotnet run -c Release --project servidor/Alcateia.Fila.S
 | `cliente/Alcateia.Cliente/Core/Settings.cs` | `MaxAccounts` | 3 contas lembradas (o mesmo teto do jogo) |
 
 ---
+
+### Caixas de recompensa (28/11)
+
+Tudo se muda no **painel → Caixas** (a configuração `caixas`), sem versão
+nova do jogo. Os valores de fábrica estão em `LootTable`
+(`servidor/Alcateia.Dominio/Loja/Loot.cs`).
+
+| O quê | Valor | Campo |
+|---|---|---|
+| Caixas por nível alcançado / ao criar a conta | 1 / 1 | `perLevel`, `signup` |
+| Peso de Cash / XP | 42 / 18 | `weights.cash`, `weights.xp` |
+| Peso de item comum / incomum / raro / épico / lendário | 18 / 14 / 6 / 1,7 / 0,3 | `weights.rarity` |
+| Cash do prêmio (mín–máx, média ~190) | 50–600 | `cash` |
+| XP do prêmio (mín–máx, média ~80) | 25–250 | `xp` |
+| Cash no lugar do item repetido ou sem item, por raridade | 60 / 150 / 400 / 1.000 / 2.500 | `compensation` |
+| Prazo do item por raridade, em dias (0 = para sempre) | 3 / 3 / 7 / 15 / 0 | `days` |
+| Garantia: épico / lendário a cada N caixas (0 desliga) | 40 / 200 | `pity` |
+| Itens do sorteio | automático: o que a loja vende de arma, granada, melhoria de lobo, personagem e foto | `items` (`null`, ou a lista) |
+| Brinde ao abrir o jogo | desligado; todo dia; campanha "brinde"; sem itens | `gift` (`on`, `daily`, `key`, `items`) |
+| Preço da caixa na loja (Cash; o painel muda em Armas, skins e itens) | 500 | `Catalog.cs`, item `caixa` |
+
+Os pesos não precisam somar 100: a chance é o peso sobre a soma. A
+abertura no jogo: a carga dura 1,6 s (`LootStage.ChargeTime`, o tamanho
+do `caixa_tremer.wav` — mudou um, mude o outro), a queda 0,4 s
+(`FallTime`), o tranco da abertura 0,07 s (`HitStop`). O prêmio aparece
+0,50 s depois da explosão (0,72 s no lendário): é quando cai o acorde do
+som da raridade (`LootboxOverlay.OnBurst`).
 
 ## 11. Ruído e som
 
@@ -1040,3 +1133,13 @@ que a corrida na parede não começou), `Weapon.Debug` (desligado no
 bot), `Match.Debug`, `CharacterAnimator.Debug`, `WolfVisual.Debug`,
 `Bot.Debug`, `WorldAudio.Debug`. A partida também imprime a semente do
 sorteio: `-- --seed=N` repete as decisões dos bots e a dispersão.
+
+### Aviso de granada (`ui/GrenadeWarning.cs`, 28/11)
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `SafeMargin` | 6 m | Até onde além do raio da explosão (9 m) a granada inimiga ainda aparece, em branco |
+| `IconRadius` / `IconSize` | 96 px / 30 px | Onde o ícone fica em volta da mira e o tamanho dele |
+| `ArrowGap` / `ArrowLength` / `ArrowWidth` | 26 / 16 / 18 px | A seta por fora do ícone |
+| `PulseRate` | 4 por s | O pulso do vermelho |
+| `DangerColor` / `SafeColor` | `#ff2f2f` / `#f2f2f2` | Vermelho (o estouro pega) e branco (perto, mas a salvo) |

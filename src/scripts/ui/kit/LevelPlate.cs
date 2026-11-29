@@ -16,6 +16,7 @@ public partial class LevelPlate : Control
 		{
 			_rank = value < 0 ? Ranks.None : Ranks.Clamp(value);
 			Visible = _rank >= 0;
+			Material = MetalPaint.Sheen(_rank);   // o brilho que passa, nos níveis que brilham
 			QueueRedraw();
 		}
 	}

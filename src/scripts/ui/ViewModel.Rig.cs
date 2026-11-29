@@ -149,6 +149,9 @@ public partial class ViewModel
 	private void ForgetRig()
 	{
 		_pieces = null;
+		_openPieces = null;
+		_openBone = -1;
+		_openBy = 0f;
 		ForgetRigHands();
 		_rigSkeleton = null;
 		_codeReload = false;
@@ -295,6 +298,7 @@ public partial class ViewModel
 		if (draws) _rigBusy = drawSeconds;
 
 		FindPieces(scene);
+		FindHoldOpen(scene, rig);
 		FindCameraBone(scene, rig);
 		_handOffset = rig.ContainsKey("centro") ? ToVector(rig["centro"]) : Vector3.Zero;
 		_weapon.ThrowFromHand = Arsenal.IsGrenade(id) && _rigSkeleton != null && _boltBone >= 0
@@ -510,6 +514,50 @@ public partial class ViewModel
 		_rigSkeleton = skeleton;
 		_skeletonToRig = RigPieces.Relative(scene, skeleton).Basis.Orthonormalized();
 		_magazineNode = skeleton.FindChild("carregador", false, false) as Node3D;
+	}
+
+	// ------------------------------------------------------------ o ferrolho aberto no último tiro
+
+	private RigPieces _openPieces;
+	private int _openBone = -1;
+	private float _openBy;
+
+	/// <summary>O ferrolho está travado atrás (o pente esvaziou), e a quanto
+	/// do lugar ele foi desenhado (m): leitura para o teste.</summary>
+	public bool RigHeldOpen { get; private set; }
+	public float RigHeldOpenAt => _openPieces != null && IsInstanceValid(_openPieces) ? _openPieces.HeldAt : 0f;
+
+	/// <summary>
+	/// A arma cujo ferrolho fica aberto depois do último tiro (28/11, as armas
+	/// de 27/11; docs/ARSENAL.md: a UCP, a SKS e a MP-153 de verdade ficam): a
+	/// ficha diz quanto (<c>"aberto"</c>, em metros, o mesmo tanto em que a
+	/// recarga vazia do conjunto começa).
+	/// </summary>
+	private void FindHoldOpen(Node3D scene, Godot.Collections.Dictionary rig)
+	{
+		_openPieces = null;
+		_openBone = -1;
+		_openBy = 0f;
+		RigHeldOpen = false;
+		if (!rig.ContainsKey("aberto")) return;
+		Godot.Collections.Array<Node> found = scene.FindChildren("*", "Skeleton3D", true, false);
+		if (found.Count == 0) return;
+		var skeleton = (Skeleton3D)found[0];
+		int bone = skeleton.FindBone("Bolt");
+		if (bone < 0) return;
+		_openPieces = _pieces ?? RigPieces.Attach(skeleton, scene);
+		_openBone = bone;
+		_openBy = (float)rig["aberto"].AsDouble();
+	}
+
+	/// <summary>Com o pente vazio e fora da recarga, o ferrolho fica atrás
+	/// (no osso da arma, para trás é +Y). Na recarga quem o mexe é o clipe:
+	/// a vazia começa com ele aberto e o solta no fim.</summary>
+	private void UpdateHoldOpen()
+	{
+		if (_openPieces == null || !IsInstanceValid(_openPieces)) return;
+		RigHeldOpen = _weapon.Held != null && _weapon.AmmoInMag <= 0 && !_weapon.IsReloading && !_form.IsWolf;
+		_openPieces.Hold(_openBone, RigHeldOpen ? Vector3.Up * _openBy : Vector3.Zero);
 	}
 
 	/// <summary>Uma direção da tela (o conjunto entra sem girar: para baixo
@@ -785,6 +833,7 @@ public partial class ViewModel
 		_rigBusy -= dt;
 		PaceRig();
 		FollowMuzzle();
+		UpdateHoldOpen();
 
 		// A armada do golpe acabou: a volta da lâmina.
 		if (_swingTail is Clip tail && (_swingTailIn -= dt) <= 0)

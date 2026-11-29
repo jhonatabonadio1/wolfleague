@@ -33,6 +33,7 @@ public sealed record Services(Config Config, PgPool Db, AccountService Accounts,
 	public SecurityService Security { get; init; }
 	public GameDataService GameData { get; init; }
 	public ShopService Shop { get; init; }
+	public LootService Loot { get; init; }
 	public ChallengeService Challenges { get; init; }
 	public AdminAuthService AdminAuth { get; init; }
 	public PlayerAdminService Players { get; init; }
@@ -66,6 +67,7 @@ public sealed record Services(Config Config, PgPool Db, AccountService Accounts,
 /// | POST /v1/shop/buy | jogador | compra (preço, patente e saldo conferidos aqui) |
 /// | GET /v1/challenges | jogador | os desafios e o progresso dele |
 /// | POST /v1/challenges/{id}/claim | jogador | recebe o prêmio |
+/// | POST /v1/lootbox/open | jogador | abre uma caixa de recompensa (o sorteio é daqui) |
 /// | GET /v1/client | qualquer um | de onde o cliente de instalação baixa o jogo |
 /// | /admin/v1/... | administrador | o painel — só na porta do painel |
 /// | GET /metrics | Prometheus | os números — só na porta do painel |
@@ -179,6 +181,7 @@ public static class App
 		var accounts = new AccountService(new PgAccountRepository(db), hasher, tokens, clock, config.SessionDays)
 		{
 			StarterCash = () => gameData.Current.StarterCash,
+			StarterBoxes = () => gameData.Current.Loot.OnSignup,
 			Cipher = new AesCipher(config.MasterKey)
 		};
 		IFleetScaler scaler = config.FlyApp != "" && config.FlyToken != ""
@@ -193,6 +196,8 @@ public static class App
 			QuickMaps = () => gameData.Current.Maps.Where(m => m.Enabled).Select(m => (m.Id, m.Size)).ToList(),
 			SaveSkill = accounts.SaveSkill
 		};
+		// Cada nível alcançado rende as caixas que o painel diz (a configuração "caixas").
+		PgPlayerRepository.BoxesPerLevel = () => gameData.Current.Loot.PerLevel;
 		var challenges = new ChallengeService(playerStore, gameData, clock);
 		var matches = new MatchService(matchStore, fleet, lobby, gameData, challenges, security, clock);
 
@@ -207,6 +212,7 @@ public static class App
 			Security = security,
 			GameData = gameData,
 			Shop = new ShopService(playerStore, gameData, clock),
+			Loot = new LootService(playerStore, gameData, clock),
 			Challenges = challenges,
 			AdminAuth = adminAuth,
 			Players = new PlayerAdminService(playerStore, securityStore, matchStore, accounts, lobby, gameData, audit, clock),
@@ -222,7 +228,7 @@ public static class App
 	public static async Task Prepare(Services services, ILogger log)
 	{
 		SeedData.Seed seed = SeedData.Load();
-		await services.GameData.Seed(seed.Catalog, seed.Maps, seed.Challenges, seed.ReleasedModes);
+		await services.GameData.Seed(seed.Catalog, seed.Maps, seed.Challenges, seed.ReleasedModes, seed.News);
 		await services.Security.Start();
 
 		Config config = services.Config;

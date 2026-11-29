@@ -37,12 +37,37 @@ public static class AccountSync
 	public static void SessionStarted(JsonObject profile)
 	{
 		Profile.UseAccountName(profile?["name"]?.GetValue<string>());
-		_ = Refresh();
+		_ = Arrive();
+	}
+
+	/// <summary>Chegou uma caixa de brinde por abrir o jogo, e ela ainda não
+	/// foi mostrada: o lobby abre a tela dela quando puder.</summary>
+	public static bool GiftWaiting { get; set; }
+
+	/// <summary>Chegou o brinde (veja <see cref="GiftWaiting"/>).</summary>
+	public static event Action GiftArrived;
+
+	/// <summary>O jogo abriu com esta conta: pede o brinde do período (o
+	/// servidor só dá um) e carrega a conta, já com ele.</summary>
+	private static async Task<bool> Arrive()
+	{
+		Backend.Reply gift = await Backend.ClaimGift();
+		bool granted = gift.Ok && (gift.Body?["granted"]?.GetValue<int>() ?? 0) > 0;
+		bool loaded = await Refresh();
+		// Uma leitura que já estava a caminho pode ter saído antes do brinde entrar: lê de novo.
+		if (granted && Loot.BoxesOf(Loot.GiftId) == 0) loaded = await Refresh();
+		if (granted && Loot.BoxesOf(Loot.GiftId) > 0)
+		{
+			GiftWaiting = true;
+			GiftArrived?.Invoke();
+		}
+		return loaded;
 	}
 
 	public static void SessionEnded()
 	{
 		PendingPromotions.Clear();
+		GiftWaiting = false;
 		Celebrated.Clear();
 		Profile.ClearAccount();
 	}
@@ -54,7 +79,7 @@ public static class AccountSync
 		if (!Backend.LoggedIn) return false;
 		Backend.Reply profile = await Backend.Resume();
 		if (!profile.Ok) return false;
-		return await Refresh();
+		return await Arrive();
 	}
 
 	/// <summary>Traz do servidor o que a conta tem agora. Pedidos ao mesmo
@@ -93,7 +118,11 @@ public static class AccountSync
 					Uses = i["uses"]?.GetValue<int>() ?? 0
 				});
 
+			bool known = Profile.HasAccount;
+			int boxes = Loot.Boxes;
 			Take(Profile.ApplyAccount(Long(inventory.Body, "xp"), Long(inventory.Body, "presas"), Long(inventory.Body, "sangue"), items));
+			// Caixa nova desde a última leitura (na primeira, as que a conta já tinha não são novidade).
+			if (known && Loot.Boxes > boxes) BoxesGained?.Invoke(Loot.Boxes - boxes);
 			return true;
 		}
 		finally
@@ -128,6 +157,22 @@ public static class AccountSync
 		await Refresh();
 		return null;
 	}
+
+	/// <summary>Abre uma caixa de recompensa: o servidor sorteia e entrega.
+	/// Devolve o prêmio, ou a frase do motivo. **Não relê a conta**: a tela
+	/// da abertura (<see cref="LootboxOverlay"/>) relê na hora de mostrar o
+	/// prêmio — antes disso a carteira do header contaria o final.</summary>
+	public static async Task<(LootPrize Prize, string Error)> OpenBox(string boxId)
+	{
+		if (!Backend.LoggedIn) return (null, NeedsAccount);
+		Backend.Reply reply = await Backend.OpenBox(boxId, Guid.NewGuid().ToString("N"));
+		if (!reply.Ok) return (null, reply.Error);
+		return (LootPrize.From(reply.Body), null);
+	}
+
+	/// <summary>Chegaram caixas de recompensa novas (subiu de nível, o painel
+	/// deu): quantas. O lobby avisa.</summary>
+	public static event Action<int> BoxesGained;
 
 	/// <summary>Joga um item fora (o que custou não volta).</summary>
 	public static async Task<string> Discard(string itemId)

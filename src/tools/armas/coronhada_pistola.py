@@ -4,7 +4,7 @@ A coronhada da pistola em primeira pessoa, com uma mão só (pedido do Jhon, 26/
 coronhada da pistola deve ser feita com uma das mãos, como se estivesse batendo com a
 parte de baixo da pistola").
 
-    python3 src/tools/armas/coronhada_pistola.py                 # deagle*.glb de src/assets/armas/fp
+    python3 src/tools/armas/coronhada_pistola.py                 # as pistolas (deagle*.glb, ucp*.glb) de src/assets/armas/fp
     python3 src/tools/armas/coronhada_pistola.py src/assets/armas/fp/deagle.glb [outro.glb ...]
 
 Troca o clipe ``coronhada`` do conjunto (0,40 s, o mesmo tempo e o golpe no mesmo instante
@@ -103,5 +103,5 @@ def _entre(E, pose, l, parado, peso, u):
 
 
 if __name__ == '__main__':
-    arquivos = sys.argv[1:] or sorted(glob.glob(os.path.join(conjuntos.FP, 'deagle*.glb')))
+    arquivos = sys.argv[1:] or sorted(glob.glob(os.path.join(conjuntos.FP, 'deagle*.glb')) + glob.glob(os.path.join(conjuntos.FP, 'ucp*.glb')))
     for p in arquivos: fazer(p)

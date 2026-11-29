@@ -3,8 +3,9 @@ using System.Threading.Tasks;
 
 /// <summary>
 /// O som da granada (Jhon, 26/11: "som de explosão de granada melhor AAA+, com
-/// fuse perceptível"). O pavio chia, preso à granada, do arremesso até a
-/// explosão; no primeiro toque começa o fim do pavio (cliques que se aceleram),
+/// fuse perceptível"). No ar a granada voa muda: o chiado em laço do arremesso
+/// até a explosão saiu em 28/11 (Jhon: "tire esse barulho de quando joga
+/// granada, tipo um chiado"); no primeiro toque começa o fim do pavio (cliques que se aceleram),
 /// no ritmo do <see cref="Grenade.Fuse"/>; e a explosão escolhe a versão de
 /// perto, de longe ou debaixo de teto. Até 26/11 a granada voava muda e a
 /// explosão era uma só (o "Sci-Fi" da Kenney). Sem tela não se ouve: o teste
@@ -14,7 +15,7 @@ using System.Threading.Tasks;
 public sealed class GrenadeSoundTest : RegressionTest
 {
 	public override string Name => "GranadaSom";
-	public override string Description => "o pavio chia do arremesso até a explosão, o fim do pavio começa no primeiro toque, e a explosão tem versão de perto, de longe e debaixo de teto";
+	public override string Description => "no ar a granada voa muda, o fim do pavio começa no primeiro toque, e a explosão tem versão de perto, de longe e debaixo de teto";
 
 	public override async Task Run(RegressionBench b)
 	{
@@ -22,7 +23,7 @@ public sealed class GrenadeSoundTest : RegressionTest
 		await b.Place(new Vector3(-15, 1, 13), 0f);
 		Vector3 start = b.Player.GlobalPosition + new Vector3(0, 1.2f, -1.5f);
 
-		// No ar, sem tocar nada: só o chiado, em laço.
+		// No ar, sem tocar nada: muda.
 		var g = GD.Load<PackedScene>(Weapon.DefaultGrenadeScene).Instantiate<Grenade>();
 		g.Thrower = b.Health;
 		g.GravityScale = 0f;
@@ -31,10 +32,10 @@ public sealed class GrenadeSoundTest : RegressionTest
 		g.GlobalPosition = start;
 		g.LinearVelocity = new Vector3(0, 0, -0.5f);
 		await b.Seconds(1.6);
-		var hiss = g.FusePlayer as AudioStreamPlayer3D;
-		b.Check(hiss != null && hiss.GetParent() == g, "o pavio chia, preso à granada");
-		b.Check(hiss != null && hiss.Playing, "e continua chiando 1,6 s depois do arremesso (em laço; o arquivo tem 1 s)");
-		b.Check(GD.Load<AudioStreamWav>("res://src/assets/audio/granada_pavio.wav").LoopMode == AudioStreamWav.LoopModeEnum.Forward, "o arquivo do chiado está em laço");
+		bool silent = true;
+		foreach (Node child in g.GetChildren())
+			if (child is AudioStreamPlayer3D { Playing: true }) silent = false;
+		b.Check(silent, "no ar, 1,6 s depois do arremesso, a granada não toca nada (o chiado do pavio saiu em 28/11)");
 		b.Check(g.FuseEndPlayer == null, "no ar, o fim do pavio ainda não começou (o pavio só conta depois do primeiro toque)");
 		g.QueueFree();
 		await b.Frames(2);
@@ -50,7 +51,6 @@ public sealed class GrenadeSoundTest : RegressionTest
 		var end = h.FuseEndPlayer as AudioStreamPlayer3D;
 		b.Check(end != null && end.Playing, "tocou o chão: o fim do pavio toca");
 		b.Near(1.2 / 1.5, end?.PitchScale ?? 0, 0.01, "com o pavio de 1,5 s, o fim do pavio toca mais devagar, para acabar junto (fator)");
-		b.Check(h.FusePlayer is AudioStreamPlayer3D { Playing: true }, "e o chiado segue até o fim");
 		b.Health.SetPool(b.Health.MaxHp, b.Health.MaxShield, refill: true);
 		await b.Until(() => !GodotObject.IsInstanceValid(h), 3.0);
 		b.Check(!GodotObject.IsInstanceValid(h), "explodiu: o pavio some com a granada");
@@ -61,7 +61,7 @@ public sealed class GrenadeSoundTest : RegressionTest
 		b.Check(WorldAudio.ExplosionName(45f, false) == "granada_explosao_distante", "a 45 m: a de longe");
 		b.Check(WorldAudio.ExplosionName(6f, true) == "granada_explosao_dentro", "debaixo de teto: a da sala");
 		b.Check(WorldAudio.ExplosionName(45f, true) == "granada_explosao_distante", "longe, mesmo debaixo de teto: a de longe");
-		foreach (string name in new[] { "granada_explosao", "granada_explosao_distante", "granada_explosao_dentro", "granada_pavio", "granada_pavio_fim" })
+		foreach (string name in new[] { "granada_explosao", "granada_explosao_distante", "granada_explosao_dentro", "granada_pavio_fim" })
 			b.Check(Sfx.Has(name), $"o arquivo {name} existe");
 		b.Check(!ResourceLoader.Exists("res://src/assets/audio/granada_explosao_5.wav"), "a explosão antiga (o 5º arquivo da Kenney) saiu: não toca no meio das novas");
 

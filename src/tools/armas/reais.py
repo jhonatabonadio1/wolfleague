@@ -47,6 +47,8 @@ DADOS = os.path.join(AQUI, 'dados')
 PRETO, ACO, ACO_CLARO, POLIMERO = (0.022, 0.023, 0.025), (0.045, 0.047, 0.05), (0.30, 0.31, 0.33), (0.016, 0.016, 0.018)
 MADEIRA, MADEIRA_ESCURA, BAQUELITE, AREIA, AREIA_ESCURA = (0.30, 0.125, 0.04), (0.17, 0.065, 0.022), (0.22, 0.05, 0.02), (0.36, 0.26, 0.15), (0.29, 0.205, 0.115)
 LATAO, COBRE, ESPOLETA, LENTE, OLIVA = (0.55, 0.38, 0.12), (0.45, 0.2, 0.09), (0.35, 0.3, 0.2), (0.06, 0.16, 0.30), (0.075, 0.095, 0.055)
+OXIDADO, ACO_MEDIO = (0.023, 0.024, 0.026), (0.11, 0.115, 0.12)
+CASCA = (0.32, 0.022, 0.018)                 # o plástico vermelho do cartucho de escopeta
 
 ARMAS = dict(
     m4a4=dict(nome='M4A4', comprimento=0.84, t=(0.0, -0.019, -0.102), nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', bolt='Ferrolho'),
@@ -62,8 +64,36 @@ ARMAS = dict(
     deagle=dict(nome='Desert Eagle', comprimento=0.246, t=(0.0, -0.0496, -0.024), nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', slide='Ferrolho', safety='Ferrolho'),
                 cores={1: ACO, 4: ACO, 10: ACO}, minimo=0.016),
     choque=dict(nome='Granada', arquivo='v40', escala=0.019, eixos='em_pe', t=(0.0, 0.0, 0.0), nos=dict(pinpull='Pino', pinmove='Pino'), cores={0: OLIVA}, minimo=0.02),
+    # ---- as de 27/11 (``source.zip`` e o segundo ``Archive 2.zip``). O lugar ``t`` foi medido no perfil de cada uma contra
+    # a M4A4 (a mão do AR-15): o punho da SKS é a mesma malha do da M4A4 (o mesmo autor) e encaixa com o tamanho de 1,195 m;
+    # o do Timberwolf fica com o mesmo gatilho; a UCP fica com o espigão e o alto do carregador onde ficam os da Desert Eagle.
+    # SKS "Sage": a coronha e a caixa num chassi de polímero (verde-sálvia), empunhadura vertical, luneta e silenciador.
+    sks=dict(nome='SKS', comprimento=1.195, t=(0.0, 0.0129, -0.2077),
+             nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', magreleaselever='Magazine', bolt='Ferrolho'),
+             cores={7: COBRE, 8: LATAO, 9: ESPOLETA, 11: OLIVA, 18: POLIMERO, 19: POLIMERO, 20: POLIMERO, 26: LENTE}, minimo=0.012),
+    # PGM Timberwolf: fuzil de ferrolho .338, chassi cor de areia; o ferrolho gira e corre (``boltrotate`` com a alavanca,
+    # ``boltmove`` e o percussor vão juntos no nó do ferrolho); a luneta veio numa malha solta, sem osso (fica no corpo).
+    timberwolf=dict(nome='Timberwolf', comprimento=1.25, t=(0.0, 0.007, -0.262),
+                    nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', boltrotate='Ferrolho', boltmove='Ferrolho', firingpin='Ferrolho'),
+                    cores={0: AREIA, 3: ACO, 5: AREIA_ESCURA, 6: LATAO, 7: ESPOLETA, 8: COBRE, 9: AREIA_ESCURA, 15: LENTE}, minimo=0.012),
+    # Baikal MP153: escopeta semiautomática de tubo, alimentada cartucho a cartucho; veio toda cinza: madeira na coronha e
+    # na telha, a caixa e o cano oxidados, as peças pequenas de aço. Sem carregador (o tubo fica no corpo); o ferrolho
+    # (``bolt``, com a alavanca) e o transportador (``carrier``) vão no nó do ferrolho.
+    mp153=dict(nome='MP-153', comprimento=1.28, t=(0.0, -0.050, -0.268),
+               nos=dict(bolt='Ferrolho', carrier='Ferrolho'),
+               cores={0: ACO_CLARO, 1: MADEIRA, 2: ACO_MEDIO, 3: PRETO, 4: OXIDADO, 5: ACO, 6: POLIMERO},
+               # o arquivo não tem cartucho (os ossos shell1 e shell2 vieram sem malha): ``cartucho_12`` faz um, que mora
+               # dentro do tubo, sob a telha (não aparece), e é ele que a mão leva à janela de carga na recarga
+               cartucho=(0.0, -0.010, -0.265)),
+    # HK UCP: a pistola de polímero (armação areia, ferrolho preto). O cano fica no corpo (28/11; ia com o ferrolho): com o
+    # ferrolho aberto no último tiro, ele aparece na frente, como na arma de verdade. O gatilho fica no corpo.
+    ucp=dict(nome='UCP', comprimento=0.20, t=(0.0, -0.065, -0.009),
+             nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', slide='Ferrolho'),
+             cores={0: PRETO, 1: ACO, 2: AREIA_ESCURA, 3: ACO, 4: ACO, 5: POLIMERO, 6: COBRE, 7: LATAO, 8: ESPOLETA}, minimo=0.014),
 )
-FOGO = ('m4a4', 'ak74', 'scar', 'svd', 'deagle')
+FOGO = ('m4a4', 'ak74', 'scar', 'svd', 'deagle', 'sks', 'timberwolf', 'mp153', 'ucp')
+# As lunetas: o material da lente (o eixo da mira passa pelo centro das duas faces dela).
+LUNETAS = dict(svd=19, sks=26, timberwolf=15)
 
 
 def _npz(id_):
@@ -74,6 +104,10 @@ def _npz(id_):
 
 
 # ---------------------------------------------------------------- a paleta
+# cores que não vêm de material de arquivo nenhum (o cartucho feito aqui): entram no fim da paleta, sem mexer nas outras
+AVULSAS = (('casca', CASCA), ('culote', LATAO), ('espoleta', ESPOLETA))
+
+
 def _cores():
     """Todas as cores usadas, na ordem (arma, material): a célula de cada uma."""
     out = []
@@ -82,6 +116,7 @@ def _cores():
         for k in range(len(d['materiais'])):
             c = np.array(a['cores'].get(k, d['cores'][k][:3]), float)
             out.append(((id_, k), np.maximum(c, a.get('minimo', 0.0))))
+    for nome, c in AVULSAS: out.append((('avulsa', nome), np.array(c, float)))
     return out
 
 
@@ -111,6 +146,40 @@ DE_LADO = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)      # do Blender
 EM_PE = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)         # a granada: em pé, como veio
 
 
+def cartucho_12(culote, lados=20):
+    """Um cartucho de escopeta calibre 12 (70 mm), deitado no eixo do cano: o culote de latão com o aro e a espoleta
+    atrás, em ``culote`` (m, espaço da arma), e a casca de plástico vermelho para a frente (−z), com a ponta dobrada em
+    estrela. Devolve a malha (pos, normal, uv) com as cores avulsas da paleta."""
+    celulas = {chave: n for n, (chave, _) in enumerate(_cores())}
+    uv_de = {nome: _uv(celulas[('avulsa', nome)]) for nome, _ in AVULSAS}
+    # o perfil, de trás para a frente: (raio, distância do fundo, cor)
+    perfil = [(0.0028, 0.0, 'espoleta'), (0.0040, 0.0, 'culote'), (0.01135, 0.0, 'culote'), (0.01135, 0.0015, 'culote'), (0.0105, 0.0016, 'culote'),
+              (0.0105, 0.0160, 'culote'), (0.0102, 0.0162, 'casca'), (0.0102, 0.0650, 'casca'), (0.0094, 0.0688, 'casca'), (0.0040, 0.0700, 'casca'),
+              (0.0, 0.0697, 'casca')]
+    a = np.linspace(0, 2 * np.pi, lados + 1)[:-1]; c, s = np.cos(a), np.sin(a)
+    def ponto(r, d, k): return np.array([culote[0] + r * c[k % lados], culote[1] + r * s[k % lados], culote[2] - d])
+    pos, nor, uv = [], [], []
+    # o fundo: a espoleta no meio, o latão em volta
+    for k in range(lados):
+        for (r0, d0, cor), (r1, d1, _) in (((0.0, 0.0, 'espoleta'), perfil[0]), (perfil[0], perfil[1]), (perfil[1], perfil[2])):
+            if r0 == 0.0: tri = [np.asarray(culote, float), ponto(r1, d1, k + 1), ponto(r1, d1, k)]
+            else: tri = [ponto(r0, d0, k), ponto(r1, d1, k + 1), ponto(r1, d1, k), ponto(r0, d0, k), ponto(r0, d0, k + 1), ponto(r1, d1, k + 1)]
+            for v in tri: pos.append(v); nor.append((0.0, 0.0, 1.0)); uv.append(uv_de[cor])
+    # os lados (e a ponta em estrela, dobrada para dentro): normais pela inclinação de cada trecho
+    for (r0, d0, _), (r1, d1, cor) in zip(perfil[2:-1], perfil[3:]):
+        if r0 == r1 == 0.0: continue
+        incl = np.arctan2(r0 - r1, d1 - d0) if (d1 - d0) > 1e-9 else np.pi / 2
+        for k in range(lados):
+            q = [ponto(r0, d0, k), ponto(r0, d0, k + 1), ponto(r1, d1, k + 1), ponto(r1, d1, k)]
+            n = [np.array([np.cos(incl) * c[j % lados], np.cos(incl) * s[j % lados], -np.sin(incl)]) for j in (k, k + 1, k + 1, k)]
+            for i in (0, 2, 1, 0, 3, 2):
+                pos.append(q[i]); nor.append(n[i]); uv.append(uv_de[cor])
+    P, N, U = np.array(pos, float).reshape(-1, 3, 3), np.array(nor, float).reshape(-1, 3, 3), np.array(uv, float).reshape(-1, 3, 2)
+    vira = (np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]) * N.mean(1)).sum(1) < 0          # a frente de cada triângulo para fora
+    for X in (P, N, U): X[vira] = X[vira][:, [0, 2, 1]]
+    return dict(pos=P, normal=N, uv=U)
+
+
 def _juntar(*ms):
     return {k: np.concatenate([m[k] for m in ms]) for k in ('pos', 'normal', 'uv')}
 
@@ -127,6 +196,7 @@ def _montar(id_):
     for arquivo, nome in (('corpo', ''), ('ferrolho', 'Ferrolho'), ('magazine', 'Magazine'), ('pino', 'Pino')):
         s = no == nome
         if s.any(): pecas.append((arquivo, nome, dict(pos=pos[s], normal=normal[s], uv=uv[s])))
+    if 'cartucho' in a: pecas.append(('magazine', 'Magazine', cartucho_12(a['cartucho'])))
     return a, pecas, escala
 
 
@@ -164,6 +234,12 @@ ONDE = dict(
     scar=dict(gatilho=(-3.4, -3.2, -0.6), alca=(4.5, 6.9, 0.35), massa=(-38.5, -35.5, 0.3), ejecao=(0.022, 0.050, -0.100)),
     svd=dict(gatilho=(-3.5, -2.5, 0.6), ejecao=(0.020, 0.035, -0.130)),
     deagle=dict(gatilho=(-3.6, -2.0, 1.5), alca=(4.0, 7.5, 0.05), massa=(-15.5, -12.5, 0.0), ejecao=(0.014, 0.020, -0.030), cano_abaixo=0.9),
+    # SKS: a lâmina do gatilho fica 1,3 cm à frente da da M4A4, com a trava atrás dela (como na SKS de verdade)
+    sks=dict(gatilho=(-3.5, -2.9, -1.5), ejecao=(0.022, 0.045, -0.070), cano_abaixo=1.9),
+    timberwolf=dict(gatilho=(-3.5, -2.0, -0.3), ejecao=(0.026, 0.040, -0.050)),
+    # MP153: a mira é a fita ventilada em cima do cano, com a massa (a conta) na ponta
+    mp153=dict(gatilho=(-3.5, -1.8, 0.4), alca=(-24.0, -20.0, 0.0), massa=(-89.0, -87.0, 0.0), ejecao=(0.022, 0.035, -0.060), cano_abaixo=1.0),
+    ucp=dict(gatilho=(-3.5, -1.0, 1.0), alca=(6.0, 7.8, 0.05), massa=(-11.0, -9.5, 0.0), ejecao=(0.014, 0.022, -0.025), cano_abaixo=1.34),
 )
 
 
@@ -188,8 +264,8 @@ def _medir(id_, pecas, d=None):
             q = meio[(meio[:, 2] >= z0) & (meio[:, 2] <= z1)]; alto = q[q[:, 1] > q[:, 1].max() - 0.15]
             return (0.0, round(float(q[:, 1].max() - abaixo) / 100, 4), round(float(alto[:, 2].mean()) / 100, 4))
         out['mira'] = dict(alca=topo(*o['alca']), massa=topo(*o['massa']))
-    if id_ == 'svd':                                                                         # a luneta: o eixo passa pelo centro das duas lentes
-        a = ARMAS[id_]; lentes = d['pos'][d['mat'] == 19].astype(float) @ DE_LADO.T * (a['comprimento'] / np.ptp(d['pos'].reshape(-1, 3)[:, 0])) + np.array(a['t'])
+    if id_ in LUNETAS:                                                                       # a luneta: o eixo passa pelo centro das duas lentes
+        a = ARMAS[id_]; lentes = d['pos'][d['mat'] == LUNETAS[id_]].astype(float) @ DE_LADO.T * (a['comprimento'] / np.ptp(d['pos'].reshape(-1, 3)[:, 0])) + np.array(a['t'])
         q = lentes.reshape(-1, 3); tras = q[q[:, 2] > q[:, 2].mean()]; frente_l = q[q[:, 2] <= q[:, 2].mean()]
         c = (tras.min(0) + tras.max(0)) / 2; f = (frente_l.min(0) + frente_l.max(0)) / 2
         out['luneta'] = dict(tras=tuple(round(float(x), 4) for x in c), frente=tuple(round(float(x), 4) for x in f))
@@ -218,6 +294,10 @@ MAOS = dict(
     scar=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.27)), svd=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.34)),
     deagle=dict(direita=_PUNHO, esquerda=dict(alvo=[0.004, -0.135, 0.035], dedos=[0.83, 0.25, -0.5], palma=[-0.2, 1, -0.2], pose='apoio')),
     choque=dict(direita=dict(alvo=[0.026, 0.0, -0.0], dedos=[0.1, 0.1, -1], palma=[-1, 0, -0.1], pose='fechada'), esquerda=_SOLTA),
+    # (o mundo e a vitrine: as mãos simples de antes; a primeira pessoa e a terceira têm as suas, de conjuntos.py)
+    sks=dict(direita=_PUNHO, esquerda=dict(alvo=[0.0, -0.06, -0.365], dedos=[0.3, -0.3, -1], palma=[1, 0, -0.35], pose='punho')),
+    timberwolf=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.31)), mp153=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.33)),
+    ucp=dict(direita=_PUNHO, esquerda=dict(alvo=[0.004, -0.135, 0.035], dedos=[0.83, 0.25, -0.5], palma=[-0.2, 1, -0.2], pose='apoio')),
 )
 
 

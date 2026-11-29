@@ -50,10 +50,11 @@ public sealed class ViewModelTest : RegressionTest
 		string only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--armas="))?["--armas=".Length..];
 		bool Wanted(string id) => only == null || only.Split(',').Contains(id);
 
-		foreach (string id in Arsenal.Primaries.Append("deagle").Where(Wanted))
+		// (a UCP, de 28/11, entra com a Desert Eagle: as duas pistolas de base)
+		foreach (string id in Arsenal.Primaries.Append("deagle").Append("ucp").Where(Wanted))
 		{
 			bool pistol = Arsenal.IsSecondary(id);
-			b.Weapon.Equip(pistol ? Arsenal.Get("ar15") : Arsenal.Get(id), Arsenal.Get("deagle"), 1);
+			b.Weapon.Equip(pistol ? Arsenal.Get("ar15") : Arsenal.Get(id), Arsenal.Get(pistol ? id : "deagle"), 1);
 			b.Weapon.SelectSlot(pistol ? Slot.Secondary : Slot.Primary);
 			await b.Seconds(0.6);
 

@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 public sealed class PistolSightTest : RegressionTest
 {
 	public override string Name => "TiroPelaMiraDaPistola";
-	public override string Description => "a bala sai do centro da tela, da cintura e mirando, na pistola (Desert Eagle e Cobra) e no fuzil: a massa da pistola fica no centro";
+	public override string Description => "a bala sai do centro da tela, da cintura e mirando, na pistola (Desert Eagle, Cobra e UCP) e no fuzil: a massa da pistola fica no centro";
 
 	private static readonly Vector3 Spot = new(-15, 1, 13);
 
@@ -49,6 +49,9 @@ public sealed class PistolSightTest : RegressionTest
 			("ar15", "deagle", Slot.Secondary, true, "pistola mirando", 0f),
 			("ar15", "deagle_cobra", Slot.Secondary, true, "pistola (pele Cobra) mirando", 0f),
 			("ar15", "deagle", Slot.Primary, true, "fuzil mirando", 0f),
+			// a segunda pistola do jogo (28/11): a mesma mira baixa (BAIXO) e a mesma subida (AimLift)
+			("ar15", "ucp", Slot.Secondary, false, "UCP da cintura", 0f),
+			("ar15", "ucp", Slot.Secondary, true, "UCP mirando", 0f),
 		})
 		{
 			var angles = new List<float>();

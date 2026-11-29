@@ -35,7 +35,8 @@ inclusive em recuo (5 = quase sem coice). Nunca misturar a convenção.
 **O arsenal de hoje** (desde 19/11): AR-15, M4A4, AK-74, SCAR-H, SVD,
 Desert Eagle, a faca e a granada, cada uma com as suas skins (épicas e
 lendárias: a mesma arma, outra pintura, um pouco mais forte). O conjunto
-padrão leva a **M4A4**, a **Desert Eagle**, a faca e a granada.
+padrão leva a **M4A4**, a **HK UCP** (a pistola que vem com a conta desde 28/11;
+a Desert Eagle passou a ser rara, de comprar), a faca e a granada.
 
 ---
 
@@ -345,9 +346,12 @@ rápido) e **SVD Tempestade** (lendária, 900 WP: dano 94, pente 12).
 
 # SECUNDÁRIA
 
-## Desert Eagle — pistola padrão
+## Desert Eagle — pistola rara
 *Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um.*
-A secundária de todo conjunto (`Arsenal.DefaultSecondary`). A pegada, o
+Foi a secundária de todo conjunto até 28/11; agora é **rara e se compra**
+(nível 2, 150 a 12000 Cash). A pistola que vem com a conta é a **HK UCP**
+(`Arsenal.DefaultSecondary`; Jhon, 28/11: "a desert eagle agora precisa
+comprar, é rara. a ucp vira a padrão"). A pegada, o
 saque e as recargas vêm da P9 (23/11; `docs/AJUSTES.md`, seção 7).
 **Pendente:** a pistola padrão vai virar a Glock 17
 (`docs/PENDENCIAS.md`).
@@ -375,6 +379,51 @@ Estrelas: Dano 4.0 · Pen 3.0 · Precisão 2.5 · Cadência 1.5 · Mob 4.5 · Re
 
 Skins: **Desert Eagle Cobra** (épica, 120 WP: 259 RPM, coice menor) e
 **Desert Eagle Fênix** (lendária, 240 WP: dano 61, pente 8).
+
+## HK UCP — pistola de pente grande (28/11)
+*Vinte tiros rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala
+para errar.* A segunda pistola do jogo (incomum, patente 1). O eixo dela contra
+a Desert Eagle é um só: troca dano por tiro por pente e cadência. Como a arma
+de verdade funciona e o roteiro da recarga estão em "As armas de 27/11", abaixo.
+
+```
+Custo WP                150
+Dano                    26          Headshot ×2.3 (59.8)
+RPM                     420         (0.143s entre tiros)   Pente / Reserva  20 / 60
+No jogo (vida 200, dano ×1,38)      6 no corpo (0,71 s) / 3 na cabeça (0,29 s)
+                                    (a Desert Eagle: 3 no corpo em 0,50 s)
+Reload                  1.80s tática / 2.15s vazia (o ferrolho, aberto desde o
+                        último tiro, é solto no fim)
+Draw / Holster          0.40s / 0.30s
+Dispersão base          0.40°       Por tiro +0.75°   Máx 4.0°   Recuperação 6.0°/s
+                        (eram +0.35°, 3.5° e 7°/s: no ritmo máximo, 0,14 s, voltava
+                        mais do que somava e quem esvaziava o pente não errava; agora
+                        cresce acima de ~5 tiros/s e volta em ~0,3 s, como no CS)
+Mult. movimento         1.4×        Mult. agachado 0.8×
+Andando / no ar         +0.20° / +2.0°  (somados; não fecham na mira)
+Na mira (zoom)          dispersão ×0.6
+Recoil vertical         1.05° tiros 1-2, depois 1.30° (eram 0.75° e 0.60°: a
+                        sequência sobe mais rápido e pune quem esvazia o pente)
+Recoil horizontal       ±0.25° alternado; do 5º tiro, 0.35° por tiro em padrão
+                        fixo, 4 para cada lado, começando à esquerda
+Recuperação de recoil   8.0°/s (volta logo quando para)
+Falloff                 100% até 20m → 65% a 40m
+Stun em lobo            nenhum
+Mult. velocidade        1.08        Raio de ruído  42m
+Modos de tiro           semiautomático
+```
+Estrelas: Dano 2.0 · Pen 3.5 · Precisão 3.0 · Cadência 3.0 · Mob 4.5 · Recuo 2.5 · Alcance 2.0
+
+**Mais coice (Jhon, 28/11: "ucp precisa de mais recoil também ao atirar")**, sem mexer
+no dano (ela é mais fraca que a Desert Eagle de propósito): o recuo e a dispersão acima, e
+na mão o cano sobe 9,7° por tiro (era 6,9°; a Desert Eagle 9,8°). **O tiro é um estalo**,
+não um estrondo ("o tiro precisa ser menos estrondoso"): gravações de pistolas pequenas
+(.22 e .380), sem o grave, 8 dB abaixo da Desert Eagle. **A pintura** é a do modelo de
+origem ("a ucp não tem a cor amarela"): toda preta, cada peça no seu tom, o cano cinza.
+
+**O ferrolho fica aberto no último tiro** (como na arma de verdade): com o
+pente vazio ele trava atrás e o cano aparece na frente; a recarga vazia o
+solta no fim (`ViewModel.Rig`, `"aberto"` na ficha `bracos.json`).
 
 ---
 
@@ -424,6 +473,135 @@ qualquer uma vai no conjunto padrão.
 
 ---
 
+# AS ARMAS DE 27/11 — COMO FUNCIONAM DE VERDADE (roteiro das animações)
+
+Pesquisa de 28/11 (pedido do Jhon: "pesquise como cada uma funciona, como é
+o recarregamento dela"). É o roteiro das animações e das regras da UCP, da
+SKS, do Timberwolf e da MP-153; as fichas de jogo de cada uma ficam nas
+seções das classes, acima. **Fato** é o que está na fonte; **tempo de gesto**
+nenhuma fonte séria dá: os segundos abaixo são estimativa para um atirador
+treinado, ancorada nos poucos números medidos (citados) e nos jogos.
+
+## HK UCP (P46) — pistola 4,6×30 mm
+
+- **O que é** (fato): protótipo da Heckler & Koch para a Bundeswehr, a
+  pistola par da MP7 (2002–2009; cancelada: a balística do 4,6×30 em cano de
+  pistola foi julgada insuficiente). Recuo retardado, armação de polímero,
+  gatilho modular como a USP/P2000, **carregador de 20**, 850 g, 200 mm,
+  cano de 130 mm, 695 m/s. Retém do carregador e do ferrolho ambidestros; o
+  retém do carregador é a **alavanca no guarda-mato** das HK (baixa-se com o
+  indicador ou o polegar, não é botão). Não há manual público.
+- **Recarga tática** (bala na câmara, ~1,9 s): o dedo baixa a alavanca e o
+  carregador cai (0,3 s); a esquerda traz o novo (0,8 s); insere e bate com
+  a palma (0,4 s); volta à empunhadura (0,4 s).
+- **Recarga vazia** (~2,2 s): o ferrolho ficou aberto no último tiro (cano à
+  mostra); os mesmos passos e, no fim, o polegar baixa o retém do ferrolho
+  (0,15 s) e ele bate à frente. Âncora: "mais de 2 s a partir do ferrolho
+  aberto é falta de treino" (Police1).
+- **Para a animação**: carregador comprido e fino (mais que o de 9 mm), sai
+  reto pelo punho; ferrolho aberto no vazio; o resto é pistola de duas mãos.
+- **Em jogos**: o equivalente é a Five-SeveN do CS2 (20 tiros, dano 32,
+  400 tiros/min, recarga 2,2 s); P250 2,17 s, Tec-9 2,42 s.
+- Fontes: en.wikipedia.org/wiki/Heckler_%26_Koch_UCP ·
+  modernfirearms.net (hk-ucp) · defensereview.com (prototype HK P46) ·
+  police1.com (reload efficiency) · csdb.gg (five-seven, p250, tec-9).
+
+## SKS em chassi moderno — 7,62×39 mm, luneta e silenciador
+
+- **O que é** (fato): semiautomática a gás, pistão de curso curto, ferrolho
+  basculante; 735 m/s, 35–40 tiros mirados por minuto. A **alavanca de manejo
+  fica à direita, solidária ao ferrolho**: vai e volta a cada tiro. A SKS de
+  fábrica tem carregador **fixo de 10**, cheio por cima com clipe de lâmina, e
+  o ferrolho **fica aberto no último tiro** (o transportador do carregador
+  levanta o retém); fecha-se puxando a alavanca um nada e soltando — não há
+  botão. O chassi do modelo (tipo Tapco/ProMag; não achamos um da "Sage"
+  para SKS) usa **carregador destacável "bico de pato"** de 20: o bico entra
+  primeiro, na frente do alojamento, e a traseira gira para cima até a trava
+  estalar; sai ao contrário. Os Tapco também seguram o ferrolho aberto no
+  último tiro. Na SKS sem modificação o carregador só entra com o ferrolho
+  aberto; com o ferrolho desbastado (como no SKS-D/M de fábrica) entra com
+  ele fechado — é o que o jogo assume, para a recarga tática não perder a
+  bala da câmara. Luneta sobre a caixa impede o clipe por cima (o Squad
+  modela isso): com luneta, só o destacável.
+- **Recarga tática** (~2,7 s): a esquerda larga a empunhadura e vai ao
+  carregador, o polegar puxa a trava (0,35 s); gira o carregador para a
+  frente e para baixo e tira (0,4 s); pega o novo (0,9 s); bico na frente
+  (0,3 s); traseira para cima até estalar (0,35 s); volta (0,4 s).
+- **Recarga vazia** (~3,3 s): os mesmos passos com o ferrolho aberto e, no
+  fim, a **direita larga o punho, puxa a alavanca 2–3 cm e solta** (0,55 s):
+  o ferrolho bate à frente.
+- **Para a animação**: a alavanca se mexe a cada tiro; o estojo sai para a
+  direita e para cima; o carregador **gira** pelo bico (não sai reto como no
+  AR); a mão direita vai à alavanca por baixo da luneta.
+- **Em jogos**: PUBG SKS dano 53, 0,09 s entre tiros, 10 (20) tiros, recarga
+  2,25 s tática e 2,9 s vazia; CS2 SCAR-20 dano 80, 240 tiros/min, 3,07 s.
+- Fontes: en.wikipedia.org/wiki/SKS · canadiangunnutz.com (Tapco SKS mags;
+  bolt hold-open) · pubg.wiki.gg/wiki/SKS · csdb.gg (scar-20 vs g3sg1).
+
+## "PGM Timberwolf" — fuzil de ferrolho .338 Lapua Magnum
+
+- **O nome**: o modelo junta dois fuzis. A **PGM Précision** (França) faz a
+  PGM 338 / Mini-Hécate (ferrolho de 3 ressaltos, coronha que dobra, 5 ou 10
+  tiros); a **PGW Defence** (Canadá) faz o **C14 Timberwolf** (ferrolho de
+  90°, **carregador destacável de 5** logo à frente do guarda-mato, com o
+  retém atrás dele, 7,1 kg, efetivo a 1.500 m). O jogo usa o genérico:
+  ferrolho .338, 5 tiros, alavanca à direita.
+- **O ciclo, a cada tiro** (fato): levantar a alavanca, puxar (extrai e
+  ejeta o estojo, grande, pela direita), empurrar (alimenta), baixar
+  (tranca). O ferrolho recua ~10,5 cm (o cartucho tem 93 mm). Só a mão
+  direita trabalha. Âncora de tempo: no tiro rápido escandinavo
+  (Stangskyting, 6,5×55) a média é 1,56 s por tiro com trocas de carregador;
+  em .338, com o coice, estimamos 0,9 s de ferrolho e ~1,5 s entre tiros
+  mirados. Não tem retém de último tiro: o estojo fica na câmara até ciclar.
+- **Recarga tática** (bala na câmara, ~2,5 s): a esquerda aperta o retém e
+  tira o carregador reto para baixo (0,7 s), pega o novo (0,9 s), insere até
+  estalar (0,5 s), volta (0,4 s). O ferrolho não se mexe.
+- **Recarga vazia** (~3,5 s): a troca e, depois, o ciclo do ferrolho para
+  pôr bala na câmara (0,9–1,0 s).
+- **Em jogos**: CS2 AWP dano 115, 1,46 s entre tiros, 5 tiros, recarga
+  3,67 s; SSG 08 dano 88, 1,25 s. Os dois **saem da luneta a cada tiro**
+  para ciclar (as semiautomáticas ficam).
+- Fontes: en.wikipedia.org/wiki/C14_Timberwolf · gunmart.net (PGW
+  Timberwolf) · en.wikipedia.org/wiki/PGM_338 · pgmprecision.com
+  (Mini-Hécate II) · accurateshooter.com (Stangskyting) · csdb.gg (awp vs
+  ssg-08).
+
+## Baikal MP-153 — escopeta semiautomática, calibre 12
+
+- **O que é** (fato): semiautomática a gás (pistão anelar em volta do tubo),
+  câmara 12/76 ou 12/89, 3,5 kg, ~1,28 m com cano de 750 mm. Tubo de **4 ou
+  5** cartuchos (as fontes divergem; até 8–9 com extensão) mais um na câmara.
+  **O ferrolho fica aberto depois do último tiro.**
+- **Controles** (manual da EAA): **botão do retém do elevador** embaixo da
+  caixa, à frente do guarda-mato (aperta-se para o elevador ceder na carga;
+  com o ferrolho aberto, também o solta); **botão de liberar o ferrolho** do
+  lado direito, na frente da caixa; alavanca de manejo à direita, no
+  ferrolho; trava transversal atrás do gatilho.
+- **Carga, cartucho a cartucho** (~0,55–0,8 s cada; "1 s nas melhores
+  condições" em carga tática de verdade, Shooting Illustrated; o CS2 usa
+  0,50–0,55): a arma inclina, a janela de carga (embaixo, à frente do
+  guarda-mato) vira para a mão; o cartucho empurra o elevador e entra no tubo
+  até a trava estalar. Interrompe-se quando quiser: é só atirar.
+- **Vazia** (ferrolho aberto): o primeiro cartucho vai **pela janela de
+  ejeção**, à direita, e o botão de liberar o ferrolho o leva à câmara
+  (~1,0 s; é o gesto de combate — o manual manda fechar vazio, encher o tubo
+  e ciclar a alavanca); depois o tubo, um a um.
+- **Chumbo** (fato): 00 buck tem 8,4 mm; 9 bagos no cartucho de 70 mm, 12 a
+  15 nos magnum. A regra de bolso "uma polegada de abertura por jarda"
+  (cilindro) dá um cone de ~1,6° de abertura total; alcance prático de 25 a
+  30 m.
+- **Em jogos**: CS2 Nova 9 bagos × 26, 68 tiros/min, 8 cartuchos, 0,55 s por
+  cartucho; XM1014 (semiautomática) 6 × 20, 171 tiros/min, 7 cartuchos,
+  0,50 s; atirar interrompe a recarga. MW2019 e Insurgency põem o primeiro
+  pela janela de ejeção quando vazia.
+- Fontes: huntsfish.com/page10.html (manual EAA) · americanrifleman.org
+  (Baikal MP153) · modernfirearms.net (mp-153) ·
+  en.wikipedia.org/wiki/Baikal_MP-153 · en.wikipedia.org/wiki/Shotgun_cartridge
+  · shootingillustrated.com (box-fed vs tube-fed; maximum practical range of
+  buckshot) · csdb.gg (nova vs xm1014) · dignitas.gg (shotgun spread).
+
+---
+
 # TABELA DE CUSTOS (WP)
 
 | Item | WP | Categoria |
@@ -435,6 +613,7 @@ qualquer uma vai no conjunto padrão.
 | AK-74 | 380 | fuzil |
 | SCAR-H | 450 | pesada |
 | SVD | 600 | sniper |
+| HK UCP | 150 | secundária |
 | Granada | 60 | utilitário |
 
 As skins custam mais que a arma de base (tabelas acima). A recarga é a da

@@ -70,11 +70,15 @@ FPS = 30
 ARMAS = {
     'ak74': 'fuzil', 'ar15': 'fuzil', 'm4a4': 'fuzil', 'scar': 'fuzil', 'svd': 'fuzil',
     'deagle': 'pistola', 'faca': 'faca', 'granada': 'granada',
+    # as de 27/11 (tools/armas/conjuntos.py): a segunda pistola, a SKS, o fuzil de ferrolho e a escopeta de tubo
+    'ucp': 'pistola', 'sks': 'fuzil', 'timberwolf': 'fuzil', 'mp153': 'fuzil',
 }
 
 # Os clipes que o corpo toca (HeldRig): o descanso, as ações e a mira.
 CLIPES = {
-    'fuzil': ('parado', 'andar', 'tiro', 'recarga', 'sacar', 'correr', 'coronhada',
+    # (recarga_vazia: a SKS solta o ferrolho e o Timberwolf cicla a culatra; recarga_entra/_um/_sai: a escopeta de tubo,
+    # cartucho a cartucho — só entram nas armas cujo conjunto tem o clipe)
+    'fuzil': ('parado', 'andar', 'tiro', 'recarga', 'recarga_vazia', 'recarga_entra', 'recarga_um', 'recarga_sai', 'sacar', 'correr', 'coronhada',
               'mirar', 'mira', 'mira_andar', 'mira_tiro', 'desmirar'),
     'pistola': ('parado', 'andar', 'tiro', 'recarga', 'recarga_vazia', 'sacar', 'correr', 'coronhada',
                 'mirar', 'mira', 'mira_andar', 'mira_tiro', 'desmirar'),

@@ -49,12 +49,14 @@ FP = os.path.join(ARMAS, 'fp')
 # As peles: a arma de origem, o desenho, o nome e o tamanho do atlas (px).
 PELES = dict(
     # as armas sem pele: o acabamento de fábrica (a base é ela mesma: grava por cima do conjunto e da ficha dela)
-    ar15=dict(base='ar15', estilo='fabrica', nome='AR-15', tamanho=2048, textura='T_AR15'),
+    ar15=dict(base='ar15', estilo='ar15_fabrica', nome='AR-15', tamanho=2048, textura='T_AR15'),
     m4a4=dict(base='m4a4', estilo='fabrica', nome='M4A4', tamanho=2048),
     ak74=dict(base='ak74', estilo='fabrica', nome='AK-74', tamanho=2048),
     scar=dict(base='scar', estilo='fabrica', nome='SCAR-H', tamanho=2048),
     svd=dict(base='svd', estilo='fabrica', nome='SVD', tamanho=2048),
     deagle=dict(base='deagle', estilo='fabrica', nome='Desert Eagle', tamanho=1024),
+    # as de 27/11 (``source.zip`` e o segundo ``Archive 2.zip``), com o mesmo acabamento de fábrica
+    ucp=dict(base='ucp', estilo='ucp_fabrica', nome='UCP', tamanho=2048),       # 2048: na mão ela enche a tela (o pontilhado de 1 mm)
     # as peles do AR-15 (eram do Blender, tools/armas/blender/ar15_ultimate.py; aqui o atlas é mais denso e o relevo entra)
     ar15_ultimate=dict(base='ar15', estilo='chamas', nome='AR-15 Ultimate', tamanho=2048, textura='T_AR15_Ultimate'),
     ar15_ouro=dict(base='ar15', estilo='ouro', nome='AR-15 Ouro', tamanho=2048, textura='T_AR15_Ouro', metal=0.8),
@@ -216,6 +218,18 @@ class Atlas:
         s = (self.fn[a] * (P[b, (lb + 2) % 3] - P[a, la])).sum(1)
         self.viz[a, la] = self.fn[b]; self.viz[b, lb] = self.fn[a]
         self.convexa[a, la] = s < 0; self.convexa[b, lb] = s < 0
+        # as ilhas: os triângulos ligados por qualquer aresta, na mesma peça — cada pedaço de malha solto (o ferrolho, um
+        # pino, a alça, o guarda-mato) é uma; o acabamento detalhado (``detalhado``) dá a cada uma o tom dela
+        dono_ilha = np.arange(T)
+        def raiz_ilha(x):
+            while dono_ilha[x] != x:
+                dono_ilha[x] = dono_ilha[dono_ilha[x]]; x = dono_ilha[x]
+            return x
+        for x, y in zip(a[mesma].tolist(), b[mesma].tolist()):
+            rx, ry = raiz_ilha(x), raiz_ilha(y)
+            if rx != ry: dono_ilha[ry] = rx
+        _, self.ilha = np.unique([raiz_ilha(x) for x in range(T)], return_inverse=True)
+        self.area_ilha = np.bincount(self.ilha, weights=self.area)                 # m² de cada ilha
         # as normais lisas: em cada vértice, as faces ligadas por aresta lisa dividem a mesma normal (a média pela área
         # e pelo ângulo do canto) — o cano de oito lados vira redondo, a quina de verdade continua quina
         pai = np.arange(3 * T)
@@ -372,7 +386,7 @@ class Texels:
     def __init__(self, at, cor_base, parte=slice(None)):
         t = at.tri[at.cheio[parte]]; b = at.bary[parte].astype(float); P = at.P[t]
         self.P = (b[:, :, None] * P).sum(1)                       # posição 3D (m, espaço da arma)
-        self.N = at.fn[t]; self.eixo = at.eixo[t]; self.peca = at.peca[t]
+        self.N = at.fn[t]; self.eixo = at.eixo[t]; self.peca = at.peca[t]; self.ilha = at.ilha[t]; self.area_ilha = at.area_ilha[self.ilha]
         Ns = (b[:, :, None] * at.vn[t]).sum(1); self.Ns = Ns / (np.linalg.norm(Ns, axis=1, keepdims=True) + 1e-20)   # a normal lisa
         uv = (b[:, :, None] * at.uv0[t]).sum(1); self.base, self.mat = cor_base(uv, t)       # a cor de antes (linear) e o material dela
         self.lum = self.base @ np.array([0.2126, 0.7152, 0.0722])
@@ -819,6 +833,7 @@ MATERIAIS = dict(
     polimero=(0.016, 0.016, 0.018), oxidado=(0.023, 0.024, 0.026), aco=(0.045, 0.047, 0.05), aco_medio=(0.11, 0.115, 0.12), aco_claro=(0.30, 0.31, 0.33),
     madeira=(0.30, 0.125, 0.04), madeira_escura=(0.17, 0.065, 0.022), baquelite=(0.22, 0.05, 0.02), areia=(0.36, 0.26, 0.15), areia_escura=(0.25, 0.18, 0.10),
     latao=(0.55, 0.38, 0.12), cobre=(0.45, 0.2, 0.09), espoleta=(0.35, 0.3, 0.2), lente=(0.06, 0.16, 0.30), oliva=(0.075, 0.095, 0.055),
+    casca=(0.32, 0.022, 0.018),          # o plástico vermelho do cartucho de escopeta (``reais.CASCA``)
 )
 _NOMES_MAT = list(MATERIAIS)
 
@@ -873,6 +888,7 @@ def fabrica(X):
     por(M['espoleta'], mix(lin('#8f7a52'), lin('#c9b488'), escova), 0.3, 1.0, 0.0, lin('#f5e6c6'), 0.3)
     por(M['lente'], mix(lin('#0a1830'), lin('#2f6fb0'), suave(0.2, 0.9, X.alt)), 0.05, 0.6, 0.0, lin('#9fd0ff'), 0.2)
     por(M['oliva'], mix(lin('#3a4a2a'), lin('#56683c'), largo), 0.5 + 0.1 * fino, 0.1, 0.00003 * fino, lin('#a9b58c'), 0.5)
+    por(M['casca'], mix(lin('#8e1a14'), lin('#b3261c'), 0.3 + 0.5 * largo), 0.42 + 0.08 * fino, 0.0, 0.00002 * fino, lin('#e08a7a'), 0.25)
     # a luz de cima pintada na cor (o que olha para o céu é mais claro, a barriga mais escura) e um degradê pela altura
     cor = cor * (0.90 + 0.20 * X.Ns[:, 1] + 0.10 * (X.alt - 0.5))[:, None]
     # manchas largas de uso: mais lustroso onde a mão pega, um pouco mais claro
@@ -886,6 +902,107 @@ def fabrica(X):
     claro = np.clip(cor * 1.7 + 0.02, 0, 1)
     cor = mix(cor, claro, fio * 0.5)
     return cor, np.zeros((n, 3)), np.clip(rug, 0.04, 1), met, alt
+
+
+# ---------------------------------------------------------------- o acabamento estilizado (a UCP e o AR-15, 28/11)
+# Jhon, 28/11: "a textura dela [a UCP] e da ar15 é um tom de cor só"; depois, com os modelos de origem na mão ("coloquei
+# na raiz 2 modelos glb dessas armas para você ver a textura e repintar essas duas armas baseada nela, obviamente com
+# texturas melhor. se você ver, a ucp não tem a cor amarela e a ar15 não tem detalhes em verde"). As duas são do
+# TastyTony (Sketchfab, CC BY 4.0): a "Low-Poly HK UCP" e a "Low-Poly AAC Honey Badger" (o nosso AR-15), triângulo a
+# triângulo as mesmas malhas. Lá cada peça tem um material de cor lisa; no ``fabrica`` a cor vinha do material da lista
+# mais parecido com a da paleta, e com isso a armação da UCP saía areia (na paleta dela, de ``reais.py``, vinha assim),
+# o tubo e a peça de dentro do guarda-mão do AR-15 saíam verdes (o marrom escuro deles era "oliva") e o receptor de
+# cima, cinza-claro.
+# Aqui cada peça leva a cor do material dela na referência (um pouco mais clara: lá a luz do Sketchfab é mais forte que a
+# do jogo) e o acabamento do que ela é: o polímero fosco, o metal com um brilho suave, a quina pegando luz, o canto
+# fundo e o chanfro no relevo (``pintar``) — limpo, sem desgaste nem sujeira, como as referências.
+def estilizado(X, tabela, chave, pontilhado=None):
+    """``tabela``: {chave: (cor sRGB, aspereza, metal)}; ``chave``: a de cada texel. Por cima, um nada de diferença de
+    tom de uma ilha da malha para outra, a luz de cima pintada de leve e a quina mais clara. ``pontilhado``: 0..1 onde
+    o polímero leva o pontilhado de pegada, só no relevo."""
+    n = X.n; cor = np.zeros((n, 3)); rug = np.zeros(n); met = np.zeros(n); alt = np.zeros(n); j = _h(X.ilha, s=826)
+    for k, (hexa, r, m) in tabela.items():
+        sel = chave == k
+        if sel.any(): cor[sel] = lin(hexa) * (0.96 + 0.08 * j[sel])[:, None]; rug[sel] = r + 0.04 * (j[sel] - 0.5); met[sel] = m
+    if pontilhado is not None:
+        F1, _, _, _ = worley(X.P / 0.0011, s=828)
+        alt = alt - 0.00004 * (1 - suave(0.0, 0.55, F1)) * pontilhado; rug = rug + 0.06 * pontilhado
+    cor = cor * (0.93 + 0.12 * X.Ns[:, 1])[:, None]                       # a luz de cima, de leve
+    fio = quinas(X, 0.0011); cor = mix(cor, np.clip(cor * 1.7 + 0.03, 0, 1), fio * 0.55)    # a quina pegando luz
+    rug = rug - 0.10 * fio * (met > 0.3)
+    return cor, np.zeros((n, 3)), np.clip(rug, 0.06, 1), met, alt
+
+
+def _chave_da_paleta(X, cores, padrao):
+    """A cor (sRGB) que a paleta dava a cada texel, como chave: a de ``cores`` mais perto (a paleta é exata, mas a conta
+    linear→sRGB arredonda)."""
+    c = np.round(srgb(X.base) * 255).astype(int); ref = np.array(cores)
+    d = ((c[:, None, :] - ref[None, :, :]) ** 2).sum(2); k = d.argmin(1)
+    return np.where(d.min(1) <= 3 * 4 ** 2, k, -1), padrao
+
+
+# A UCP da referência é toda preta, peça a peça em tons diferentes, com o cano cinza (o material de cada uma ao lado).
+UCP_CORES = dict(
+    armacao=('#2b2c2f', 0.72, 0.0),        # Material.003 (0,020): a armação de polímero e as miras
+    ferrolho=('#33353a', 0.36, 0.70),      # Material.004 (0,027): o ferrolho, aço preto fosco
+    comandos=('#1f2023', 0.62, 0.15),      # material_0 (0,010): o gatilho, as alavancas, o carregador
+    cano=('#6c7076', 0.30, 0.95),          # Material.008 (0,124): o cano
+    capuz=('#45423f', 0.40, 0.80),         # Material.007: a culatra do cano, à mostra na janela
+    pinos=('#3c3e43', 0.36, 0.85),         # Material.006 (0,031): os pinos e o retém
+    latao=('#d0a24a', 0.26, 1.0), cobre=('#c07848', 0.28, 1.0), espoleta=('#bfb2a0', 0.30, 1.0),
+)
+
+
+def ucp_fabrica(X):
+    """A HK UCP como a "Low-Poly HK UCP" do TastyTony: a armação de polímero preto (o punho com o pontilhado no relevo), o
+    ferrolho de aço preto com brilho, o gatilho, as alavancas e o carregador no preto mais fundo, o cano cinza, a culatra
+    e os pinos de aço escuro, os cartuchos de latão."""
+    k, _ = _chave_da_paleta(X, [(34, 34, 36), (41, 42, 44), (60, 61, 63), (147, 125, 95), (160, 149, 124), (179, 124, 85), (196, 166, 97)], None)
+    nomes = np.array(['comandos', 'ferrolho', 'pinos', 'armacao', 'espoleta', 'cobre', 'latao', 'comandos'], dtype=object)
+    chave = nomes[k]
+    aco = chave == 'pinos'
+    chave[aco & (X.area_ilha > 0.005)] = 'cano'; chave[aco & (X.area_ilha > 0.003) & (X.area_ilha <= 0.005)] = 'capuz'
+    chave[(chave == 'armacao') & (X.peca == 1)] = 'ferrolho'                                 # as miras: no ferrolho, Material.003
+    z, y = X.P[:, 2], X.P[:, 1]
+    punho = suave(0.016, 0.024, z) * suave(-0.030, -0.040, y) * suave(-0.116, -0.108, y) * suave(0.0, 0.0012, X.quina) * (chave == 'armacao')
+    return estilizado(X, UCP_CORES, chave, punho)
+
+
+# O AR-15 é a "Low-Poly AAC Honey Badger": a paleta dele (``dados/ar15.npz``) tem as cores dos materiais de lá, uma por
+# peça. (cor da paleta, sRGB) -> (material de lá: a cor nova, aspereza, metal)
+AR15_CORES = {
+    (127, 115, 94): ('#c2b190', 0.50, 0.15),    # Material.003: o receptor de baixo, areia
+    (113, 102, 84): ('#b3a283', 0.50, 0.15),    # Material.004: o receptor de cima, areia um tom abaixo
+    (60, 59, 59): ('#3c3c3d', 0.46, 0.45),      # Material.012: o guarda-mão, alumínio preto
+    (63, 62, 62): ('#3c3c3d', 0.46, 0.45),
+    (56, 55, 55): ('#38393a', 0.46, 0.50),      # Material.017
+    (44, 43, 43): ('#2e2e2f', 0.50, 0.50),      # Material.008: as miras, os pinos, as alavancas, a base da coronha
+    (41, 41, 42): ('#2b2d2e', 0.42, 0.60),      # Material.013: o silenciador, grafite
+    (34, 33, 33): ('#242425', 0.72, 0.0),       # material_0: o punho, polímero preto
+    (0, 0, 0): ('#404041', 0.50, 0.30),         # Material.009: o carregador (e o ferrolho e os cartuchos, abaixo)
+    (69, 70, 70): ('#5e6263', 0.66, 0.0),       # Material.010: a coronha, cinza
+    (88, 69, 53): ('#6e5645', 0.48, 0.40),      # Material.014: o tubo de gás e o cano dentro do guarda-mão, marrom (era verde)
+    (90, 81, 67): ('#7d715e', 0.50, 0.35),      # Material.007: o tubo da coronha e a alavanca de manejo
+    (95, 83, 75): ('#86756a', 0.48, 0.35),      # Material.005: a tampa da janela e os trilhos da coronha
+    (89, 91, 90): ('#6b6e6d', 0.34, 0.85),      # Material.011: as argolas da bandoleira
+    (104, 103, 103): ('#7a7b7c', 0.30, 0.90),   # Material.016: o bloco de gás
+    (95, 73, 62): ('#c07848', 0.28, 1.0),       # Material.001: as pontas de cobre
+}
+AR15_EXTRA = dict(ferrolho=('#4a4745', 0.38, 0.80), latao=('#d0a24a', 0.26, 1.0))   # Material.015 e Material
+
+
+def ar15_fabrica(X):
+    """O AR-15 como a "Low-Poly AAC Honey Badger" do TastyTony: os receptores areia, o guarda-mão, o punho, as miras e o
+    silenciador pretos e grafite, a coronha cinza, o tubo e a tampa em cinza-areia, o tubo de gás marrom, o carregador
+    cinza-escuro, o ferrolho de aço e os cartuchos de latão — nenhum verde."""
+    cores = list(AR15_CORES); k, _ = _chave_da_paleta(X, cores, None)
+    tabela = {i: v for i, v in enumerate(AR15_CORES.values())}; tabela.update(AR15_EXTRA)
+    chave = np.array([*range(len(cores)), 'fora'], dtype=object)[k]                            # fora da paleta: o preto do guarda-mão
+    tabela['fora'] = AR15_CORES[(60, 59, 59)]
+    mag = X.peca == 2
+    chave[mag & (X.area_ilha < 0.003) & (k == cores.index((0, 0, 0)))] = 'latao'              # os cartuchos (Material)
+    chave[X.peca == 1] = 'ferrolho'                                                            # Material.015
+    return estilizado(X, tabela, chave)
 
 
 # ---------------------------------------------------------------- as peles do AR-15
@@ -1099,7 +1216,7 @@ def chamas(X):
     return cor, emis, np.where(fogo > 0.3, 0.22, 0.34), np.where(metal | latao, 0.9, 0.55), 0.00012 * f_out
 
 
-ESTILOS = dict(aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
+ESTILOS = dict(ucp_fabrica=ucp_fabrica, ar15_fabrica=ar15_fabrica, aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
                carbono=carbono, tempestade=tempestade, cobra=cobra, fenix=fenix, damasco=damasco, obsidiana=obsidiana,
                ouro=ouro, diamante=diamante, lava=lava, pixel=pixel, chamas=chamas)
 
@@ -1282,6 +1399,9 @@ def fazer(id_, tamanho=None, amostras=None):
         nomeobj = f'{arquivo}_{id_}.obj'; reais._obj(os.path.join(pasta, nomeobj), m)
         partes.append(dict(malha=f'res://src/assets/armas/{id_}/{nomeobj}', material=f'res://src/assets/armas/{id_}/{nome}_D.png', no=no))
     entrada['partes'] = partes; fichas['armas'][id_] = entrada
+    if id_ == base:                                   # as peças de paleta de ``reais.py`` deram lugar a estas: não ficam na pasta
+        for velho in os.listdir(pasta):
+            if velho.endswith(('.obj', '.obj.import')) and f'_{id_}.obj' not in velho: os.remove(os.path.join(pasta, velho))
     json.dump(fichas, open(os.path.join(ARMAS, 'armas.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False, sort_keys=True)
     open(os.path.join(ARMAS, 'armas.json'), 'a', encoding='utf-8').write('\n')
     # a primeira pessoa: o conjunto da arma de origem com o UV, as normais e o material novos
@@ -1393,6 +1513,22 @@ def na_mao(id_, base, pecas, at, nome):
             p['material'] = mat; trocados += 1
     E.podar(); E.salvar()
     print(f"    primeira pessoa: fp/{id_}.glb ({trocados} malhas com o UV, as normais e o material novos)")
+
+
+def reaplicar(bases):
+    """Depois de ``conjuntos.py`` refazer o conjunto de uma arma (com a malha e a paleta de antes), devolve a ele o UV, as
+    normais e o material das texturas — e refaz os conjuntos das peles dela, que são cópias dele. Não redesenha textura
+    nenhuma: só o atlas é recalculado (segundos por arma). Arma que ainda não tem as texturas (nunca passou por
+    ``fazer``) fica como está."""
+    ids = [i for i, p in PELES.items() if p['base'] in bases]
+    ids.sort(key=lambda i: (PELES[i]['base'] != i, list(PELES).index(i)))
+    feitos = []
+    for id_ in ids:
+        P_ = PELES[id_]; base = P_['base']; nome = P_.get('textura') or 'T_' + ''.join(p.capitalize() for p in id_.split('_'))
+        if not os.path.exists(os.path.join(ARMAS, id_, f'{nome}_D.png')) or not os.path.exists(os.path.join(FP, base + '.glb')): continue
+        pecas = pecas_de(base); at = Atlas(pecas, P_['tamanho'], P_.get('amostras', AMOSTRAS)); na_mao(id_, base, pecas, at, nome); feitos.append(id_)
+    ficha_fp(feitos)
+    return feitos
 
 
 def ficha_fp(ids):

@@ -76,6 +76,30 @@ M4A4, AK-74, FN SCAR-H, SVD Dragunov, Desert Eagle e a granada V40.
 **A licença destes modelos ainda é do Jhon confirmar** (veja
 `docs/PENDENCIAS.md`).
 
+### As armas de 27/11 (`source.zip` e o segundo `Archive 2.zip`)
+
+O Jhon trouxe em 27/11 mais quatro: a SKS em chassi moderno com luneta e
+silenciador (`source.zip`), e a HK UCP, a Baikal MP-153 e o PGM Timberwolf
+(`Archive 2.zip`, o segundo com esse nome). Os arquivos de origem ficam em
+`src/assets/pacotes/reais/origem/` (fora do git) e passam pelo mesmo caminho
+das de 19/11 (ids `ucp`, `sks`, `timberwolf`, `mp153`):
+
+    blender -b -P src/tools/armas/blender/reais.py   # um .npz por arma
+    python3 src/tools/armas/reais.py ucp             # o modelo (paleta) e armas.json
+    SEM_PELES=1 python3 src/tools/armas/conjuntos.py ucp --ficha src/assets/armas/fp/bracos.json
+    python3 src/tools/armas/peles.py ucp             # a textura de fábrica (UV, cor, ORM, relevo)
+
+**A HK UCP está resolvida (28/11)**: é a [Low-Poly HK UCP](https://sketchfab.com/3d-models/low-poly-hk-ucp-b3dd3b06abc34f6297ad00a860c598e5)
+de **TastyTony** (Sketchfab), **CC BY 4.0** — conferida triângulo a triângulo
+contra o `.glb` do Sketchfab que o Jhon trouxe (3110 triângulos lá, 3118 aqui: as
+mesmas faces, com a mesma cor por peça). Crédito em `Credits.cs`. O AR-15 (§4) é,
+do mesmo autor, a [Low-Poly AAC Honey Badger](https://sketchfab.com/3d-models/low-poly-aac-honey-badger-cb2f959d048944c7bc5bde2f2be8bae4)
+(11047 triângulos lá, 11053 aqui). A pintura das duas segue a desses modelos
+(`peles.py`, `ucp_fabrica` e `ar15_fabrica`). **A origem e a licença das outras
+três (SKS, Timberwolf, MP-153) ainda são do Jhon confirmar** e não vão num
+lançamento público antes disso. Os sons são feitos dos que o jogo já tinha
+(`src/tools/sons/armas_2711.py`; `src/assets/audio/CREDITOS.md`).
+
 ## 4. O AR-15 (o fuzil padrão): pacote da InfimaGames
 
 [FPS Tutorial Blender Starter Files](https://infimagames.gumroad.com/l/fps-tutorial-blender-starter-files),

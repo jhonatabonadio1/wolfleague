@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scripts/combat/WeaponDefinition.cs" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+Id = "ucp"
+DisplayName = "HK UCP"
+Class = 4
+WpCost = 150
+Description = "Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco."
+Damage = 26
+HeadshotMultiplier = 2.3
+Rpm = 420
+Mode = 1
+Magazine = 20
+Reserve = 60
+ReloadTactical = 1.8
+ReloadEmpty = 2.15
+DrawTime = 0.4
+HolsterTime = 0.3
+SpreadBase = 0.4
+SpreadPerShot = 0.75
+SpreadMax = 4.0
+SpreadRecovery = 6.0
+SpreadDelay = 0.08
+MoveSpreadMultiplier = 1.4
+CrouchSpreadMultiplier = 0.8
+MoveSpread = 0.2
+AirSpread = 2.0
+RecoilVertical = 1.05
+RecoilVerticalLate = 1.3
+RecoilEarlyShots = 2
+RecoilHorizontal = 0.25
+RecoilHorizontalLate = 0.35
+RecoilHorizontalAfter = 5
+RecoilSwayShots = 4
+RecoilSwayFirst = -1
+RecoilRecovery = 8.0
+Range = 100
+FalloffStart = 20
+FalloffEnd = 40
+FalloffMin = 0.65
+SpeedMultiplier = 1.08
+NoiseRadius = 42
+AimFov = 65
+AimSpreadMultiplier = 0.6
+AimSpeedMultiplier = 0.7
+AimLift = 0.005
+StarDamage = 2.0
+StarPenetration = 3.5
+StarAccuracy = 3.0
+StarRate = 3.0
+StarMobility = 4.5
+StarRecoil = 2.5
+StarRange = 2.0

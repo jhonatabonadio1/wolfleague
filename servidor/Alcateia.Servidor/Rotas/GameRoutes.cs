@@ -26,6 +26,8 @@ namespace Alcateia.Servidor.Rotas;
 /// | POST /v1/shop/buy | jogador | <c>{ itemId, duration }</c> — o servidor confere preço, patente e saldo |
 /// | GET /v1/challenges | jogador | os desafios valendo e o progresso dele |
 /// | POST /v1/challenges/{id}/claim | jogador | recebe o prêmio de um desafio completo |
+/// | POST /v1/lootbox/open | jogador | <c>{ requestId, box }</c> — abre uma caixa (a de recompensa ou a de brinde): o servidor sorteia, entrega e diz o que saiu |
+/// | POST /v1/lootbox/gift | jogador | o jogo abriu: entrega a caixa de brinde do período, se a conta ainda não a recebeu |
 /// </summary>
 public static class GameRoutes
 {
@@ -84,6 +86,25 @@ public static class GameRoutes
 			});
 		});
 
+		app.MapPost("/v1/lootbox/open", async ctx =>
+		{
+			Account account = await s.Accounts.Require(Api.Token(ctx));
+			JsonObject body = await Api.Body(ctx);
+			LootReceipt receipt = await s.Loot.Open(account.Id, Api.Text(body, "requestId"), Api.Text(body, "box"));
+			await Api.Send(ctx, new JsonObject
+			{
+				["prize"] = ToJson(receipt.Prize), ["boxes"] = receipt.BoxesLeft,
+				["balance"] = new JsonObject { ["presas"] = receipt.Presas, ["xp"] = receipt.Xp, ["rank"] = RankRule.RankFor(receipt.Xp) }
+			});
+		});
+
+		// O jogo abriu: a caixa de brinde do dia (ou da campanha), se houver e a conta ainda não a recebeu.
+		app.MapPost("/v1/lootbox/gift", async ctx =>
+		{
+			Account account = await s.Accounts.Require(Api.Token(ctx));
+			await Api.Send(ctx, new JsonObject { ["granted"] = await s.Loot.ClaimGift(account.Id), ["box"] = LootRules.GiftId });
+		});
+
 		app.MapGet("/v1/challenges", async ctx =>
 		{
 			Account account = await s.Accounts.Require(Api.Token(ctx));
@@ -118,6 +139,13 @@ public static class GameRoutes
 			});
 		});
 	}
+
+	/// <summary>O prêmio de uma caixa como vai para o jogo e para o painel.</summary>
+	public static JsonObject ToJson(LootPrize p) => new()
+	{
+		["kind"] = p.Kind, ["rarity"] = p.Rarity, ["itemId"] = p.ItemId, ["days"] = p.Days, ["amount"] = p.Amount,
+		["duplicate"] = p.Duplicate, ["pity"] = p.Pity, ["expiresAt"] = Api.Date(p.ExpiresAt)
+	};
 
 	public static JsonObject ToJson(OwnedItem item) => new()
 	{

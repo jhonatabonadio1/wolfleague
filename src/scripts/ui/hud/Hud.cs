@@ -88,6 +88,8 @@ public partial class Hud : CanvasLayer
 		// O DamageIndicator da cena fica por cima do resto. O HUD de outro
 		// corpo traz o dele (de onde veio o tiro que ele levou).
 		if (Subject != null) AddChild(new DamageIndicator { Name = "DamageIndicator", Subject = Subject });
+		// A granada inimiga perto: ícone e seta (só no HUD de quem joga).
+		else AddChild(new GrenadeWarning { Name = "GrenadeWarning" });
 		MoveChild(_root, 0);
 
 		BuildVignette();

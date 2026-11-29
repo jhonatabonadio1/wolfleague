@@ -111,11 +111,12 @@ public sealed class AimZoomTest : RegressionTest
 		float baseFov = camera.Fov;
 
 		string only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--armas="))?["--armas=".Length..];
-		foreach (string id in Arsenal.Primaries.Append("deagle").Where(i => only == null || only.Split(',').Contains(i)))
+		// (a UCP, de 28/11, entra com a Desert Eagle: as duas pistolas de base)
+		foreach (string id in Arsenal.Primaries.Append("deagle").Append("ucp").Where(i => only == null || only.Split(',').Contains(i)))
 		{
 			bool pistol = Arsenal.IsSecondary(id);
 			WeaponDefinition def = Arsenal.Get(id);
-			w.Equip(pistol ? Arsenal.Get("ar15") : def, Arsenal.Get("deagle"), 1);
+			w.Equip(pistol ? Arsenal.Get("ar15") : def, pistol ? def : Arsenal.Get("deagle"), 1);
 			w.SelectSlot(pistol ? Slot.Secondary : Slot.Primary);
 			await b.Seconds(0.8);
 

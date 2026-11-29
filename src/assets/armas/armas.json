@@ -1726,6 +1726,87 @@
     ]
    }
   },
+  "mp153": {
+   "limites": [
+    [
+     -0.021,
+     -0.159,
+     -0.913
+    ],
+    [
+     0.045,
+     0.052,
+     0.367
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.017,
+      -0.078,
+      0.012
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    },
+    "esquerda": {
+     "alvo": [
+      0.0,
+      0.0,
+      -0.33
+     ],
+     "dedos": [
+      0.75,
+      0.1,
+      -0.62
+     ],
+     "palma": [
+      0,
+      1,
+      0
+     ],
+     "pose": "apoio"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/mp153/corpo.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": ""
+    },
+    {
+     "malha": "res://src/assets/armas/mp153/ferrolho.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Ferrolho"
+    },
+    {
+     "malha": "res://src/assets/armas/mp153/magazine.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Magazine"
+    }
+   ],
+   "pontos": {
+    "Ejecao": [
+     0.022,
+     0.035,
+     -0.06
+    ],
+    "Muzzle": [
+     0.0,
+     0.0279,
+     -0.9132
+    ]
+   }
+  },
   "scar": {
    "limites": [
     [
@@ -1969,6 +2050,87 @@
     ]
    }
   },
+  "sks": {
+   "limites": [
+    [
+     -0.036,
+     -0.15,
+     -0.871
+    ],
+    [
+     0.037,
+     0.128,
+     0.324
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.017,
+      -0.078,
+      0.012
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    },
+    "esquerda": {
+     "alvo": [
+      0.0,
+      -0.06,
+      -0.365
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/sks/corpo.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": ""
+    },
+    {
+     "malha": "res://src/assets/armas/sks/ferrolho.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Ferrolho"
+    },
+    {
+     "malha": "res://src/assets/armas/sks/magazine.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Magazine"
+    }
+   ],
+   "pontos": {
+    "Ejecao": [
+     0.022,
+     0.045,
+     -0.07
+    ],
+    "Muzzle": [
+     0.0,
+     0.0347,
+     -0.8714
+    ]
+   }
+  },
   "svd": {
    "limites": [
     [
@@ -2209,6 +2371,168 @@
      0.0,
      0.0192,
      -0.8973
+    ]
+   }
+  },
+  "timberwolf": {
+   "limites": [
+    [
+     -0.028,
+     -0.141,
+     -0.889
+    ],
+    [
+     0.055,
+     0.14,
+     0.361
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.017,
+      -0.078,
+      0.012
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    },
+    "esquerda": {
+     "alvo": [
+      0.0,
+      0.0,
+      -0.31
+     ],
+     "dedos": [
+      0.75,
+      0.1,
+      -0.62
+     ],
+     "palma": [
+      0,
+      1,
+      0
+     ],
+     "pose": "apoio"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/timberwolf/corpo.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": ""
+    },
+    {
+     "malha": "res://src/assets/armas/timberwolf/ferrolho.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Ferrolho"
+    },
+    {
+     "malha": "res://src/assets/armas/timberwolf/magazine.obj",
+     "material": "res://src/assets/armas/reais/paleta.png",
+     "no": "Magazine"
+    }
+   ],
+   "pontos": {
+    "Ejecao": [
+     0.026,
+     0.04,
+     -0.05
+    ],
+    "Muzzle": [
+     0.0,
+     0.0356,
+     -0.8889
+    ]
+   }
+  },
+  "ucp": {
+   "limites": [
+    [
+     -0.016,
+     -0.119,
+     -0.113
+    ],
+    [
+     0.016,
+     0.01,
+     0.087
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.017,
+      -0.078,
+      0.012
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    },
+    "esquerda": {
+     "alvo": [
+      0.004,
+      -0.135,
+      0.035
+     ],
+     "dedos": [
+      0.83,
+      0.25,
+      -0.5
+     ],
+     "palma": [
+      -0.2,
+      1,
+      -0.2
+     ],
+     "pose": "apoio"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/ucp/corpo_ucp.obj",
+     "material": "res://src/assets/armas/ucp/T_Ucp_D.png",
+     "no": ""
+    },
+    {
+     "malha": "res://src/assets/armas/ucp/ferrolho_ucp.obj",
+     "material": "res://src/assets/armas/ucp/T_Ucp_D.png",
+     "no": "Ferrolho"
+    },
+    {
+     "malha": "res://src/assets/armas/ucp/magazine_ucp.obj",
+     "material": "res://src/assets/armas/ucp/T_Ucp_D.png",
+     "no": "Magazine"
+    }
+   ],
+   "pontos": {
+    "Ejecao": [
+     0.014,
+     0.022,
+     -0.025
+    ],
+    "Muzzle": [
+     0.0,
+     -0.0075,
+     -0.113
     ]
    }
   }

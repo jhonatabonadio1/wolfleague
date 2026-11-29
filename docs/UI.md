@@ -887,7 +887,61 @@ Overwatch"). O que mudou em relação ao que este guia descreve acima:
 
 Onde está cada coisa: `src/scripts/lobby/` (`LobbyShell`, `LobbyHeader`,
 `HomeScreen`, `PlayScreen`, `OnlineScreen`, `RoomScreen`, `LoginScreen`,
-`MapReel`, `PhotoScreen`, `SocialDock`, `MatchSearch`) e
+`MapReel`, `PhotoScreen`, `FramesScreen`, `SocialDock`, `MatchSearch`) e
 `src/scripts/ui/kit/` (`CtaButton`, `Loader`, `ScreenWipe`, `Deco`,
 `NavTab`, `PlayTab`, `Motion`). Os números estão no `AJUSTES.md`,
 "Menus e HUD".
+
+## Bordas de nível (28/11)
+
+A borda é a moldura do retrato do jogador (`RankBadge`): aparece no
+perfil, no início, na tela de promoção, no TAB, no resultado e no HUD
+(`HexBadge`). São **61 imagens** em `src/assets/ui/bordas/`, geradas por
+`src/tools/bordas.py` (Pillow + numpy; o cabeçalho do arquivo explica cada
+peça): 6 metais × 10 desenhos, mais a **Coral**. O jogo escolhe pelo nível
+(`Ranks.FrameId`): o desenho muda a cada 10 níveis e as dez de um metal se
+repetem a cada 100 (a estrela da placa conta as centenas). **O Bronze
+começa no nível 1** (Jhon, 28/11: "tire esse iniciante, começa a partir do
+bronze"), como no Overwatch: bronze do 1 ao 599, a primeira estrela no 100;
+a faixa 1–99 segue existindo na conta (`Ranks.Family` 0, prêmio menor), só
+não tem metal próprio (`Ranks.Metal`).
+
+**O padrão** (Jhon, 28/11: "crie um padrão AAA+", com os emblemas do
+Overwatch 2 de referência): aro hexagonal chanfrado, em dois tons (o metal
+na frente, aço escuro atrás), e cada desenho soma uma peça ao anterior, para
+a borda crescer à vista — rebites (1), ombros (2), placas laterais (3), com
+fenda de luz (4), crista com joia (5), asas de duas (6) e três lâminas (7),
+**presas** subindo pelos lados, no lugar dos louros (8), e a coroa (9).
+
+**Dois materiais em cada borda**: o metal do nível é a estrutura e o
+filete; um embutido escuro (aço com um terço do tom do metal) preenche os
+seis segmentos do aro, as lâminas alternadas das asas e a ranhura da
+espinha das presas. É o que dá o acabamento: metal de um tom só parecia
+chapado. **O metal** é pintado por mapa de altura (platô com chanfro)
+refletindo um ambiente com linha de horizonte — céu claro, horizonte
+escuro, faixa do piso —, com brilho duro, sheen largo, risco de escova
+fino (o brilho estica na horizontal), luz de contorno, fresnel nas beiras,
+ranhura gravada no aro, joias com facetas e sombra de contato entre as
+peças. Os metais: cobre, prata, ouro, **Platina** cromo branco-azulado,
+**Diamante** cristal ciano iridescente, **Mestre** ametista. Prata em diante
+têm halo da cor; Platina, Diamante e Mestre têm joia e fenda acesas.
+Por cima, no jogo, o `FrameShine` põe o reflexo e as
+estrelinhas (força por `Ranks.Shine`). As cores de placa, chip e estrelas são
+`Ranks.MetalColors`: mudou um metal no gerador, mude lá.
+
+**A borda do 3000 é preta**, uma só (Jhon, 28/11: "é a faixa coral do jiu
+no meu game"; depois: "o último nível borda black"): obsidiana polida e
+ônix, com a coroa de sete pontas, os filetes, os rebites e os vértices do
+aro em ouro; o vermelho-coral fica só nas luzes — a fenda, o rubi da crista
+e o halo — e, no jogo, num halo que respira e em brasas que sobem em volta
+(`FrameShine`, modo `coral`). O nome ("Coral"), a cor do texto e a placa
+("3000 ★★★★★") seguem o vermelho das luzes (`Ranks.IsCoral`); para a conta
+de Presas e de estrelas ela continua Mestre, e o servidor não muda.
+
+**A lista** (`FramesScreen`, perfil → "Todas as bordas", ou `--tela=bordas`):
+à esquerda uma borda grande com a sua foto (a sua, ou a que você clicou), o
+nível em que ela vem e quanto falta; à direita as dez de cada metal, com o
+nível embaixo, as que faltam apagadas e paradas, a atual com etiqueta; a
+Coral sozinha no fim. A geometria que o jogo conhece: o vértice do aro em
+292 de 1024 (`HexBadge.FrameVertex`) e o vão da foto em 0,262 do lado
+(`RankBadge.Window`) — o gerador mantém as duas.

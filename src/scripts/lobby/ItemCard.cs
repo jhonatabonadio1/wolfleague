@@ -25,11 +25,12 @@ public partial class ItemCard : PanelContainer
 	public static readonly Vector2 Size2 = new(296, 196);
 
 	private Action<CatalogItem> _clicked;
-	private bool _selected;
+	private bool _selected, _fresh;
 
-	public static ItemCard Make(CatalogItem item, CardMode mode, bool selected, Action<CatalogItem> clicked)
+	/// <param name="fresh">Chegou desde a última vez que o inventário foi aberto: leva a etiqueta "Novo".</param>
+	public static ItemCard Make(CatalogItem item, CardMode mode, bool selected, Action<CatalogItem> clicked, bool fresh = false)
 	{
-		var card = new ItemCard { Item = item, _clicked = clicked, _selected = selected };
+		var card = new ItemCard { Item = item, _clicked = clicked, _selected = selected, _fresh = fresh };
 		card.Build(mode);
 		return card;
 	}
@@ -104,6 +105,13 @@ public partial class ItemCard : PanelContainer
 		top.MouseFilter = MouseFilterEnum.Ignore;
 		layers.AddChild(top);
 
+		// O que chegou de novo (Jhon, 28/11): a etiqueta acesa, que pulsa de leve, antes da do estado.
+		if (_fresh)
+		{
+			PanelContainer fresh = UiKit.Chip("Novo", UiTokens.Accent, solid: true);
+			top.AddChild(fresh);
+			Motion.Pulse(fresh, 0.55f, 1.4f);
+		}
 		Control topLeft = TopLeftTag(mode, expired);
 		if (topLeft != null) top.AddChild(topLeft);
 		top.AddChild(UiKit.Spacer());

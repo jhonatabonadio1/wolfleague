@@ -159,6 +159,8 @@ public static class Profile
 		public LifetimeStats Stats { get; set; }
 		public string Title { get; set; }
 		public RoomSettings LastRoom { get; set; }
+		/// <summary>Quando o inventário foi aberto pela última vez (o que chegou depois é "novo").</summary>
+		public DateTime? InventorySeenUtc { get; set; }
 	}
 
 	// ------------------------------------------------------------------ disco
@@ -195,6 +197,7 @@ public static class Profile
 		Stats = data.Stats ?? new LifetimeStats();
 		Title = data.Title ?? "";
 		LastRoom = data.LastRoom;
+		InventorySeenUtc = data.InventorySeenUtc;
 
 		Repair();
 	}
@@ -243,7 +246,8 @@ public static class Profile
 				OrangeCharacter = OrangeCharacter,
 				Stats = Stats,
 				Title = Title,
-				LastRoom = LastRoom
+				LastRoom = LastRoom,
+				InventorySeenUtc = InventorySeenUtc
 			};
 
 			string path = ProjectSettings.GlobalizePath(FilePath);
@@ -257,6 +261,39 @@ public static class Profile
 	}
 
 	public static void NotifyChanged() => Changed?.Invoke();
+
+	/// <summary>Quando o inventário foi aberto pela última vez, neste computador
+	/// (é uma escolha de tela, não da conta). Nulo: nunca, desde que existe.</summary>
+	public static DateTime? InventorySeenUtc { get; private set; }
+
+	/// <summary>
+	/// Quantos itens chegaram desde a última vez que o inventário foi aberto:
+	/// comprados, ganhos (caixa por nível, prêmio de missão, o que saiu de uma
+	/// caixa, o brinde) ou dados pelo painel. O selo da aba Inventário mostra
+	/// este número (Jhon, 28/11: "só coloque um 1 no ícone de inventário, ou 2,
+	/// sempre que tiver coisa nova"). O de série não conta: vem com todo mundo.
+	/// </summary>
+	public static int NewItems => NewOwned().Count();
+
+	/// <summary>Os itens novos (veja <see cref="NewItems"/>), o mais novo primeiro.</summary>
+	public static IEnumerable<OwnedItem> NewOwned()
+	{
+		DateTime seen = InventorySeenUtc ?? DateTime.MinValue;
+		return Inventory.Where(i => i.AcquiredUtc > seen && !i.IsExpired && Catalog.Get(i.Id) is { Starter: false })
+			.OrderByDescending(i => i.AcquiredUtc);
+	}
+
+	/// <summary>O inventário foi aberto: o que havia deixa de ser novo.</summary>
+	public static void SeeInventory()
+	{
+		if (NewItems == 0 && InventorySeenUtc != null) return;
+		DateTime latest = Inventory.Select(i => i.AcquiredUtc).DefaultIfEmpty(DateTime.UtcNow).Max();
+		// A hora do item mais novo (do servidor), não a do relógio desta máquina:
+		// um relógio adiantado esconderia o que chegar a seguir.
+		InventorySeenUtc = latest > (InventorySeenUtc ?? DateTime.MinValue) ? latest : InventorySeenUtc;
+		Save();
+		Changed?.Invoke();
+	}
 
 	// ------------------------------------------------------------------ conta
 
@@ -493,11 +530,13 @@ public static class Profile
 	}
 
 	/// <summary>Esta arma pode estar neste espaço de um conjunto: existe,
-	/// é do espaço certo, o jogador a tem e, no padrão, ela é liberada.</summary>
-	private static bool Fits(string id, bool secondary, bool isDefault, bool ownership)
+	/// é do espaço certo, o jogador a tem e, no padrão, ela é liberada. O
+	/// espaço 2 aceita também primária quando o conjunto tem a segunda
+	/// primária liberada (<paramref name="secondPrimary"/>, 28/11).</summary>
+	private static bool Fits(string id, bool secondary, bool isDefault, bool ownership, bool secondPrimary = false)
 	{
 		if (string.IsNullOrEmpty(id) || Arsenal.Get(id) == null || Catalog.Get(id) == null) return false;
-		if (Arsenal.IsSecondary(id) != secondary) return false;
+		if (Arsenal.IsSecondary(id) != secondary && !(secondary && secondPrimary)) return false;
 		if (ownership && !Owns(id)) return false;
 		return !isDefault || LoadoutSet.AllowedInDefault(id);
 	}
@@ -548,7 +587,11 @@ public static class Profile
 		// carregada: sem ela não se sabe o que é dele, e limpar aqui apagaria
 		// os conjuntos de quem só ainda não entrou. Na hora de usar vale
 		// Usable(), que troca pelo padrão o que não é dele.
-		for (int i = 0; i < Sets.Count; i++) Sanitize(Sets[i], i == 0, ownership: HasAccount);
+		for (int i = 0; i < Sets.Count; i++)
+		{
+			Sets[i].Index = i;
+			Sanitize(Sets[i], i == 0, ownership: HasAccount);
+		}
 
 		LoadoutSet first = Sets[0];
 		first.IsDefault = true;
@@ -584,7 +627,11 @@ public static class Profile
 	{
 		set.Utilities ??= new List<string>();
 		if (!Fits(set.Primary, secondary: false, isDefault, ownership)) set.Primary = Arsenal.DefaultPrimary;
-		if (!Fits(set.Secondary, secondary: true, isDefault, ownership)) set.Secondary = Arsenal.DefaultSecondary;
+		// A primária no espaço 2 fica enquanto o item do conjunto for dele; sem
+		// conta não se sabe, e ela fica (como o resto que depende de possuir).
+		bool secondPrimary = !ownership || set.SecondPrimaryUnlocked;
+		if (!Fits(set.Secondary, secondary: true, isDefault, ownership, secondPrimary) || set.Secondary == set.Primary)
+			set.Secondary = Arsenal.DefaultSecondary;
 		// A faca do conjunto: uma que exista, que ele tenha e, no padrão, comum.
 		if (!Arsenal.IsKnife(set.Melee) || (ownership && !Owns(set.Melee)) || (isDefault && !LoadoutSet.AllowedInDefault(set.Melee))) set.Melee = Arsenal.KnifeId;
 		set.Utilities.RemoveAll(id => Arsenal.GetUtility(id) == null || Catalog.Get(id) == null

@@ -20,6 +20,10 @@ public static class Groups
 	/// (TeamCollision), para o aliado atravessar no servidor como no jogo.</summary>
 	public const string ServerBodies = "corpo_do_servidor";
 
+	/// <summary>As granadas no ar ou no chão, de quem for (Weapon.Grenade as põe aqui):
+	/// é por este grupo que o aviso de granada perto as acha (GrenadeWarning).</summary>
+	public const string Grenades = "granada";
+
 	/// <summary>Todo corpo que entra no par de colisão do time.</summary>
 	public static readonly string[] Bodies = { Players, Bots, ServerBodies };
 

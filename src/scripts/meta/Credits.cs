@@ -75,7 +75,10 @@ public static class Credits
 			new Line("Escopeta semiautomática", "haoliu95 (Sketchfab)", "CC BY 4.0", Required: true),
 			new Line("Faca com braços e animações", "DJMaesen / bumstrum (Sketchfab)", "CC BY 4.0", Required: true),
 			new Line("Granada de choque M84", "Coozy (Sketchfab)", "CC BY 4.0", Required: true),
-			new Line("Animações da pistola (pegada, saque e recarga), de referência", "P9 Manny FPS Animations, Blend_GUY (Sketchfab)", "Sketchfab Standard")
+			new Line("Animações da pistola (pegada, saque e recarga), de referência", "P9 Manny FPS Animations, Blend_GUY (Sketchfab)", "Sketchfab Standard"),
+			// A UCP é a "Low-Poly HK UCP" do TastyTony, triângulo a triângulo (conferido em 28/11 com o .glb do Sketchfab
+			// que o Jhon trouxe; docs/PACOTES.md, seção 3).
+			new Line("HK UCP (modelo: Low-Poly HK UCP)", "TastyTony (Sketchfab)", "CC BY 4.0", Required: true)
 		}),
 		new("Personagens e animação", new[]
 		{

@@ -292,3 +292,95 @@ export interface Room {
 	state: string;
 	host: string;
 }
+
+/** Um item da lista escolhida do sorteio, e por quantos dias ele vem (0 é para sempre). */
+export interface LootEntry {
+	id: string;
+	days: number;
+}
+
+/**
+ * A tabela da caixa de recompensa (a configuração "caixas"). Os pesos não
+ * precisam somar 100: a chance é o peso sobre a soma. As listas de cinco
+ * posições vão por raridade: 0 comum … 4 lendário.
+ */
+export interface LootConfig {
+	perLevel: number;
+	signup: number;
+	weights: { cash: number; xp: number; rarity: number[] };
+	/** [mínimo, máximo] do prêmio. */
+	cash: [number, number];
+	xp: [number, number];
+	/** O Cash no lugar do item repetido (ou da raridade sem item). */
+	compensation: number[];
+	/** O prazo do item no sorteio automático (0 é para sempre). */
+	days: number[];
+	/** A garantia: a caixa de número N sem o prêmio é o prêmio. 0 desliga. */
+	pity: { epic: number; legendary: number };
+	/** null é o sorteio automático: tudo o que a loja vende. */
+	items: LootEntry[] | null;
+	/** A caixa de brinde de quem abre o jogo (o formulário das chances não a manda: o servidor a mantém). */
+	gift?: LootGiftConfig;
+}
+
+/** O brinde: ligado ou não, todo dia ou uma vez por campanha (`key`), e os itens que podem sair. */
+export interface LootGiftConfig {
+	on: boolean;
+	daily: boolean;
+	key: string;
+	items: LootEntry[];
+}
+
+/** Um item que pode sair agora, já conferido com o catálogo. */
+export interface LootCandidate {
+	id: string;
+	rarity: number;
+	days: number;
+	minRank: number;
+	consumable: boolean;
+}
+
+/** Quantas caixas saíram com cada prêmio no período. `kind`: "cash", "xp" ou "item". */
+export interface LootCount {
+	kind: string;
+	rarity: number;
+	count: number;
+	/** A soma de Cash ou de XP; em "item", o Cash pago por repetidos. */
+	amount: number;
+}
+
+export interface LootOpening {
+	id: number;
+	at: string;
+	accountId: number;
+	account: string;
+	kind: string;
+	rarity: number;
+	itemId: string | null;
+	days: number;
+	amount: number;
+	/** O jogador já tinha o item para sempre: virou `amount` de Cash. */
+	duplicate: boolean;
+	/** Saiu pela garantia, não pela sorte. */
+	pity: boolean;
+	expiresAt: string | null;
+}
+
+/** O que GET /loot manda: a tabela, o que pode sair e o que saiu de verdade. */
+export interface LootPanel {
+	config: LootConfig;
+	defaults: LootConfig;
+	/** O item do catálogo que é a própria caixa. */
+	boxId: string;
+	/** O item do catálogo que é a caixa de brinde. */
+	giftId: string;
+	pool: LootCandidate[];
+	/** O que o sorteio automático daria agora, mesmo com uma lista valendo (a prévia). */
+	autoPool: LootCandidate[];
+	/** As chances já normalizadas, na ordem: Cash, XP, comum … lendário. */
+	chances: number[];
+	waiting: number;
+	days: number;
+	counts: LootCount[];
+	recent: LootOpening[];
+}
