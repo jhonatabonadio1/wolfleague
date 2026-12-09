@@ -50,6 +50,10 @@ public sealed class Referee
 		public long Owner;
 		public bool IsBot => Owner != 0;
 		public bool Connected, EverConnected;
+
+		/// <summary>O jogo dele já carregou tudo e pode desenhar a partida
+		/// (<see cref="MarkLoaded"/>; só conta com <see cref="RequireLoaded"/>).</summary>
+		public bool Loaded;
 		public int Kills, Deaths, Assists, Headshots;
 
 		/// <summary>Abates feitos como lobo (os desafios "como lobo" e
@@ -80,6 +84,27 @@ public sealed class Referee
 	/// internet mais lenta, ficam carregando"). Era todos: um só com a
 	/// internet lenta segurava a sala inteira pelos 20 s da espera.</summary>
 	public double StartShare = 0.5;
+
+	/// <summary>
+	/// A partida só começa quando **todos** os jogadores ligados avisaram que o
+	/// jogo carregou e pode desenhar (Jhon, 09/12: "a tela de carregamento tem
+	/// que aparecer até todos os players ficarem prontos para renderizar; a
+	/// partida não inicia sem isso"). Substitui a metade de <see cref="StartShare"/>
+	/// (e a espera de <see cref="StartAfter"/>) no servidor de partida; desligado,
+	/// fica como era (os testes do juiz que não falam de carregamento).
+	/// Quem nunca ligou deixa de ser esperado depois de <see cref="AbsentAfter"/>;
+	/// quem ligou e ainda carrega é esperado até <see cref="LoadCap"/>.
+	/// </summary>
+	public bool RequireLoaded;
+
+	/// <summary>Quem foi escalado e não ligou até este tempo depois do primeiro
+	/// chegar (fechou o jogo, caiu antes de entrar) deixa de segurar a partida.</summary>
+	public double AbsentAfter = 30;
+
+	/// <summary>O teto da espera (s depois do primeiro chegar): passou disto, a
+	/// partida começa com quem está pronto — um jogo travado no carregamento não
+	/// segura a sala para sempre.</summary>
+	public double LoadCap = 120;
 
 	/// <summary>Sem ninguém por este tempo, a partida acaba (e o lugar no
 	/// servidor de partida vaga). Curto: quem saiu de todo não volta, e a
@@ -127,8 +152,43 @@ public sealed class Referee
 	/// <summary>Quantos jogadores (gente) precisam ter chegado para a contagem
 	/// começar: <see cref="StartShare"/> dos escalados, arredondado para cima, e
 	/// pelo menos um.</summary>
-	public int NeededToStart =>
-		Math.Max(1, (int)Math.Ceiling(_seats.Values.Count(s => !s.IsBot) * StartShare - 1e-9));
+	public int NeededToStart => RequireLoaded
+		? Math.Max(1, _seats.Values.Count(s => !s.IsBot && (s.Connected || !AbsentPassed)))
+		: Math.Max(1, (int)Math.Ceiling(_seats.Values.Count(s => !s.IsBot) * StartShare - 1e-9));
+
+	/// <summary>Jogadores ligados com o jogo pronto para desenhar.</summary>
+	public int LoadedCount => _seats.Values.Count(s => !s.IsBot && s.Connected && s.Loaded);
+
+	private bool AbsentPassed => _firstJoin >= 0 && _now - _firstJoin >= AbsentAfter;
+
+	/// <summary>O jogo deste jogador carregou e pode desenhar. Falso se não é
+	/// desta partida ou não está ligado.</summary>
+	public bool MarkLoaded(long id)
+	{
+		Seat seat = Find(id);
+		if (seat == null || seat.IsBot || !seat.Connected) return false;
+		seat.Loaded = true;
+		return true;
+	}
+
+	/// <summary>Na espera, com <see cref="RequireLoaded"/>: todos os que contam
+	/// estão prontos (ou a espera bateu no teto).</summary>
+	private bool AllLoaded()
+	{
+		if (_firstJoin >= 0 && _now - _firstJoin >= LoadCap) return LoadedCount > 0;
+		bool any = false;
+		foreach (Seat s in _seats.Values)
+		{
+			if (s.IsBot) continue;
+			if (s.Connected)
+			{
+				if (!s.Loaded) return false;
+				any = true;
+			}
+			else if (!AbsentPassed) return false;
+		}
+		return any;
+	}
 
 	/// <summary>Os bots que a máquina desta conta move.</summary>
 	public IEnumerable<Seat> BotsOf(long owner) => _seats.Values.Where(s => s.IsBot && s.Owner == owner);
@@ -144,6 +204,7 @@ public sealed class Referee
 		if (seat == null || seat.IsBot || Phase == RefPhase.Ended) return false;
 
 		seat.Connected = seat.EverConnected = true;
+		seat.Loaded = false;   // (re)ligou: carrega de novo
 		foreach (Seat bot in BotsOf(id)) bot.Connected = bot.EverConnected = true;   // os bots chegam com o dono
 		if (_firstJoin < 0) _firstJoin = _now;
 		return true;
@@ -195,6 +256,7 @@ public sealed class Referee
 		if (seat == null || seat.IsBot) return;
 
 		seat.Connected = false;
+		seat.Loaded = false;
 		foreach (Seat bot in BotsOf(id)) bot.Connected = false;   // e vão embora com ele
 	}
 
@@ -217,6 +279,11 @@ public sealed class Referee
 		switch (Phase)
 		{
 			case RefPhase.Waiting:
+				if (RequireLoaded)
+				{
+					if (AllLoaded()) SetPhase(RefPhase.Countdown);
+					break;
+				}
 				bool enough = ConnectedCount >= NeededToStart;
 				if (enough || (_firstJoin >= 0 && _now - _firstJoin >= StartAfter)) SetPhase(RefPhase.Countdown);
 				break;

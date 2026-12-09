@@ -148,7 +148,36 @@ public sealed class ServerBody
 
 		if (Placed)
 			History.Record(tick, Body.GlobalPosition.ToNumerics(), Body.Rotation.Y, Body.HeadPitch, Body.BodyHeight);
+		NoteQueue(tick);
 	}
+
+	/// <summary>
+	/// O registro deste jogador a cada 5 s (300 passos), para o diagnóstico da
+	/// rede (Jhon, 09/12): onde o corpo está aqui, a fila de comandos e o que
+	/// saiu do normal — comandos jogados fora (a fila passou de meio segundo à
+	/// frente: o jogo dele despejou comandos depois de travar), perdidos (dados
+	/// com a última tecla segurada) e passos sem comando (o jogo dele não
+	/// mandou a tempo). É quando o corpo daqui e a tela dele se separam.
+	/// Uma linha "diag:" por jogador a cada 5 s; nada antes do primeiro comando.
+	/// </summary>
+	private void NoteQueue(uint tick)
+	{
+		if (!Commands.Started || tick - _queueLogged < 300) return;
+		int dropped = Commands.Dropped - _queueDropped, skipped = Commands.Skipped - _queueSkipped,
+			starved = Commands.Starved - _queueStarved, received = Commands.Received - _queueReceived;
+		_queueLogged = tick;
+		_queueDropped = Commands.Dropped;
+		_queueSkipped = Commands.Skipped;
+		_queueStarved = Commands.Starved;
+		_queueReceived = Commands.Received;
+		Vector3 at = Body.GlobalPosition;
+		string state = !Placed ? "not placed" : Health.IsDead ? "dead" : Body.IsWallRunning ? "on wall" : "alive";
+		GD.Print($"diag: {Account} at ({at.X:0.0}, {at.Y:0.0}, {at.Z:0.0}) {state}, epoch {Epoch}; commands got {received}, " +
+			$"queue {Commands.Depth}, waited {starved} step(s), lost {skipped}, dropped {dropped}{(dropped > 0 || skipped >= 10 ? " <- trouble" : "")}");
+	}
+
+	private uint _queueLogged;
+	private int _queueDropped, _queueSkipped, _queueStarved, _queueReceived;
 
 	/// <summary>Quantos passos seguidos o jogo conta que está na parede e
 	/// este corpo não, antes de voltar para ela.</summary>

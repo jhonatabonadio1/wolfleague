@@ -16,6 +16,58 @@ public static class RefereeTests
 		return r;
 	}
 
+	// 09/12 (Jhon: "a tela de carregamento tem que aparecer até todos os players
+	// ficarem prontos para renderizar; a partida não inicia sem isso"): no servidor
+	// de partida, a contagem só começa com o jogo de todos carregado.
+	[Test("com RequireLoaded: espera o jogo de todos os ligados carregar; quem não ligou deixa de ser esperado; o teto")]
+	public static void StartsWhenEveryoneLoaded()
+	{
+		Referee r = Two();
+		r.RequireLoaded = true;
+		r.Join(1); r.Join(2); r.Join(3);
+		Check.Equal(3, r.NeededToStart, "os três");
+		r.Tick(5);
+		Check.Equal(RefPhase.Waiting, r.Phase, "ligados, mas carregando: espera");
+		Check.True(r.MarkLoaded(1) && r.MarkLoaded(2), "dois prontos");
+		Check.True(!r.MarkLoaded(99), "quem não é da partida não conta");
+		r.Tick(25);
+		Check.Equal(RefPhase.Waiting, r.Phase, "dois de três prontos, passou dos 20 s de antes: ainda espera");
+		Check.Equal(2, r.LoadedCount, "conta dois prontos");
+		r.MarkLoaded(3);
+		r.Tick(0.1);
+		Check.Equal(RefPhase.Countdown, r.Phase, "todos prontos: conta");
+
+		// Caiu no carregamento e voltou: carrega de novo.
+		Referee back = Two();
+		back.RequireLoaded = true;
+		back.Join(1); back.Join(2); back.Join(3);
+		back.MarkLoaded(1); back.MarkLoaded(2); back.MarkLoaded(3);
+		back.Leave(3);
+		back.Join(3);
+		back.Tick(0.1);
+		Check.Equal(RefPhase.Waiting, back.Phase, "voltou: espera o jogo dele carregar de novo");
+
+		// Quem nunca ligou: esperado só até AbsentAfter.
+		Referee absent = Two();
+		absent.RequireLoaded = true;
+		absent.Join(1); absent.Join(2);
+		absent.MarkLoaded(1); absent.MarkLoaded(2);
+		absent.Tick(10);
+		Check.Equal(RefPhase.Waiting, absent.Phase, "o terceiro ainda pode chegar");
+		absent.Tick(21);
+		Check.Equal(RefPhase.Countdown, absent.Phase, "o terceiro não ligou em 30 s: começa com os dois");
+
+		// Ligado e travado no carregamento: o teto.
+		Referee stuck = Two();
+		stuck.RequireLoaded = true;
+		stuck.Join(1); stuck.Join(2); stuck.Join(3);
+		stuck.MarkLoaded(1); stuck.MarkLoaded(2);
+		stuck.Tick(119);
+		Check.Equal(RefPhase.Waiting, stuck.Phase, "carregando ainda: espera");
+		stuck.Tick(2);
+		Check.Equal(RefPhase.Countdown, stuck.Phase, "passou do teto: começa com os prontos");
+	}
+
 	// Era "espera todos chegarem": desde 7/12 a contagem começa com metade dos
 	// jogadores (Jhon: "ficar na tela de loading até a maioria dos jogadores ou
 	// metade deles estiverem prontos; os outros ficam carregando").

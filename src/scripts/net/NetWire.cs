@@ -119,7 +119,12 @@ public static class NetWire
 		BotState = 11, BotAttack = 12, BotHit = 13, BotDied = 14, HitBot = 15, Touch = 16,
 		Input = 17, Snapshot = 18, Status = 19, Loadout = 20, Radio = 21,
 		Damage = 22, Vitals = 23, Fire = 24, Seat = 25, BotOwner = 26,
-		Drop = 27, Take = 28, Taken = 29, Hurt = 30, Ready = 31, Ice = 32, Look = 33;
+		Drop = 27, Take = 28, Taken = 29, Hurt = 30, Ready = 31, Ice = 32, Look = 33, Loaded = 34;
+
+	// Loaded (09/12): jogo → servidor, sem conteúdo — o jogo carregou tudo (o
+	// mapa, os personagens, os efeitos aquecidos: LoadingScreen e FxWarmup) e
+	// pode desenhar a partida. Na espera, a partida só começa com todos assim
+	// (Referee.RequireLoaded); o Ready conta, desde então, quem está pronto.
 
 	/// <summary>
 	/// O poder de gelo do lobo (Weapon.Ice; 07/12), no pacote <see cref="Ice"/>:

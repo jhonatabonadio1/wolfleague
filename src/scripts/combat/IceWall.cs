@@ -36,6 +36,10 @@ public partial class IceWall : Node3D
 		return wall;
 	}
 
+	/// <summary>Só o desenho, sem colisão (FxWarmup: a barreira desenhada atrás
+	/// da tela de carregamento para o jogo preparar o material dela).</summary>
+	public bool Ghost { get; set; }
+
 	/// <summary>O aviso foi cortado antes de congelar: a barreira não sobe.</summary>
 	public void Cancel()
 	{
@@ -74,7 +78,7 @@ public partial class IceWall : Node3D
 		// Camada 1: o cenário. Os corpos batem nela e os tiros param nela.
 		// (O nome não pode começar com "Barreira": seria o muro invisível que
 		// fecha o mapa, em que o lobo não gruda — Player.IsInvisibleLimit.)
-		Body = new StaticBody3D { Name = "ParedeDeGelo", CollisionLayer = 1, CollisionMask = 0 };
+		Body = new StaticBody3D { Name = "ParedeDeGelo", CollisionLayer = Ghost ? 0u : 1u, CollisionMask = 0 };
 		AddChild(Body);
 
 		// Um anel liso: a face de dentro, a de fora e a tampa, numa malha só.

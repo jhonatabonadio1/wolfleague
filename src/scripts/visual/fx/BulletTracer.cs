@@ -93,11 +93,27 @@ public partial class BulletTracer : Node3D
 		}
 		Vector3 eye = GetViewport()?.GetCamera3D()?.GlobalPosition ?? _from + _lift;
 		_mesh.ClearSurfaces();
+		// Nada a desenhar neste quadro (o tiro à queima-roupa, de risco curto
+		// demais, já sem clarão): abrir e fechar a superfície vazia dava erro
+		// no registro a cada quadro, com o rastro do C# inteiro.
+		if (!Drawing()) return;
 		_mesh.SurfaceBegin(Mesh.PrimitiveType.Triangles);
 		DrawTrail(eye);
 		DrawBullet(eye);
 		DrawFlash(eye);
 		_mesh.SurfaceEnd();
+	}
+
+	/// <summary>Alguma das três partes (o rastro, o risco, o clarão) tem o
+	/// que desenhar agora: as mesmas condições com que cada uma desiste.</summary>
+	private bool Drawing()
+	{
+		bool trail = Mathf.Min(_age * Speed, _length) >= 0.05f && TrailStrength > 0f;
+		float headD = _age * Speed;
+		bool bullet = headD <= _length + StreakLength * 0.25f
+			&& Mathf.Min(headD, _length) - Mathf.Max(0f, headD - StreakLength) >= 0.02f;
+		bool flash = _age <= FlashLife && FlashSize > 0f;
+		return trail || bullet || flash;
 	}
 
 	/// <summary>A largura de uma fita num ponto, sem passar do teto perto do olho.</summary>

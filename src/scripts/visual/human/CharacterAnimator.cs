@@ -256,7 +256,9 @@ public partial class CharacterAnimator : Node3D
 	/// </summary>
 	private void ReportState()
 	{
-		if (!Debug || _playback == null) return;
+		// Só no jogo de desenvolvimento: na versão publicada, uma linha a cada pulo
+		// e morte de cada corpo enchia o registro de quem joga.
+		if (!Debug || _playback == null || !OS.IsDebugBuild()) return;
 
 		string now = _playback.GetCurrentNode().ToString();
 		if (now == _lastState) return;

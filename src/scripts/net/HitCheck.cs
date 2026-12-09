@@ -395,17 +395,35 @@ public sealed class HitCheck
 	/// <summary>Nada do mapa entre os dois pontos (os corpos não contam).</summary>
 	public bool ClearLine(Vector3 from, Vector3 to) => Clear(from, to);
 
+	/// <summary>
+	/// A mesma consulta para todo raio, e a lista dos corpos de fora refeita uma
+	/// vez por passo de física. Antes, cada raio criava uma consulta nova, a lista
+	/// de novo e o dicionário da resposta, todos com finalizador: a conta da vista
+	/// (HostedMatch.Sight: centenas de raios por segundo com 8 bots) alocava uns
+	/// 12 MB a cada 30 s, e o coletor de lixo parava o servidor de 30 a 80 ms
+	/// (o log da produção, 09/12: "Server step: ... worst 80.40 ms" com um jogador
+	/// e 8 bots; sem bots, quase nunca passava de 15 ms).
+	/// </summary>
+	private readonly PhysicsRayQueryParameters3D _query = new() { CollideWithAreas = false };
+	private ulong _excludeFrame = ulong.MaxValue;
+
 	private bool Clear(Vector3 from, Vector3 to)
 	{
 		PhysicsDirectSpaceState3D space = _world.Space;
 		if (space == null) return true;
 
-		_exclude.Clear();
-		foreach (Rid rid in _bodies()) _exclude.Add(rid);
-		var query = PhysicsRayQueryParameters3D.Create(from, to);
-		query.Exclude = _exclude;
-		query.CollideWithAreas = false;
-		return space.IntersectRay(query).Count == 0;
+		ulong frame = Engine.GetPhysicsFrames();
+		if (frame != _excludeFrame)
+		{
+			_excludeFrame = frame;
+			_exclude.Clear();
+			foreach (Rid rid in _bodies()) _exclude.Add(rid);
+			_query.Exclude = _exclude;
+		}
+		_query.From = from;
+		_query.To = to;
+		using Godot.Collections.Dictionary hit = space.IntersectRay(_query);
+		return hit.Count == 0;
 	}
 
 	/// <summary>Entre dois motivos de recusa, o que diz mais (a parede é

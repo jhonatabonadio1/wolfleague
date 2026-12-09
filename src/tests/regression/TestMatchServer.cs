@@ -142,7 +142,9 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 			else Transmit(d.Peer, d.Packet, d.Reliable);
 		}
 		if (stalled) { _owedDelta += delta; return; }
+		long t0 = System.GC.GetAllocatedBytesForCurrentThread();
 		Match?.Tick(delta + _owedDelta);
+		TickAlloc += System.GC.GetAllocatedBytesForCurrentThread() - t0;
 		_owedDelta = 0;
 	}
 
@@ -158,7 +160,14 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 		// (e avisa a partida, desde o primeiro: está pagando passos atrasados).
 		bool behind = _owedTicks > 1;
 		for (int n = Mathf.Min(_owedTicks, 8); n > 0; n--, _owedTicks--)
+		{
+			_stepWatch.Restart();
+			long a0 = System.GC.GetAllocatedBytesForCurrentThread();
 			Match?.PhysicsStep(++_tick, delta, behind);
+			StepAlloc += System.GC.GetAllocatedBytesForCurrentThread() - a0;
+			double ms = _stepWatch.Elapsed.TotalMilliseconds;
+			StepTimes.Add(ms);
+		}
 	}
 
 	/// <summary>Quando um pacote chega do outro lado (e se chega), com a rede
@@ -184,6 +193,11 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 
 	public uint Tick => _tick;
 
+	/// <summary>Quanto cada passo da partida levou (ms), como o MatchServer mede.</summary>
+	public readonly List<double> StepTimes = new();
+	public long StepAlloc, TickAlloc, ReceiveAlloc, SendAlloc;
+	private readonly System.Diagnostics.Stopwatch _stepWatch = new();
+
 	private void OnPacket(long peer, byte[] packet)
 	{
 		if (packet.Length == 0) return;
@@ -207,7 +221,9 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 			if (Match.Admit(peer, account)) _mePeer = peer;
 			return;
 		}
+		long r0 = System.GC.GetAllocatedBytesForCurrentThread();
 		Match.Receive(peer, type, packet, r);
+		ReceiveAlloc += System.GC.GetAllocatedBytesForCurrentThread() - r0;
 	}
 
 	/// <summary>Um pacote do segundo jogador, como se tivesse chegado pela rede.</summary>

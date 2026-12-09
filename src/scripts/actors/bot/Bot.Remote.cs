@@ -275,8 +275,10 @@ public partial class Bot
 		float hp, float maxHp, float shield, float maxShield, bool dead)
 	{
 		// Desenhado pelo caminho interpolado (o dono conta o instante): a pose
-		// vem de lá; a notícia diz o resto.
-		if (!_netInterpolated)
+		// vem de lá; a notícia diz o resto. Reaparecendo (sumiu e volta), a
+		// notícia vale também para o caminho: sem isso, o primeiro quadro
+		// desenhava o boneco onde ele tinha sumido.
+		if (!_netInterpolated || !_netKnown)
 		{
 			_netPosition = position;
 			_netVelocity = velocity;

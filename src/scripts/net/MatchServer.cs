@@ -207,7 +207,11 @@ public partial class MatchServer : Node, HostedMatch.IMatchLink
 		_net = new SceneMultiplayer { ServerRelay = false };
 		GetTree().SetMultiplayer(_net, GetPath());
 		_net.MultiplayerPeer = _peer;
-		_net.PeerConnected += id => _strangers[id] = 0;
+		_net.PeerConnected += id =>
+		{
+			_strangers[id] = 0;
+			NetTimeouts.Tolerate(_peer.GetPeer((int)id));
+		};
 		_net.PeerDisconnected += OnGone;
 		_net.PeerPacket += OnPacket;
 

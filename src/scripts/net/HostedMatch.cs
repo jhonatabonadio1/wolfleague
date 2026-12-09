@@ -149,6 +149,8 @@ public sealed partial class HostedMatch
 			seconds ?? (settings["minutes"]?.GetValue<int>() ?? 10) * 60.0,
 			settings["friendlyFire"]?.GetValue<bool>() ?? false,
 			countdown ?? 10);
+		// Só começa com o jogo de todos pronto para desenhar (NetWire.Loaded).
+		referee.RequireLoaded = true;
 
 		string map = settings["map"]?.GetValue<string>() ?? Maps.All[0].Id;
 		var match = new HostedMatch(assignment["matchKey"].GetValue<string>(), referee, link,
@@ -193,6 +195,9 @@ public sealed partial class HostedMatch
 		Referee.Tick(delta);
 
 		_clock -= delta;
+		if (Referee.Phase != before)
+			GD.Print($"Match {Key}: phase {before} -> {Referee.Phase}" +
+				(before == RefPhase.Waiting ? $" ({Referee.LoadedCount} loaded, {Referee.ConnectedCount} connected of {Referee.Seats.Count(s => !s.IsBot)})" : ""));
 		if (Referee.Phase != before || _clock <= 0)
 		{
 			_clock = ClockEvery;
@@ -258,6 +263,8 @@ public sealed partial class HostedMatch
 
 		_left.Add(account);
 		if (heir == 0) _left.AddRange(bots.Select(b => b.Id));
+		GD.Print($"Left {Key}: {Referee.Find(account)?.Name ?? account.ToString()}" +
+			(heir != 0 ? $", bots to {Referee.Find(heir)?.Name ?? heir.ToString()}" : bots.Length > 0 ? ", bots out" : "") + ".");
 		Referee.Leave(account);
 		RemoveBody(account);
 	}
@@ -713,6 +720,15 @@ public sealed partial class HostedMatch
 
 			case NetWire.Look:
 				ReadLook(peer, account, r);
+				break;
+
+			case NetWire.Loaded:
+				// O jogo dele carregou: na espera, conta para começar; já valendo, nada muda.
+				if (Referee.MarkLoaded(account))
+				{
+					GD.Print($"Loaded {Key}: {Referee.Find(account)?.Name} ({Referee.LoadedCount} of {Referee.Seats.Count(s => !s.IsBot)}), phase {Referee.Phase}.");
+					if (Referee.Phase == RefPhase.Waiting) Broadcast(ReadyPacket(), reliable: false);
+				}
 				break;
 
 			case NetWire.Ice:
@@ -1199,7 +1215,9 @@ public sealed partial class HostedMatch
 	/// começar, e a conta de cada um que está dentro.</summary>
 	private byte[] ReadyPacket()
 	{
-		long[] inside = Referee.Seats.Where(s => !s.IsBot && s.Connected).Select(s => s.Id).Take(255).ToArray();
+		// Quem está pronto: com o jogo carregado (Referee.RequireLoaded), ou só ligado.
+		long[] inside = Referee.Seats.Where(s => !s.IsBot && s.Connected && (s.Loaded || !Referee.RequireLoaded))
+			.Select(s => s.Id).Take(255).ToArray();
 		BinaryWriter w = NetWire.Begin(NetWire.Ready, out MemoryStream stream);
 		w.Write((byte)System.Math.Min(Referee.NeededToStart, 255));
 		w.Write((byte)inside.Length);

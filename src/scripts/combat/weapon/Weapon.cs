@@ -100,6 +100,14 @@ public partial class Weapon : Node3D
 	[ExportGroup("Diagnóstico")]
 	[Export] public bool Debug = true;
 
+	/// <summary>
+	/// As linhas de cada tiro ("attack: hit ...") só no jogo de desenvolvimento.
+	/// Na versão publicada (o jogo e o servidor de partida) eram a maior parte do
+	/// registro — oito linhas por disparo da escopeta — e escondiam o que importa
+	/// (o log de 09/12 batia o limite de 1000 linhas do Grafana em meia hora).
+	/// </summary>
+	public static bool Chatty => OS.IsDebugBuild();
+
 	/// <summary>Slot de arma guardado enquanto você está de lobo, para
 	/// voltar nele ao destransformar.</summary>
 	public Slot HumanSlot { get; private set; } = Slot.Primary;

@@ -170,6 +170,136 @@ public partial class NetMatch : Node
 		_net.ConnectionFailed += () => Abandon("Não consegui chegar ao servidor da partida.");
 		_net.ServerDisconnected += () => Abandon("A ligação com a partida caiu.");
 		_net.PeerPacket += OnPacket;
+		NetTimeouts.Tolerate(_peer.GetPeer(1));
+		WarmCharacters();
+		NetDiag.Open(this, OnlineMatch.MatchKey, OnlineMatch.AccountId);
+		NetDiag.Line($"ligando em {OnlineMatch.Address}:{OnlineMatch.Port}; escalação: " +
+			string.Join(", ", OnlineMatch.Roster.Select(s => $"{s.Name}#{s.Id} time {s.Team}{(s.IsBot ? $" bot de {s.Owner}" : "")}")));
+	}
+
+	// ------------------------------------------------------------ o registro da rede (NetDiag)
+
+	private string _diagReady = "";
+	private double _diagTimer, _worstFrame;
+	private int _diagFrames, _diagSnapshots, _diagFixes, _gc0, _gc1, _gc2;
+	private float _diagFixMax;
+	private Vector3 _serverMe;
+	private bool _hasServerMe;
+	private MatchPhase _diagPhase = (MatchPhase)(-1);
+	private bool _diagWaiting = true;
+
+	public override void _Process(double delta)
+	{
+		if (!NetDiag.Mine(this) || _left) return;
+		if (delta > 0.15) NetDiag.Event($"hitch: a frame took {delta * 1000:0} ms");
+		_worstFrame = System.Math.Max(_worstFrame, delta);
+		_diagFrames++;
+
+		if (Match.Current is Match m)
+		{
+			if (m.Phase != _diagPhase || m.NetWaiting != _diagWaiting)
+			{
+				_diagPhase = m.Phase;
+				_diagWaiting = m.NetWaiting;
+				NetDiag.Event($"net: match phase {(m.NetWaiting ? "Waiting" : m.Phase.ToString())}");
+			}
+		}
+
+		_diagTimer += delta;
+		if (_diagTimer < 1.0) return;
+		DiagSummary();
+		_diagTimer = 0;
+	}
+
+	/// <summary>O resumo do último segundo (veja NetDiag).</summary>
+	private void DiagSummary()
+	{
+		int g0 = System.GC.CollectionCount(0), g1 = System.GC.CollectionCount(1), g2 = System.GC.CollectionCount(2);
+		Vector3 me = _player?.GlobalPosition ?? Vector3.Zero;
+		string server = _hasServerMe ? $"{NetDiag.V(_serverMe)} ({me.DistanceTo(_serverMe):0.00} m)" : "?";
+		NetDiag.Line($"sec: ping {PingMs} ms, loss {PacketLoss:0.0}%, jitter {_clock.Jitter * 1000:0} ms, delay {_clock.Delay * 1000:0} ms, " +
+			$"states {_diagSnapshots}, fixes {_diagFixes} (max {_diagFixMax:0.00} m), ahead {(_seq > _reconciledAck ? _seq - _reconciledAck : 0)} cmd, " +
+			$"me {NetDiag.V(me)} server {server}, {(_me?.IsWallRunning == true ? "wall, " : "")}{(_form?.IsWolf == true ? "wolf" : "human")}{(_health?.IsDead == true ? " dead" : "")}; " +
+			$"fps {_diagFrames}, worst frame {_worstFrame * 1000:0} ms, gc {g0 - _gc0}/{g1 - _gc1}/{g2 - _gc2}, " +
+			$"mem {System.GC.GetTotalMemory(false) / 1048576} MB managed, {OS.GetStaticMemoryUsage() / 1048576} MB engine");
+		_gc0 = g0; _gc1 = g1; _gc2 = g2;
+		_diagFrames = _diagSnapshots = _diagFixes = 0;
+		_diagFixMax = 0;
+		_worstFrame = 0;
+
+		double render = _clock.Known ? _clock.RenderTime(LocalSeconds) : 0;
+		foreach (var (id, puppet) in _puppets)
+		{
+			if (!IsInstanceValid(puppet)) continue;
+			string state = "no state";
+			if (_poses.TryGetValue(id, out InterpolationBuffer poses) && poses.Count > 0)
+			{
+				NetPose n = poses.Newest;
+				state = $"state {NetDiag.V(n.Position)} {(render - n.Time) * 1000:0} ms behind{(n.Has(EntityFlags.Present) ? "" : " (hidden)")}";
+			}
+			else if (_relayed.TryGetValue(id, out Relayed r) && r.HasLast)
+				state = $"relayed {NetDiag.V(r.Last)} {(LocalSeconds - r.Heard) * 1000:0} ms ago";
+			NetDiag.Line($"  {puppet.Name} #{id}: drawn {NetDiag.V(puppet.GlobalPosition)} {(puppet.Visible ? "visible" : "hidden")}, {state}" +
+				$"{(puppet.RemoteWallRun ? ", wall" : "")}, {(puppet.GetNode<FormController>("FormController").IsWolf ? "wolf" : "human")}" +
+				$"{(puppet.GetNode<Health>("Health").IsDead ? ", dead" : "")}");
+		}
+	}
+
+	/// <summary>
+	/// Os personagens que podem aparecer na partida (o corpo e o lobo de cada
+	/// um), carregados num fio à parte desde que a partida abre. O personagem de
+	/// cada jogador só chega depois de entrar (NetWire.Look): sem isto o boneco
+	/// era refeito com o modelo carregado ali, no meio do jogo, e a máquina mais
+	/// fraca parava (Jhon, 09/12: o jogo do Paulinho caía logo depois de entrar,
+	/// a cada volta — o log dele: o boneco do Jhon recomeça, "Start", e a ligação
+	/// cai).
+	/// </summary>
+	/// <summary>
+	/// A tela de carregamento terminou o que tinha de fazer (o mapa, os
+	/// personagens, os efeitos aquecidos): o jogo pode desenhar a partida. Conta
+	/// ao servidor, que só começa a partida com todos assim (NetWire.Loaded).
+	/// </summary>
+	public void ReportLoaded()
+	{
+		_loadedReady = true;
+		if (Joined) SendLoaded();
+	}
+
+	private bool _loadedReady, _loadedSent;
+
+	private void SendLoaded()
+	{
+		if (_loadedSent || _left) return;
+		_loadedSent = true;
+		NetDiag.Event("net: loaded, told the server");
+		NetWire.Begin(NetWire.Loaded, out System.IO.MemoryStream stream);
+		Send(stream);
+	}
+
+	private void WarmCharacters()
+	{
+		foreach (CharacterSkin skin in CharacterSkin.All())
+			foreach (string path in new[] { skin.HumanModel, skin.WolfModel })
+				if (!string.IsNullOrEmpty(path) && !ResourceLoader.HasCached(path)
+					&& ResourceLoader.LoadThreadedRequest(path) == Error.Ok)
+					_warming.Add(path);
+	}
+
+	private readonly List<string> _warming = new();
+
+	/// <summary>Os modelos já carregados ficam guardados enquanto a partida dura
+	/// (o cache só os mantém enquanto alguém os segura).</summary>
+	private readonly List<Resource> _warm = new();
+
+	private void CollectWarm()
+	{
+		for (int i = _warming.Count - 1; i >= 0; i--)
+		{
+			ResourceLoader.ThreadLoadStatus status = ResourceLoader.LoadThreadedGetStatus(_warming[i]);
+			if (status == ResourceLoader.ThreadLoadStatus.InProgress) continue;
+			if (status == ResourceLoader.ThreadLoadStatus.Loaded && ResourceLoader.LoadThreadedGet(_warming[i]) is Resource r) _warm.Add(r);
+			_warming.RemoveAt(i);
+		}
 	}
 
 	/// <summary>O boneco de um jogador escalado, registrado por quem monta a partida.</summary>
@@ -262,6 +392,7 @@ public partial class NetMatch : Node
 
 	public override void _ExitTree()
 	{
+		NetDiag.Close(this);
 		if (Current == this) Current = null;
 		if (WeaponPickup.Link == this) WeaponPickup.Link = null;
 		Player.NetQuantize = false;
@@ -302,7 +433,10 @@ public partial class NetMatch : Node
 			return;
 		}
 
-		if (!Authoritative) UpdateRelayedPuppets();
+		if (_warming.Count > 0) CollectWarm();
+		// Na autoritativa também: o bot que a máquina de outro jogador move não tem
+		// corpo no servidor, chega pelo estado que o dono conta (BotState).
+		UpdateRelayedPuppets();
 		if (Authoritative)
 		{
 			SendCommand();
@@ -486,6 +620,7 @@ public partial class NetMatch : Node
 		var r = new PacketReader(packet, 1);
 		int count = SnapshotWire.ReadHeader(ref r, out uint tick, out uint ack);
 		_clock.Observe(tick, LocalSeconds);
+		_diagSnapshots++;
 
 		for (int i = 0; i < count; i++)
 		{
@@ -521,6 +656,8 @@ public partial class NetMatch : Node
 	{
 		if (e.Epoch != _epoch || !e.Has(EntityFlags.Present)) return;
 		_spawnConfirmed = true;
+		_serverMe = e.Position.ToGodot();
+		_hasServerMe = true;
 		if (_health.IsDead || ack == 0) return;
 
 		SyncWall(e.Has(EntityFlags.WallRunning), ack);
@@ -537,9 +674,21 @@ public partial class NetMatch : Node
 
 		Vector3 moved = fix.ToGodot();
 		_player.GlobalPosition += moved;
+		_diagFixes++;
+		_diagFixMax = Mathf.Max(_diagFixMax, moved.Length());
+		// A correção grande vai no registro: é onde a tela deste jogador e a dos
+		// outros (que veem o servidor) deixam de bater.
+		if (moved.Length() > 0.5f && LocalSeconds - _bigFixLogged > 0.5)
+		{
+			_bigFixLogged = LocalSeconds;
+			Vector3 at = _player.GlobalPosition;
+			NetDiag.Event($"net: the server moved me {moved.Length():0.00} m (command {ack}, {_seq - ack} ahead) to ({at.X:0.0}, {at.Y:0.0}, {at.Z:0.0}); wall {(_player is Player { IsWallRunning: true } ? "on" : "off")}, server wall {(e.Has(EntityFlags.WallRunning) ? "on" : "off")}");
+		}
 		if (moved.Length() < Prediction.SnapDistance)
 			_player.GetNodeOrNull<VisualSmoothing>("VisualSmoothing")?.Absorb(moved);
 	}
+
+	private double _bigFixLogged = -1;
 
 	/// <summary>O último comando cujo resultado o servidor já contou (e em que vida).</summary>
 	private uint _reconciledAck;
@@ -562,11 +711,51 @@ public partial class NetMatch : Node
 	/// </summary>
 	private void SyncWall(bool serverWall, uint ack)
 	{
-		if (_me == null || !serverWall || ack <= _wallSyncSeq) return;
+		if (_me == null || ack <= _wallSyncSeq) return;
 		var (seq, clientWall) = _wallAt[ack % (uint)_wallAt.Length];
-		if (seq != ack || clientWall) return;
+		if (seq != ack) return;
+		if (!serverWall)
+		{
+			LetGoWithServer(clientWall, ack);
+			return;
+		}
+		_wallOffSince = 0;
+		if (clientWall) return;
 		if (_me.ResumeWallFromServer()) _wallSyncSeq = _seq;
 	}
+
+	/// <summary>
+	/// O contrário: o servidor fora da parede e este jogo nela, no mesmo passo.
+	/// Um passo ou dois de diferença no grudar é normal, e o servidor volta para
+	/// a parede sozinho (ServerBody.WallBehindSteps) — mas há vez em que ele não
+	/// pode voltar (soltou numa quina, tocou o chão). Até 09/12 este jogo seguia
+	/// na parede por conta própria: na tela do dono o lobo corria nela, e quem via
+	/// de fora o via onde o servidor estava, caindo ou no chão (Jhon, na produção:
+	/// "os jogadores aparecem em lugares que não condizem com a tela dele"; o log
+	/// do servidor: "this body can't go back (let go at a corner)"). Passados
+	/// <see cref="WallLetGoAfter"/> passos assim, o jogo solta também.
+	/// </summary>
+	private void LetGoWithServer(bool clientWall, uint ack)
+	{
+		if (!clientWall || !_me.IsWallRunning)
+		{
+			_wallOffSince = 0;
+			return;
+		}
+		if (_wallOffSince == 0) _wallOffSince = ack;
+		if (ack - _wallOffSince < WallLetGoAfter) return;
+		_wallOffSince = 0;
+		if (_me.LetGoWallFromServer()) _wallSyncSeq = _seq;
+	}
+
+	/// <summary>Primeiro passo (o número do comando) em que o servidor estava fora
+	/// da parede e este jogo nela; 0, nenhum.</summary>
+	private uint _wallOffSince;
+
+	/// <summary>Quantos passos o servidor pode ficar fora da parede com o jogo
+	/// nela antes de o jogo soltar: o servidor tenta voltar com 3 passos de
+	/// diferença; o dobro, mais um pouco, é ele não ter conseguido.</summary>
+	private const uint WallLetGoAfter = 8;
 
 	/// <summary>Estou na parede? E o log da troca (online, para achar onde
 	/// a parede se perde entre as máquinas).</summary>
@@ -594,11 +783,30 @@ public partial class NetMatch : Node
 	private sealed class Relayed
 	{
 		public readonly InterpolationBuffer Poses = new();
-		public readonly ServerClock Clock = new();
+		public ServerClock Clock = new();
 		public byte Epoch;
 		public bool WasDead, HasLast;
 		public Vector3 Last;
+		/// <summary>O instante do último estado (no relógio de quem mandou) e
+		/// quando ele chegou aqui.</summary>
+		public double LastTime, Heard;
 	}
+
+	/// <summary>
+	/// Um buraco maior que isto entre dois estados (s): o boneco não desliza
+	/// do lugar de antes ao de agora — pula, e o desenho recomeça no relógio
+	/// novo. Na autoritativa o servidor só repassa o bot a quem pode vê-lo ou
+	/// ouvi-lo (SightRules): fora disso não chega nada, e o bot que voltava a
+	/// aparecer atravessava containers do lugar onde tinha sumido até onde
+	/// estava (Jhon, 09/12: "passando por dentro de containers... aparecendo
+	/// pra lá e pra cá").
+	/// </summary>
+	private const double RelayGap = 0.3;
+
+	/// <summary>Autoritativa: sem estado do bot há este tempo (s), o boneco some
+	/// (como o jogador que o servidor deixa de contar), em vez de ficar parado
+	/// no último lugar até a próxima notícia.</summary>
+	private const double RelayHideAfter = 0.4;
 
 	private readonly Dictionary<long, Relayed> _relayed = new();
 
@@ -609,6 +817,13 @@ public partial class NetMatch : Node
 	private void Track(long id, in NetState s)
 	{
 		if (!_relayed.TryGetValue(id, out Relayed track)) _relayed[id] = track = new Relayed();
+		if (track.HasLast && s.Time <= track.LastTime) return;
+		if (track.HasLast && s.Time - track.LastTime > RelayGap)
+		{
+			// Ficou sem notícia: recomeça daqui (veja RelayGap).
+			track.Epoch++;
+			track.Clock = new ServerClock();
+		}
 		if (s.Dead) track.WasDead = true;
 		else if (track.WasDead || (track.HasLast && track.Last.DistanceTo(s.Position) > RelayTeleport))
 		{
@@ -616,6 +831,8 @@ public partial class NetMatch : Node
 			track.WasDead = false;
 		}
 		track.Last = s.Position;
+		track.LastTime = s.Time;
+		track.Heard = LocalSeconds;
 		track.HasLast = true;
 		track.Clock.Observe(s.Time, LocalSeconds);
 		track.Poses.Add(new NetPose
@@ -635,6 +852,11 @@ public partial class NetMatch : Node
 		foreach (var (id, track) in _relayed)
 		{
 			if (!_puppets.TryGetValue(id, out Bot puppet) || !track.Clock.Known) continue;
+			if (Authoritative && LocalSeconds - track.Heard > RelayHideAfter)
+			{
+				if (puppet.Visible && !puppet.GetNode<Health>("Health").IsDead) puppet.RemotePresent(false);
+				continue;
+			}
 			if (!track.Poses.Sample(track.Clock.RenderTime(LocalSeconds), out NetPose p)) continue;
 			puppet.RemoteInterpolated(p.Position.ToGodot(), p.Velocity.ToGodot(), p.Yaw, p.Pitch, p.Has(EntityFlags.Grounded));
 		}
@@ -654,9 +876,14 @@ public partial class NetMatch : Node
 				// O servidor não conta onde ele está (ainda não nasceu, ou este
 				// jogador não pode vê-lo nem ouvi-lo: SightRules): o boneco some, e
 				// reaparece no lugar certo, sem deslizar, quando o estado voltar.
-				if (puppet.Visible && !puppet.GetNode<Health>("Health").IsDead) puppet.RemotePresent(false);
+				if (puppet.Visible && !puppet.GetNode<Health>("Health").IsDead)
+				{
+					puppet.RemotePresent(false);
+					NoteView(id, puppet, "hidden by the server (out of sight)", p);
+				}
 				continue;
 			}
+			NoteView(id, puppet, null, p);
 
 			Form form = Enum.IsDefined(typeof(Form), (int)p.Form) ? (Form)p.Form : Form.Human;
 			puppet.RemoteSnapshot(p.Position.ToGodot(), p.Velocity.ToGodot(), p.Yaw, p.Pitch,
@@ -669,6 +896,37 @@ public partial class NetMatch : Node
 				p.Has(EntityFlags.Aiming));
 		}
 	}
+
+	/// <summary>
+	/// O registro do que este jogo mostra dos outros jogadores (Jhon, 09/12:
+	/// "os jogadores aparecem em lugares que não condizem com a tela dele,
+	/// piscando, pra lá e pra cá"): o boneco que pula mais de
+	/// <see cref="ViewJump"/> de um quadro para o outro, o que some e o que
+	/// volta, com o porquê (vida nova, o servidor deixou de contar, a pose
+	/// pulou). Uma linha por boneco a cada meio segundo, no máximo — é o que se
+	/// cruza com o registro do servidor e com o do jogo do outro.
+	/// </summary>
+	private void NoteView(long id, Bot puppet, string hidden, in NetPose p)
+	{
+		_viewLast.TryGetValue(id, out var last);
+		Vector3 at = p.Position.ToGodot();
+		string why = hidden;
+		if (why == null && last.Known)
+		{
+			if (!last.Shown) why = "shown again";
+			else if (p.Epoch != last.Epoch) why = "new life";
+			else if (at.DistanceTo(last.At) > ViewJump) why = $"jumped {at.DistanceTo(last.At):0.0} m";
+		}
+		_viewLast[id] = (true, hidden == null, at, p.Epoch, last.Logged);
+		if (why == null || LocalSeconds - last.Logged < 0.5) return;
+		_viewLast[id] = (true, hidden == null, at, p.Epoch, LocalSeconds);
+		NetDiag.Event($"net view: {puppet.Name} {why} at ({at.X:0.0}, {at.Y:0.0}, {at.Z:0.0}); render {_clock.Jitter * 1000:0} ms jitter");
+	}
+
+	private readonly Dictionary<long, (bool Known, bool Shown, Vector3 At, byte Epoch, double Logged)> _viewLast = new();
+
+	/// <summary>Mais que isto de um quadro para o outro, o boneco pulou (m).</summary>
+	private const float ViewJump = 1.5f;
 
 	// ------------------------------------------------------------ o que eu conto
 
@@ -729,6 +987,7 @@ public partial class NetMatch : Node
 		if (old.Character == OnlineMatch.LookOf(seat)) return;
 
 		Vector3 at = old.GlobalPosition;
+		NetDiag.Event($"net: {old.Name} uses character '{look}', rebuilding the puppet");
 		_puppets.Remove(id);
 		_poses.Remove(id);
 		_relayed.Remove(id);
@@ -979,7 +1238,11 @@ public partial class NetMatch : Node
 				case NetWire.Welcome:
 					Joined = true;
 					ReadWelcome(r);
+					NetDiag.Event($"net: joined (authoritative {Authoritative}), ping {PingMs} ms");
 					SendLook();
+					// Sem tela de carregamento (o teste, a volta para a partida já
+					// carregada), o jogo já está pronto; com ela, ela avisa (ReportLoaded).
+					if (_loadedReady || !LoadingScreen.Busy) SendLoaded();
 					break;
 
 				case NetWire.Snapshot:
@@ -1091,6 +1354,12 @@ public partial class NetMatch : Node
 					OnlineMatch.NeededToStart = r.ReadByte();
 					OnlineMatch.Arrived.Clear();
 					for (int n = r.ReadByte(); n > 0; n--) OnlineMatch.Arrived.Add(r.ReadInt64());
+					string ready = string.Join(",", OnlineMatch.Arrived.OrderBy(x => x));
+					if (ready != _diagReady)
+					{
+						_diagReady = ready;
+						NetDiag.Line($"net: ready {OnlineMatch.Arrived.Count} of {OnlineMatch.NeededToStart} ({ready})");
+					}
 					break;
 
 				case NetWire.BotOwner:
@@ -1306,6 +1575,7 @@ public partial class NetMatch : Node
 	private void Abandon(string why)
 	{
 		if (_left) return;
+		NetDiag.Event($"net: left the match — {why} (ping {PingMs} ms, loss {PacketLoss:0.0}%)");
 		_left = true;
 
 		// Partida já encerrada: o servidor fechou a porta, como combinado.

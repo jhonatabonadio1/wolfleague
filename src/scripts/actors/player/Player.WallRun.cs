@@ -536,6 +536,20 @@ public partial class Player
 	public bool ResumeWallFromServer() => ResumeWall("the server is on the wall: the client goes back to it");
 
 	/// <summary>
+	/// O servidor saiu da parede e não voltou (NetMatch.LetGoWithServer: soltou
+	/// numa quina, tocou o chão): o jogo solta também, como numa ponta de parede
+	/// (segue no sentido da corrida, com a regra da mesma parede), e a correção
+	/// de posição faz o resto. Falso se já não estava na parede.
+	/// </summary>
+	public bool LetGoWallFromServer()
+	{
+		if (!_onWall) return false;
+		LeaveWallStraight();
+		WallLog("the server is off the wall and can't go back: the client lets go too");
+		return true;
+	}
+
+	/// <summary>
 	/// O outro lado diz que o corpo está na parede e este não está: volta
 	/// para ela, sem a regra da mesma parede nem a recarga (essas são para o
 	/// jogador, não para acertar os dois lados), mas com as regras do corpo

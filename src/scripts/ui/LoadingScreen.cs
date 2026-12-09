@@ -42,10 +42,11 @@ public partial class LoadingScreen : CanvasLayer
 	private const double MinShown = 2.0;
 
 	/// <summary>Online, o máximo que a tela espera pelos outros depois de
-	/// carregar (segundos). O servidor começa sozinho 20 s depois do primeiro
-	/// chegar (<see cref="Referee.StartAfter"/>); isto é só para ela nunca
-	/// ficar presa se o aviso dele não vier.</summary>
-	private const double MaxHold = 30.0;
+	/// carregar (segundos). O servidor só começa com o jogo de todos pronto
+	/// (<see cref="Referee.RequireLoaded"/>; desiste dos atrasados em
+	/// <see cref="Referee.LoadCap"/>, 120 s); isto é só para ela nunca ficar
+	/// presa se o aviso dele não vier.</summary>
+	private const double MaxHold = 135.0;
 
 	/// <summary>Há uma tela de carregamento aberta: a partida ainda não começou.</summary>
 	public static bool Busy { get; private set; }
@@ -53,6 +54,7 @@ public partial class LoadingScreen : CanvasLayer
 	private enum Step { Loading, Switching, Settling, Fading }
 
 	private string _mapScene;
+	private FxWarmup _warmup;
 	private Step _step;
 	private double _shown, _held;
 	private int _settleFrames;
@@ -129,9 +131,16 @@ public partial class LoadingScreen : CanvasLayer
 				break;
 
 			case Step.Settling:
-				// Uns quadros para a primeira imagem (sombras, materiais) sair
-				// por baixo, e o tempo mínimo para a tela ser lida.
+				// Os efeitos e os personagens desenhados por baixo, uma vez, para
+				// o jogo preparar os materiais aqui e não no meio da partida
+				// (FxWarmup). Uns quadros para a primeira imagem (sombras,
+				// materiais) sair por baixo, e o tempo mínimo para a tela ser lida.
+				if (_settleFrames == 0) _warmup = FxWarmup.Start(GetTree().CurrentScene);
 				if (++_settleFrames < 5 || _shown < MinShown) break;
+				if (_warmup != null && IsInstanceValid(_warmup) && !_warmup.Done && _settleFrames < 600) break;
+				// Tudo carregado e aquecido: o servidor fica sabendo. A partida só
+				// começa com o jogo de todos assim, e esta tela fica até lá (Holding).
+				NetMatch.Current?.ReportLoaded();
 				MarkArrivals();
 				if (Holding(delta)) break;
 
@@ -146,8 +155,8 @@ public partial class LoadingScreen : CanvasLayer
 	}
 
 	/// <summary>Online: a partida ainda não pode começar (não entrei, ou o
-	/// servidor espera metade dos jogadores). A tela fica, dizendo quantos
-	/// chegaram. Falso fora de partida online, se a ligação caiu (a partida
+	/// servidor espera o jogo de todos ficar pronto). A tela fica, dizendo
+	/// quantos estão prontos. Falso fora de partida online, se a ligação caiu (a partida
 	/// leva de volta à sala) e depois de <see cref="MaxHold"/>.</summary>
 	private bool Holding(double delta)
 	{

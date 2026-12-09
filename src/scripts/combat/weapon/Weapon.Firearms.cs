@@ -351,7 +351,7 @@ public partial class Weapon
 
 			if (result.Count == 0)
 			{
-				if (Debug) GD.Print("attack: hit nothing");
+				if (Debug && Chatty) GD.Print("attack: hit nothing");
 				return null;
 			}
 
@@ -373,7 +373,7 @@ public partial class Weapon
 
 			collider = node;
 
-			if (Debug)
+			if (Debug && Chatty)
 			{
 				GD.Print(health == null
 					? $"attack: hit '{node.Name}', which has no child named Health"

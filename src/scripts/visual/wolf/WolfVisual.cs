@@ -225,7 +225,7 @@ public partial class WolfVisual : Node3D
 					_tree.Set("parameters/Machine/Jump/StartShot/request", (int)AnimationNodeOneShot.OneShotRequest.Fire);
 			}
 
-			if (_bot != null && onWall != _onWall)
+			if (_bot != null && onWall != _onWall && OS.IsDebugBuild())
 				GD.Print($"wall view: {_body.Name} {(onWall ? "on" : "off")} the wall{(OnWallNow && !Has("wallrun") ? " (no wallrun clip)" : "")}");
 			_onWall = onWall;
 			_jumping = jumping;
