@@ -1282,6 +1282,22 @@
 			"sort": 590
 		},
 		{
+			"id": "pers_eve_winter",
+			"name": "Eve Winter",
+			"type": "Personagem · Vanguarda",
+			"kind": "character",
+			"rarity": 3,
+			"minRank": 0,
+			"currency": "presas",
+			"prices": [],
+			"starter": true,
+			"hot": false,
+			"consumable": false,
+			"team": 1,
+			"image": "personagens/eve_winter.jpg",
+			"sort": 600
+		},
+		{
 			"id": "troca_nome",
 			"name": "Troca de nome",
 			"type": "Serviço",
