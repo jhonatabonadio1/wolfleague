@@ -129,6 +129,14 @@ public partial class MatchSetup : Node
 		puppet.RemoteId = seat.Id;
 		puppet.RemoteRank = seat.IsBot ? Ranks.None : Ranks.RankFor(seat.Xp);
 		puppet.RemotePhoto = seat.IsBot ? null : seat.Photo;
+		// O personagem dele (07/12), antes de entrar na árvore: o corpo e o
+		// lobo montam o modelo no _Ready.
+		if (OnlineMatch.LookOf(seat) is CharacterSkin look)
+		{
+			puppet.Character = look;
+			if (puppet.GetNodeOrNull<CharacterAnimator>("Human") is CharacterAnimator human) human.ModelOverride = look.HumanModel;
+			if (puppet.GetNodeOrNull<WolfVisual>("WolfVisual") is WolfVisual wolf) wolf.ModelOverride = look.WolfModel;
+		}
 		Place(puppet, seat.Team, _used);
 		_bots.AddChild(puppet);
 		return puppet;

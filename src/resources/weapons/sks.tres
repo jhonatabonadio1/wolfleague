@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scripts/combat/WeaponDefinition.cs" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+Id = "sks"
+DisplayName = "SKS"
+Class = 3
+WpCost = 480
+Description = "Semiautomática de precisão em chassi moderno, com luneta e silenciador. Três tiros no corpo, pente de 20: troca o tiro único da SVD por volume."
+Damage = 50.0
+HeadshotMultiplier = 2.3
+Rpm = 240.0
+Mode = 1
+Magazine = 20
+Reserve = 60
+ReloadTactical = 2.8
+ReloadEmpty = 3.46
+DrawTime = 0.6
+HolsterTime = 0.55
+SpreadBase = 2.2
+SpreadPerShot = 0.35
+SpreadMax = 4.0
+SpreadRecovery = 9.0
+MoveSpreadMultiplier = 1.8
+CrouchSpreadMultiplier = 0.7
+MoveSpread = 0.0
+AirSpread = 2.5
+RecoilVertical = 2.4
+RecoilVerticalLate = 2.4
+RecoilEarlyShots = 1
+RecoilHorizontal = 0.08
+RecoilRecovery = 6.0
+AimRecoilMultiplier = 0.8
+Range = 250.0
+FalloffStart = 120.0
+FalloffEnd = 200.0
+FalloffMin = 0.85
+SpeedMultiplier = 0.88
+NoiseRadius = 45.0
+AimFov = 30.0
+AimSpreadMultiplier = 0.0
+AimSpeedMultiplier = 0.55
+StarDamage = 3.5
+StarPenetration = 3.5
+StarAccuracy = 4.5
+StarRate = 2.5
+StarMobility = 2.0
+StarRecoil = 2.5
+StarRange = 4.5

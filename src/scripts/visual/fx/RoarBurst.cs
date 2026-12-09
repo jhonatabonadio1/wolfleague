@@ -46,6 +46,31 @@ public partial class RoarBurst : Node3D
 {
 	public bool Active { get; set; }
 
+	/// <summary>O uivo do lobo de gelo (a Eve Winter): sem os raios elétricos.
+	/// As ondas, a luz e o clarão do escudo ficam, na cor do personagem.</summary>
+	public bool Frost { get; set; }
+
+	/// <summary>
+	/// O escudo que o lobo tem agora, de 0 a 1 do cheio (quem diz é o
+	/// <see cref="WolfFx"/>, pela vida do corpo). Enquanto há escudo a casca
+	/// fica em volta dele — mais apagada que no rugido, e sumindo com o
+	/// escudo (Jhon, 08/12: "o escudo fica aparente por volta do lobo, isso em
+	/// todos os lobos"). É como quem luta contra ele vê que ainda tem de
+	/// passar pelo escudo.
+	/// </summary>
+	public float Hold { get; set; }
+
+	/// <summary>A força da casca parada em volta do lobo, com o escudo no fim e cheio.</summary>
+	/// (Jhon, 08/12, depois de ver: "só deixe o escudo mais aparente" — eram 0,22 e 0,5.
+	/// E "o escudo tende a ficar transparente conforme desce o número de escudo, para
+	/// todos na sala": no fim ela some, em vez de ficar a meia força até o zero — era 0,6.
+	/// Vale em todo corpo: o dos outros jogadores copia o escudo que o servidor conta.)
+	[Export] public float HoldLow = 0f, HoldFull = 1.25f;
+
+	/// <summary>É o lobo de quem joga: a frente da casca parada fica mais
+	/// apagada, para não tapar a mira (a borda fica inteira).</summary>
+	public bool Own { get; set; }
+
 	public Color Tint { get; set; } = new(0.35f, 0.75f, 1f);
 
 	/// <summary>A boca e o sentido do rugido, no espaço deste nó.</summary>
@@ -108,8 +133,8 @@ public partial class RoarBurst : Node3D
 	private const float SweepLife = 0.5f;
 
 	/// <summary>A fração do rugido a partir da qual ele vale como inteiro (o
-	/// escudo enche): a mesma folga de antes.</summary>
-	private const float FullAt = 0.85f;
+	/// escudo enche): a mesma da regra (<see cref="Player.HowlFullAt"/>).</summary>
+	private const float FullAt = Player.HowlFullAt;
 
 	/// <summary>De quanto em quanto tempo sai uma onda pelo chão na sustentação.</summary>
 	private const float GroundEvery = 0.5f;
@@ -119,6 +144,9 @@ public partial class RoarBurst : Node3D
 	private const float FlickerFrom = 7f, FlickerTo = 20f;
 
 	private float _glow, _held, _level, _shell, _amount, _ground, _charge;
+	private float _shellGain = 1f;
+	/// <summary>0 rugindo (a casca elétrica, fechando), 1 parada em volta do lobo (o favo calmo).</summary>
+	private float _calm;
 	private float _blast = -1f, _sweep = -1f;
 	private bool _wasActive, _blasted;
 	private double _time, _groundClock, _flicker, _arcClock, _phase;
@@ -175,8 +203,13 @@ public partial class RoarBurst : Node3D
 		_glow = Mathf.MoveToward(_glow, Active ? 1f : 0f, dt / (Active ? 0.6f : 0.4f));
 		// A casca aparece logo e some depressa se o rugido foi cortado; no escudo
 		// cheio ela fica até a faixa terminar de subir.
-		bool shellOn = Active || _sweep >= 0f;
+		// Fora do rugido ela fica enquanto houver escudo, mais apagada.
+		bool roaring = Active || _sweep >= 0f;
+		bool shellOn = roaring || Hold > 0.01f;
 		_shell = Mathf.MoveToward(_shell, shellOn ? 1f : 0f, dt / (shellOn ? 0.25f : 0.22f));
+		_shellGain = Mathf.MoveToward(_shellGain, roaring ? 1f : Mathf.Lerp(HoldLow, HoldFull, Mathf.Clamp(Hold, 0f, 1f)), dt / 0.5f);
+		if (!roaring && Hold > 0.01f) _level = 1f;
+		_calm = Mathf.MoveToward(_calm, roaring ? 0f : 1f, dt / (roaring ? 0.15f : 0.5f));
 		// O chão esfria mais devagar que o resto: é a dissipação.
 		_ground = Mathf.MoveToward(_ground, Active ? 1f : 0f, dt / (Active ? 0.3f : 0.75f));
 		if (Active) _charge = Mathf.Max(_charge, Mathf.SmoothStep(0f, 1f, _level));
@@ -214,7 +247,7 @@ public partial class RoarBurst : Node3D
 
 	/// <summary>Nada aceso: as camadas dormem (não custam desenho nem conta).</summary>
 	private bool Idle => _waves.Count == 0 && _arcs.Count == 0 && _sparks.Count == 0 && _puffs.Count == 0
-		&& _amount <= 0.001f && _glow <= 0.001f && _shell <= 0.001f && _ground <= 0.001f && _blast < 0f && _sweep < 0f;
+		&& _amount <= 0.001f && _glow <= 0.001f && _shell <= 0.001f && _ground <= 0.001f && _blast < 0f && _sweep < 0f && Hold <= 0.01f;
 
 	// ------------------------------------------------------------------ os quatro tempos
 

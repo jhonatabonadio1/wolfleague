@@ -145,6 +145,20 @@ POSTURA = {
     },
 }
 
+# A postura de uma arma só, por cima da do tipo dela (só as chaves que mudam). Variáveis de ambiente para procurar:
+# POSTURA_<ARMA>_<ESTADO>_<CHAVE>=valores (ex.: POSTURA_MP153_QUADRIL_CORONHA=0.0,0.0,-0.08).
+POSTURA_ARMA = {}
+
+
+def postura_da_arma(arma, estado, des):
+    des = dict(des); des.update(POSTURA_ARMA.get(arma, {}).get(estado, {}))
+    for k in list(des):
+        v = os.environ.get(f'POSTURA_{arma.upper()}_{estado.upper()}_{k.upper()}')
+        if v is not None:
+            x = tuple(float(t) for t in v.split(',')); des[k] = x if len(x) > 1 else x[0]
+    return des
+
+
 # A pistola parada: quanto do alcance do braço o pulso usa (1 = esticado) e quanto
 # o cabo sobe (m) em relação ao desenho de POSTURA.
 PISTOLA_ESTICADO = float(os.environ.get('PISTOLA_ESTICADO', 0.93))
@@ -2615,7 +2629,7 @@ class Plano:
         self.posturas, self.colocacoes, self.desenhos, self.pegadas = {}, {}, {}, {}
         self.relato = {}
         for estado, des in POSTURA[self.tipo].items():
-            des = dict(des)
+            des = postura_da_arma(self.arma, estado, des)
             if giro:
                 t = des['tronco']
                 des['tronco'] = (t[0] + giro, t[1], t[2])

@@ -43,7 +43,9 @@ public static class Arsenal
 
 	public static readonly string[] Primaries = { "ar15", "ar15_ultimate", "ar15_ouro", "ar15_diamante", "ar15_8bit", "ar15_lava", "m4a4", "ak74", "scar", "svd",
 		// As versões épicas e lendárias de 19/11 (tools/armas/peles.py): a mesma arma, outra pintura, um pouco mais forte.
-		"m4a4_neon", "m4a4_dragao", "ak74_tigre", "ak74_imperial", "scar_artico", "scar_galaxia", "svd_carbono", "svd_tempestade" };
+		"m4a4_neon", "m4a4_dragao", "ak74_tigre", "ak74_imperial", "scar_artico", "scar_galaxia", "svd_carbono", "svd_tempestade",
+		// As de 27/11 que entraram em 07/12: a SKS (semiautomática de precisão), o Timberwolf (de ferrolho) e a MP-153 (escopeta).
+		"sks", "timberwolf", "mp153" };
 	// (a HK UCP, de 28/11: a segunda pistola do jogo — tools/armas/conjuntos.py, PISTOLAS)
 	public static readonly string[] Secondaries = { "deagle", "deagle_cobra", "deagle_fenix", "ucp" };
 
@@ -86,6 +88,18 @@ public static class Arsenal
 	/// <summary>A pistola que vem com a conta: a HK UCP desde 28/11 (Jhon: "a desert eagle agora
 	/// precisa comprar, é rara. a ucp vira a padrão"); era a Desert Eagle.</summary>
 	public const string DefaultSecondary = "ucp";
+
+	/// <summary>
+	/// As armas de série do jogo: o fuzil, a pistola e a faca que entram em
+	/// todo conjunto quando outra não cabe (<see cref="Profile"/>.Sanitize) e
+	/// que o servidor de partida dá a quem trouxe arma que não é dele. São de
+	/// todo mundo e cabem no conjunto padrão **sempre**, diga o que disser o
+	/// catálogo do servidor: em 07/12 o servidor local do Jhon ainda tinha a
+	/// HK UCP como item comprado (a semente não regrava item que já existe), a
+	/// dele tinha vencido, e todo conjunto com a UCP — a pistola que o próprio
+	/// jogo põe — recusava qualquer arma com "Item fora do inventário".
+	/// </summary>
+	public static bool IsStock(string id) => id == DefaultPrimary || id == DefaultSecondary || id == KnifeId;
 
 	public static readonly UtilityInfo[] Utilities =
 	{

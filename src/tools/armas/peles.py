@@ -57,6 +57,9 @@ PELES = dict(
     deagle=dict(base='deagle', estilo='fabrica', nome='Desert Eagle', tamanho=1024),
     # as de 27/11 (``source.zip`` e o segundo ``Archive 2.zip``), com o mesmo acabamento de fábrica
     ucp=dict(base='ucp', estilo='ucp_fabrica', nome='UCP', tamanho=2048),       # 2048: na mão ela enche a tela (o pontilhado de 1 mm)
+    sks=dict(base='sks', estilo='sks_fabrica', nome='SKS', tamanho=2048, metal=0.7),
+    timberwolf=dict(base='timberwolf', estilo='timberwolf_fabrica', nome='Timberwolf', tamanho=2048, metal=0.7),
+    mp153=dict(base='mp153', estilo='mp153_fabrica', nome='MP-153', tamanho=2048, metal=0.7),
     # as peles do AR-15 (eram do Blender, tools/armas/blender/ar15_ultimate.py; aqui o atlas é mais denso e o relevo entra)
     ar15_ultimate=dict(base='ar15', estilo='chamas', nome='AR-15 Ultimate', tamanho=2048, textura='T_AR15_Ultimate'),
     ar15_ouro=dict(base='ar15', estilo='ouro', nome='AR-15 Ouro', tamanho=2048, textura='T_AR15_Ouro', metal=0.8),
@@ -1092,6 +1095,268 @@ def ar15_fabrica(X):
     return uso_de_fabrica(X, cor, rug, met, alt, gasto, forca, sob, risco)
 
 
+# ---------------------------------------------------------------- as armas de 27/11 que entraram em 07/12 (SKS, Timberwolf, MP-153)
+# O mesmo caminho do AR-15 (``ar15_fabrica``): cada peça com a cor do material dela **no modelo de origem** (a lição da
+# UCP e do AR-15, 28/11: a cor inventada — a armação areia, o tubo verde — não era a da arma) e o acabamento do que ela é
+# na arma de verdade. O material de origem de cada texel sai da célula da paleta de ``reais.py`` (uma por material).
+# ``tabela``: {material: (cor linear ou '#hex', aspereza, metal, acabamento)}. Acabamentos (além dos do AR-15):
+POR_PECA = dict(AR15_ACABAMENTOS,
+    oxidado=('escova', 0.55, 0.000012, '#a9b1bb', 0.75, True),      # aço oxidado (azulado): gasta até o aço claro
+    borracha=('fino', 0.22, 0.00005, None, 0.12, False),            # soleira, apoio do rosto, ocular: fosca, quase não gasta
+    polimero=('fino', 0.36, 0.00004, None, 0.35, False),            # (o gasto do polímero é a própria cor, mais clara)
+    madeira=('veio', 0.0, 0.0, None, 0.30, False),                  # nogueira envernizada: o veio ao comprido
+    lente=('lente', 0.0, 0.0, None, 0.0, False),
+)
+
+
+def _material_de_origem(X, id_):
+    """O material do arquivo de origem (o índice dele; os do cartucho feito por código: 100, 101, 102) de cada texel."""
+    de = np.full(reais.LADO ** 2, -1); avulsas = [n for n, _ in reais.AVULSAS]
+    for cel, (chave, _) in enumerate(reais._cores()):
+        if chave[0] == id_: de[cel] = chave[1]
+        elif chave[0] == 'avulsa': de[cel] = 100 + avulsas.index(chave[1])
+    return de[X.mat]
+
+
+def _exposto(X):
+    """0..1: onde a arma pega uso — o alto (trilho, luneta), o baixo (carregador, pé do punho), a soleira e a boca."""
+    return np.clip(np.maximum.reduce([suave(0.74, 0.96, X.alt), suave(0.22, 0.03, X.alt), suave(0.94, 1.0, X.u), suave(0.05, 0.0, X.u)]), 0, 1)
+
+
+def por_peca(X, chave, tabela):
+    """O acabamento de fábrica peça a peça (o desenho do ``ar15_fabrica``, com madeira, borracha e lente a mais)."""
+    return uso_de_fabrica(X, *_pecas(X, chave, tabela))
+
+
+def _pecas(X, chave, tabela):
+    """As peças de ``por_peca`` antes do uso de fábrica: (cor, aspereza, metal, relevo, a cor do gasto, quanto gasta, se o
+    gasto mostra metal, os riscos) — para o desenho de uma arma pôr o detalhe dela por cima antes do uso."""
+    n = X.n; largo, fino, escova = graos(X); j = _h(X.ilha, s=826) - 0.5
+    cor = np.zeros((n, 3)); rug = np.full(n, 0.5); met = np.zeros(n); alt = np.zeros(n); gasto = np.zeros((n, 3)); forca = np.zeros(n); sob = np.zeros(n, bool)
+    macio = np.zeros(n, bool)
+    for c, (base, r, m, tipo) in tabela.items():
+        sel = chave == c
+        if not sel.any(): continue
+        b = lin(base) if isinstance(base, str) else np.asarray(base, float)
+        grao, varia, relevo, g, f, metal_sob = POR_PECA[tipo]
+        if grao == 'lente':
+            cor[sel] = mix(lin('#0a1830'), lin('#2f6fb0'), suave(0.2, 0.9, X.alt[sel])); rug[sel] = 0.05; met[sel] = 0.6
+            gasto[sel] = lin('#9fd0ff'); continue
+        if grao == 'veio':
+            veio = fbm(X.P[sel] * np.array([240.0, 240.0, 9.0]) + 2.5 * fbm(X.P[sel] * 14, 2, s=805)[:, None], 4, s=804)
+            faixa = suave(0.35, 0.65, np.abs(np.sin(veio * 22.0)))
+            cor[sel] = mix(b * (0.82 + 0.36 * largo[sel])[:, None], b * 0.52, 0.55 * faixa)
+            rug[sel] = r + 0.2 * faixa; met[sel] = m; alt[sel] = -0.00005 * faixa; gasto[sel] = np.clip(b * 1.9, 0, 1); forca[sel] = f; macio[sel] = True
+            continue
+        gr = (fino if grao == 'fino' else escova)[sel]; peso = 1.0 if grao == 'escova' else 0.4
+        tom = 1 + varia * (0.8 * (largo[sel] - 0.5) + 0.9 * peso * (gr - 0.5) + 0.25 * j[sel])
+        cor[sel] = b * tom[:, None]; rug[sel] = r + 0.16 * peso * (gr - 0.5) - 0.04 * (largo[sel] - 0.5); met[sel] = m
+        alt[sel] = relevo * gr; gasto[sel] = lin(g) if g else np.clip(b * 1.6 + 0.02, 0, 1); forca[sel] = f; sob[sel] = metal_sob
+        macio[sel] = not metal_sob
+    forca = forca * (0.30 + 0.85 * _exposto(X))
+    risco = riscos_finos(X) * np.where(macio, 0.35, 1.0) * 0.40
+    return cor, rug, met, alt, gasto, forca, sob, risco
+
+
+def _clara(c, f=1.3, piso=0.018):
+    """A cor do material de origem (linear), um pouco mais clara (a luz do jogo é mais fraca que a de lá) e nunca preto puro."""
+    return np.maximum(np.asarray(c, float) * f, piso)
+
+
+CARTUCHO = {100: ('#a3231a', 0.42, 0.0, 'polimero'), 101: ('#d0a24a', 0.26, 1.0, 'latao'), 102: ('#bfb2a0', 0.30, 1.0, 'latao')}
+LATAO_, COBRE_, ESPOLETA_ = ('#d0a24a', 0.26, 1.0, 'latao'), ('#c07848', 0.28, 1.0, 'latao'), ('#bfb2a0', 0.30, 1.0, 'latao')
+
+# SKS no chassi de alumínio (o "Sage"): o chassi em terra escura (a cor do Material.031 de lá — não é verde), o cano, a
+# caixa e a tampa de aço oxidado, o ferrolho de aço claro, a coronha, o punho, a empunhadura e o carregador de polímero
+# preto, a luneta e o silenciador de alumínio anodizado, os cartuchos de aço laqueado (o 7,62×39 de verdade) com a ponta
+# de cobre.
+SKS_CORES = {
+    0: (_clara((0.029, 0.029, 0.029)), 0.36, 0.90, 'oxidado'), 1: (_clara((0.022, 0.022, 0.022)), 0.38, 0.85, 'oxidado'),
+    2: (_clara((0.033, 0.033, 0.033)), 0.36, 0.85, 'aco'), 3: (_clara((0.025, 0.025, 0.025)), 0.38, 0.85, 'oxidado'),
+    4: (_clara((0.033, 0.033, 0.033)), 0.36, 0.85, 'aco'), 5: (_clara((0.040, 0.039, 0.037)), 0.32, 0.90, 'aco'),
+    6: (_clara((0.084, 0.083, 0.076), 1.6), 0.26, 1.0, 'aco'), 7: COBRE_, 8: (_clara((0.029, 0.030, 0.019), 1.8), 0.40, 0.60, 'tinta'), 9: ESPOLETA_,
+    10: ('#1c1d20', 0.66, 0.0, 'polimero'), 11: (_clara((0.099, 0.088, 0.069), 1.25), 0.42, 0.70, 'tinta'),
+    12: (_clara((0.019, 0.018, 0.017)), 0.38, 0.85, 'aco'), 13: (_clara((0.033, 0.033, 0.033)), 0.34, 0.85, 'aco'), 14: (_clara((0.022, 0.022, 0.022)), 0.38, 0.85, 'aco'),
+    15: ('#202124', 0.56, 0.0, 'polimero'), 16: (_clara((0.029, 0.029, 0.029)), 0.36, 0.85, 'aco'), 17: ('#2b2c30', 0.52, 0.0, 'polimero'),
+    18: (_clara((0.045, 0.047, 0.05)), 0.34, 0.90, 'aco'), 19: ('#1b1c1f', 0.64, 0.0, 'polimero'), 20: ('#1b1c1f', 0.64, 0.0, 'polimero'),
+    21: (_clara((0.013, 0.013, 0.013), 1.6), 0.38, 0.85, 'anodizado'), 22: (_clara((0.017, 0.017, 0.017), 1.5), 0.34, 0.85, 'anodizado'),
+    23: (_clara((0.046, 0.043, 0.041)), 0.32, 0.90, 'aco'), 24: (_clara((0.024, 0.024, 0.024)), 0.38, 0.85, 'anodizado'),
+    25: (_clara((0.040, 0.040, 0.039)), 0.34, 0.90, 'aco'), 26: ('#2f6fb0', 0.05, 0.6, 'lente'), 27: (_clara((0.033, 0.032, 0.029)), 0.34, 0.90, 'aco'),
+    28: (_clara((0.022, 0.022, 0.022)), 0.38, 0.85, 'aco'), 29: (_clara((0.012, 0.012, 0.012), 1.8), 0.46, 0.80, 'anodizado'),
+}
+
+
+def sks_fabrica(X):
+    return por_peca(X, _material_de_origem(X, 'sks'), SKS_CORES)
+
+
+# Timberwolf: o chassi e a coronha em areia (tinta sobre alumínio), o cano e a caixa num areia um tom abaixo (tinta sobre
+# aço), o punho de polímero cor de terra, o freio de boca, o carregador e o ferrolho pretos, o apoio do rosto e a soleira
+# de borracha, a luneta de alumínio anodizado preto com a ocular de borracha, os cartuchos de latão.
+TIMBERWOLF_CORES = {
+    0: (_clara((0.267, 0.202, 0.133), 1.08), 0.44, 0.65, 'tinta'), 1: (_clara((0.027, 0.027, 0.027)), 0.38, 0.85, 'oxidado'),
+    2: (_clara((0.044, 0.044, 0.044)), 0.34, 0.90, 'aco'), 3: (_clara((0.173, 0.142, 0.112), 1.08), 0.40, 0.75, 'tinta'),
+    4: ('#1d1e20', 0.80, 0.0, 'borracha'), 5: (_clara((0.202, 0.163, 0.120), 1.08), 0.38, 0.80, 'tinta'),
+    6: LATAO_, 7: ESPOLETA_, 8: COBRE_, 9: (_clara((0.183, 0.133, 0.096), 1.05), 0.62, 0.0, 'polimero'),
+    10: (_clara((0.017, 0.017, 0.017), 1.5), 0.34, 0.85, 'anodizado'), 11: (_clara((0.016, 0.016, 0.016), 1.6), 0.38, 0.85, 'anodizado'),
+    12: (_clara((0.023, 0.022, 0.021), 1.4), 0.36, 0.85, 'anodizado'), 13: (_clara((0.026, 0.026, 0.026)), 0.34, 0.90, 'aco'),
+    14: ('#151617', 0.78, 0.0, 'borracha'), 15: ('#2f6fb0', 0.05, 0.6, 'lente'), 16: (_clara((0.024, 0.022, 0.021), 1.4), 0.36, 0.85, 'anodizado'),
+}
+
+
+def timberwolf_fabrica(X):
+    return por_peca(X, _material_de_origem(X, 'timberwolf'), TIMBERWOLF_CORES)
+
+
+# MP-153: o arquivo veio sem cor (tudo cinza). As da arma de verdade: a coronha e a telha de nogueira envernizada, a
+# caixa, o cano e a fita de aço oxidado, o ferrolho cromado, a alavanca, os pinos e o gatilho de aço, a soleira de
+# borracha; o cartucho (feito por código) de plástico vermelho com o culote de latão.
+MP153_CORES = {**CARTUCHO, **{
+    0: ((0.34, 0.35, 0.37), 0.24, 1.0, 'aco'), 1: ('#5e3319', 0.36, 0.0, 'madeira'), 2: ((0.11, 0.115, 0.12), 0.30, 0.95, 'aco'),
+    3: ((0.05, 0.052, 0.055), 0.34, 0.90, 'aco'), 4: ((0.030, 0.031, 0.034), 0.34, 0.90, 'oxidado'), 5: ((0.05, 0.052, 0.055), 0.32, 0.90, 'aco'),
+    6: ('#1b1c1e', 0.82, 0.0, 'borracha'),
+}}
+
+
+# Refeita em 08/12 (Jhon: "mp153 ficou com textura low poly, deixe com AAA"): a malha tem 2,5 mil triângulos e o arquivo
+# de origem veio sem cor; com uma cor por material e o veio de sempre, a madeira saía chapada e o metal, um preto só. O
+# que uma escopeta de caça tem e a malha não traz vai na textura e no relevo:
+# - a nogueira (``nogueira``): o veio ondulado ao comprido, em faixas largas, veios finos e veias escuras, a fibra
+#   fina, os poros (tracinhos escuros ao comprido), tudo debaixo do verniz (lustroso; o poro é fosco e afunda);
+# - o zigrinado: os painéis de losangos em relevo no punho e nos dois lados da telha, com a moldura riscada em volta
+#   (``MP153_ZIGRINADO``: o eixo de cada painel no plano do lado da arma — z, y — e a meia largura);
+# - a caixa de liga anodizada, acetinada, com a gravação do modelo e do calibre no lado esquerdo e o número no direito;
+# - o cano e o tubo de aço oxidado azulado, escovado ao comprido; a fita com a serrilha antirreflexo atravessada;
+# - a soleira de borracha estriada; o ferrolho cromado e polido.
+MP153_NOGUEIRA = ('#7c4823', '#4e2a15', '#200f07')          # o veio claro, o do meio e o escuro (a veia, o poro)
+MP153_ZIGRINADO = (((0.024, -0.004), (0.104, -0.050), 0.0150), ((-0.520, -0.012), (-0.300, -0.012), 0.0085))
+MP153_PASSO = 0.0016                                        # o passo do zigrinado (m): 16 linhas por polegada
+# as gravações: (texto, o lado — -1 esquerdo, +1 direito —, onde começa em z (m, a ponta de trás do texto no lado
+# esquerdo; a da frente no direito), a altura do meio (y), a altura da letra (m))
+MP153_GRAVACOES = (('MP-153', -1, -0.150, 0.006, 0.0062), ('12/76', -1, -0.150, -0.004, 0.0034), ('No 0945217', 1, -0.060, -0.016, 0.0030))
+FONTE_GRAVACAO = os.path.join(RAIZ, 'assets', 'fonts', 'BarlowCondensed-SemiBold.ttf')
+_gravacoes = {}
+
+
+def _gravacao(texto, altura):
+    """(a máscara do texto — 0..1, linhas de cima para baixo —, a largura dele em metros)."""
+    if (texto, altura) not in _gravacoes:
+        from PIL import Image, ImageDraw, ImageFont
+        px = 96; fonte = ImageFont.truetype(FONTE_GRAVACAO, px); x0, y0, x1, y1 = fonte.getbbox(texto)
+        im = Image.new('L', (x1 - x0 + 8, y1 - y0 + 8), 0); ImageDraw.Draw(im).text((4 - x0, 4 - y0), texto, 255, font=fonte)
+        cap = fonte.getbbox('M'); escala = altura / (cap[3] - cap[1])     # m por pixel: a letra maiúscula com ``altura``
+        _gravacoes[(texto, altura)] = (np.asarray(im, np.float32) / 255, escala)
+    return _gravacoes[(texto, altura)]
+
+
+def gravado(X, sel, gravacoes):
+    """0..1: onde as gravações riscam os texels ``sel`` (faces de lado). O texto lê-se de fora: no lado esquerdo corre
+    para a coronha (+z), no direito para a boca (-z)."""
+    out = np.zeros(X.n); idx = np.flatnonzero(sel); P = X.P[idx]; lado_x = np.sign(X.Ns[idx, 0])
+    for texto, lado, z0, y0, altura in gravacoes:
+        m, esc = _gravacao(texto, altura); h, w = m.shape
+        u = (P[:, 2] - z0) / esc if lado < 0 else (z0 - P[:, 2]) / esc; v = (y0 - P[:, 1]) / esc + h / 2
+        ok = (lado_x == lado) & (u >= 0) & (u < w - 1) & (v >= 0) & (v < h - 1)
+        if not ok.any(): continue
+        ui, vi = np.floor(u[ok]).astype(int), np.floor(v[ok]).astype(int); fu, fv = u[ok] - ui, v[ok] - vi
+        val = (m[vi, ui] * (1 - fu) + m[vi, ui + 1] * fu) * (1 - fv) + (m[vi + 1, ui] * (1 - fu) + m[vi + 1, ui + 1] * fu) * fv
+        out[idx[ok]] = np.maximum(out[idx[ok]], val)
+    return out
+
+
+def nogueira(P, tons, s=0):
+    """A nogueira envernizada nos pontos ``P`` (m): (cor, aspereza, relevo). ``tons``: o claro, o do meio e o escuro.
+
+    O veio corre ao comprido da arma e **ondula**: tudo é desenhado numa coordenada "através do veio" torcida por
+    ruídos largos, e nela vão faixas de tom de um a três centímetros, veios de poucos milímetros e, aqui e ali, uma veia
+    escura marcada. (A primeira versão eram os anéis de crescimento a passo certo: saíam riscas iguais de régua, e a
+    madeira lia como laminado.)"""
+    claro, meio, escuro = (lin(t) for t in tons)
+    g = P[:, 1] + 0.55 * P[:, 0] + 0.034 * (fbm(P * np.array([7.0, 7.0, 3.0]), 3, s=840 + s) - 0.5) + 0.009 * (fbm(P * np.array([30.0, 30.0, 9.0]), 2, s=841 + s) - 0.5)
+    def ao_veio(através, comprido, s_): return fbm(np.stack([g * através, P[:, 2] * comprido, P[:, 0] * através * 0.25], 1), 3, s=s_ + s)
+    larga, fina = ao_veio(70.0, 1.5, 842), ao_veio(420.0, 5.0, 843)
+    veia = suave(0.60, 0.76, ao_veio(150.0, 2.2, 844)) * suave(0.35, 0.6, fbm(P * 11.0, 2, s=848 + s))
+    fibra = fbm(P * np.array([1500.0, 1500.0, 18.0]), 3, s=845 + s)
+    poro = suave(0.72, 0.86, fbm(P * np.array([2600.0, 2600.0, 95.0]), 2, s=846 + s))
+    tom = 0.55 * larga + 0.45 * fina
+    cor = mix(meio, claro, suave(0.42, 0.78, tom)); cor = mix(cor, escuro, 0.45 * suave(0.52, 0.22, tom) + 0.80 * veia)
+    cor = cor * (0.90 + 0.20 * fibra)[:, None]; cor = mix(cor, escuro * 0.7, 0.55 * poro)
+    # o verniz: lustroso; o veio claro reflete um pouco mais (o brilho atravessado da nogueira), o poro é fosco e afunda
+    return cor, 0.19 + 0.09 * (1 - tom) + 0.30 * poro, -0.00004 * poro - 0.000015 * veia
+
+
+def zigrinado(X, sel, paineis, passo):
+    """Os painéis de zigrinado nos texels ``sel`` (a madeira, nas faces de lado): (o quanto cada texel é pirâmide — 0 no
+    sulco, 1 no pico —, onde é painel, onde é a moldura riscada em volta)."""
+    pico = np.zeros(X.n); dentro = np.zeros(X.n); moldura = np.zeros(X.n)
+    idx = np.flatnonzero(sel & (np.abs(X.Ns[:, 0]) > 0.45)); q = X.P[idx][:, [2, 1]]
+    d = np.full(len(idx), 9.0)
+    for a, b, meia in paineis:
+        a, b = np.array(a), np.array(b); ab = b - a; t = np.clip(((q - a) @ ab) / (ab @ ab), 0, 1)
+        d = np.minimum(d, np.linalg.norm(q - (a + t[:, None] * ab), axis=1) - meia)
+    c, sn = np.cos(np.radians(30)), np.sin(np.radians(30))
+    fa = (q[:, 0] * c + q[:, 1] * sn) / passo; fb = (q[:, 0] * c - q[:, 1] * sn) / passo
+    ta, tb = np.abs(fa - np.floor(fa) - 0.5) * 2, np.abs(fb - np.floor(fb) - 0.5) * 2      # 1 no sulco, 0 no meio do losango
+    pico[idx] = 1 - np.maximum(ta, tb)
+    dentro[idx] = 1 - suave(-0.0016, -0.0011, d)
+    moldura[idx] = suave(-0.0016, -0.0012, d) * (1 - suave(-0.0007, -0.0003, d))
+    return pico, dentro, moldura
+
+
+def mp153_fabrica(X):
+    de = _material_de_origem(X, 'mp153')
+    cor, rug, met, alt, gasto, forca, sob, risco = _pecas(X, de, MP153_CORES)
+    largo, fino, escova = graos(X); P = X.P
+    # (os riscos de uso, de leve: na caixa preta e no cano azulado, com a força das outras armas, viravam rabiscos brancos)
+    risco = risco * 0.30
+    # --- a nogueira e o zigrinado
+    mad = de == 1
+    if mad.any():
+        c, r, a = nogueira(P[mad], MP153_NOGUEIRA); cor[mad] = c; rug[mad] = r; alt[mad] = a
+        gasto[mad] = np.clip(c * 1.45 + 0.01, 0, 1); forca[mad] = 0.18 * (0.30 + 0.85 * _exposto(X)[mad])
+        pico, dentro, moldura = zigrinado(X, mad, MP153_ZIGRINADO, MP153_PASSO)
+        # o painel não leva verniz: mais fosco e mais escuro no fundo do sulco, a pirâmide com o pico gasto e claro
+        cor = mix(cor, cor * (0.42 + 0.62 * pico)[:, None], dentro); rug = rug + dentro * (0.26 - 0.10 * pico)
+        alt = alt + 0.00034 * pico * dentro - 0.00022 * moldura
+        cor = cor * (1 - 0.55 * moldura)[:, None]; risco = risco * (1 - dentro)
+    # --- o aço: a caixa (anodizada, acetinada, gravada), o cano e o tubo (oxidado azulado), a fita serrilhada
+    aco = de == 4
+    if aco.any():
+        caixa = aco & (P[:, 2] > -0.205)
+        fita = aco & (P[:, 1] > 0.0385) & (P[:, 2] < -0.19)
+        cano = aco & ~caixa & ~fita
+        jato = fbm(P * 1900.0, 2, s=846)                                   # o jateado da caixa: um grão de 0,5 mm, sem direção
+        cor[caixa] = lin('#1b1d21') * (0.86 + 0.22 * largo[caixa] + 0.16 * (jato[caixa] - 0.5))[:, None]
+        rug[caixa] = 0.44 + 0.10 * (jato[caixa] - 0.5); met[caixa] = 0.88; alt[caixa] = 0.000010 * jato[caixa]
+        gasto[caixa] = lin('#a4aab1'); sob[caixa] = True
+        # o azul do óxido: mais azul onde a luz bate de raspão, quase preto de frente; escovado ao comprido
+        azul = mix(lin('#10131a'), lin('#27303f'), 0.20 + 0.45 * largo + 0.50 * (escova - 0.5))
+        cor[cano] = azul[cano]; rug[cano] = 0.24 + 0.14 * escova[cano]; met[cano] = 0.96; alt[cano] = 0.000012 * escova[cano]
+        gasto[cano] = lin('#b9c1cb'); sob[cano] = True
+        # a boca e a câmara gastam mais (a mão, a capa, o estojo): o óxido some até o aço
+        forca[cano] = forca[cano] * (1 + 1.2 * suave(0.035, 0.0, X.u[cano]))
+        serra = np.abs((P[:, 2] / 0.0011) % 1.0 - 0.5) * 2                 # a serrilha da fita: um risco a cada 1,1 mm
+        em_cima = fita & (X.Ns[:, 1] > 0.6)
+        cor[fita] = lin('#15171b') * (0.9 + 0.2 * largo[fita])[:, None]; rug[fita] = 0.50; met[fita] = 0.90; gasto[fita] = lin('#aab2bc'); sob[fita] = True
+        alt[em_cima] = 0.00007 * serra[em_cima]; rug[em_cima] = 0.58; cor[em_cima] = cor[em_cima] * (0.78 + 0.30 * serra[em_cima])[:, None]
+        g = gravado(X, caixa & (np.abs(X.Ns[:, 0]) > 0.7), MP153_GRAVACOES)
+        cor = mix(cor, np.tile(lin('#8d939b'), (X.n, 1)), 0.85 * g); rug = rug + 0.12 * g; alt = alt - 0.00005 * g; risco = risco * (1 - g)
+    # --- a soleira de borracha: estriada atrás, fosca
+    sol = de == 6
+    if sol.any():
+        estria = np.abs((P[:, 1] / 0.0024) % 1.0 - 0.5) * 2; atras = sol & (X.Ns[:, 2] > 0.6)
+        alt[atras] = 0.00016 * suave(0.25, 0.75, estria[atras]); cor[atras] = cor[atras] * (0.80 + 0.30 * estria[atras])[:, None]
+        rug[sol] = 0.86
+    # --- o ferrolho e a massa de mira: cromado polido, com o risco de correr na caixa ao comprido
+    cromo = de == 0
+    if cromo.any():
+        corre = fbm(P[cromo] * np.array([2400.0, 2400.0, 14.0]), 3, s=847)
+        cor[cromo] = mix(lin('#8e949c'), lin('#dfe3e8'), 0.35 + 0.55 * corre); rug[cromo] = 0.12 + 0.16 * corre; met[cromo] = 1.0
+        alt[cromo] = 0.000008 * corre; gasto[cromo] = lin('#ffffff'); forca[cromo] = 0.25
+    return uso_de_fabrica(X, cor, rug, met, alt, gasto, forca, sob, risco)
+
+
+
 # ---------------------------------------------------------------- as peles do AR-15
 def _ar15(X):
     """As partes do AR-15 pela cor da paleta dele: (o corpo bege, as peças pequenas de metal claro, os cartuchos, o resto escuro)."""
@@ -1303,7 +1568,7 @@ def chamas(X):
     return cor, emis, np.where(fogo > 0.3, 0.22, 0.34), np.where(metal | latao, 0.9, 0.55), 0.00012 * f_out
 
 
-ESTILOS = dict(ucp_fabrica=ucp_fabrica, ar15_fabrica=ar15_fabrica, aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
+ESTILOS = dict(ucp_fabrica=ucp_fabrica, ar15_fabrica=ar15_fabrica, sks_fabrica=sks_fabrica, timberwolf_fabrica=timberwolf_fabrica, mp153_fabrica=mp153_fabrica, aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
                carbono=carbono, tempestade=tempestade, cobra=cobra, fenix=fenix, damasco=damasco, obsidiana=obsidiana,
                ouro=ouro, diamante=diamante, lava=lava, pixel=pixel, chamas=chamas)
 

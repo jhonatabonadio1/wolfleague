@@ -199,6 +199,9 @@ public partial class Weapon : Node3D
 		Tick(delta);
 	}
 
+	private float ChillRate => _body is Player player ? player.ActionRate
+		: _body is Bot { IsChilled: true } ? IceRules.BallFireFactor : 1f;
+
 	/// <summary>Um passo da arma: no jogo, um por quadro de física, logo
 	/// depois do passo do corpo; no servidor, um por comando
 	/// (<see cref="Player.Simulate"/>), na mesma ordem.</summary>
@@ -207,8 +210,11 @@ public partial class Weapon : Node3D
 		UpdateAim(delta);
 		TickSpecial(delta);
 
+		// Lento pela bola de gelo, a espera entre um ataque e o seguinte passa
+		// mais devagar (IceRules.BallFireFactor): tiro, faca, coronhada, garra,
+		// granada, troca de arma. O golpe que já saiu segue no tempo dele.
 		if (_cooldown > 0)
-			_cooldown -= delta;
+			_cooldown -= delta * ChillRate;
 
 		if (_comboTimer > 0)
 			_comboTimer -= delta;
@@ -249,6 +255,7 @@ public partial class Weapon : Node3D
 		}
 
 		UpdateArmed(delta);
+		TickIce(delta);
 		TickButt(delta);
 		TickStab(delta);
 		TickThrow((float)delta);
@@ -365,6 +372,12 @@ public partial class Weapon : Node3D
 			SwapPrimary();
 			return;
 		}
+
+		// A arma desse espaço já está na mão (de humano) e não há outra para trocar: nada a fazer. Antes a tecla zerava
+		// o relógio da recarga e punha a mesma arma na mão de novo — apertar 1 recarregando a primária, sem segunda
+		// primária no conjunto, cancelava a recarga (Jhon, 08/12: "se não tiver arma no slot, não é para cancelar a
+		// animação de recarregar").
+		if (slot == HumanSlot && !_form.IsWolf) return;
 
 		if (slot != HumanSlot && IsReloading) CancelReload();
 

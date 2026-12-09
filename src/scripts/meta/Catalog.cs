@@ -147,6 +147,18 @@ public static class Catalog
 		new() { Id = "ucp", Name = "HK UCP", Type = "Pistola", Kind = ItemKind.Weapon,
 			Rarity = 0, Starter = true,
 			Description = "A pistola de todo conjunto. Vinte tiros 4,6 mm rápidos e fáceis de segurar: cada um pesa pouco, mas sobra bala para errar." },
+		// As outras três de 27/11, no jogo desde 07/12 (Jhon: "pode fazer todas, incluindo animações, primeira
+		// pessoa, terceira pessoa"). A SKS é a precisão de volume (três no corpo, vinte tiros), o Timberwolf o tiro
+		// único de ferrolho, a MP-153 a primeira escopeta: as três se compram.
+		new() { Id = "sks", Name = "SKS", Type = "Fuzil de precisão", Kind = ItemKind.Weapon,
+			Rarity = 2, MinRank = 2, Prices = new[] { 280, 1350, 4100, 9000, 21500 },
+			Description = "Semiautomática com luneta e silenciador. Três no corpo e vinte tiros no pente: erra-se mais barato que com a SVD, mata-se mais devagar." },
+		new() { Id = "timberwolf", Name = "Timberwolf", Type = "Fuzil de precisão", Kind = ItemKind.Weapon,
+			Rarity = 3, MinRank = 3, Prices = new[] { 350, 1700, 5200, 11500, 28000 },
+			Description = "Fuzil de ferrolho .338. Um tiro no corpo resolve; depois de cada um, a culatra abre e fecha à mão e a luneta sai do olho. Cinco balas." },
+		new() { Id = "mp153", Name = "MP-153", Type = "Escopeta", Kind = ItemKind.Weapon,
+			Rarity = 1, MinRank = 1, Prices = new[] { 200, 1000, 3000, 6600, 15500 },
+			Description = "Escopeta semiautomática. Oito chumbos por tiro: de perto, um disparo; de longe, quase nada. Recarrega cartucho a cartucho, e atirar interrompe." },
 		new() { Id = Arsenal.KnifeId, Name = "Faca", Type = "Corpo a corpo", Kind = ItemKind.Weapon,
 			Rarity = 0, Starter = true,
 			Description = "Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição." },

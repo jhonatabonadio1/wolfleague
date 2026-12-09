@@ -209,6 +209,16 @@ public partial class Bot : CharacterBody3D
 			return;
 		}
 
+		if (!IsIceFrozen) _chill.Tick(delta);
+		// Parado de vez pela área de gelo (Bot.ApplyChill): não anda, não mira,
+		// não ataca — só cai, se estava no ar — até o gelo passar.
+		if (IsIceFrozen)
+		{
+			_chill.Tick(delta);
+			BodyMotion.Hold(this, delta, _gravity);
+			return;
+		}
+
 		UpdateNoise(delta);
 		_fall.Update(this, _health, _fallProfile, _form.IsWolf, IsOnFloor(), _weapon.FallExempt);
 		if (_target == null) _radioQuiet += delta;

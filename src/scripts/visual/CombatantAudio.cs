@@ -60,6 +60,7 @@ public partial class CombatantAudio : Node
 
 		_weapon.Fired += OnFired;
 		_weapon.HitConfirmed += OnHit;
+		_weapon.IceHit += OnIceHit;
 		_weapon.Stabbed += OnStabbed;
 		_weapon.WorldHit += OnWorldHit;
 		_weapon.AmmoChanged += OnAmmo;
@@ -82,6 +83,7 @@ public partial class CombatantAudio : Node
 		{
 			_weapon.Fired -= OnFired;
 			_weapon.HitConfirmed -= OnHit;
+			_weapon.IceHit -= OnIceHit;
 			_weapon.Stabbed -= OnStabbed;
 			_weapon.WorldHit -= OnWorldHit;
 			_weapon.AmmoChanged -= OnAmmo;
@@ -176,6 +178,13 @@ public partial class CombatantAudio : Node
 
 	/// <summary>Volume do sangue espirrando em cada acerto (dB).</summary>
 	[Export] public float SplashDb = 1.5f;
+
+	/// <summary>O gelo do lobo pegou alguém: o mesmo marcador de tiro
+	/// acertado, só para quem lançou (sem garra nem sangue: não há ferida).</summary>
+	private void OnIceHit()
+	{
+		if (_local) Sfx.Local(Sfx.First("marcador", "acerto"), MarkerDb);
+	}
 
 	private void OnHit(bool headshot)
 	{
@@ -306,12 +315,24 @@ public partial class CombatantAudio : Node
 	/// próprias quando houver.</summary>
 	[Export] public float FemaleVoicePitch = 1.3f;
 
-	/// <summary>A voz humana do corpo: mais aguda se for a Eve. O lobo não
-	/// muda.</summary>
-	private float VoicePitch()
+	/// <summary>A voz humana do corpo: mais aguda se for feminina (a Eve, a
+	/// Eve Winter). O lobo não muda.</summary>
+	private float VoicePitch() => !SoundsWolf && Female ? FemaleVoicePitch : 1f;
+
+	/// <summary>O personagem deste corpo tem voz feminina. Até 08/12 a conta
+	/// era "a pasta se chama eve": a Eve Winter gritava com a voz masculina.</summary>
+	private bool Female =>
+		((_body as Player)?.Character ?? (_body as Bot)?.Character ?? CharacterSkin.DefaultFor(_health.Team))?.FemaleVoice ?? false;
+
+	/// <summary>
+	/// Pego pelo gelo (Jhon, 08/12: "quando o player foi congelado, coloque
+	/// barulho de pessoa com frio, feminino e masculino"): o arrepio — o ar
+	/// tremendo entre os dentes — na voz do personagem (<c>frio_f</c>,
+	/// <c>frio_m</c>). Só o humano: o lobo não treme de frio.
+	/// </summary>
+	public void Shiver()
 	{
-		if (SoundsWolf) return 1f;
-		CharacterSkin skin = (_body as Player)?.Character ?? CharacterSkin.DefaultFor(_health.Team);
-		return skin?.ResourcePath.GetBaseDir().GetFile() == "eve" ? FemaleVoicePitch : 1f;
+		if (SoundsWolf || _health == null || _health.IsDead) return;
+		Play(Sfx.First(Female ? "frio_f" : "frio_m", "frio"));
 	}
 }

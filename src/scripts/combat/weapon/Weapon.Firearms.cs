@@ -77,7 +77,9 @@ public partial class Weapon
 
 		EmitSignal(SignalName.AmmoChanged, AmmoInMag, MagSize, false);
 
+		// (Lento pela bola de gelo a cadência cai: a espera passa mais devagar, em Tick.)
 		_cooldown = held.Interval;
+		StartBoltCycle(held);
 
 		// A mira deste tiro é a de antes dele. O recuo sobe a câmera no
 		// sinal Fired (Player.OnWeaponFired), então ela tem de ser lida
@@ -118,6 +120,9 @@ public partial class Weapon
 		// disparo, e não nove.
 		var dealt = new Dictionary<Health, (float Damage, bool Headshot)>();
 		Vector3 tracerEnd = from - aim.Z * held.Range;
+		// Na escopeta, onde parou cada um dos outros chumbos: um traçante por chumbo
+		// (Jhon, 07/12: "o efeito branco de tiro saindo do cano da MP-153 tá de 1 bala só").
+		List<Vector3> pelletEnds = held.Pellets > 1 ? new List<Vector3>() : null;
 
 		int pellets = Mathf.Max(held.Pellets, 1);
 		List<Target> targets = Targets();
@@ -135,6 +140,7 @@ public partial class Weapon
 				tracerEnd = impact;
 				Whiz(from, impact);
 			}
+			else pelletEnds?.Add(impact);
 			if (hit == null)
 			{
 				if (collider != null)
@@ -162,7 +168,10 @@ public partial class Weapon
 
 		// A mira sai da câmera, porque é dela que vem a precisão; a
 		// linha sai do cano, porque é de lá que o jogador espera vê-la.
-		Tracer(MuzzleOrigin(from), tracerEnd);
+		Vector3 muzzle = MuzzleOrigin(from);
+		Tracer(muzzle, tracerEnd);
+		if (pelletEnds != null)
+			foreach (Vector3 end in pelletEnds) Tracer(muzzle, end, flash: false);
 
 		foreach (var (target, result) in dealt)
 		{
@@ -300,11 +309,12 @@ public partial class Weapon
 	}
 
 	/// <summary>O traçante, do cano até onde o tiro parou (<see cref="BulletTracer"/>).</summary>
-	private void Tracer(Vector3 from, Vector3 to)
+	/// <param name="flash">O clarão do cano junto (um por disparo: os outros chumbos da escopeta só riscam).</param>
+	private void Tracer(Vector3 from, Vector3 to, bool flash = true)
 	{
 		// No servidor sem tela ninguém vê: só gastaria um nó e uma malha por disparo.
 		if (!ShowTracer || DisplayServer.GetName() == "headless") return;
-		BulletTracer.Spawn(_body.GetTree().CurrentScene, from, to, TracerColor, flash: !_muzzleFirstPerson);
+		BulletTracer.Spawn(_body.GetTree().CurrentScene, from, to, TracerColor, flash: flash && !_muzzleFirstPerson);
 	}
 
 	/// <summary>A normal da superfície do último raio que bateu.</summary>

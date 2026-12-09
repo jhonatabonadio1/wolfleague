@@ -465,6 +465,58 @@ solta no fim (`ViewModel.Rig`, `"aberto"` na ficha `bracos.json`).
 
 # CORPO A CORPO
 
+## SKS — precisão de volume (07/12)
+*Três no corpo e vinte tiros no pente: erra-se mais barato que com a SVD, mata-se
+mais devagar.* A semiautomática com luneta de pouco aumento e silenciador (rara,
+nível 2). O eixo dela contra a SVD é um só: troca o tiro que resolve por volume.
+
+```
+Custo WP                480
+Dano                    50          Headshot ×2.3
+RPM                     240         (0.25s entre tiros)    Pente / Reserva  20 / 60
+No jogo (vida 200, dano ×1,38)      69 por tiro: 3 no corpo (0,50 s); cabeça + corpo (0,25 s)
+                                    (a SVD: 2 no corpo em 0,50 s, 1 na cabeça)
+Reload                  2.80s tática / 3.46s vazia (o ferrolho, aberto desde o último tiro, solto na alavanca)
+Dispersão               2.2° da cintura, 0 na luneta (AimFov 30: aumento baixo)
+Recuo                   1.7° por tiro (60% na luneta)      Alcance 250 m, queda 120–200 m → 0,85
+Velocidade              ×0.88       Estampido 45 m (silenciador; a SVD: 80)
+```
+
+## Timberwolf — o tiro único de ferrolho (07/12)
+*Um tiro no corpo resolve; depois de cada um, a culatra abre e fecha à mão e a
+luneta sai do olho.* O fuzil mais caro do jogo (épica, nível 3). **Condição em
+que não serve** (regra 2): 1,36 s entre tiros com a mira fora do olho, cinco
+balas, 5° de dispersão sem a luneta e o passo mais lento do arsenal — de perto,
+errar o primeiro é morrer.
+
+```
+Custo WP                800
+Dano                    150         Headshot ×1.5
+Modo                    Bolt        44 tiros/min (1.36s: o clipe do tiro traz o ciclo da culatra)
+Pente / Reserva         5 / 15
+No jogo (vida 200, dano ×1,38)      207 por tiro: 1 no corpo, a qualquer distância (sem queda)
+Reload                  3.00s tática / 4.17s vazia (a troca e o ciclo da culatra)
+Dispersão               5° da cintura, 0 na luneta (AimFov 12)
+Recuo                   4.2° por tiro   Alcance 400 m       Velocidade ×0.82    Estampido 100 m
+```
+
+## MP-153 — a escopeta (07/12)
+*Oito chumbos por tiro: de perto, um disparo; de longe, quase nada.* A primeira
+escopeta do jogo (incomum, nível 1), semiautomática de tubo. Recarrega cartucho a
+cartucho e o tiro interrompe: mais um cartucho ou atirar com o que tem.
+
+```
+Custo WP                350
+Dano                    21 × 8 chumbos   Headshot ×1.3
+RPM                     150         (0.40s entre tiros)    Tubo / Reserva   6 / 24
+No jogo (vida 200, dano ×1,38)      29 por chumbo: sete dos oito, de perto, matam (os oito: 232)
+Queda                   9–24 m → 0,25 (a 24 m, 7 por chumbo)   Alcance 40 m
+Cone                    2.2° de meio-ângulo (a 10 m, 77 cm de roda)
+Recarga                 0.35s para entrar na pose + 0.55s por cartucho; o tiro interrompe
+Lobo atingido           lento por 0.25s
+Velocidade              ×0.92       Estampido 70 m
+```
+
 ## Faca
 *Silenciosa: não faz ruído para os bots.* Não tem `.tres`: os números
 estão na arma (`Weapon.Knife.cs`).
@@ -650,6 +702,9 @@ treinado, ancorada nos poucos números medidos (citados) e nos jogos.
 | SCAR-H | 450 | pesada |
 | SVD | 600 | sniper |
 | HK UCP | 150 | secundária |
+| MP-153 | 350 | escopeta |
+| SKS | 480 | sniper |
+| Timberwolf | 800 | sniper |
 | Granada | 60 | utilitário |
 
 As skins custam mais que a arma de base (tabelas acima). A recarga é a da

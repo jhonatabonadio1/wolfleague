@@ -187,7 +187,11 @@ public partial class WolfVisual
 		// deitado — o lobo se dobrava no chão: não se via golpe nenhum. A
 		// velocidade continua a da corrida de quatro; só a pose muda.
 		bool striking = _weapon.IsStriking && !_weapon.IsPounceFlying && !_weapon.IsDiving;
-		bool sprinting = Sprinting && !onWall && !striking;
+		// Correndo de quatro não se mira a bola de gelo (Player.Actions), mas os
+		// braços levam 0,2 s para baixar: o galope espera esse resto de pose, para
+		// o hadouken não aparecer num tronco deitado.
+		bool icePosed = _weapon.IceAimBlend > 0.001f;
+		bool sprinting = Sprinting && !onWall && !striking && !icePosed;
 		bool directional = Directional && !crouching && !sprinting;
 
 		float target = aiming ? 0f : _yawOffset;
@@ -220,6 +224,14 @@ public partial class WolfVisual
 			target = -angle;
 		}
 
+		// Mirando a bola de gelo o corpo fica de frente para a mira, andando
+		// para qualquer lado ou parado: a bola sai das mãos para onde a câmera
+		// olha, e com o corpo virado para o passo o hadouken apontava para o
+		// lado (e era de lado que se via o braço torcido; Jhon, 08/12). O passo
+		// continua escolhendo a direção; numa diagonal exata o pé desliza um
+		// pouco, a 1 m/s.
+		if (icePosed) target = 0f;
+
 		float rate = Mathf.DegToRad(aiming ? AimTurnRate : TurnRate) * delta;
 		_yawOffset = Mathf.MoveToward(_yawOffset, target, rate);
 
@@ -248,6 +260,11 @@ public partial class WolfVisual
 			_blend = _blend.MoveToward(DirectionVector(_direction), delta / 0.15f);
 
 		float stride = Directional ? DirectionStride(_blend) : Mathf.Lerp(WalkClipSpeed, RunClipSpeed, _gait);
+		// Na mira da bola de gelo os passos são curtos (IceAimPose.AimStep): o
+		// clipe toca mais depressa na mesma razão, e o pé não desliza.
+		float aimBlend = Mathf.Clamp(_weapon.IceAimBlend, 0f, 1f);
+		float aimStep = Mathf.Lerp(1f, IceAimPose.AimStep, aimBlend * aimBlend * (3f - 2f * aimBlend));
+		stride *= aimStep;
 		float sign = _backward ? -1f : 1f;
 		float cadence = AnimRate(Mathf.Clamp(speed / Mathf.Max(stride, 0.01f), 0f, MaxRate) * sign, WalkAnimScale);
 		float crawl = Mathf.Clamp(speed / Mathf.Max(CrawlClipSpeed, 0.01f), 0f, MaxRate) * sign;
@@ -261,7 +278,7 @@ public partial class WolfVisual
 
 		// A passada do som do passo em pé: dois pés por ciclo do clipe
 		// que está tocando.
-		StepStride = Directional ? DirectionStride(_blend) * DirectionCycle(_blend) / 2f : 0f;
+		StepStride = Directional ? DirectionStride(_blend) * aimStep * DirectionCycle(_blend) / 2f : 0f;
 
 		float mixTarget = Mathf.Clamp(speed / 0.5f, 0f, 1f);
 		float mixTime = mixTarget > _moveMix ? StartBlend : StopBlend;

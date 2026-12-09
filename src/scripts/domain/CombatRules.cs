@@ -206,6 +206,10 @@ public static class CombatRules
 
 	// ------------------------------------------------------------ vida
 
+	/// <summary>Quanto de escudo cada ponto de dano gasta (0,5: o escudo do
+	/// lobo aguenta o dobro do que aguentava). Só o lobo tem escudo.</summary>
+	public const float ShieldHardness = 0.5f;
+
 	/// <summary>
 	/// O que um golpe faz numa vida. O multiplicador da transformação vale
 	/// sempre; a resistência do corpo, só fora da cabeça (headshot
@@ -222,8 +226,20 @@ public static class CombatRules
 		float absorbed = 0f;
 		if (shield > 0)
 		{
-			absorbed = MathF.Min(shield, taken);
-			taken -= absorbed;
+			// O escudo é duro (Jhon, 08/12: "o escudo deve tankar mais tiros, ser
+			// mais resistente"): cada ponto de dano gasta só ShieldHardness dele.
+			// O que ele não aguenta passa para a vida pelo valor cheio do golpe.
+			float cost = taken * ShieldHardness;
+			if (shield >= cost)
+			{
+				absorbed = cost;
+				taken = 0f;
+			}
+			else
+			{
+				absorbed = shield;
+				taken = MathF.Max(taken - shield / ShieldHardness, 0f);
+			}
 		}
 
 		return new DamageOutcome(dealt, hp - taken, shield - absorbed);

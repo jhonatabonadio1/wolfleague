@@ -111,8 +111,28 @@ public sealed class ServerBody
 	/// dois, se o jogo está à frente) e guarda onde o corpo ficou.</summary>
 	/// <param name="catchingUp">O servidor está dando os passos que deve depois
 	/// de engasgar (vários no mesmo quadro): a fila não apressa (CommandBuffer).</param>
+	private ChillState _ice;
+	private double _iceGrace;
+
+	/// <summary>Tempo (s) para o jogo de quem foi pego saber do gelo e
+	/// passar a dizê-lo no comando; depois disso o servidor o impõe.</summary>
+	public const double IceGrace = 0.5;
+
+	/// <summary>O gelo pegou neste jogador (HostedMatch.ReadIce): lento ou
+	/// parado de vez, pelo tempo dado.</summary>
+	public void Chill(bool frozen, float seconds)
+	{
+		if (!_ice.Any) _iceGrace = IceGrace;
+		if (frozen) _ice.Freeze(seconds);
+		else _ice.Slow(seconds);
+	}
+
 	public void Step(uint tick, double delta, bool catchingUp = false)
 	{
+		_ice.Tick(delta);
+		if (_iceGrace > 0) _iceGrace -= delta;
+		if (Health.IsDead) _ice.Clear();
+
 		// Aliado não é parede, aqui também (TeamCollision): o jogo deixa o
 		// lobo atravessar o boneco do aliado, e o corpo daqui batia nele — a
 		// correção puxava o jogo de volta. O passo de física do corpo está
@@ -174,7 +194,11 @@ public sealed class ServerBody
 			Form.RemoteSet(form);
 			if (!Form.IsWolf) Weapon.RemoteHold(_primary, _secondary, (Slot)c.HeldSlot);
 			TakeSpecial(c);
-			Body.Simulate(NetCommands.ToIntent(c), Quant.Yaw(c.Yaw), Quant.Pitch(c.Pitch), delta, c.Frozen);
+			// O gelo: o comando diz se o jogo estava parado ou lento neste passo. Quem o
+			// servidor sabe que foi pego e não diz, depois da folga da rede, fica assim mesmo.
+			bool iced = _iceGrace <= 0;
+			Body.Simulate(NetCommands.ToIntent(c), Quant.Yaw(c.Yaw), Quant.Pitch(c.Pitch), delta,
+				c.Frozen || (iced && _ice.Frozen), c.Chilled || (iced && _ice.Slowed));
 			Weapon.RemoteAim = null;
 			Weapon.RemoteAimNone = false;
 			Simulated++;
@@ -365,6 +389,20 @@ public sealed class ServerBody
 		if (built != null) Form.Breed = built;
 	}
 
+	/// <summary>O lobo deste jogador tem o poder de gelo (o personagem que o
+	/// jogo contou no Loadout, já conferido pela partida).</summary>
+	public bool IcePower { get; private set; }
+
+	/// <summary>O personagem em uso (ou nulo, o de sempre): daqui o servidor
+	/// tira só o poder do lobo — com o de gelo, o Q não é o salto, e o corpo
+	/// daqui não pode saltar sozinho.</summary>
+	public void ApplyCharacter(string id)
+	{
+		CatalogItem item = string.IsNullOrEmpty(id) ? null : Catalog.Get(id);
+		IcePower = item is { Kind: ItemKind.Character } && item.Character?.WolfPower == IceRules.PowerId;
+		Weapon.IcePowerOverride = IcePower;
+	}
+
 	/// <summary>O corpo no estado do mundo.</summary>
 	public EntityState State()
 	{
@@ -375,7 +413,7 @@ public sealed class ServerBody
 		if (Health.IsDead) flags |= EntityFlags.Dead;
 		if (Body.IsWallRunning) flags |= EntityFlags.WallRunning;
 		if (Body.IsSprinting || Body.IsHumanSprinting) flags |= EntityFlags.Sprinting;
-		if (Weapon.IsAiming) flags |= EntityFlags.Aiming;
+		if (Weapon.IsAiming || Weapon.IceAiming) flags |= EntityFlags.Aiming;
 		if (Body.HowlProgress > 0f) flags |= EntityFlags.Howling;
 
 		return new EntityState

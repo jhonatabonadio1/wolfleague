@@ -5,7 +5,7 @@ using System.Linq;
 /// <summary>Em que pé a partida online está.</summary>
 public enum RefPhase
 {
-	/// <summary>Esperando os jogadores chegarem.</summary>
+	/// <summary>Esperando metade dos jogadores chegar (<see cref="Referee.NeededToStart"/>).</summary>
 	Waiting,
 	Countdown,
 	Live,
@@ -71,8 +71,15 @@ public sealed class Referee
 		internal double DiedAt = double.NegativeInfinity;
 	}
 
-	/// <summary>Espera por todos este tempo depois do primeiro chegar.</summary>
+	/// <summary>Espera pelos que faltam este tempo depois do primeiro chegar.</summary>
 	public double StartAfter = 20;
+
+	/// <summary>A parte dos jogadores (gente) que precisa ter chegado para a
+	/// contagem começar (Jhon, 7/12: "ficar na tela de loading até a maioria
+	/// dos jogadores ou metade deles estiverem prontos; os outros, com
+	/// internet mais lenta, ficam carregando"). Era todos: um só com a
+	/// internet lenta segurava a sala inteira pelos 20 s da espera.</summary>
+	public double StartShare = 0.5;
 
 	/// <summary>Sem ninguém por este tempo, a partida acaba (e o lugar no
 	/// servidor de partida vaga). Curto: quem saiu de todo não volta, e a
@@ -116,6 +123,12 @@ public sealed class Referee
 	public Seat Find(long id) => _seats.TryGetValue(id, out Seat s) ? s : null;
 	/// <summary>Gente ligada. Bot não conta: sala só de bots está vazia.</summary>
 	public int ConnectedCount => _seats.Values.Count(s => s.Connected && !s.IsBot);
+
+	/// <summary>Quantos jogadores (gente) precisam ter chegado para a contagem
+	/// começar: <see cref="StartShare"/> dos escalados, arredondado para cima, e
+	/// pelo menos um.</summary>
+	public int NeededToStart =>
+		Math.Max(1, (int)Math.Ceiling(_seats.Values.Count(s => !s.IsBot) * StartShare - 1e-9));
 
 	/// <summary>Os bots que a máquina desta conta move.</summary>
 	public IEnumerable<Seat> BotsOf(long owner) => _seats.Values.Where(s => s.IsBot && s.Owner == owner);
@@ -185,8 +198,10 @@ public sealed class Referee
 		foreach (Seat bot in BotsOf(id)) bot.Connected = false;   // e vão embora com ele
 	}
 
-	/// <summary>Passa o tempo: começa quando todos chegam (ou a espera
-	/// vence), conta o relógio, e encerra se a sala esvaziar.</summary>
+	/// <summary>Passa o tempo: começa quando metade dos jogadores chegou
+	/// (<see cref="NeededToStart"/>; ou a espera vence), conta o relógio, e
+	/// encerra se a sala esvaziar. Quem chega depois entra na contagem ou na
+	/// partida já valendo.</summary>
 	public void Tick(double delta)
 	{
 		_now += delta;
@@ -202,8 +217,8 @@ public sealed class Referee
 		switch (Phase)
 		{
 			case RefPhase.Waiting:
-				bool everyone = _seats.Values.All(s => s.Connected);
-				if (everyone || (_firstJoin >= 0 && _now - _firstJoin >= StartAfter)) SetPhase(RefPhase.Countdown);
+				bool enough = ConnectedCount >= NeededToStart;
+				if (enough || (_firstJoin >= 0 && _now - _firstJoin >= StartAfter)) SetPhase(RefPhase.Countdown);
 				break;
 
 			case RefPhase.Countdown:

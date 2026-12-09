@@ -234,6 +234,30 @@ public partial class Player
 	private double _jumpLock;
 	private float _height;
 
+	private ChillState _chill;
+	private bool _drivenChilled;
+
+	/// <summary>Lento pela bola de gelo (anda, atira e ataca mais devagar).</summary>
+	public bool IsChilled => _chill.Slowed;
+
+	/// <summary>Parado de vez pela área de gelo: não anda nem age.</summary>
+	public bool IsIceFrozen => _chill.Frozen;
+
+	/// <summary>A que fração do tempo passa a espera entre os ataques (1 sem
+	/// gelo): lento pela bola, tudo o que a arma faz demora mais
+	/// (Weapon.Tick). No corpo do servidor quem diz é o comando, como no andar.</summary>
+	public float ActionRate => (Driven ? _drivenChilled : _chill.Slowed) ? IceRules.BallFireFactor : 1f;
+
+	/// <summary>O gelo do lobo da Eve Winter (<see cref="IceRules"/>): lento
+	/// (a bola) ou parado de vez (a área). O mais longo vence. Vale no jogo de
+	/// quem leva e no corpo do servidor, que dão o mesmo passo.</summary>
+	public void ApplyChill(bool frozen, float seconds)
+	{
+		if (seconds <= 0 || _health.IsDead) return;
+		if (frozen) _chill.Freeze(seconds);
+		else _chill.Slow(seconds);
+	}
+
 	/// <summary>Aplica atordoamento. O mais forte vence: uma segunda
 	/// granada nao pode enfraquecer a primeira.</summary>
 	public void ApplyStun(float duration, float slowFactor)
@@ -385,6 +409,9 @@ public partial class Player
 	private float SpeedScale =>
 		(_form.IsWolf ? _form.Breed.SpeedMultiplier : HumanSpeedBonus)
 		* (IsStunned ? _stunSlow : 1f)
+		// Lento pela bola de gelo. No corpo do servidor quem diz é o comando
+		// (o jogo de quem leva conta o passo em que ficou lento).
+		* (Driven ? (_drivenChilled ? IceRules.BallMoveFactor : 1f) : _chill.Slowed ? IceRules.BallMoveFactor : 1f)
 		* (_crouching ? CrouchSpeedFactor : 1f)
 		* (_humanSprint ? HumanSprintFactor : 1f)
 		// A arma na mão pesa: 1,12 com a M9, 0,9 com a M3, e a faca alivia.
@@ -437,11 +464,15 @@ public partial class Player
 		Vector2 input = _howling && IsOnFloor() ? Vector2.Zero : _intent.Move;
 		Vector3 direction = (Transform.Basis * new Vector3(input.X, 0, input.Y)).Normalized();
 		float speed = HumanSpeed * SpeedScale;
-		if (_sprinting) speed *= WolfSprintFactor;
+		if (_sprinting && !(_form.IsWolf && _weapon.IceAiming)) speed *= WolfSprintFactor;
 		if (_weapon.IsChargingPounce) speed *= WolfChargeMoveFactor;
 		if (_form.IsWolf && input.Y > 0f)
 			speed *= Mathf.Lerp(1f, WolfBackFactor, input.Y / Mathf.Max(input.Length(), 0.001f));
 		if (_wolfJump) speed *= WolfJumpCarry;
+		// Mirando a bola de gelo o lobo anda devagar, na manha (Jhon, 08/12): um teto fixo
+		// no fim de todas as contas, para as melhorias de velocidade, o impulso do pulo
+		// e o resto não o levarem a andar mais que isso.
+		if (_form.IsWolf && _weapon.IceAiming) speed = Mathf.Min(speed, IceRules.AimMoveSpeed);
 
 		bool grounded = IsOnFloor();
 		var horizontal = new Vector3(velocity.X, 0, velocity.Z);

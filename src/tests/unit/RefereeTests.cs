@@ -16,20 +16,29 @@ public static class RefereeTests
 		return r;
 	}
 
-	[Test("espera todos chegarem, conta e só então vale")]
-	public static void StartsWhenEveryoneIsIn()
+	// Era "espera todos chegarem": desde 7/12 a contagem começa com metade dos
+	// jogadores (Jhon: "ficar na tela de loading até a maioria dos jogadores ou
+	// metade deles estiverem prontos; os outros ficam carregando").
+	[Test("espera metade dos jogadores chegar, conta e só então vale; quem falta entra depois")]
+	public static void StartsWhenHalfIsIn()
 	{
 		Referee r = Two();
+		Check.Equal(2, r.NeededToStart, "de três, bastam dois");
 		Check.True(r.Join(1), "escalado entra");
 		Check.True(!r.Join(99), "quem não é da partida não entra");
 		r.Tick(1);
-		Check.Equal(RefPhase.Waiting, r.Phase, "faltando gente, espera");
+		Check.Equal(RefPhase.Waiting, r.Phase, "um de três, espera");
 
-		r.Join(2); r.Join(3);
+		r.Join(2);
 		r.Tick(0.1);
-		Check.Equal(RefPhase.Countdown, r.Phase, "todos dentro, conta");
+		Check.Equal(RefPhase.Countdown, r.Phase, "dois de três, conta");
 		r.Tick(2.1);
 		Check.Equal(RefPhase.Live, r.Phase, "contagem acabou, vale");
+		Check.True(r.Join(3), "o que faltava entra com a partida valendo");
+
+		// Bot não conta: quem chega é gente.
+		var bots = new Referee(new[] { (1L, "Ana", Referee.Blue, 0L), (2L, "Beto", Referee.Orange, 0L), (-1L, "Corvo", Referee.Blue, 1L), (-2L, "Brasa", Referee.Orange, 1L) }, 3, 60, countdown: 2);
+		Check.Equal(1, bots.NeededToStart, "de dois jogadores e dois bots, basta um jogador");
 	}
 
 	[Test("partida em curso: lugar novo entra zerado; quem já jogou volta no lugar dele; acabada, não entra ninguém")]

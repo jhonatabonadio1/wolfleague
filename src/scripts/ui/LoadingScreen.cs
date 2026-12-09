@@ -16,6 +16,17 @@ using System.Linq;
 /// some. Enquanto está na tela, a contagem da partida offline espera
 /// (<see cref="Busy"/>).
 ///
+/// **Online, ela espera a partida poder começar** (Jhon, 7/12: "o jogo deve
+/// ficar na tela de loading até a maioria dos jogadores ou metade deles
+/// estiverem prontos; os outros, com internet mais lenta, ficam
+/// carregando"): depois de carregar, fica na frente enquanto o servidor de
+/// partida espera metade dos jogadores (<see cref="Referee.NeededToStart"/>),
+/// dizendo quantos já chegaram e marcando cada um na lista. Quem chega depois
+/// disso carrega no tempo dele e entra na contagem ou na partida já valendo.
+/// A lista dos times, online, é a escalação inteira da partida
+/// (<see cref="OnlineMatch.Roster"/>): a sala que vai para a partida só tem
+/// este jogador, e a lista mostrava só ele.
+///
 /// Fica pendurada na raiz da árvore, fora da cena, para sobreviver à troca.
 /// Quando o servidor passar a servir o mapa e as posições, é aqui que se
 /// espera por eles.
@@ -30,6 +41,12 @@ public partial class LoadingScreen : CanvasLayer
 	/// <summary>Tempo mínimo na tela, para a foto e o nome serem lidos.</summary>
 	private const double MinShown = 2.0;
 
+	/// <summary>Online, o máximo que a tela espera pelos outros depois de
+	/// carregar (segundos). O servidor começa sozinho 20 s depois do primeiro
+	/// chegar (<see cref="Referee.StartAfter"/>); isto é só para ela nunca
+	/// ficar presa se o aviso dele não vier.</summary>
+	private const double MaxHold = 30.0;
+
 	/// <summary>Há uma tela de carregamento aberta: a partida ainda não começou.</summary>
 	public static bool Busy { get; private set; }
 
@@ -37,7 +54,7 @@ public partial class LoadingScreen : CanvasLayer
 
 	private string _mapScene;
 	private Step _step;
-	private double _shown;
+	private double _shown, _held;
 	private int _settleFrames;
 	private ProgressBar _bar;
 	private Label _status;
@@ -114,16 +131,50 @@ public partial class LoadingScreen : CanvasLayer
 			case Step.Settling:
 				// Uns quadros para a primeira imagem (sombras, materiais) sair
 				// por baixo, e o tempo mínimo para a tela ser lida.
-				if (++_settleFrames >= 5 && _shown >= MinShown)
-				{
-					SetBar(1f, "Pronto");
-					_step = Step.Fading;
-					Tween fade = CreateTween();
-					fade.TweenProperty(_root, "modulate:a", 0f, 0.35f);
-					fade.TweenCallback(Callable.From(QueueFree));
-					Busy = false;
-				}
+				if (++_settleFrames < 5 || _shown < MinShown) break;
+				MarkArrivals();
+				if (Holding(delta)) break;
+
+				SetBar(1f, "Pronto");
+				_step = Step.Fading;
+				Tween fade = CreateTween();
+				fade.TweenProperty(_root, "modulate:a", 0f, 0.35f);
+				fade.TweenCallback(Callable.From(QueueFree));
+				Busy = false;
 				break;
+		}
+	}
+
+	/// <summary>Online: a partida ainda não pode começar (não entrei, ou o
+	/// servidor espera metade dos jogadores). A tela fica, dizendo quantos
+	/// chegaram. Falso fora de partida online, se a ligação caiu (a partida
+	/// leva de volta à sala) e depois de <see cref="MaxHold"/>.</summary>
+	private bool Holding(double delta)
+	{
+		if (!OnlineMatch.Active || Match.Current == null || NetMatch.Current is not { } net) return false;
+		if (net.Joined && !Match.Current.NetWaiting) return false;
+		_held += delta;
+		if (_held >= MaxHold) return false;
+
+		int needed = OnlineMatch.NeededToStart, arrived = OnlineMatch.Arrived.Count;
+		SetBar(0.97f, !net.Joined ? Loc.T("Entrando na partida…")
+			: needed > 0 ? Loc.F("Esperando os jogadores… {0} de {1} prontos", Mathf.Min(arrived, needed), needed)
+			: Loc.T("Esperando os jogadores…"));
+		return true;
+	}
+
+	/// <summary>Online: marca na lista quem já chegou à partida (o servidor
+	/// conta, <c>NetWire.Ready</c>) e quem ainda está carregando. Antes do
+	/// primeiro aviso ninguém leva marca.</summary>
+	private void MarkArrivals()
+	{
+		bool known = OnlineMatch.Active && OnlineMatch.NeededToStart > 0;
+		foreach ((long id, Control line, Control waiting, Control done) in _marks)
+		{
+			bool here = OnlineMatch.Arrived.Contains(id);
+			waiting.Visible = known && !here;
+			done.Visible = known && here;
+			line.Modulate = new Color(1, 1, 1, known && !here ? 0.55f : 1f);
 		}
 	}
 
@@ -271,11 +322,37 @@ public partial class LoadingScreen : CanvasLayer
 		Motion.FadeIn(foot, 0.5f, 0.3f);
 	}
 
-	/// <summary>Os membros da sala em duas colunas, cada time com a sua cor.
-	/// Sem sala montada (a cena aberta direto), não aparece.</summary>
-	private static Control Rosters()
+	/// <summary>Um nome na lista dos times.</summary>
+	private readonly record struct Listed(long Id, string Name, int Team, bool IsBot, int Rank);
+
+	/// <summary>Quem joga a partida. Online é a escalação que o saguão mandou
+	/// (gente primeiro, depois os bots): a sala que vai para a partida
+	/// (<see cref="RoomConfig.Members"/>) só tem este jogador, porque os outros
+	/// são bonecos, e a lista saía só com ele. Offline, a sala.</summary>
+	private static System.Collections.Generic.List<Listed> Listing()
 	{
-		if (RoomConfig.Members.Count == 0) return null;
+		if (OnlineMatch.Active && OnlineMatch.Roster.Count > 0)
+			return OnlineMatch.Roster.OrderBy(s => s.IsBot).ThenBy(s => s.Id != OnlineMatch.AccountId)
+				.Select(s => new Listed(s.Id, s.Name, s.Team, s.IsBot, s.IsBot ? Ranks.None : Ranks.RankFor(s.Xp))).ToList();
+		return RoomConfig.Members.Select(m => new Listed(m.Id, m.Name, m.Team, m.IsBot, m.Rank)).ToList();
+	}
+
+	/// <summary>Online, a marca de cada jogador na lista: a linha dele, o
+	/// carregador (ainda carregando) e o visto (já chegou).</summary>
+	private readonly System.Collections.Generic.List<(long Id, Control Line, Control Waiting, Control Done)> _marks = new();
+
+	/// <summary>Quem joga em duas colunas, cada time com a sua cor. Sem sala
+	/// montada (a cena aberta direto), não aparece.</summary>
+	private Control Rosters()
+	{
+		System.Collections.Generic.List<Listed> listing = Listing();
+		if (listing.Count == 0) return null;
+		bool online = OnlineMatch.Active;
+
+		// Time cheio (6) com o cabeçalho cabe em qualquer tela; a placa encolhe
+		// um pouco quando a lista é comprida, para o último não descer no pé.
+		int longest = Mathf.Max(listing.Count(m => m.Team == Teams.Blue), listing.Count(m => m.Team == Teams.Orange));
+		int plateHeight = longest > 6 ? 32 : 38;
 
 		HBoxContainer row = UiKit.Row(UiTokens.S4);
 		row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
@@ -293,10 +370,10 @@ public partial class LoadingScreen : CanvasLayer
 			column.AddChild(bar);
 
 			int index = 0;
-			foreach (RoomMember member in RoomConfig.Members)
+			foreach (Listed member in listing)
 			{
 				if (member.Team != team) continue;
-				var plate = new PanelContainer { CustomMinimumSize = new Vector2(0, 38) };
+				var plate = new PanelContainer { CustomMinimumSize = new Vector2(0, plateHeight) };
 				var box = new StyleBoxFlat { BgColor = new Color(0.02f, 0.035f, 0.055f, 0.7f), BorderColor = color };
 				box.BorderWidthLeft = 3;
 				box.ContentMarginLeft = UiTokens.S2 + 2;
@@ -309,7 +386,18 @@ public partial class LoadingScreen : CanvasLayer
 				Label who = UiKit.Truncated(member.Name, null, member.IsBot ? UiTokens.TextSecondary : UiTokens.TextPrimary);
 				who.AddThemeFontOverride("font", UiFonts.DisplaySemi);
 				who.AddThemeFontSizeOverride("font_size", 20);
+				who.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 				line.AddChild(who);
+				if (online && !member.IsBot)
+				{
+					// Escondidos até o servidor contar quem chegou (MarkArrivals).
+					Loader waiting = Loader.Make(16, UiTokens.TextSecondary);
+					Icon done = Icon.Make(IconKind.Check, 16, UiTokens.Success);
+					waiting.Visible = done.Visible = false;
+					line.AddChild(waiting);
+					line.AddChild(done);
+					_marks.Add((member.Id, line, waiting, done));
+				}
 				column.AddChild(plate);
 				Motion.FadeIn(plate, 0.3f, 0.35f + 0.05f * index++);
 			}

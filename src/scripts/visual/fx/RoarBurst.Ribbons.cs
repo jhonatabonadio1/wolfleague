@@ -76,6 +76,8 @@ public partial class RoarBurst
 
 	private void AddArc(ArcKind kind)
 	{
+		// O uivo de gelo não tem raio (Frost): quem faz o efeito é o WolfFx.
+		if (Frost) return;
 		float angle = _rng.Randf() * Mathf.Tau;
 		Vector3 around = new(Mathf.Cos(angle), 0, Mathf.Sin(angle));
 		Vector3 from, to;
@@ -122,9 +124,13 @@ public partial class RoarBurst
 		// triângulo, de área zero, garante que há o que fechar.
 		for (int i = 0; i < 3; i++) { _mesh.SurfaceSetColor(Colors.Transparent); _mesh.SurfaceSetUV(Vector2.Zero); _mesh.SurfaceAddVertex(Vector3.Zero); }
 
+		// O uivo de gelo (Frost) não tem raio nem risco elétrico: só a luz que desce.
 		DrawShafts(eye, now);
-		DrawArcs(eye);
-		DrawStreaks(eye);
+		if (!Frost)
+		{
+			DrawArcs(eye);
+			DrawStreaks(eye);
+		}
 		_mesh.SurfaceEnd();
 	}
 

@@ -208,17 +208,33 @@ public static class CombatRulesTests
 	{
 		var hit = CombatRules.ApplyDamage(200, 200, 60, 1f, 0.6f, false);
 		Check.Near(36, hit.Dealt, 1e-4, "60 × 0,6");
-		Check.Near(164, hit.Shield, 1e-4, "escudo");
+		Check.Near(200 - 36 * CombatRules.ShieldHardness, hit.Shield, 1e-4, "escudo gasta só a dureza dele");
 		Check.Near(200, hit.Hp, 1e-4, "vida intacta");
+	}
+
+	[Test("o escudo é duro: aguenta o dobro do dano, e o que passa dele vai inteiro para a vida")]
+	public static void ShieldIsHard()
+	{
+		// 100 de escudo, 0,5: aguenta 200 de dano.
+		var held = CombatRules.ApplyDamage(150, 100, 200, 1f, 1f, false);
+		Check.Near(0, held.Shield, 1e-4, "o escudo acabou");
+		Check.Near(150, held.Hp, 1e-4, "e a vida ficou intacta");
+
+		var broke = CombatRules.ApplyDamage(150, 100, 260, 1f, 1f, false);
+		Check.Near(0, broke.Shield, 1e-4, "estourou");
+		Check.Near(150 - 60, broke.Hp, 1e-4, "os 60 que o escudo não segurou foram na vida");
+
+		var few = CombatRules.ApplyDamage(150, 100, 30, 1f, 1f, false);
+		Check.Near(85, few.Shield, 1e-4, "30 de dano custam 15 de escudo");
 	}
 
 	[Test("tiro na cabeça atravessa a resistência do lobo")]
 	public static void HeadshotIgnoresResistance()
 	{
-		var hit = CombatRules.ApplyDamage(200, 100, 150, 1f, 0.6f, true);
-		Check.Near(150, hit.Dealt, 1e-4, "valeu inteiro");
+		var hit = CombatRules.ApplyDamage(200, 100, 300, 1f, 0.6f, true);
+		Check.Near(300, hit.Dealt, 1e-4, "valeu inteiro");
 		Check.Near(0, hit.Shield, 1e-4, "escudo zerado");
-		Check.Near(150, hit.Hp, 1e-4, "o resto foi na vida");
+		Check.Near(100, hit.Hp, 1e-4, "o que o escudo não segurou (100 de 300) foi na vida");
 	}
 
 	[Test("transformando, o dano vale 1,5×")]

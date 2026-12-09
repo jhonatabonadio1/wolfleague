@@ -592,8 +592,9 @@ porque o humano tem 200. Não multiplique de novo no `.tres`.
    `src/assets/personagens/<p>/animacoes/<id>.json` para cada personagem.
    As regras e o que conferir estão em `docs/ANIMACAO_ARMAS.md`.
 5. Para a loja: um item em `src/scripts/meta/Catalog.cs`, a silhueta 2D em
-   `src/scripts/ui/kit/WeaponArt.cs` e a foto (`src/tools/fotos_armas.gd
-   -- <id>`, em `src/assets/ui/armas/`).
+   `src/scripts/ui/kit/WeaponArt.cs` e a foto, pelo Blender sem janela
+   (`Blender -b -P src/tools/armas/blender/foto_loja.py -- . <id>`, em
+   `src/assets/ui/armas/`).
 6. Pronto: aparece no inventário, no editor de conjuntos e no catálogo.
    Se não aparecer num perfil já salvo, confira o `Profile.Repair` —
    ou apague o `profile.json`.

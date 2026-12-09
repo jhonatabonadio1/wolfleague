@@ -14,6 +14,11 @@ public partial class Bot
 	/// na cena, por quem monta a partida.</summary>
 	public bool Remote { get; set; }
 
+	/// <summary>O personagem do jogador que este boneco mostra (a partida
+	/// conta: NetWire.Look). Quem põe é o MatchSetup, antes do _Ready, junto
+	/// com os modelos. Nulo: o do time.</summary>
+	public CharacterSkin Character { get; set; }
+
 	/// <summary>A conta do dono e a patente dele, para o placar. Boneco
 	/// de bot (o bot que a máquina do dono da sala move) tem número
 	/// negativo e não tem patente.</summary>
@@ -112,6 +117,8 @@ public partial class Bot
 		// Na mira: a arma do boneco sobe como a do dono (Weapon.UpdateAim
 		// anda igual; recarregando ou sem arma de fogo, não sobe).
 		_weapon.SetAiming(aiming);
+		// De lobo de gelo, a "mira" é a da bola: os braços à frente (Weapon.Ice).
+		_weapon.RemoteIceAim = aiming && _form.IsWolf;
 	}
 
 	// ---- agachado: a cápsula do boneco encolhe como a do dono

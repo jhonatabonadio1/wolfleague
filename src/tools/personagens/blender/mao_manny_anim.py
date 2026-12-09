@@ -47,6 +47,15 @@ CORONHADA_CORPO = {
     'fuzil': dict(gira=20.0, inclina=9.0, avanca=0.0, sobe=0.0, lado=0.10),
     'pistola': dict(gira=24.0, inclina=10.0, avanca=0.13, sobe=0.10, lado=0.0),
 }
+# O corpo no golpe de uma arma só. A MP-153 bate de cima para baixo, com a telha e o cano (``coronhada.py``, ``GOLPES``):
+# a arma arma para o alto e desce atravessada para a esquerda, sem ir para a direita como a coronhada dos fuzis. O
+# tronco gira 30° e se dobra 14° para a frente no golpe (quem bate de cima joga o peso em cima), e o conjunto avança
+# 5 cm, sobe 2 e vai 4 para a esquerda: punho direito a 33°, cotovelo a 62° do "para baixo" (as coronhadas dos fuzis:
+# 44–53° e 86–142°).
+CORONHADA_ARMA = {'mp153': dict(gira=30.0, inclina=14.0, avanca=0.05, sobe=0.02, lado=-0.04),
+                  # a SKS: na primeira pessoa o golpe dela já vai 10 cm para a direita (``coronhada.py``, ``EXTRA``), e com os
+                  # 10 daqui por cima o punho direito dobrava 86° e o cotovelo ia a 114°; sem eles, 64° e 74°
+                  'sks': dict(gira=20.0, inclina=9.0, avanca=0.0, sobe=0.0, lado=0.0)}
 # A força do golpe no tempo (s): recua um instante (negativo), chega, passa um pouco e volta sem parar.
 CORONHADA_FORCA = ((0.0, 0.0), (0.035, -0.22), (0.085, 1.0), (0.130, 1.08), (0.200, 0.62), (0.320, 0.0), (0.400, 0.0))
 
@@ -238,6 +247,31 @@ _fsp = os.environ.get('FACA_SACAR_PUNHO', '25,15')
 FACA_SACAR_PUNHO = None if _fsp == '0' else tuple(float(x) for x in _fsp.split(','))
 # A troca de pente na recarga (Copia.trocar_pente). No peito: x direita, y frente, z cima.
 RECARGA_TROCA = os.environ.get('RECARGA_TROCA', '1') == '1'
+# Os clipes da recarga cartucho a cartucho (a MP-153): sem troca de pente.
+CARTUCHO_A_CARTUCHO = ('recarga_entra', 'recarga_um', 'recarga_sai')
+# E neles o cano não sobe mais que isso (graus acima da horizontal; negativo = para baixo): ``Copia.cano_para_baixo``.
+RECARGA_CANO = float(os.environ.get('RECARGA_CANO', 5.0))
+# Neles a mão esquerda da primeira pessoa empurra o cartucho com o punho dobrado quase 90° para dois lados (lá a borda
+# da tela esconde o punho; o ombro de lá fica acima da câmera). Copiada no corpo, o cotovelo ia para cima da cabeça e
+# o ombro torcia 136° (Jhon, 07/12: "tortos, braços passando por dentro do corpo"). Aqui a mão fica **no mesmo ponto
+# da arma, com a palma para o mesmo lado**, e gira em volta da normal da palma até os dedos apontarem para longe de
+# onde o cotovelo fica bem — a partir do ombro esquerdo, em metros (x direita, y frente, z cima).
+# As armas em que a mão direita nunca aparece na tela da primeira pessoa (a MP-153, Jhon, 08/12): o punho de lá, que
+# ninguém vê, não foi cuidado (na coronhada chega a -97°/-130°) e não serve de alvo — o daqui procura ficar reto. E a
+# mão daqui gira fechada em volta do pescoço da coronha (graus, em volta do eixo do cano): a de lá o pega como um punho
+# de pistola deitado, com o antebraço chegando de lado, e copiada no corpo deixava o cotovelo na altura do ombro e, na
+# mira, o antebraço na frente do rosto (Jhon, 08/12, com as capturas). Girada 45°, ela abraça o pescoço por baixo e o
+# antebraço desce: cotovelo de 59–66° para 14–22° do "para baixo" parado, de 59–66° para 21–48° mirando.
+DIREITA_FORA_DA_TELA = ('mp153',)
+MAO_GIRA = {}
+# O fuzil de ferrolho (o Timberwolf): na primeira pessoa a mão direita pega a bola da alavanca girada 120° em volta da
+# haste, para o antebraço de lá (o ombro de lá fica acima da câmera) vir de baixo. No corpo, com o ombro atrás da
+# coronha, essa mão pedia o punho dobrado 105° e desviado 125°, e o cotovelo pulava de 7° para 56° de um quadro para o
+# outro. Uma bola se segura de qualquer lado: aqui a mão fica no mesmo ponto e gira (o menor giro) até o antebraço vir
+# de onde o cotovelo direito fica bem — a partir do ombro direito, em metros (x direita, y frente, z cima).
+FERROLHO_MANUAL = ('timberwolf',)
+COTOVELO_NATURAL_D = tuple(float(x) for x in os.environ.get('COTOVELO_NATURAL_D', '0.10,0.04,-0.25').split(','))
+COTOVELO_NATURAL_E = tuple(float(x) for x in os.environ.get('COTOVELO_NATURAL_E', '-0.04,0.10,-0.26').split(','))
 # onde fica o meio do pente novo quando a mão o pega no bolso (o lado esquerdo do quadril)
 RECARGA_BOLSO = tuple(float(x) for x in os.environ.get('RECARGA_BOLSO', '-0.25,0.08,-0.43').split(','))
 # O saque da granada vem do bolso (Jhon, 23/11: "no terceira pessoa, a Eve deve tirar a granada do bolso também, igual
@@ -1193,7 +1227,9 @@ class Copia:
         inclina no golpe (``CORONHADA_CORPO``), a cabeça segue olhando para a frente, e o conjunto
         avança — e, com a pistola, sobe: o braço estica mais alto e mais longe."""
         corpo = self.corpo
-        C = CORONHADA_CORPO[tipo]
+        C = CORONHADA_ARMA.get(self.arma, CORONHADA_CORPO[tipo])
+        if os.environ.get('CORONHADA_ARMA'):
+            C = dict(zip(('gira', 'inclina', 'avanca', 'sobe', 'lado'), (float(x) for x in os.environ['CORONHADA_ARMA'].split(','))))
         espinha = [corpo.n(x) for x in ('Spine', 'Spine1', 'Spine2')]
         cabeca = corpo.n('Head')
         pico = (0.0, 0.0, 0.0, 0.0)
@@ -1216,6 +1252,26 @@ class Copia:
                 pico = (e, (M[corpo.n('RightArm')].translation - antes[0]).dot(pa.FRENTE) * 100,
                         (M[cabeca].translation - antes[1]).dot(pa.FRENTE) * 100, (M[cabeca].translation - antes[1]).dot(CIMA) * 100)
         print(f'CORONHADA corpo: no golpe o ombro direito avança {pico[1]:.1f} cm; a cabeça avança {pico[2]:.1f} cm e sobe {pico[3]:.1f} cm')
+
+    def cano_para_baixo(self, nome, quadros):
+        """Na recarga cartucho a cartucho a arma da primeira pessoa deita de lado com o cano 30° para cima — lá é o que põe
+        a janela de carga de frente para a câmera; visto de fora a arma apontava para o céu (Jhon, 08/12, com a captura).
+        Aqui o cano não passa de ``RECARGA_CANO`` graus da horizontal: a arma gira em volta da mão direita (no pescoço
+        da coronha) em volta do eixo de través, só o que passar disso; deitada de lado continua."""
+        rig = self.rig; pico = 0.0
+        for k, q in enumerate(quadros):
+            self.tocar(nome, k); rig.colocar(q['col'])
+            frente = rig.eixos_arma()[1]; elev = math.degrees(math.asin(max(-1.0, min(1.0, frente.dot(pa.CIMA)))))
+            a_mais = elev - RECARGA_CANO
+            if a_mais <= 0.0:
+                continue
+            eixo = frente.cross(pa.CIMA)
+            if eixo.length < 1e-4:
+                continue
+            pivo = rig.mao('Right')['palma']
+            R = Matrix.Translation(pivo) @ Quaternion(eixo.normalized(), -math.radians(a_mais)).to_matrix().to_4x4() @ Matrix.Translation(-pivo)
+            q['col'] = R @ q['col']; pico = max(pico, a_mais)
+        print(f'CANO {nome}: o cano baixou até {pico:.0f}° (fica no máximo a {RECARGA_CANO:.0f}° da horizontal)', flush=True)
 
     def aproximar(self, nome, quadros):
         """Quando o braço do personagem (mais curto) não chega na mão de lá, a arma vem para perto do
@@ -1476,14 +1532,18 @@ class Copia:
                 if o.name.startswith('Plane'):
                     o.hide_render = True
             bpy.context.scene.cycles.samples = 12
-            bpy.context.scene.render.resolution_x = bpy.context.scene.render.resolution_y = 420
+            bpy.context.scene.render.resolution_x = bpy.context.scene.render.resolution_y = int(os.environ.get('FOTOS_RES', 420))
             self._cena_fotos = True
         peito = M[self.corpo.n('Spine2')].translation
         c = peito + pa.FRENTE * 0.15
         out = []
-        vistas = [('lado', c + pa.DIREITA * 2.4 + pa.CIMA * 0.2), ('frente', c + pa.FRENTE * 2.6 - pa.DIREITA * 0.9 + pa.CIMA * 0.3)]
+        # FOTOS_PERTO: a câmera a essa fração da distância (0.5 = o tronco e os braços enchem a foto)
+        d_ = float(os.environ.get('FOTOS_PERTO', 1.0))
+        vistas = [('lado', c + (pa.DIREITA * 2.4 + pa.CIMA * 0.2) * d_), ('frente', c + (pa.FRENTE * 2.6 - pa.DIREITA * 0.9 + pa.CIMA * 0.3) * d_)]
         if os.environ.get('FOTOS_COSTAS'):
-            vistas.append(('costas', c - pa.FRENTE * 2.2 + pa.DIREITA * 1.3 + pa.CIMA * 0.2))
+            vistas.append(('costas', c + (-pa.FRENTE * 2.2 + pa.DIREITA * 1.3 + pa.CIMA * 0.2) * d_))
+        if os.environ.get('FOTOS_ESQUERDA'):
+            vistas.append(('esquerda', c + (-pa.DIREITA * 2.4 + pa.FRENTE * 0.6 + pa.CIMA * 0.2) * d_))
         fov = 42
         if os.environ.get('FOTOS_OMBRO'):
             # de perto, o braço de cima direito (a pele do ombro)
@@ -1821,9 +1881,18 @@ class Copia:
                 self.sacar_de_tras(quadros, n, tipo)
             if nome == 'coronhada':
                 self.coronhada(quadros, tipo)
+            if nome in CARTUCHO_A_CARTUCHO:
+                self.cano_para_baixo(nome, quadros)
             self.aproximar(nome, quadros)
-            if nome.startswith('recarga') and RECARGA_TROCA:
+            # (a escopeta de tubo — ``recarga_entra``, ``recarga_um``, ``recarga_sai`` — não tem pente para trocar: a
+            # mão esquerda é a de lá, que busca um cartucho embaixo e o empurra pela janela. Com a troca de pente
+            # ligada nela, o braço esquerdo abria para o lado com o cotovelo virado 177°.)
+            if nome.startswith('recarga') and RECARGA_TROCA and nome not in CARTUCHO_A_CARTUCHO:
                 self.trocar_pente(nome, quadros, n)
+            if nome in CARTUCHO_A_CARTUCHO and os.environ.get('NATURAL_E', '1') == '1':
+                for q in quadros:
+                    q['esquerda'] = ('natural',)
+                self._giro_natural = None
         out = aa.Clipe(nome, n + 1)
         out.posicoes = []
         out.carregador = getattr(self, '_tempos_pente', {}).get(nome)
@@ -1876,7 +1945,29 @@ class Copia:
                 pulso, rot = alvo.translation.copy(), alvo.to_3x3().normalized()
                 if lado == 'Left' and tipo == 'pistola':
                     pulso = pulso + self.concha(q)
+                gira_ = MAO_GIRA.get((self.plano.arma, lado))
+                if gira_ is not None or os.environ.get('ROLO_' + lado[0]):
+                    eixo_nome_, th_ = gira_ or ('cabo', 0.0)
+                    eixo_nome_ = os.environ.get('ROLO_EIXO_' + lado[0], eixo_nome_); th_ = float(os.environ.get('ROLO_' + lado[0], th_))
+                    if th_:
+                        # a mão gira fechada em volta do que segura: em volta do eixo do cano ('cano') ou do do cabo
+                        # ('cabo': do indicador ao mínimo), pelo meio do punho fechado
+                        s_ = 'r' if lado == 'Right' else 'l'
+                        centro_ = fp['palma'] + fp['dentro'] * (rig.espessura[lado] + 0.018)
+                        eixo_ = rig.eixos_arma()[1] if eixo_nome_ == 'cano' else (mm.quadro(rig.m(f'pinky_01_{s_}')).translation - mm.quadro(rig.m(f'index_01_{s_}')).translation).normalized()
+                        qr_ = Quaternion(eixo_, math.radians(th_)); pulso = centro_ + qr_ @ (pulso - centro_); rot = qr_.to_matrix() @ rot
                 e = q.get('esquerda') if lado == 'Left' else None
+                natural_ = 0.0
+                if lado == 'Right' and self.arma in FERROLHO_MANUAL:
+                    # a mão na bola da alavanca do ferrolho: vale enquanto ela está fora do punho da arma
+                    pg_ = self.plano.pegadas[q['est']].get('Right')
+                    natural_ = 1.0 - (pg_.peso(rig, fp) if pg_ is not None else 0.0)
+                    P_ = fp['palma']
+                    cot_ = M[br.up].translation + pa.DIREITA * COTOVELO_NATURAL_D[0] + pa.FRENTE * COTOVELO_NATURAL_D[1] + pa.CIMA * COTOVELO_NATURAL_D[2]
+                    if natural_ > 1e-4 and (P_ - cot_).length > 1e-4:
+                        qn_ = Quaternion().slerp(fp['ao_longo'].rotation_difference((P_ - cot_).normalized()), natural_)
+                        pulso = P_ + qn_ @ (pulso - P_)
+                        rot = qn_.to_matrix() @ rot
                 if e:
                     mi = corpo.mao['Left']
                     if e[0] == 'desloca':
@@ -1890,6 +1981,23 @@ class Copia:
                         p_alvo = e[1] - quer @ (mi['nos'] * aa.ALINHA)
                         pulso = pulso.lerp(p_alvo, e[2])
                         rot = Quaternion().slerp((quer @ rot.inverted()).to_quaternion(), e[2]).to_matrix() @ rot
+                    elif e[0] == 'natural':
+                        # (vale enquanto a mão está fora do guarda-mão: entra e sai aos poucos com ela)
+                        pg_ = self.plano.pegadas[q['est']].get('Left')
+                        natural_ = 1.0 - (pg_.peso(rig, fp) if pg_ is not None else 0.0)
+                        n_, P_ = fp['dentro'].normalized(), fp['palma']
+                        cot_ = M[br.up].translation + pa.DIREITA * COTOVELO_NATURAL_E[0] + pa.FRENTE * COTOVELO_NATURAL_E[1] + pa.CIMA * COTOVELO_NATURAL_E[2]
+                        a_ = fp['ao_longo'] - n_ * fp['ao_longo'].dot(n_)
+                        b_ = (P_ - cot_) - n_ * (P_ - cot_).dot(n_)
+                        if natural_ > 1e-4 and a_.length > 1e-4 and b_.length > 1e-4:
+                            ang_ = math.atan2(a_.cross(b_).dot(n_), a_.dot(b_))
+                            # o giro segue o do quadro anterior (perto de meia volta o sinal trocava de um quadro para o outro)
+                            if self._giro_natural is not None:
+                                ang_ += 2 * math.pi * round((self._giro_natural - ang_) / (2 * math.pi))
+                            self._giro_natural = ang_
+                            qn_ = Quaternion(n_, ang_ * natural_)
+                            pulso = P_ + qn_ @ (pulso - P_)
+                            rot = qn_.to_matrix() @ rot
                 # a mão livre (a esquerda da faca) e a da granada: o punho dentro do que dobra. A esquerda
                 # puxando o pino não: ela é a de lá, com o dedo na argola
                 pino_ = lado == 'Left' and tipo == 'granada' and q.get('pino_e', False)
@@ -1898,6 +2006,12 @@ class Copia:
                 faca_saque = tipo == 'faca' and lado == 'Right' and nome == 'sacar' and FACA_SACAR_PUNHO is not None
                 livre = ((tipo == 'granada' and ref_d < 0.5) or (tipo == 'faca' and lado == 'Left') or faca_saque) and not pino_
                 alvo_p = (0.0, 0.0) if (livre or (tipo == 'pistola' and PISTOLA_RETA)) else (fp['dobra'], fp['lado'])
+                if natural_ > 0.0:
+                    # (e o punho é reto, não o de lá)
+                    alvo_p = (alvo_p[0] * (1.0 - natural_), alvo_p[1] * (1.0 - natural_))
+                if lado == 'Right' and self.plano.arma in DIREITA_FORA_DA_TELA:
+                    alvo_p = tuple(float(x) for x in os.environ.get('ALVO_D', '0,0').split(','))
+                    br.peso_cotovelo = float(os.environ.get('PESO_COT_D', br.peso_cotovelo))
                 if livre:
                     antes_ = rot
                     # A mão na direção do antebraço (Jhon, 23/11: "apenas alinha a mão à direção do

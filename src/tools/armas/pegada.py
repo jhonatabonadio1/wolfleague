@@ -110,7 +110,7 @@ class Solido:
         return np.min([(P @ e[:, :3].T + e[:, 3]).max(1) for e in self.eq], axis=0)
 
 
-def pegar(E, base, lado, solido, onde, aberta, fechada, reta=(0.8, 0.0, 0.6), folga=0.0006, pele=None, faixa=(-0.45, 1.2), junto=False):
+def pegar(E, base, lado, solido, onde, aberta, fechada, reta=(0.8, 0.0, 0.6), folga=0.0006, pele=None, faixa=(-0.45, 1.2), junto=False, raiz=False, macio=0.0, afasta=0.0):
     """
     Fecha a mão ``lado`` em volta de ``solido``, que está em ``onde`` (4×4: do espaço do sólido para o da arma, m).
 
@@ -118,22 +118,29 @@ def pegar(E, base, lado, solido, onde, aberta, fechada, reta=(0.8, 0.0, 0.6), fo
     ``faixa``). ``reta``: a direção (espaço da arma) em que o objeto anda até encostar na palma.
     ``junto``: as três juntas de cada dedo dobram juntas, a partir de ``aberta``, até o dedo encostar — para quando
     ``aberta`` já é uma pegada boa (a mão do AR-15 no guarda-mão) e só falta ajustá-la ao tamanho desta arma.
+    ``raiz``: o objeto para também na primeira falange dos dedos (com a mão ``aberta``), não só na palma — para cabo
+    grosso (a empunhadura vertical da SKS, 4 cm): encostado só na palma, ele ficava por dentro da raiz dos dedos e
+    dedo nenhum achava dobra que não o atravessasse (ficavam todos abertos).
+    ``afasta``: quanto o objeto fica aquém de encostar na palma (m): no cabo mais grosso que o punho do AR-15 a raiz dos
+    dedos fica mais longe da palma, e é a palma que cede.
+    ``macio``: quanto a pele da primeira falange (a raiz do dedo, que é carne) pode ceder no objeto (m).
     Devolve (onde — já encostado na palma —, dedos, medidas).
     """
     pele = pele or Pele(); pose = dict(base); E.por_dedos(pose, aberta)
     A = np.linalg.inv(E.arma_de(pose) @ ARMA)                              # raiz -> arma (m)
     da_mao = np.array([n.endswith('_' + lado) and n.startswith(('hand',) + FALANGES) for n in pele.dono])
     palma = da_mao & np.array([n.startswith(('hand', 'thumb_01')) for n in pele.dono])       # a palma e a base do polegar
+    encosto = palma | (da_mao & np.array([n.startswith(tuple(f'{d}_01' for d in FALANGES[1:])) for n in pele.dono])) if raiz else palma
     def dist(mascara, p, M): return solido.fora(np.c_[pele.em(E, p, A, mascara), np.ones(int(mascara.sum()))] @ np.linalg.inv(M).T[:, :3])
 
     # 2. encosta na palma: parte de trás na reta e avança até a pele da palma tocar
     d = np.asarray(reta, float); d /= np.linalg.norm(d); a, b = -0.12, 0.03
-    livre = lambda s: dist(palma, pose, mover(*(d * s)) @ onde).min() > folga
+    livre = lambda s: dist(encosto, pose, mover(*(d * s)) @ onde).min() > folga
     for _ in range(26):
         m = (a + b) / 2
         if livre(m): a = m
         else: b = m
-    onde = mover(*(d * a)) @ onde
+    onde = mover(*(d * (a - afasta))) @ onde
 
     # 3. cada dedo: de todas as dobras das três juntas que não atravessam o objeto, a que mais encosta as três falanges
     dedos = {i: (T, np.array(Q)) for i, (T, Q) in aberta.items()}; pesos = {}
@@ -143,8 +150,8 @@ def pegar(E, base, lado, solido, onde, aberta, fechada, reta=(0.8, 0.0, 0.6), fo
         def custo(w):
             for i, wk in zip(juntas, w): p[i] = (aberta[i][0], slerp(aberta[i][1], fechada[i][1], wk))
             f = dist(todos, p, onde)
-            if f.min() < folga: return None
-            toque = [f[s].min() for s in fatias]                           # a que distância cada falange fica
+            if f.min() < folga and (not macio or f[~fatias[0]].min() < folga or f[fatias[0]].min() < -macio): return None
+            toque = [max(f[s].min(), 0.0) if macio else f[s].min() for s in fatias]      # a que distância cada falange fica
             return 1e6 * (toque[0] ** 2 * (0.3 if dedo == 'thumb' else 1.0) + toque[1] ** 2 + 1.5 * toque[2] ** 2) + 0.02 * ((w[1] - w[2]) ** 2 + 0.3 * (w[0] - w[1]) ** 2)
         if junto and custo((0.0, 0.0, 0.0)) is not None:                  # solto, não toca: dobra inteiro até encostar
             w = 0.0

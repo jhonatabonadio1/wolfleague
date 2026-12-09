@@ -197,6 +197,8 @@ public sealed partial class HostedMatch
 		{
 			_clock = ClockEvery;
 			Broadcast(ClockPacket(NetWire.Clock), reliable: Referee.Phase != before);
+			// Na espera, quem já chegou: a tela de carregamento de cada um mostra.
+			if (Referee.Phase == RefPhase.Waiting) Broadcast(ReadyPacket(), reliable: false);
 			if (Referee.Phase == RefPhase.Live) Broadcast(FirePacket(), reliable: false);
 		}
 
@@ -231,6 +233,9 @@ public sealed partial class HostedMatch
 		Broadcast(SeatPacket(Referee.Find(account)), except: peer);
 		if (Authoritative && !_bodies.ContainsKey(account)) AddBody(account);
 		_link.Send(peer, WelcomePacket(), true);
+		// Quem já contou o personagem dele: o boneco de cada um nasce certo aqui.
+		foreach (var (who, look) in _looks)
+			if (who != account && look.Length > 0) _link.Send(peer, LookPacket(who, look), true);
 		SendLooseTo(peer);
 		GD.Print($"Joined {Key}: {Referee.Find(account).Name} ({Referee.ConnectedCount} of {Referee.Seats.Count(s => !s.IsBot)}).");
 		return true;
@@ -704,6 +709,14 @@ public sealed partial class HostedMatch
 				// pulo, no escudo e no dano do lobo. (O lobo é um só desde 26/11.)
 				upgrades.RemoveAll(t => !Allowed(account, t));
 				loading.ApplyLoadout(upgrades);
+				break;
+
+			case NetWire.Look:
+				ReadLook(peer, account, r);
+				break;
+
+			case NetWire.Ice:
+				ReadIce(peer, account, packet, r);
 				break;
 
 			case NetWire.Attack:
@@ -1182,6 +1195,18 @@ public sealed partial class HostedMatch
 		return stream.ToArray();
 	}
 
+	/// <summary>Quem já chegou, na espera: quantos jogadores bastam para
+	/// começar, e a conta de cada um que está dentro.</summary>
+	private byte[] ReadyPacket()
+	{
+		long[] inside = Referee.Seats.Where(s => !s.IsBot && s.Connected).Select(s => s.Id).Take(255).ToArray();
+		BinaryWriter w = NetWire.Begin(NetWire.Ready, out MemoryStream stream);
+		w.Write((byte)System.Math.Min(Referee.NeededToStart, 255));
+		w.Write((byte)inside.Length);
+		foreach (long id in inside) w.Write(id);
+		return stream.ToArray();
+	}
+
 	private byte[] ClockPacket(byte type)
 	{
 		BinaryWriter w = NetWire.Begin(type, out MemoryStream stream);
@@ -1196,6 +1221,157 @@ public sealed partial class HostedMatch
 		w.Write((float)Referee.TimeLeft);
 		w.Write(Referee.Score(Referee.Blue));
 		w.Write(Referee.Score(Referee.Orange));
+	}
+
+	// ------------------------------------------------------------ o personagem
+
+	private readonly Dictionary<long, string> _looks = new();
+
+	private static byte[] LookPacket(long account, string look)
+	{
+		BinaryWriter w = NetWire.Begin(NetWire.Look, out MemoryStream stream);
+		w.Write(account);
+		w.Write(look);
+		return stream.ToArray();
+	}
+
+	/// <summary>
+	/// O personagem em uso de um jogador (NetWire.Look): tem de ser um
+	/// personagem, da conta (ou de série) e do time dele; senão, vale o de
+	/// sempre. O servidor guarda (para quem entrar depois), tira dele o poder
+	/// do lobo (<see cref="ServerBody.ApplyCharacter"/>) e conta aos outros,
+	/// que trocam o boneco.
+	/// </summary>
+	private void ReadLook(long peer, long account, BinaryReader r)
+	{
+		string look = r.ReadString();
+		Referee.Seat seat = Referee.Find(account);
+		bool valid = look.Length is > 0 and <= 64 && seat != null
+			&& Catalog.Get(look) is { Kind: ItemKind.Character, Character: { } skin }
+			&& (skin.Team == 0 || skin.Team == seat.Team) && Allowed(account, look);
+		if (!valid) look = "";
+
+		if (_looks.TryGetValue(account, out string had) && had == look) return;
+		_looks[account] = look;
+		if (_bodies.TryGetValue(account, out ServerBody body)) body.ApplyCharacter(look);
+		Broadcast(LookPacket(account, look), except: peer);
+	}
+
+	// ------------------------------------------------------------ o poder de gelo
+
+	private readonly Dictionary<long, IcePace> _icePace = new();
+	private readonly Dictionary<long, Vector3> _iceCenters = new();
+
+	/// <summary>Folga da distância no servidor (m): o alvo andou enquanto o pacote vinha.</summary>
+	public const float IceSlack = 2f;
+
+	/// <summary>
+	/// O poder de gelo de um jogador (Weapon.Ice): o jogo dele conta a bola, o
+	/// aviso da área e em quem o gelo pegou. Na partida autoritativa o
+	/// servidor confere — é lobo de gelo, vivo, no ritmo (<see cref="IcePace"/>)
+	/// e com o alvo ao alcance, do outro time — segura o corpo no aviso,
+	/// deixa lentos ou parados os corpos que ele move e repassa só o que valeu.
+	/// </summary>
+	private void ReadIce(long peer, long account, byte[] packet, BinaryReader r)
+	{
+		if (!Authoritative)
+		{
+			Broadcast(NetWire.Relay(packet, account), except: peer);
+			return;
+		}
+		if (!_bodies.TryGetValue(account, out ServerBody caster) || !caster.IcePower) return;
+		// O corte do aviso chega de quem acabou de morrer: passa. O resto é de lobo vivo.
+		bool cut = packet.Length > 1 && packet[1] == NetWire.IceCancelled;
+		if (!cut && (!caster.Alive || !caster.Form.IsWolf)) return;
+		if (!_icePace.TryGetValue(account, out IcePace pace)) _icePace[account] = pace = new IcePace();
+		Vector3 at = caster.Body.GlobalPosition;
+
+		byte what = r.ReadByte();
+		switch (what)
+		{
+			case NetWire.IceCancelled:
+				Broadcast(NetWire.Relay(packet, account), except: peer);
+				break;
+
+			case NetWire.IceAir:
+				// Só o gesto (a carga subindo no ar): repassa, no ritmo.
+				if (!pace.AirBegins(_now)) break;
+				Broadcast(NetWire.Relay(packet, account), except: peer);
+				break;
+
+			case NetWire.IceShot:
+				Vector3 from = r.ReadVector(), to = r.ReadVector();
+				if (from.DistanceTo(at) > 1.5f + IceSlack || from.DistanceTo(to) > IceRules.BallRange + IceSlack || !pace.Shot(_now)) break;
+				caster.Weapon.SpendIceShot();
+				MarkLoud(account);
+				Broadcast(NetWire.Relay(packet, account), except: peer);
+				break;
+
+			case NetWire.IceArea:
+				Vector3 center = r.ReadVector();
+				bool landing = r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean();
+				if (center.DistanceTo(at) > 1.5f + IceSlack || !pace.AreaBegins(_now, landing)) break;
+				_iceCenters[account] = center;
+				caster.Weapon.MirrorIceCast(center, landing);
+				MarkLoud(account);
+				Broadcast(NetWire.Relay(packet, account), except: peer);
+				break;
+
+			case NetWire.IceChilled:
+			case NetWire.IceTouched:
+				// Encostou na barreira: parado de vez, no centro da área que o
+				// servidor viu, enquanto ela está de pé.
+				bool touch = what == NetWire.IceTouched;
+				bool frozen = touch || r.ReadBoolean();
+				Vector3 point = touch ? Vector3.Zero : r.ReadVector();
+				int count = Math.Min((int)r.ReadByte(), 32);
+				if (touch)
+				{
+					if (!IceRules.AreaWall || !pace.WallUp(_now) || !_iceCenters.TryGetValue(account, out point)) break;
+				}
+				else if (frozen)
+				{
+					// A área é a do aviso que o servidor viu, não a que o pacote diz.
+					if (!pace.AreaLands(_now) || !_iceCenters.TryGetValue(account, out point)) break;
+				}
+				else if (!pace.ShotLands(_now) || point.DistanceTo(at) > IceRules.BallRange + 2f * IceSlack) break;
+
+				float seconds = frozen ? IceRules.AreaSeconds : IceRules.BallSeconds;
+				int team = caster.Health.Team;
+				var taken = new List<long>();
+				for (; count > 0; count--)
+				{
+					long id = r.ReadInt64();
+					if (id == account || taken.Contains(id) || Referee.Find(id) is not { } seat || seat.Team == team) continue;
+
+					Vector3 where;
+					ServerBody victim = null;
+					if (_bodies.TryGetValue(id, out victim) && victim.Alive) where = victim.Body.GlobalPosition;
+					else if (seat.IsBot && _botPoses.TryGetValue(id, out var pose)) where = pose.Position;
+					else continue;
+
+					float flat = new Vector2(where.X - point.X, where.Z - point.Z).Length();
+					bool reached = touch ? IceRules.OnWall(flat, where.Y - 0.875f - point.Y, IceSlack)
+						: frozen
+						? IceRules.InArea(flat, where.Y - 0.875f - point.Y, IceSlack)
+						: where.DistanceTo(point) <= IceRules.BallRadius + 0.9f + IceSlack;
+					if (!reached) continue;
+
+					taken.Add(id);
+					victim?.Chill(frozen, seconds);
+				}
+				if (taken.Count == 0) break;
+
+				BinaryWriter w = NetWire.Begin(NetWire.Ice, out MemoryStream stream);
+				w.Write(account);
+				w.Write(NetWire.IceChilled);
+				w.Write(frozen);
+				w.Write(point);
+				w.Write((byte)taken.Count);
+				foreach (long id in taken) w.Write(id);
+				Broadcast(stream.ToArray(), except: peer);
+				break;
+		}
 	}
 
 	private void Broadcast(byte[] packet, bool reliable = true, long except = 0)

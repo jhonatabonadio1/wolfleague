@@ -8,7 +8,9 @@ using Godot;
 /// - o **chão** (<c>rugido_chao</c>): os veios de luz, a poça e as ondas;
 /// - a **onda** (<c>rugido_onda</c>): o mesmo quadrado, entortando a imagem
 ///   por onde o anel passa;
-/// - a **casca** (<c>rugido_escudo</c>): o escudo fechando de baixo para cima;
+/// - a **casca** (<c>rugido_escudo</c>, na malha de hexágonos <see cref="HexShell"/>):
+///   o escudo fechando de baixo para cima no rugido, e parado em volta do lobo
+///   enquanto ele tem escudo;
 /// - a **bolha** (<c>rugido_bolha</c>): a lente de pressão dos dois estouros;
 /// - o **sopro** (<c>rugido_sopro</c>): o cone de ar da boca.
 ///
@@ -25,8 +27,10 @@ public partial class RoarBurst
 	[Export] public float GroundRadius = 4.0f;
 
 	/// <summary>A casca: meia largura e meia altura, e a altura do centro
-	/// acima dos pés. O topo fica a 2,20 m: abaixo de <see cref="ShaftTop"/>.</summary>
-	[Export] public float ShellWidth = 0.95f;
+	/// acima dos pés. O topo fica a 2,20 m: abaixo de <see cref="ShaftTop"/>.
+	/// Quase uma esfera (Jhon, 08/12: "mais cara de escudo esférico"; a
+	/// largura era 0,95, um ovo em pé).</summary>
+	[Export] public float ShellWidth = 1.08f;
 	[Export] public float ShellHalfHeight = 1.1f;
 	[Export] public float ShellCenter = 1.1f;
 
@@ -49,7 +53,10 @@ public partial class RoarBurst
 
 		var ball = new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 32, Rings = 16 };
 		_bubble = Layer("Bolha", ball, "rugido_bolha.gdshader", -1, out _bubbleMat);
-		_shellMesh = Layer("Casca", ball, "rugido_escudo.gdshader", 0, out _shellMat);
+		// A casca é o favo de hexágonos (HexShell), não a esfera comum.
+		_shellMesh = Layer("Casca", HexShell.Build(), "rugido_escudo.gdshader", 0, out _shellMat);
+		// Cada lobo respira na sua hora: dois lado a lado não piscam juntos.
+		_shellMat.SetShaderParameter("fase", _rng.Randf() * Mathf.Tau);
 
 		// O cone: a ponta fina na boca (embaixo), aberto no fim (em cima).
 		var cone = new CylinderMesh
@@ -100,7 +107,8 @@ public partial class RoarBurst
 		}
 
 		float floorY = Feet + 0.04f;
-		bool floorOn = warm || (Grounded && (_ground > 0.004f || _waves.Count > 0 || _sweep >= 0f));
+		// O uivo de gelo (Frost) não racha o chão em veios de luz: o chão dele é a geada (IceFx).
+		bool floorOn = warm || (!Frost && Grounded && (_ground > 0.004f || _waves.Count > 0 || _sweep >= 0f));
 		_floor.Visible = floorOn;
 		if (floorOn)
 		{
@@ -136,9 +144,11 @@ public partial class RoarBurst
 			_shellMesh.Scale = new Vector3(ShellWidth * pop, ShellHalfHeight, ShellWidth * pop);
 			_shellMat.SetShaderParameter("cor", color);
 			_shellMat.SetShaderParameter("nivel", warm ? 0f : _level);
-			_shellMat.SetShaderParameter("forca", warm ? 0f : _shell);
+			_shellMat.SetShaderParameter("forca", warm ? 0f : _shell * _shellGain);
 			_shellMat.SetShaderParameter("estalo", warm ? 0f : Flash * Flash);
 			_shellMat.SetShaderParameter("varre", _sweep >= 0f ? Mathf.SmoothStep(0f, 1f, _sweep / (SweepLife * 0.7f)) * 1.15f : -1f);
+			_shellMat.SetShaderParameter("calma", warm ? 0f : _calm);
+			_shellMat.SetShaderParameter("proprio", Own ? 1f : 0f);
 		}
 
 		// A bolha: pequena e fraca no estouro do começo, maior no escudo cheio.

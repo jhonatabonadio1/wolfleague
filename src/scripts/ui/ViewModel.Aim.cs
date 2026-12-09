@@ -40,11 +40,22 @@ public partial class ViewModel
 		if (string.IsNullOrEmpty(weaponId)) return false;
 		Godot.Collections.Dictionary rig = RigFor(weaponId);
 		if (rig == null) return false;
+		if (SightsOnlyOutside(rig)) return false;
 		Godot.Collections.Dictionary clips = rig["animacoes"].AsGodotDictionary();
 		return clips.ContainsKey("mira") && clips.ContainsKey("mirar");
 	}
 
 	private static bool IsAimClip(string name) => name is "mirar" or "desmirar" or "mira" or "mira_andar" or "mira_tiro";
+
+	/// <summary>
+	/// O conjunto tem clipes de mira que só valem vistos de fora (a ficha diz:
+	/// <c>"mira_so_de_fora"</c>; a MP-153, 07/12). Sem punho de pistola a mão
+	/// direita fica alta, no pescoço da coronha, e com a arma no olho o braço
+	/// cruzava a câmera. Na primeira pessoa o botão direito dela é o zoom com a
+	/// mira circular; o corpo visto pelos outros leva a arma ao ombro (HeldRig).
+	/// </summary>
+	private static bool SightsOnlyOutside(Godot.Collections.Dictionary rig) =>
+		rig != null && rig.ContainsKey("mira_so_de_fora") && rig["mira_so_de_fora"].AsBool();
 
 	/// <summary>Entra na mira ou sai dela quando o jogador pede. Verdadeiro
 	/// se começou uma transição agora (o resto do quadro espera).</summary>

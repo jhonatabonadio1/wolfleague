@@ -49,8 +49,25 @@ public partial class Bot
 		_stunSlow = Mathf.Min(_stunSlow, Mathf.Clamp(slowFactor, 0.05f, 1f));
 	}
 
+	private ChillState _chill;
+
+	public bool IsChilled => _chill.Slowed;
+	public bool IsIceFrozen => _chill.Frozen;
+
+	/// <summary>O gelo do lobo da Eve Winter, como o do jogador
+	/// (<see cref="Player.ApplyChill"/>): lento anda devagar; parado de vez
+	/// não anda nem ataca.</summary>
+	public void ApplyChill(bool frozen, float seconds)
+	{
+		if (seconds <= 0) return;
+		if (frozen) _chill.Freeze(seconds);
+		else _chill.Slow(seconds);
+	}
+
 	private void MoveTowards(Vector3 direction, float speed, double delta)
 	{
+		speed *= _chill.MoveFactor;
+
 		if (_stunLeft > 0)
 		{
 			_stunLeft -= delta;

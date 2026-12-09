@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://src/scripts/forms/CharacterSkin.cs" id="1_pers"]
+
+[resource]
+script = ExtResource("1_pers")
+DisplayName = "Eve Winter"
+Description = "Da Vanguarda. A Eve em traje de neve: casaco branco com gola de pelo, touca e óculos de visor azul."
+Team = 1
+Rarity = 3
+HumanModel = "res://src/assets/personagens/eve_winter/humano.glb"
+WolfModel = "res://src/assets/personagens/eve_winter/lobo_gelo.glb"
+EffectColor = Color(0.25, 0.65, 1, 1)
+WolfPower = "gelo"
+HpMultiplier = 1.0
+EyeInHead = Vector3(0, 0.066, 0.085)
+VoicePitch = 1.3
+VoiceOf = "eve"

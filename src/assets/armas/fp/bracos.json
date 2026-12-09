@@ -1992,6 +1992,113 @@
   "fov": 63.09,
   "sacar": true
  },
+ "mp153": {
+  "aberto": 0.075,
+  "ajuste": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "animacoes": {
+   "andar": {
+    "ate": 0.86,
+    "clipe": "andar",
+    "de": 0.0
+   },
+   "coronhada": {
+    "ate": 0.4,
+    "clipe": "coronhada",
+    "de": 0.0
+   },
+   "correr": {
+    "ate": 0.6667,
+    "clipe": "correr",
+    "de": 0.0
+   },
+   "desmirar": {
+    "ate": 0.24,
+    "clipe": "desmirar",
+    "de": 0.0
+   },
+   "guardar": {
+    "ate": 0.55,
+    "clipe": "guardar",
+    "de": 0.0
+   },
+   "mira": {
+    "ate": 2.4,
+    "clipe": "mira",
+    "de": 0.0
+   },
+   "mira_andar": {
+    "ate": 0.86,
+    "clipe": "mira_andar",
+    "de": 0.0
+   },
+   "mira_tiro": {
+    "ate": 0.6,
+    "clipe": "mira_tiro",
+    "de": 0.0
+   },
+   "mirar": {
+    "ate": 0.26,
+    "clipe": "mirar",
+    "de": 0.0
+   },
+   "parado": {
+    "ate": 2.4,
+    "clipe": "parado",
+    "de": 0.0
+   },
+   "recarga_entra": {
+    "ate": 0.35,
+    "clipe": "recarga_entra",
+    "de": 0.0
+   },
+   "recarga_sai": {
+    "ate": 0.35,
+    "clipe": "recarga_sai",
+    "de": 0.0
+   },
+   "recarga_um": {
+    "ate": 0.62,
+    "clipe": "recarga_um",
+    "de": 0.0
+   },
+   "sacar": {
+    "ate": 0.6,
+    "clipe": "sacar",
+    "de": 0.0
+   },
+   "tiro": {
+    "ate": 0.6,
+    "clipe": "tiro",
+    "de": 0.0
+   }
+  },
+  "armas": [
+   "mp153"
+  ],
+  "arquivo": "res://src/assets/armas/fp/mp153.glb",
+  "camera": "interaction",
+  "cano": [
+   0.0763,
+   -0.0686,
+   -1.0922
+  ],
+  "cano_osso": {
+   "osso": "ik_hand_gun",
+   "ponto": [
+    0.0772,
+    -91.3392,
+    2.8308
+   ]
+  },
+  "fiel": true,
+  "fov": 63.09,
+  "mira_so_de_fora": true,
+  "sacar": true
+ },
  "scar": {
   "ajuste": [
    0.0,
@@ -2277,6 +2384,107 @@
   "fov": 63.09,
   "sacar": true
  },
+ "sks": {
+  "aberto": 0.075,
+  "ajuste": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "animacoes": {
+   "andar": {
+    "ate": 0.86,
+    "clipe": "andar",
+    "de": 0.0
+   },
+   "coronhada": {
+    "ate": 0.4,
+    "clipe": "coronhada",
+    "de": 0.0
+   },
+   "correr": {
+    "ate": 0.6667,
+    "clipe": "correr",
+    "de": 0.0
+   },
+   "desmirar": {
+    "ate": 0.24,
+    "clipe": "desmirar",
+    "de": 0.0
+   },
+   "guardar": {
+    "ate": 0.55,
+    "clipe": "guardar",
+    "de": 0.0
+   },
+   "mira": {
+    "ate": 2.4,
+    "clipe": "mira",
+    "de": 0.0
+   },
+   "mira_andar": {
+    "ate": 0.86,
+    "clipe": "mira_andar",
+    "de": 0.0
+   },
+   "mira_tiro": {
+    "ate": 0.55,
+    "clipe": "mira_tiro",
+    "de": 0.0
+   },
+   "mirar": {
+    "ate": 0.26,
+    "clipe": "mirar",
+    "de": 0.0
+   },
+   "parado": {
+    "ate": 2.4,
+    "clipe": "parado",
+    "de": 0.0
+   },
+   "recarga": {
+    "ate": 2.8,
+    "clipe": "recarga",
+    "de": 0.0
+   },
+   "recarga_vazia": {
+    "ate": 3.46,
+    "clipe": "recarga_vazia",
+    "de": 0.0
+   },
+   "sacar": {
+    "ate": 0.6,
+    "clipe": "sacar",
+    "de": 0.0
+   },
+   "tiro": {
+    "ate": 0.55,
+    "clipe": "tiro",
+    "de": 0.0
+   }
+  },
+  "armas": [
+   "sks"
+  ],
+  "arquivo": "res://src/assets/armas/fp/sks.glb",
+  "camera": "interaction",
+  "cano": [
+   0.0879,
+   -0.1021,
+   -1.0792
+  ],
+  "cano_osso": {
+   "osso": "ik_hand_gun",
+   "ponto": [
+    0.065,
+    -87.1578,
+    3.5056
+   ]
+  },
+  "fiel": true,
+  "fov": 63.09,
+  "sacar": true
+ },
  "svd": {
   "ajuste": [
    0.0,
@@ -2556,6 +2764,106 @@
     0.0466,
     -89.7475,
     1.949
+   ]
+  },
+  "fiel": true,
+  "fov": 63.09,
+  "sacar": true
+ },
+ "timberwolf": {
+  "ajuste": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "animacoes": {
+   "andar": {
+    "ate": 0.9,
+    "clipe": "andar",
+    "de": 0.0
+   },
+   "coronhada": {
+    "ate": 0.4,
+    "clipe": "coronhada",
+    "de": 0.0
+   },
+   "correr": {
+    "ate": 0.6667,
+    "clipe": "correr",
+    "de": 0.0
+   },
+   "desmirar": {
+    "ate": 0.24,
+    "clipe": "desmirar",
+    "de": 0.0
+   },
+   "guardar": {
+    "ate": 0.55,
+    "clipe": "guardar",
+    "de": 0.0
+   },
+   "mira": {
+    "ate": 2.6,
+    "clipe": "mira",
+    "de": 0.0
+   },
+   "mira_andar": {
+    "ate": 0.9,
+    "clipe": "mira_andar",
+    "de": 0.0
+   },
+   "mira_tiro": {
+    "ate": 1.31,
+    "clipe": "mira_tiro",
+    "de": 0.0
+   },
+   "mirar": {
+    "ate": 0.26,
+    "clipe": "mirar",
+    "de": 0.0
+   },
+   "parado": {
+    "ate": 2.6,
+    "clipe": "parado",
+    "de": 0.0
+   },
+   "recarga": {
+    "ate": 3.0,
+    "clipe": "recarga",
+    "de": 0.0
+   },
+   "recarga_vazia": {
+    "ate": 4.17,
+    "clipe": "recarga_vazia",
+    "de": 0.0
+   },
+   "sacar": {
+    "ate": 0.65,
+    "clipe": "sacar",
+    "de": 0.0
+   },
+   "tiro": {
+    "ate": 1.31,
+    "clipe": "tiro",
+    "de": 0.0
+   }
+  },
+  "armas": [
+   "timberwolf"
+  ],
+  "arquivo": "res://src/assets/armas/fp/timberwolf.glb",
+  "camera": "interaction",
+  "cano": [
+   0.088,
+   -0.1153,
+   -1.1017
+  ],
+  "cano_osso": {
+   "osso": "ik_hand_gun",
+   "ponto": [
+    0.0485,
+    -88.9078,
+    3.5843
    ]
   },
   "fiel": true,

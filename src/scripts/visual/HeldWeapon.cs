@@ -321,7 +321,7 @@ public partial class HeldWeapon : Node3D
 	/// <summary>O golpe da faca: a próxima é a outra (estocada, puxada).</summary>
 	private void OnFired()
 	{
-		_rig?.Fired(Arsenal.IsKnife(_id), _weapon.KnifeCooldown);
+		_rig?.Fired(Arsenal.IsKnife(_id), _weapon.KnifeCooldown, _weapon.Held?.Mode == FireMode.Bolt);
 		if (!Arsenal.IsKnife(_id)) return;
 		_stab = 0;
 		_stabKind = (_stabKind + 1) % 2;
@@ -612,6 +612,22 @@ public partial class HeldWeapon : Node3D
 	private void OnAmmo(int inMag, int magSize, bool reloading)
 	{
 		if (_rig == null) return;
+		// A escopeta de tubo: o sinal chega a cada cartucho, e o conjunto toca um
+		// clipe por cartucho (HeldRig.Shell).
+		if (_weapon.Held?.ShellByShell == true && _rig.HasShells)
+		{
+			if (reloading)
+			{
+				_rig.Shell(!_rigReloading);
+				_rigReloading = true;
+			}
+			else if (_rigReloading)
+			{
+				_rigReloading = false;
+				_rig.ShellsDone();
+			}
+			return;
+		}
 		if (reloading && !_rigReloading)
 		{
 			_rigReloading = true;

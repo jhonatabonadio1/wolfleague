@@ -96,6 +96,9 @@ public partial class Hud
 		_hitMarker?.Flash(headshot);
 	}
 
+	/// <summary>O gelo do lobo pegou alguém: o X de acerto, como um tiro.</summary>
+	private void OnIceHit() => _hitMarker?.Flash(false);
+
 	private void OnAttackCooldown(int kind, float seconds)
 	{
 		if (kind < 0 || kind > 2) return;

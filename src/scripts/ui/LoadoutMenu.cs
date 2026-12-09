@@ -150,7 +150,7 @@ public partial class LoadoutMenu : CanvasLayer
 	{
 		if (set.IsDefault) return null;
 		if (!RoomRules.Allows(set, out string why)) return why;
-		if (!set.Validate(out string error)) return error == "Item fora do inventário" ? "Item vencido ou fora do inventário" : error;
+		if (!set.Validate(out string error)) return error;
 		int cost = set.CostIn(_form.Kp);
 		if (cost > _form.Wp) return Loc.F("Faltam {0:0} KP", cost - _form.Wp);
 		return null;

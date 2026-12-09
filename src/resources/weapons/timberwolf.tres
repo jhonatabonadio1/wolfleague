@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scripts/combat/WeaponDefinition.cs" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+Id = "timberwolf"
+DisplayName = "Timberwolf"
+Class = 3
+WpCost = 800
+Description = "Fuzil de ferrolho .338. Um tiro no corpo resolve; depois dele, a mão sai do gatilho para ciclar a culatra. Cinco balas e nenhuma pressa."
+Damage = 150.0
+HeadshotMultiplier = 1.5
+Rpm = 44.1
+Mode = 3
+Magazine = 5
+Reserve = 15
+ReloadTactical = 3.0
+ReloadEmpty = 4.17
+DrawTime = 0.65
+HolsterTime = 0.55
+SpreadBase = 5.0
+SpreadPerShot = 0.5
+SpreadMax = 6.5
+SpreadRecovery = 9.0
+MoveSpreadMultiplier = 2.0
+CrouchSpreadMultiplier = 0.7
+MoveSpread = 0.0
+AirSpread = 3.0
+RecoilVertical = 4.2
+RecoilVerticalLate = 4.2
+RecoilEarlyShots = 1
+RecoilHorizontal = 0.15
+RecoilRecovery = 4.5
+Range = 400.0
+FalloffStart = 350.0
+FalloffEnd = 400.0
+FalloffMin = 1.0
+SpeedMultiplier = 0.82
+NoiseRadius = 100.0
+AimFov = 12.0
+AimSpreadMultiplier = 0.0
+AimSpeedMultiplier = 0.45
+StarDamage = 5.0
+StarPenetration = 5.0
+StarAccuracy = 5.0
+StarRate = 0.5
+StarMobility = 1.0
+StarRecoil = 1.0
+StarRange = 5.0

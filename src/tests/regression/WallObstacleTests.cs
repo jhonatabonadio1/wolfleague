@@ -149,6 +149,11 @@ public sealed class WallGapAndStepTest : WallObstacleBase
 /// depois): Cidade 4,7 → 6,6 m, Armazém 7,3 → 9,3, Neon 3,1 → 5,3, Estação
 /// 3,9 → 6,4, Cidade do Deserto 5,5 → 8,4, Obra 4,2 → 4,2 (lá as paredes
 /// são chapas de 20 cm, que de propósito não se contornam).
+///
+/// Desde 08/12 o lobo não vira em quina nem em canto (Player.WallMaxTurn): o
+/// recuo e a saliência de fachada passam reto (WallStepBack 0,8 m, o passo
+/// para fora), e a quina de verdade solta. Os pontos que só passavam de 6 m
+/// virando uma quina saíram (veja nos mapas abaixo).
 /// </summary>
 public abstract class WallOnMapTest : RegressionTest
 {
@@ -178,7 +183,9 @@ public abstract class WallOnMapTest : RegressionTest
 		Player p = b.Player;
 		foreach (var (at, n, along, floor) in Spots)
 		{
-			await b.Place(new Vector3(at.X, floor + 1.0f, at.Z) + n * 1.2f, 0f, settle: 0.15);
+			// Pisa o chão antes de cada ponto: soltou numa quina no ponto
+			// anterior, o lobo só gruda de novo depois do chão (08/12).
+			await b.Place(new Vector3(at.X, floor + 1.0f, at.Z) + n * 1.2f, 0f, settle: 0.6);
 			p.GlobalPosition = new Vector3(at.X, floor + 1.9f, at.Z) + n * 0.5f;
 			p.Velocity = along * 3.5f;
 			p.Rotation = new Vector3(0, Mathf.Atan2(-along.X, -along.Z), 0);
@@ -217,7 +224,10 @@ public sealed class WallOnCityTest : WallOnMapTest
 	{
 		(new Vector3(-17.3f, 1.6f, -1f), Vector3.Left, Vector3.Forward, 0f),                 // a igreja, face oeste
 		(new Vector3(-17.3f, 1.6f, -11f), Vector3.Left, Vector3.Back, 0f),                   // a mesma face, no outro sentido (acaba no pórtico da frente)
-		(new Vector3(9f, 1.6f, 13.149f), Vector3.Forward, Vector3.Left, 0f),                 // as casas da avenida: dois degraus de fachada
+		// Saiu em 08/12 (o lobo não vira mais em quina nem canto): as casas da
+		// avenida (9, 13,149). A casa do segundo degrau tem a barreira do limite
+		// do mapa atrás da fachada, e por ela a corrida não segue; só se chegava
+		// lá contornando a quina e virando no canto. Agora solta ali, a 3,5 m.
 	};
 }
 
@@ -241,6 +251,8 @@ public sealed class WallOnNeonTest : WallOnMapTest
 	{
 		(new Vector3(-10f, 1.65f, 12.5f), Vector3.Back, Vector3.Left, 0.05f),                // antes 0,5 m
 		(new Vector3(-32f, 4.144f, -10f), Vector3.Right, Vector3.Back, 2.544f),              // antes 0,6 m
-		(new Vector3(-40f, 8.272f, 2.475f), Vector3.Forward, Vector3.Left, 6.672f),          // antes 0,6 m (batia e caía)
+		// Saiu em 08/12: (−40, 2,475), no alto. A corrida passava de 6 m virando
+		// a quina (de −X para +Z) e seguindo 9 m na outra face — o que o lobo não
+		// faz mais (Jhon: "remova por completo"). Agora sai reto na quina, a 2,2 m.
 	};
 }

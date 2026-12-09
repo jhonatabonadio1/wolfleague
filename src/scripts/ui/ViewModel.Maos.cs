@@ -35,6 +35,7 @@ public partial class ViewModel
 	private void AttachRigHands(Node3D scene)
 	{
 		_rigHands = PutStandardHands(scene);
+		DressHands(_rigHands, _player?.Character);
 		PaintBracelet(_rigHands, _body?.GetNodeOrNull<Health>("Health")?.Team ?? Teams.Blue);
 	}
 
@@ -48,6 +49,17 @@ public partial class ViewModel
 		if (hands == null || !IsInstanceValid(hands)) return;
 		Color led = team == Teams.Orange ? new Color(1f, 0.13f, 0.1f) : new Color(0.1f, 0.5f, 1f);
 		hands.SetInstanceShaderParameter("led", led);
+	}
+
+	/// <summary>A manga e a luva do personagem nas mãos padrão (7/12): se a
+	/// pasta dele tiver <c>maos.tres</c> (o mesmo <c>maos.gdshader</c>, outras
+	/// texturas), é o material das mãos; senão ficam as de sempre
+	/// (<c>padrao.tres</c>). O LED do bracelete continua o do time.</summary>
+	internal static void DressHands(MeshInstance3D hands, CharacterSkin skin)
+	{
+		if (hands == null || !IsInstanceValid(hands) || skin == null) return;
+		string path = $"{skin.ResourcePath.GetBaseDir()}/maos.tres";
+		if (ResourceLoader.Exists(path)) hands.MaterialOverride = GD.Load<Material>(path);
 	}
 
 	/// <summary>As mãos padrão no esqueleto do conjunto (o do AR-15), no

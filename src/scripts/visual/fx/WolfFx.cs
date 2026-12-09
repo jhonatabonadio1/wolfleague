@@ -109,7 +109,7 @@ public partial class WolfFx : Node3D
 	{
 		get
 		{
-			Color own = _player?.Character?.EffectColor ?? new Color(0, 0, 0, 0);
+			Color own = (_player != null ? _player.Character : (_body as Bot)?.Character)?.EffectColor ?? new Color(0, 0, 0, 0);
 			if (own.A > 0.01f) return new Color(own, 1f);
 			return _health != null && _health.Team == Teams.Orange ? OrangeEffect : BlueEffect;
 		}
@@ -287,6 +287,264 @@ public partial class WolfFx : Node3D
 		Push();
 	}
 
+	// ------------------------------------------------------------ o gelo
+
+	private IceAimPose _iceAim;
+	private CanvasLayer _iceSight;
+	private Node3D _iceOrb, _iceArea, _flurry, _iceBall;
+	private HowlFrostDisc _iceFrost;
+	private bool _iceWired, _iceRoared, _iceSwept, _iceWasAirWait;
+	private float _iceHowl, _iceStance = 1f, _iceAir, _iceFrostTime;
+	private bool _icePlanted = true;
+
+	/// <summary>Este lobo é inimigo de quem joga nesta máquina: o gelo dele e
+	/// a casca do escudo saem avermelhados (o lobo em si, não).</summary>
+	private bool IceFoe => IceFx.IsFoe(this, _health?.Team ?? 0);
+
+	/// <summary>A cor do escudo (e do rugido) de um lobo inimigo (Jhon,
+	/// 08/12: "se for do inimigo, avermelhado").</summary>
+	[Export] public Color EnemyTint = new(1f, 0.2f, 0.14f);
+	/// <summary>O gesto da ultimate: quanto vale (0 a 1), a fase do aviso e o golpe no chão.</summary>
+	private float _iceCast, _icePhase, _iceSlam;
+	/// <summary>O tranco da câmera no golpe da ultimate (1 na batida, cai a 0).</summary>
+	private float _iceKick;
+	/// <summary>Quanto os braços de gelo estão acesos (0 apagados, 1 com a bola pronta).</summary>
+	private float _iceGlow;
+
+	/// <summary>O som do fim do uivo de gelo (o escudo encheu), no lugar do elétrico.</summary>
+	[Export] public string IceHowlEndSound = "gelo_uivo_fim";
+
+	/// <summary>Quanto o corpo todo do lobo de gelo acende no uivo (frost_glow, lobo.gdshaderinc).</summary>
+	[Export] public float IceHowlBodyGlow = 0.65f;
+
+	/// <summary>Quanto os braços de gelo acendem com a bola guardada, em
+	/// vezes o neon comum do lobo (o shader multiplica a emissão por isto).</summary>
+	[Export] public float IceChargedGlow = 2.4f;
+
+	/// <summary>Quanto a câmera do dono abre no golpe da ultimate (graus) e quanto treme (m).</summary>
+	[Export] public float IceSlamFovKick = 7f;
+	[Export] public float IceSlamShake = 0.07f;
+
+	/// <summary>O som da bola se formando nas mãos, e até onde chega (m).</summary>
+	[Export] public string IceChargeSound = "gelo_carga";
+	[Export] public float IceChargeRadius = 40f;
+	private bool _iceArming;
+
+	/// <summary>O som do uivo de gelo, no lugar da energia elétrica.</summary>
+	[Export] public string IceHowlSound = "gelo_uivo";
+
+	/// <summary>
+	/// O lobo de gelo (Weapon.Ice; Jhon, 07/12). O uivo troca os raios por
+	/// flocos e por geada no chão. Na mira os braços vão retos à frente
+	/// (<see cref="IceAimPose"/>), a bola se forma entre as palmas — e é dali
+	/// que ela sai — e, para quem joga, a mira aparece no meio da tela. A bola
+	/// e o círculo de quem lança aparecem aqui; os dos outros jogadores chegam
+	/// pela partida (NetMatch.ReadIce).
+	/// </summary>
+	private void UpdateIce(bool shown, bool roaring)
+	{
+		bool ice = _weapon.IcePower;
+		if (_roar != null)
+		{
+			// O uivo de gelo não tem o que é elétrico (Jhon, 07/12: "o uivar
+			// também ainda tem eletricidade, melhore isso"): raios, faíscas,
+			// riscos e os veios de luz no chão ficam de fora (Frost). O escudo
+			// fica — a casca fechando em volta do lobo, a bolha e o sopro — como
+			// nos outros lobos (Jhon, 08/12: "o lobo winter tá sem o escudo ao
+			// redor, coloque igual tem nos outros lobos").
+			_roar.Frost = ice;
+			_roar.Visible = true;
+		}
+		if (!ice) return;
+		float dt = (float)GetProcessDeltaTime();
+
+		Node world = _body.GetParent();
+		float feet = _player?.FeetOffset ?? -0.875f;
+		if (!_iceWired)
+		{
+			_iceWired = true;
+			_weapon.IceShotFired += (from, to, flight) => _iceBall = IceFx.Ball(_body.GetParent(), from, to, flight, IceFoe);
+			// A bola estourou (passou perto de alguém, ou bateu): o desenho dela acaba ali.
+			_weapon.IceLanded += (frozen, point, _) => { if (!frozen) IceFx.EndBall(_iceBall, point); };
+			_weapon.IceAreaStarted += (center, landing) => _iceArea = IceFx.Area(_body.GetParent(), center, landing ? IceRules.AreaLandWindup : IceRules.AreaWindup, foe: IceFoe);
+			_weapon.IceAreaCancelled += () => IceFx.CancelArea(_iceArea);
+			_weapon.IceSlammed += OnIceSlam;
+			_flurry = IceFx.Flurry(_body, feet, IceFoe);
+		}
+
+		// O uivo: flocos de neve subindo em redemoinho, uma luz fria e a geada
+		// abrindo no chão — nada em volta do corpo (Jhon, 07/12: "o lobo ainda
+		// tem o escudo ao redor do lobo no uivo"; saíram a coluna de frio e a
+		// casca que estourava no fim). (O aviso da área também conta como
+		// uivo, mas o chão dela já é o círculo.)
+		_iceHowl = Mathf.MoveToward(_iceHowl, roaring ? 1f : 0f, dt / (roaring ? 0.35f : 0.25f));
+		IceFx.SetFlurry(_flurry, roaring, _iceHowl);
+		// A geada do chão cresce com o tempo que o R está segurado (Jhon, 08/12:
+		// "não deve aumentar se eu soltar o R antes da hora"): soltou antes do
+		// escudo cheio, ela para onde estava e some.
+		float howlFull = Player.HowlDuration * Player.HowlFullAt;
+		if (roaring && !_iceRoared && !_weapon.IceCasting && _body.IsOnFloor())
+		{
+			_iceFrost = IceFx.HowlFrost(world, _body.GlobalPosition + Vector3.Up * feet, IceFoe);
+			_iceFrostTime = 0f;
+		}
+		bool frostLive = _iceFrost != null && IsInstanceValid(_iceFrost) && !_iceFrost.Ended;
+		if (frostLive && roaring)
+		{
+			_iceFrostTime += dt;
+			_iceFrost.Progress = _iceFrostTime / howlFull;
+		}
+		else if (frostLive)
+		{
+			// A fração com folga de um quadro: o escudo enche quando o tempo chega ao fim.
+			_iceFrost.End(_iceFrostTime >= howlFull - 0.05f);
+			_iceFrost = null;
+		}
+		_iceRoared = roaring;
+		// O uivo chegou ao fim (o escudo encheu): a neve salta para fora.
+		bool swept = _roar != null && _roar.Sweeping;
+		if (swept && !_iceSwept && shown && !_weapon.IceUltPosed)
+		{
+			IceFx.SnowBurst(world, _body.GlobalPosition + Vector3.Up * feet, foe: IceFoe);
+			// No boneco de outro jogador: uivou até o fim, a bola dele está guardada.
+			if (_body is Bot) _weapon.RemoteIceReady = true;
+		}
+		if (!shown) _weapon.RemoteIceReady = false;
+		_iceSwept = swept;
+
+		if (_iceAim == null && _skeleton != null && IsInstanceValid(_skeleton))
+		{
+			_iceAim = new IceAimPose { Name = "MiraDeGelo" };
+			_skeleton.AddChild(_iceAim);
+		}
+		float aim = shown ? _weapon.IceAimBlend : 0f;
+		bool posed = _iceAim != null && IsInstanceValid(_iceAim) && IsInstanceValid(_skeleton);
+		if (posed)
+		{
+			_iceAim.Blend = aim;
+			_iceAim.Thrust = _weapon.IceThrust;
+			// A base do golpe (pernas, quadril) só com o lobo parado no chão:
+			// andando, as pernas são as da animação.
+			float speed = new Vector2(_body.Velocity.X, _body.Velocity.Z).Length();
+			// Com folga (planta abaixo de 0,3 m/s, solta acima de 0,6): num só
+			// limite, trocando de lado na mira os pés iam e voltavam da base.
+			bool planted = _body.IsOnFloor() && speed < (_icePlanted ? 0.6f : 0.3f);
+			_icePlanted = planted;
+			_iceStance = Mathf.MoveToward(_iceStance, planted ? 1f : 0f, dt / 0.18f);
+			_iceAim.Stance = _iceStance;
+
+			// A ultimate: recolhe, sobe com os braços no alto e crava as garras
+			// no chão quando a área congela. Saindo, a pose se desfaz a partir
+			// de onde parou (as garras no chão).
+			bool casting = shown && _weapon.IceUltPosed;
+			if (casting)
+			{
+				_icePhase = _weapon.IceUltPhase;
+				float slam = _weapon.IceSlam;
+				_iceSlam = slam * slam;
+			}
+			// Morto, o gesto some na hora (a pose vale por cima do clipe: desfazendo
+			// devagar, o lobo morria com os braços no alto; Jhon, 08/12).
+			_iceCast = shown ? Mathf.MoveToward(_iceCast, casting ? 1f : 0f, dt / (casting ? 0.07f : 0.32f)) : 0f;
+			// No ar as pernas seguem a animação do salto (só os braços sobem com a carga);
+			// no pouso elas se plantam para o golpe.
+			_iceAir = Mathf.MoveToward(_iceAir, _body.IsOnFloor() ? 0f : 1f, dt / 0.1f);
+			_iceAim.Air = _iceAir;
+			_iceAim.Cast = _iceCast;
+			_iceAim.CastPhase = _icePhase;
+			_iceAim.Slam = _iceSlam;
+		}
+
+		// A bola entre as palmas: cresce com a mira e pulsa. É de onde o tiro sai.
+		Vector3? hands = posed && aim > 0.3f ? _skeleton.GlobalTransform * _iceAim.Hands : null;
+		// Sem bola guardada (acabou de atirar, os braços ainda à frente) não há o que mostrar.
+		bool charged = _weapon.IceShotReady || _weapon.RemoteIceAim;
+		_weapon.IceHands = hands;
+		// Na ultimate, a carga se forma entre as mãos no alto e cresce até o golpe.
+		bool gathering = posed && shown && _weapon.IceGathering && _iceCast > 0.3f && _iceSlam < 0.6f;
+		Vector3? orb = gathering ? _skeleton.GlobalTransform * _iceAim.Hands : hands is Vector3 held && charged ? held : null;
+		if (orb is Vector3 at)
+		{
+			if (_iceOrb == null)
+			{
+				_iceOrb = IceFx.Orb(world, IceFoe);
+				// Solta no mundo, ela anda com o lobo desenhado (alisado entre os
+				// passos da física), não com o da física: senão tremia entre as mãos.
+				if (_iceOrb != null) _body.GetNodeOrNull<VisualSmoothing>("VisualSmoothing")?.Follow(_iceOrb);
+			}
+			if (_iceOrb != null && IsInstanceValid(_iceOrb))
+			{
+				_iceOrb.Visible = true;
+				_iceOrb.GlobalPosition = at;
+				float size = gathering ? Mathf.Lerp(0.5f, 1.15f, Mathf.SmoothStep(0f, 0.6f, _icePhase)) : aim;
+				IceFx.AnimateOrb(_iceOrb, size, Time.GetTicksMsec() * 0.001f);
+			}
+		}
+		else if (_iceOrb != null && IsInstanceValid(_iceOrb)) _iceOrb.Visible = false;
+
+		// Ultimate no ar: o som da carga se junta quando os braços sobem.
+		bool airWait = shown && _weapon.IceAirWait;
+		if (airWait && !_iceWasAirWait) Sound(IceChargeSound, IceChargeRadius);
+		_iceWasAirWait = airWait;
+
+		// Armou: o som da carga, que se ouve de longe como se vê o clarão.
+		bool arming = hands != null && charged;
+		if (arming && !_iceArming) Sound(IceChargeSound, IceChargeRadius);
+		_iceArming = arming;
+
+		// A mira (um anel e um ponto), só na tela de quem joga.
+		if (_player is { Driven: false } && _body == Groups.LocalPlayer(GetTree()))
+		{
+			bool aiming = shown && _weapon.IceAimBlend > 0.35f;
+			if (aiming && _iceSight == null) _iceSight = BuildIceSight();
+			if (_iceSight != null) _iceSight.Visible = aiming;
+		}
+	}
+
+	/// <summary>As garras cravaram no chão (a área congelou): o anel, as
+	/// lanças de gelo à frente das mãos e, para o dono, o tranco da câmera.</summary>
+	private void OnIceSlam()
+	{
+		if (!_form.ShowsWolf || (_health != null && _health.IsDead)) return;
+		float feet = _player?.FeetOffset ?? -0.875f;
+		Vector3 ground = _body.GlobalPosition + Vector3.Up * feet;
+		Vector3 forward = -_body.GlobalBasis.Z;
+		Vector3 hands = ground + forward * 0.8f;
+		if (_iceAim != null && IsInstanceValid(_iceAim) && IsInstanceValid(_skeleton) && _iceCast > 0.5f)
+		{
+			hands = _skeleton.GlobalTransform * _iceAim.Hands;
+			Vector3 ahead = (hands - _body.GlobalPosition) with { Y = 0f };
+			if (ahead.Length() > 0.2f) forward = ahead.Normalized();
+		}
+		IceFx.Slam(_body.GetParent(), hands, forward, ground, foe: IceFoe);
+		_iceKick = 1f;
+	}
+
+	private CanvasLayer BuildIceSight()
+	{
+		var layer = new CanvasLayer { Name = "MiraDeGelo", Layer = 3 };
+		var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		var ring = new Panel { CustomMinimumSize = new Vector2(34, 34), MouseFilter = Control.MouseFilterEnum.Ignore };
+		var box = new StyleBoxFlat { BgColor = new Color(0, 0, 0, 0), BorderColor = new Color(IceFx.Core, 0.9f) };
+		box.SetBorderWidthAll(2);
+		box.SetCornerRadiusAll(17);
+		ring.AddThemeStyleboxOverride("panel", box);
+		var dot = new ColorRect { Color = IceFx.Core, MouseFilter = Control.MouseFilterEnum.Ignore };
+		dot.SetAnchorsPreset(Control.LayoutPreset.Center);
+		dot.OffsetLeft = -2; dot.OffsetTop = -2; dot.OffsetRight = 2; dot.OffsetBottom = 2;
+		ring.AddChild(dot);
+		center.AddChild(ring);
+		layer.AddChild(center);
+		AddChild(layer);
+		return layer;
+	}
+
+	public override void _ExitTree()
+	{
+		if (_iceOrb != null && IsInstanceValid(_iceOrb)) _iceOrb.QueueFree();
+	}
+
 	public override void _Process(double delta)
 	{
 		WatchLanding();
@@ -367,7 +625,9 @@ public partial class WolfFx : Node3D
 		if (roaring && !_wasRoaring)
 		{
 			CutEnergy(0.05f);
-			_energy = Sfx.Attached(_body, HowlEnergySound, HowlEnergyRadius, mine, -1f);
+			// O lobo de gelo não tem energia elétrica no uivo: o som dele é de gelo.
+			string energy = _weapon.IcePower && Sfx.Has(IceHowlSound) ? IceHowlSound : HowlEnergySound;
+			_energy = Sfx.Attached(_body, energy, HowlEnergyRadius, mine, -1f);
 		}
 		// Soltou o rugido no meio: a energia some junto, sem escudo.
 		if (!roaring && _wasRoaring && !_roar.Sweeping) CutEnergy(0.15f);
@@ -375,7 +635,8 @@ public partial class WolfFx : Node3D
 
 		// Rugiu até o fim: o escudo encheu.
 		bool sweeping = _roar.Sweeping;
-		if (sweeping && !_wasSweeping) Sound(HowlShieldSound, HowlEnergyRadius);
+		if (sweeping && !_wasSweeping)
+			Sound(_weapon.IcePower && Sfx.Has(IceHowlEndSound) ? IceHowlEndSound : HowlShieldSound, HowlEnergyRadius);
 		_wasSweeping = sweeping;
 	}
 
@@ -399,7 +660,10 @@ public partial class WolfFx : Node3D
 	/// <summary>Os raios do especial (do Q até o lobo cair) e o rugido.</summary>
 	private void UpdatePower(bool shown, Color color)
 	{
-		bool armed = shown && _weapon.SpecialArmed;
+		// O lobo de gelo não tem nada elétrico (Jhon, 07/12: "o lobo não deve
+		// eletrocutar mais"): nem raio no corpo, nem estalo, nem chiado.
+		bool ice = _weapon.IcePower;
+		bool armed = shown && _weapon.SpecialArmed && !ice;
 		// Armou: um estalo de raios na hora, e eles ficam no corpo. O chiado
 		// elétrico se repete enquanto o especial está armado.
 		if (armed && !_wasArmed)
@@ -419,11 +683,14 @@ public partial class WolfFx : Node3D
 		_wasArmed = armed;
 
 		_sparks.Tint = color;
-		_sparks.Active = armed || (shown && (_weapon.IsPounceFlying || _weapon.SpecialGuarded));
+		_sparks.Active = !ice && (armed || (shown && (_weapon.IsPounceFlying || _weapon.SpecialGuarded)));
 
 		bool roaring = shown && (_visual?.Howling ?? false);
-		_roar.Tint = color;
+		_roar.Tint = IceFoe ? EnemyTint : color;
+		_roar.Own = _player is { Driven: false } && _body == Groups.LocalPlayer(GetTree());
 		_roar.Active = roaring;
+		// O escudo que o lobo tem: a casca fica em volta dele enquanto houver.
+		_roar.Hold = shown && _health != null && !_health.IsDead && _health.MaxShield > 0f ? Mathf.Clamp(_health.Shield / _health.MaxShield, 0f, 1f) : 0f;
 		// No ar não há chão para rachar nem poeira para levantar.
 		_roar.Grounded = _body.IsOnFloor();
 		if (roaring && _skeleton != null && _muzzle >= 0 && IsInstanceValid(_skeleton))
@@ -435,6 +702,7 @@ public partial class WolfFx : Node3D
 			_roar.Forward = _roar.GlobalBasis.Inverse() * (forward + Vector3.Up * 0.12f).Normalized();
 		}
 		UpdateHowlSound(roaring);
+		UpdateIce(shown, roaring);
 	}
 
 	/// <summary>Quanto o pelo deita por m/s de velocidade (correndo, o
@@ -472,6 +740,21 @@ public partial class WolfFx : Node3D
 		_neon = Mathf.MoveToward(_neon, power ? 1f : 0f, dt / 0.25f);
 		// No uivo o neon do corpo acende junto com a luz, e estoura quando o escudo enche.
 		float neon = Mathf.Max(_neon, _roar != null ? _roar.Glow * 1.35f + _roar.Flash * 1.6f : 0f);
+		// O lobo de gelo (Jhon, 07/12: "mãos brilhando (gelo forte), pode
+		// atirar; mãos mais escuras, precisa uivar"): com a bola guardada os
+		// braços ficam acesos, e mais ainda na mira; sem ela apagam e escurecem
+		// (neon_level, lobo.gdshaderinc). No uivo eles vão acendendo de volta.
+		bool ice = _weapon.IcePower;
+		if (ice)
+		{
+			bool lit = shown && (_weapon.IceShotReady || _weapon.RemoteIceReady || _weapon.RemoteIceAim || _weapon.IceAimBlend > 0f || _weapon.IceUltPosed);
+			// Carregados, brilham bem acima do neon comum e pulsam devagar
+			// (Jhon, 08/12: "o braço do lobo após o uivo deve brilhar mais").
+			float charged = IceChargedGlow * (1f + 0.12f * Mathf.Sin(Time.GetTicksMsec() * 0.001f * 4.2f));
+			float want = lit ? charged : shown ? IceChargedGlow * _iceHowl : 0f;
+			_iceGlow = Mathf.MoveToward(_iceGlow, want, dt * IceChargedGlow / (want > _iceGlow ? 0.2f : 0.35f));
+			if (lit) neon = Mathf.Max(neon, 0.85f + 0.15f * _weapon.IceAimBlend);
+		}
 
 		_eyes?.Show(1f + EyeBoost * neon, EffectColor);
 
@@ -483,6 +766,14 @@ public partial class WolfFx : Node3D
 			mesh.SetInstanceShaderParameter("fur_push", mesh.GlobalBasis.Inverse() * _furPush);
 			mesh.SetInstanceShaderParameter("fur_gust", gust);
 			mesh.SetInstanceShaderParameter("neon_boost", neon);
+			if (ice)
+			{
+				mesh.SetInstanceShaderParameter("neon_level", _iceGlow);
+				// No uivo o corpo inteiro acende por dentro, não só o meio dele
+				// (Jhon, 08/12: "o brilho interno do lobo do uivo deve ser no
+				// corpo todo, não só no centro").
+				mesh.SetInstanceShaderParameter("frost_glow", shown ? IceHowlBodyGlow * _iceHowl : 0f);
+			}
 		}
 	}
 
@@ -558,6 +849,15 @@ public partial class WolfFx : Node3D
 		float kick = _roar?.Kick ?? 0f;
 		// O coice entra de uma vez (a câmera persegue rápido) e volta devagar.
 		float k = 1f - Mathf.Exp(-(kick > 0.01f ? 26f : 8f) * dt);
-		_wolfCamera.Fov = Mathf.Lerp(_wolfCamera.Fov, _wolfCameraFov + AirFovKick * _air + RoarFovKick * kick, k);
+		// O golpe da ultimate: a câmera abre de uma vez e treme um instante.
+		if (_iceKick > 0f)
+		{
+			_iceKick = Mathf.MoveToward(_iceKick, 0f, dt / 0.4f);
+			float t = Time.GetTicksMsec() * 0.001f;
+			_wolfCamera.HOffset = Mathf.Sin(t * 61f) * IceSlamShake * _iceKick;
+			_wolfCamera.VOffset = Mathf.Sin(t * 83f + 1.3f) * IceSlamShake * _iceKick;
+			k = Mathf.Max(k, 1f - Mathf.Exp(-26f * dt));
+		}
+		_wolfCamera.Fov = Mathf.Lerp(_wolfCamera.Fov, _wolfCameraFov * (1f - 0.2f * _weapon.IceAimBlend) + AirFovKick * _air + RoarFovKick * kick + IceSlamFovKick * _iceKick, k);
 	}
 }

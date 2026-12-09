@@ -1779,18 +1779,18 @@
    },
    "partes": [
     {
-     "malha": "res://src/assets/armas/mp153/corpo.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/mp153/corpo_mp153.obj",
+     "material": "res://src/assets/armas/mp153/T_Mp153_D.png",
      "no": ""
     },
     {
-     "malha": "res://src/assets/armas/mp153/ferrolho.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/mp153/ferrolho_mp153.obj",
+     "material": "res://src/assets/armas/mp153/T_Mp153_D.png",
      "no": "Ferrolho"
     },
     {
-     "malha": "res://src/assets/armas/mp153/magazine.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/mp153/magazine_mp153.obj",
+     "material": "res://src/assets/armas/mp153/T_Mp153_D.png",
      "no": "Magazine"
     }
    ],
@@ -2103,18 +2103,18 @@
    },
    "partes": [
     {
-     "malha": "res://src/assets/armas/sks/corpo.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/sks/corpo_sks.obj",
+     "material": "res://src/assets/armas/sks/T_Sks_D.png",
      "no": ""
     },
     {
-     "malha": "res://src/assets/armas/sks/ferrolho.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/sks/ferrolho_sks.obj",
+     "material": "res://src/assets/armas/sks/T_Sks_D.png",
      "no": "Ferrolho"
     },
     {
-     "malha": "res://src/assets/armas/sks/magazine.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/sks/magazine_sks.obj",
+     "material": "res://src/assets/armas/sks/T_Sks_D.png",
      "no": "Magazine"
     }
    ],
@@ -2427,18 +2427,18 @@
    },
    "partes": [
     {
-     "malha": "res://src/assets/armas/timberwolf/corpo.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/timberwolf/corpo_timberwolf.obj",
+     "material": "res://src/assets/armas/timberwolf/T_Timberwolf_D.png",
      "no": ""
     },
     {
-     "malha": "res://src/assets/armas/timberwolf/ferrolho.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/timberwolf/ferrolho_timberwolf.obj",
+     "material": "res://src/assets/armas/timberwolf/T_Timberwolf_D.png",
      "no": "Ferrolho"
     },
     {
-     "malha": "res://src/assets/armas/timberwolf/magazine.obj",
-     "material": "res://src/assets/armas/reais/paleta.png",
+     "malha": "res://src/assets/armas/timberwolf/magazine_timberwolf.obj",
+     "material": "res://src/assets/armas/timberwolf/T_Timberwolf_D.png",
      "no": "Magazine"
     }
    ],

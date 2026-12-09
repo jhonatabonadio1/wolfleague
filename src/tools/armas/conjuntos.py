@@ -307,18 +307,34 @@ LONGAS = dict(
              tiro=dict(dur=0.8, forca=2.4, lento=1.4, cam=2.2), sacar=0.6, guardar=0.5, parado=dict(dur=2.6, forca=1.0), andar=dict(dur=0.86, forca=1.1), recarga=3.0),
     # ---- as de 27/11 (pegadas próprias: ``empunhadura_vertical``, ``punho_na_coronha``, ``CicloDoFerrolho``, ``cartuchos``)
     # SKS: a esquerda fecha na empunhadura vertical (o meio dela, medido na malha: z −36,45 cm, 4 cm de grossura)
-    sks=dict(empunhadura=dict(centro=(0.0, -0.062, -0.3645)), lugar=(0.0, -0.010, 0.0), apoio=na_arma(), carregador=na_arma(z=-0.103, y=0.005), ferrolho=0.075,
-             tiro=dict(dur=0.55, forca=1.7, lento=1.15, cam=1.7), sacar=0.6, guardar=0.55, parado=dict(dur=2.4, forca=1.05), andar=dict(dur=0.86, forca=1.25), recarga=2.8),
+    # (o lugar: mais baixa e à direita, como a SVD — com a do AR-15 a luneta tapava o meio da tela no parado)
+    # ``bico``: o carregador "bico de pato" entra e sai girando em volta do bico da frente (docs/ARSENAL.md), não reto como
+    # o do AR. ``alavanca``: onde a mão direita pega a alavanca de manejo para soltar o ferrolho na recarga vazia (ele fica
+    # aberto no último tiro: ``aberto`` na ficha, o mesmo curso do tiro).
+    sks=dict(empunhadura=dict(centro=(float(os.environ.get('SKS_X', 0.0)), float(os.environ.get('SKS_Y', -0.074)), float(os.environ.get('SKS_Z', -0.3645))), rolo=float(os.environ.get('SKS_ROLO', -22.0))), lugar=(0.030, -0.036, -0.035), coice=dict(sobe=3.6, recua=0.022, tomba=2.2, vira=0.8), apoio=na_arma(), carregador=na_arma(z=-0.103, y=0.005), ferrolho=0.075,
+             bico=dict(pivo=(0.0, 0.012, -0.262), graus=26.0, curso=0.018), alavanca=dict(centro=(0.040, 0.050, -0.200), eixo=(1.0, 0.0, 0.0), rolo=110.0),      # (rolo: a mão vem de baixo, o antebraço fora da frente da câmera)
+             tiro=dict(dur=0.55, forca=1.7, lento=1.15, cam=1.7), sacar=0.6, guardar=0.55, parado=dict(dur=2.4, forca=1.35), andar=dict(dur=0.86, forca=1.6), recarga=2.8),
     # Timberwolf: de ferrolho — o tiro traz o ciclo da culatra; vazio, a recarga também (``recarga_vazia``)
     timberwolf=dict(fechar=dict(), lugar=(0.030, -0.050, -0.040), apoio=na_arma(z=-0.090), carregador=na_arma(z=-0.019, y=0.045), ferrolho=0.0,
                     ferrolho_manual=dict(de=0.14), tiro=dict(dur=0.9, forca=2.6, lento=1.5, cam=2.4), sacar=0.65, guardar=0.55,
                     parado=dict(dur=2.6, forca=1.0), andar=dict(dur=0.9, forca=1.15), recarga=3.0),
-    # MP-153: sem punho (a direita no pescoço da coronha), cartucho a cartucho; a esquerda na telha
-    mp153=dict(fechar=dict(), coronha=dict(giro_graus=-30.0, pivo=(-0.003, -0.035, -0.0118), z=(0.03, 0.16)), lugar=(0.0, -0.012, 0.0), apoio=na_arma(z=-0.060),
+    # MP-153: sem punho (a direita no pescoço da coronha), cartucho a cartucho; a esquerda na telha.
+    # Jhon, 08/12: "na câmera primeira pessoa, a mão e o braço direito não devem aparecer, somente o braço esquerdo
+    # segurando a arma na frente"; "o cotovelo do terceira pessoa do lado direito tá pra cima"; "o recarregar dá passando
+    # por dentro do gatilho a mão, deve ir um pouco mais à frente". As três coisas saem daqui:
+    # - ``coronha``: o eixo da mão quase em pé (``baixo``; era (0, -0.8, 0.6), deitado como o pescoço) e girada -20° em
+    #   volta dele (``rolo``): o antebraço vem de baixo e de fora, não deitado em cima da coronha. A terceira pessoa copia
+    #   esta mão osso por osso — o cotovelo dela desceu de 92–104° para 51–63° do "para baixo". ``fecha``: os três dedos
+    #   de baixo em punho (soltos, o médio esticava ao longo da caixa e era o que sobrava da mão direita na tela);
+    # - ``lugar`` 3 cm mais perto (z era -0.040), ``inclina`` (o cano 2° para cima em volta da mão de apoio: a coronha
+    #   desce) e ``sacar_perto``: com isso nenhum ponto da pele do braço direito cai dentro da tela, em nenhum clipe;
+    # - ``escopeta``: a ``janela`` de carga 7 cm à frente (z era -0.065, encostada no guarda-mato) e o polegar empurrando
+    #   de baixo e de lado (``aponta``; era (0, 0.30, -1)): o punho e a raiz do polegar passavam por dentro do guarda-mato.
+    mp153=dict(fechar=dict(telha=dict()), coronha=dict(centro=(0.0, -0.022, 0.037), baixo=(0.0, -0.96, 0.28), rolo=-45.0, afasta=0.004, reta=(0.7, -0.6, 0.3), z=(0.0, 0.14)), lugar=(0.018, -0.020, -0.010), inclina=dict(graus=2.0, pivo=(0.0, -0.17, -0.39)), apoio=na_arma(z=-0.125), coice=dict(sobe=7.5, recua=0.040, tomba=4.5, vira=1.5, volta=0.46, treme=4.0),
                carregador=na_arma(), ferrolho=0.075, tiro=dict(dur=0.6, forca=2.2, lento=1.3, cam=2.3), sacar=0.6, guardar=0.55,
-               parado=dict(dur=2.4, forca=1.05), andar=dict(dur=0.86, forca=1.25), recarga=2.5,
-               escopeta=dict(janela=(0.0, -0.010, -0.065), rolo=0.0, pose=(-0.030, 0.035, 0.015, 6.0, 6.0, -30.0), tempos=(0.35, 0.55, 0.35),
-                             ciclo=(0.20, 0.30, 0.56, 0.70, 0.84))),
+               parado=dict(dur=2.4, forca=1.35), andar=dict(dur=0.86, forca=1.6), recarga=2.5, mira_so_de_fora=True, sacar_perto=0.058,
+               escopeta=dict(janela=(0.0, -0.010, -0.135), rolo=90.0, pose=(0.0, -0.005, 0.03, 30.0, 18.0, -105.0), tempos=(0.35, 0.62, 0.35),
+                             ciclo=(0.17, 0.26, 0.50, 0.66, 0.88))),
 )
 
 
@@ -348,6 +364,25 @@ def fechar_no_guarda_mao(AR, P, G0, id_, reta=(-0.25, -1.0, 0.0)):
     return na_arma(*(-andou)) @ LONGAS[id_]['apoio'], dedos, resumo
 
 
+def fechar_na_telha(AR, P, G0, id_, reta=(0.0, -1.0, 0.0), afasta=0.0, macio=0.002, raiz=False):
+    """A mão esquerda fechada na telha **desta** arma, dedo a dedo (a MP-153): a telha encosta na palma vindo de cima e
+    cada dedo — o polegar também — dobra até as três falanges tocarem a madeira (``pegada.pegar``, como a empunhadura da
+    SKS). O ``fechar_no_guarda_mao`` copia da M4A4 a distância de cada falange ao guarda-mão; numa telha de 4 cm de
+    largura (o guarda-mão da M4A4 tem 5,5) a mão ficava aberta do tamanho do da M4A4, com a base do polegar a 5 cm da
+    madeira e a raiz dos dedos a 1 cm (Jhon, 08/12: "a mão esquerda precisa ter uma pegada melhor na arma, tem um vão
+    na mão"). Devolve (o apoio novo, os dedos, as medidas)."""
+    import pegada
+    M = Maos(AR); pele = pegada.Pele()
+    prova, solido = _guarda_mao(AR, P, G0, id_)
+    ab, fe = M.aberta('l'), M.fechada('l', 1.0)
+    onde, dedos, medidas = pegada.pegar(AR, prova, 'l', solido, np.eye(4), ab, fe, reta=reta, pele=pele, afasta=afasta, macio=macio, raiz=raiz)
+    # O indicador dobra como o médio: sozinho, a procura deitava-o esticado por baixo da telha, apontando para o cano (as
+    # três falanges encostam assim), com os outros três fechados no lado da madeira.
+    for k, w in zip(('01', '02', '03'), medidas['juntas']['middle']):
+        i = AR.N(f'index_{k}_l'); dedos[i] = (ab[i][0], slerp(ab[i][1], fe[i][1], w))
+    return na_arma(*(-onde[:3, 3])) @ LONGAS[id_]['apoio'], dedos, medidas
+
+
 
 # ---------------------------------------------------------------- as pegadas próprias (as armas de 27/11)
 # Nas armas de antes as mãos ficam onde ficam no AR-15: a direita no punho, a esquerda no guarda-mão. Três das de 27/11
@@ -374,36 +409,129 @@ def _pontos(id_, onde):
     return q[onde(q)]
 
 
-def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, reta=(-0.35, 0.0, 1.0), raio=0.03):
+def punho_fechado(AR, P, G0, F, solido, lado, reta, dedos, pele, faixa=(0.05, 1.2)):
+    """A mão ``lado`` (em ``F``, no osso da arma) fechada em punho em volta de ``solido``: os quatro dedos na mesma dobra
+    do punho do AR-15 (``Maos.fechada``, ``aperto`` de ``faixa``), o polegar como está em ``dedos``; para cada dobra a
+    mão recua na ``reta`` até nenhuma parte dela — palma e dedos — entrar no cabo, e fica a dobra em que os dedos mais
+    abraçam (as duas falanges da ponta de cada um o mais perto do cabo). Devolve (a mão, os dedos, o resumo em mm)."""
+    import pegada
+    M = Maos(AR); s_ = '_' + lado; d = np.asarray(reta, float); d /= np.linalg.norm(d)
+    quatro = [AR.N(f'{f}_0{k}{s_}') for f in ('index', 'middle', 'ring', 'pinky') for k in (1, 2, 3)]
+    mao = np.array([n.endswith(s_) and n.startswith(('hand', 'index', 'middle', 'ring', 'pinky')) for n in pele.dono])
+    pontas = {f: np.array([n in (f'{f}_02{s_}', f'{f}_03{s_}') for n in pele.dono])[mao] for f in ('index', 'middle', 'ring', 'pinky')}
+    raizes = np.array([n.startswith(('hand',) + tuple(f'{f}_01' for f in ('index', 'middle', 'ring', 'pinky'))) for n in pele.dono])[mao]    # (a carne da palma e da raiz cede como na procura)
+    def montar(Fm, dd):
+        prova = dict(P); AR.por_dedos(prova, dd); pega = {lado: Fm}
+        if lado == 'l': pega['r'] = AR.mao_na_arma(P, 'r')
+        AR.prender(prova, G0, pega, P); A = np.linalg.inv(AR.arma_de(prova) @ ARMA); return pele.em(AR, prova, A, mao)
+    # (uma mão fechada em volta do cabo é um anel: não sai dele de lado. Então a mão fica onde a procura a encostou e só
+    # recua um pouco na ``reta`` — até 1,5 cm, a palma cedendo para os dedos caberem —, e de todas as combinações de
+    # dobra e recuo em que nada entra mais de 1,5 mm no cabo, fica a que deixa as pontas dos dedos mais encostadas)
+    melhor = None
+    for aperto in np.arange(faixa[0], faixa[1] + 1e-9, 0.05):
+        fe = M.fechada(lado, float(aperto)); dd = dict(dedos); dd.update({i: fe[i] for i in quatro})
+        Q = montar(F, dd)
+        for recua in np.arange(-0.010, 0.0151, 0.0025):
+            f = solido.fora(Q + d * recua)
+            if os.environ.get('DEPURA_PUNHO') and abs(recua) < 1e-6:
+                nomes = np.array(pele.dono)[mao]; print('PUNHO', round(float(aperto), 2), recua, {o: round(float(f[nomes == o].min()) * 1000, 1) for o in sorted(set(nomes)) if f[nomes == o].min() < -0.0015})
+            if f[~raizes].min() < -0.0015 or f[raizes].min() < -0.0035: continue
+            gaps = [max(float(f[pontas[k]].min()), 0.0) for k in pontas]
+            custo = float(np.mean(gaps)) + 0.2 * recua
+            if melhor is None or custo < melhor[0]: melhor = (custo, aperto, recua, dd, {k: round(float(f[pontas[k]].min()) * 1000, 1) for k in pontas})
+    if melhor is None: return F, dedos, dict(aperto=None)
+    _, aperto, recua, dd, perto = melhor
+    return na_arma(*(d * recua)) @ F, dd, dict(aperto=round(float(aperto), 2), recua_mm=round(float(recua) * 1000, 1), pontas_mm=perto)
+
+
+def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, reta=(-0.6, 0.0, 0.8), raio=0.03, teto=-0.03, afasta=0.006, macio=0.003, junto_fecha=True):
     """A mão esquerda fechada na empunhadura vertical (a SKS): parte da direita do punho, espelhada, levada ao meio da
-    empunhadura; a empunhadura (e o guarda-mão em cima dela, para os dedos não entrarem nele) vira sólido, a palma
-    encosta vindo de trás e cada dedo fecha até tocar. Devolve (o apoio — como em ``LONGAS[id]['apoio']`` —, os dedos,
-    as medidas)."""
+    empunhadura; a empunhadura (até ``teto``, onde começa o guarda-mão) vira sólido, a palma encosta vindo de trás e
+    da esquerda e cada dedo fecha até tocar. Devolve (o apoio — como em ``LONGAS[id]['apoio']`` —, os dedos, as medidas).
+
+    O cabo tem 4 cm de grossura (o punho do AR-15, 3): com a palma encostada como no punho, a raiz dos dedos ficava
+    dentro dele e dedo nenhum achava dobra que não o atravessasse — ficavam todos abertos, o indicador para cima
+    (a primeira olhada, 28/11). A palma fica ``afasta`` aquém (é ela que cede num cabo grosso) e a carne da raiz do
+    dedo pode ceder ``macio``. E a mão fica baixa no cabo: os quatro dedos têm 9,3 cm de altura e o cabo, 8 — o
+    indicador logo abaixo do guarda-mão, o mindinho com metade para fora, por baixo."""
     import pegada
     M = Maos(AR); pele = pegada.Pele(); G0 = AR.arma_de(P)
     F = mao_no_bastao(M, 'l', centro, baixo, rolo)
     c = np.asarray(centro, float)
-    cabo = _pontos(id_, lambda q: (np.abs(q[:, 2] - c[2]) < raio) & (q[:, 1] < c[1] + 0.06) & (np.abs(q[:, 0]) < 0.04))
+    cabo = _pontos(id_, lambda q: (np.abs(q[:, 2] - c[2]) < raio) & (q[:, 1] < teto) & (np.abs(q[:, 0]) < 0.04))
     partes = [cabo[(cabo[:, 1] >= y) & (cabo[:, 1] < y + 0.012)] for y in np.arange(cabo[:, 1].min(), cabo[:, 1].max(), 0.01)]
     solido = pegada.Solido(*[k for k in partes if len(k) > 8 and np.ptp(k, axis=0).min() > 1e-4])
     prova = dict(P); AR.prender(prova, G0, {'r': AR.mao_na_arma(P, 'r'), 'l': F}, P)
-    onde, dedos, medidas = pegada.pegar(AR, prova, 'l', solido, np.eye(4), M.aberta('l'), M.fechada('l', 1.0), reta=reta, pele=pele)
+    ab, fe = M.aberta('l'), M.fechada('l', 1.0)
+    onde, dedos, medidas = pegada.pegar(AR, prova, 'l', solido, np.eye(4), ab, fe, reta=reta, pele=pele, afasta=afasta, macio=macio)
     F = na_arma(*(-onde[:3, 3])) @ F
+    # **Os quatro dedos juntos, num punho fechado** (Jhon, 08/12, vendo a terceira pessoa: "dedos tortos, deveriam estar
+    # juntos em uma mão fechada"): a procura dedo a dedo achava para cada um a dobra que mais encosta — num cabo de 4 cm
+    # cada dedo dobrava diferente, e de fora a mão parecia aberta em leque. Agora os quatro fecham **juntos, na mesma
+    # dobra** (a do punho fechado do AR-15, de ``M.fechada``), o máximo que dá sem nenhum entrar mais que ``macio`` no
+    # cabo; o polegar fica o da procura.
+    if junto_fecha:
+        # (o médio é o que a procura assenta melhor no cabo — encostado nas três falanges —; o indicador, o anelar e o
+        # mínimo copiam a dobra dele, junta por junta: a mão fecha como um punho, os dedos lado a lado. Cada um a copia
+        # até onde não entra na **malha de verdade** da arma (o indicador, o de cima, passava por dentro do topo do cabo
+        # copiando-a inteira): entre a pose aberta e a do médio, o máximo em que as duas falanges da ponta ficam fora)
+        tri = np.vstack([m_['pos'] for _, no_, m_ in reais.arma(id_)['pecas'] if no_ != 'Magazine'])
+        mao = F @ np.linalg.inv(AR.mao_na_arma(AR.parado, 'l')); medidas['mm']['punho'] = {}
+        for f in ('index', 'ring', 'pinky'):
+            js = [(AR.N(f'{f}_{k}_l'), AR.N(f'middle_{k}_l')) for k in ('01', '02', '03')]
+            pontas_f = np.array([n in (f'{f}_02_l', f'{f}_03_l') for n in pele.dono])
+            # (de 0 — aberto — a 1,6 — mais fechado que o médio: o indicador, mais alto, precisa dar a volta no cabo —,
+            # fica a dobra em que as pontas mais encostam sem entrar; empatando, a mais fechada)
+            def tentar(t):
+                tenta = dict(dedos)
+                for i, m in js: tenta[i] = (ab[i][0], slerp(ab[i][1], dedos[m][1], t))
+                pr = dict(P); AR.por_dedos(pr, tenta); AR.prender(pr, G0, {'r': AR.mao_na_arma(P, 'r'), 'l': mao @ AR.mao_na_arma(AR.parado, 'l')}, P)
+                A = np.linalg.inv(AR.arma_de(pr) @ ARMA); return tenta, float(pegada.fora_da_malha(pele.em(AR, pr, A, pontas_f), tri).min())
+            prova_t = [(t,) + tentar(t) for t in np.arange(0.0, 1.601, 0.05)]
+            boas = [x for x in prova_t if x[2] > -0.0015]
+            t, tenta, fd = min(boas, key=lambda x: (round(max(x[2], 0.0), 3), -x[0])) if boas else max(prova_t, key=lambda x: x[2])
+            dedos = tenta; medidas['mm']['punho'][f] = (round(float(t), 2), round(fd * 1000, 1))
     return F @ np.linalg.inv(AR.mao_na_arma(AR.parado, 'l')), dedos, medidas
 
 
-def punho_na_coronha(AR, P, id_, giro_graus, pivo, reta=(0.35, -1.0, 0.15), z=(0.0, 0.16)):
-    """A mão direita no pescoço da coronha (a MP-153, sem punho de pistola): a do AR-15 girada ``giro_graus`` em volta
-    do eixo x, no ponto ``pivo`` (o indicador fica perto do gatilho), encostada por baixo e com os dedos fechados no
-    pescoço. Devolve (a mão no osso da arma, os dedos, as medidas)."""
+def punho_na_coronha(AR, P, id_, centro, baixo, rolo=0.0, reta=(0.5, 0.7, 0.5), z=(0.0, 0.16), afasta=0.0, macio=0.003, raiz=False, fecha=None, torce=0.0, gatilho=True):
+    """A mão direita no pescoço da coronha (a MP-153, sem punho de pistola): fechada nele como no punho do AR-15 — o
+    meio da mão em ``centro`` (m, espaço da arma), o eixo do indicador ao mindinho em ``baixo``, girada ``rolo`` em volta
+    dele; ``fecha``: quanto o médio, o anelar e o mínimo fecham em punho (sem ele, cada dedo fecha até tocar). O pescoço vira sólido, encosta na palma vindo de baixo e da
+    esquerda (``reta``) e cada dedo fecha até tocar. Devolve (a mão no osso da arma, os dedos, as medidas)."""
     import pegada
     M = Maos(AR); pele = pegada.Pele(); G0 = AR.arma_de(P)
-    punho = da_arma(em_torno(pivo, giro(pitch=giro_graus))) @ M.punho
+    if os.environ.get('CORONHA_PROCURA'):                                  # (para procurar: centro z, inclinação do eixo, rolo)
+        cz, incl, ro = (float(v) for v in os.environ['CORONHA_PROCURA'].split(','))
+        centro = (centro[0], centro[1], cz); baixo = (0.0, -np.cos(np.radians(incl)), np.sin(np.radians(incl))); rolo = ro
+    if os.environ.get('CORONHA_RETA'): reta = tuple(float(v) for v in os.environ['CORONHA_RETA'].split(','))
+    punho = mao_no_bastao(M, 'r', centro, baixo, rolo)
+    if torce: punho = da_arma(em_torno(np.asarray(centro, float), giro(roll=float(os.environ.get('TORCE', torce))))) @ punho
+    elif os.environ.get('TORCE'): punho = da_arma(em_torno(np.asarray(centro, float), giro(roll=float(os.environ['TORCE'])))) @ punho
     pescoco = _pontos(id_, lambda q: (q[:, 2] > z[0]) & (q[:, 2] < z[1]) & (q[:, 1] > -0.12) & (q[:, 1] < 0.06))
     partes = [pescoco[(pescoco[:, 2] >= a) & (pescoco[:, 2] < a + 0.017)] for a in np.arange(z[0], z[1], 0.015)]
     solido = pegada.Solido(*[k for k in partes if len(k) > 8 and np.ptp(k, axis=0).min() > 1e-4])
     prova = dict(P); AR.prender(prova, G0, {'r': punho}, P)
-    onde, dedos, medidas = pegada.pegar(AR, prova, 'r', solido, np.eye(4), M.aberta('r'), M.fechada('r', 1.0), reta=reta, pele=pele)
+    # **Nada da mão dentro da madeira** (Jhon, 08/12, vendo a terceira pessoa: "punho alto, dedo torto, não tá
+    # segurando a arma corretamente"; "cuidado com a mão e dedos dentro da arma"). Medido na malha de verdade, a palma e
+    # a raiz dos dedos ficam fora, mas a procura (que mede contra uma casca convexa por fatias do pescoço) fechava o médio,
+    # o anelar e o mínimo até a ponta deles parar no meio do pescoço — 13 a 17 mm dentro da madeira. Na primeira pessoa
+    # não se vê; de fora, sim. Agora cada um deles dobra (de aberto a 30% além do que a procura deu) até a dobra em que
+    # as duas falanges da ponta mais encostam na madeira sem entrar — como a mão da SKS na empunhadura.
+    onde, dedos, medidas = pegada.pegar(AR, prova, 'r', solido, np.eye(4), M.aberta('r'), M.fechada('r', 1.0), reta=reta, pele=pele, afasta=afasta, macio=macio, raiz=raiz)
+    tri = np.vstack([m_['pos'] for _, no_, m_ in reais.arma(id_)['pecas'] if no_ != 'Magazine'])
+    final = na_arma(*(-onde[:3, 3])) @ punho; ab = M.aberta('r'); medidas['mm']['dedos'] = {}
+    for d in (('middle', 'ring', 'pinky') if gatilho else ('index', 'middle', 'ring', 'pinky')):
+        js = [AR.N(f'{d}_0{k}_r') for k in (1, 2, 3)]; pontas_d = np.array([n in (f'{d}_02_r', f'{d}_03_r') for n in pele.dono])
+        def tentar(t):
+            tenta = dict(dedos)
+            for i in js: tenta[i] = (ab[i][0], slerp(ab[i][1], dedos[i][1], t))
+            pr = dict(P); AR.por_dedos(pr, tenta); AR.prender(pr, G0, {'r': final}, P)
+            A = np.linalg.inv(AR.arma_de(pr) @ ARMA); return tenta, float(pegada.fora_da_malha(pele.em(AR, pr, A, pontas_d), tri).min())
+        provas = [(t,) + tentar(t) for t in np.arange(0.0, 1.301, 0.05)]
+        boas = [x for x in provas if x[2] > -0.0015]
+        t, tenta, fd = min(boas, key=lambda x: (round(max(x[2], 0.0), 3), -x[0])) if boas else max(provas, key=lambda x: x[2])
+        dedos = tenta; medidas['mm']['dedos'][d] = (round(float(t), 2), round(fd * 1000, 1))
     return na_arma(*(-onde[:3, 3])) @ punho, dedos, medidas
 
 
@@ -411,6 +539,7 @@ def punho_na_coronha(AR, P, id_, giro_graus, pivo, reta=(0.35, -1.0, 0.15), z=(0
 FERROLHO_EIXO = np.array([0.0, 0.0351, 0.0])          # o eixo do ferrolho (m): x e y; corre ao longo de z
 FERROLHO_BOLA = np.array([0.045, -0.019, -0.030])     # a bola da alavanca (m)
 FERROLHO_HASTE = np.array([0.016, 0.015, -0.030])     # onde a alavanca sai do ferrolho
+FERROLHO_ROLO = 120.0                                   # a mão girada em volta da haste (graus): o antebraço vem de baixo
 
 
 def ferrolho_manual(giro_graus, curso):
@@ -424,7 +553,8 @@ def mao_na_alavanca(M):
     # onde o indicador fecha no punho do AR-15, e não o meio da palma: o que pega a bola é o anel do polegar e do indicador
     anel = np.array([0.0, -0.040, 0.020])
     b = baixo / np.linalg.norm(baixo); R = np.eye(4); R[:3, :3] = arco(-SOBE, b)
-    return da_arma(mover(*FERROLHO_BOLA) @ R @ mover(*(-anel))) @ M.punho
+    # (``FERROLHO_ROLO``: a mão girada em volta da haste, para o antebraço vir de baixo e de fora, e não por cima da coronha)
+    return da_arma(em_torno(FERROLHO_BOLA, trs(np.zeros(3), eixo_angulo(b, FERROLHO_ROLO))) @ mover(*FERROLHO_BOLA) @ R @ mover(*(-anel))) @ M.punho
 
 
 class CicloDoFerrolho:
@@ -455,15 +585,22 @@ RECARGA_PERTO = 0.0          # quanto a arma longa vem para a câmera no meio da
 def longa(id_, mov, ficha=None):
     S = LONGAS[id_]; E, AR = abrir(id_)
     P = AR.parado; G0 = AR.arma_de(P)
-    lugar = rigida(AR.O2R @ mover(*S['lugar']) @ AR.R2O)                 # o deslocamento, no espaço da raiz
+    lugar = mover(*S['lugar'])
+    if 'inclina' in S:                                                    # o cano sobe em volta da mão de apoio: a coronha (e a mão direita nela) desce
+        lugar = lugar @ em_torno(np.array(S['inclina']['pivo'], float), giro(pitch=S['inclina']['graus']))
+    lugar = rigida(AR.O2R @ lugar @ AR.R2O)                               # o deslocamento, no espaço da raiz
     Gp = lugar @ G0                                                       # a arma parada
     pega = {'r': AR.mao_na_arma(P, 'r'), 'l': S['apoio'] @ AR.mao_na_arma(P, 'l')}
     dedos_r0 = AR.dedos_de(P, 'r')
     if 'coronha' in S:                                                    # sem punho de pistola: a direita no pescoço da coronha
         pega['r'], dedos_r0, medidas = punho_na_coronha(AR, P, id_, **S['coronha'])
         print(f"  {id_}: a mão direita no pescoço da coronha, em mm — {medidas['mm']}")
-    dedos_r, sobra = Maos(AR).no_gatilho(dedos_r0, reais.arma(id_)['gatilho'], punho=pega['r'] if 'coronha' in S else None); P = dict(P); AR.por_dedos(P, dedos_r)
-    print(f"  {id_}: o indicador fica a {sobra:.1f} mm do gatilho")
+    if S.get('coronha', {}).get('gatilho', True):
+        dedos_r, sobra = Maos(AR).no_gatilho(dedos_r0, reais.arma(id_)['gatilho'], punho=pega['r'] if 'coronha' in S else None); P = dict(P); AR.por_dedos(P, dedos_r)
+        print(f"  {id_}: o indicador fica a {sobra:.1f} mm do gatilho")
+    else:
+        # (o indicador fora do gatilho, deitado ao lado da caixa: ``punho_na_coronha(gatilho=False)``)
+        dedos_r = dedos_r0; P = dict(P); AR.por_dedos(P, dedos_r); print(f"  {id_}: o indicador descansa fora do guarda-mato")
     apoio = S['apoio']; dedos_l = AR.dedos_de(P, 'l')
     propria = 'fechar' in S or 'empunhadura' in S                        # a esquerda tem pegada própria (os dedos dela entram na recarga)
     if 'empunhadura' in S:
@@ -474,8 +611,12 @@ def longa(id_, mov, ficha=None):
         # A mão esquerda fecha no guarda-mão **desta** arma (Jhon, 19/11: "todas as armas devem estar com os dedos
         # segurando a arma, M4A4 tá perfeita"): com os dedos do AR-15, num guarda-mão mais baixo as pontas ficavam no ar,
         # acima dele. A palma encosta por baixo e cada dedo dobra até ficar como fica na M4A4 (``pegada.pegar_como``).
-        apoio, dedos_l, medidas = fechar_no_guarda_mao(AR, P, G0, id_, **S['fechar']); pega['l'] = apoio @ AR.mao_na_arma(AR.parado, 'l'); AR.por_dedos(P, dedos_l)
-        print(f"  {id_}: a mão esquerda no guarda-mão, em mm (na M4A4, aqui antes, aqui agora) — palma {medidas['palma']}; pontas dos dedos {medidas['pontas_dos_dedos']}")
+        if 'telha' in S['fechar']:
+            apoio, dedos_l, medidas = fechar_na_telha(AR, P, G0, id_, **S['fechar']['telha']); pega['l'] = apoio @ AR.mao_na_arma(AR.parado, 'l'); AR.por_dedos(P, dedos_l)
+            print(f"  {id_}: a mão esquerda fechada na telha, em mm — {medidas['mm']}")
+        else:
+            apoio, dedos_l, medidas = fechar_no_guarda_mao(AR, P, G0, id_, **S['fechar']); pega['l'] = apoio @ AR.mao_na_arma(AR.parado, 'l'); AR.por_dedos(P, dedos_l)
+            print(f"  {id_}: a mão esquerda no guarda-mão, em mm (na M4A4, aqui antes, aqui agora) — palma {medidas['palma']}; pontas dos dedos {medidas['pontas_dos_dedos']}")
     mag = AR.N('Magazine'); Mm0 = trs(*P[mag])
     feitos = {}
     def laco(nome, dur, forca):                                          # parado e andar: o clipe da referência, no tempo pedido
@@ -485,15 +626,28 @@ def longa(id_, mov, ficha=None):
     feitos['andar'] = laco('andar', S['andar']['dur'], S['andar']['forca'])
     # as bases da mira: a mesma respiração e o mesmo passo, quase parados e sem câmera (``mirar`` as usa e as tira)
     kp, ka = mov.duracao('parado') / S['parado']['dur'], mov.duracao('andar') / S['andar']['dur']
-    feitos['parado_mira'] = construir(E, 'parado_mira', S['parado']['dur'], lambda t: dict(G=Gp @ mov.arma('parado', t * kp, 0.22), pega=pega), P)
-    feitos['andar_mira'] = construir(E, 'andar_mira', S['andar']['dur'], lambda t: dict(G=Gp @ mov.arma('andar', t * ka, 0.25), pega=pega), P)
+    if id_ in MIRAS:                                                     # (a escopeta não sobe ao olho: sem bases de mira)
+        feitos['parado_mira'] = construir(E, 'parado_mira', S['parado']['dur'], lambda t: dict(G=Gp @ mov.arma('parado', t * kp, 0.22), pega=pega), P)
+        feitos['andar_mira'] = construir(E, 'andar_mira', S['andar']['dur'], lambda t: dict(G=Gp @ mov.arma('andar', t * ka, 0.25), pega=pega), P)
     T = S['tiro']                                                        # o tiro: o coice da referência, mais forte e (no fuzil de precisão) mais lento para voltar
     vai = Chaves((0, 0), (0.008, 0), (0.035, 1), (0.05, 1), (0.095, 0), (T['dur'], 0), facil=False)      # o ferrolho recua e volta
     def coice(t): return Gp @ mov.arma('tiro', t / T['lento'] if t > 0.07 else t, T['forca'])
     def camera_do_tiro(t): return mov.camera('tiro', t / T['lento'] if t > 0.07 else t, T['cam'])
+    if 'coice' in S:
+        # Um coice a mais, por cima do da referência (Jhon, 07/12, da SKS e da MP-153: "falta dinamismo nos tiros, estou
+        # achando-as muito paradas e estáticas"): o cano sobe ``sobe`` graus em volta do ombro e a arma recua ``recua`` m num
+        # tranco de três centésimos, tomba ``tomba`` graus e volta assentando como mola; a câmera leva um quarto disso.
+        Ck = S['coice']; env = Chaves((0, 0.0), (0.03, 1.0), (0.085, 0.72), (0.20, 0.20), (Ck.get('volta', 0.36), 0.0)); ombro = Ck.get('pivo', (0.0, -0.03, 0.14))
+        def tranco(t):
+            e = float(env(t)); w = mola(t - 0.03, Ck.get('treme', 5.0), 0.35)
+            return da_arma(mover(0.0, 0.25 * Ck['recua'] * e, Ck['recua'] * e) @ em_torno(ombro, giro(pitch=Ck['sobe'] * (e + 0.25 * w), yaw=Ck.get('vira', 0.0) * w, roll=Ck.get('tomba', 0.0) * 0.6 * (e + w))))
+        coice_ref, camera_ref = coice, camera_do_tiro
+        def coice(t): return coice_ref(t) @ tranco(t)
+        def camera_do_tiro(t): return camera_ref(t) + np.array((0.22 * Ck['sobe'] * float(env(t)), 0.0, -0.25 * Ck.get('tomba', 0.0) * mola(t - 0.03, 5.0, 0.4)))
+        T = dict(T, dur=max(T['dur'], Ck.get('volta', 0.36) + 0.14))
     if 'ferrolho_manual' in S:
         # Fuzil de ferrolho (o Timberwolf): o tiro não mexe no ferrolho; depois do coice, a mão direita abre e fecha a culatra.
-        C = CicloDoFerrolho(**S['ferrolho_manual']); M_ = Maos(AR); na_bola = mao_na_alavanca(M_); dedos_bola = M_.fechada('r', 1.1)
+        C = CicloDoFerrolho(**S['ferrolho_manual']); M_ = Maos(AR); na_bola = mao_na_alavanca(M_); dedos_bola = M_.fechada('r', 1.0)
         pivo = MEIO_DO_PUNHO
         def ciclar(t):
             w = C.vai(t); B = ferrolho_manual(C.gira(t), C.corre(t)); G = coice(t) @ da_arma(C.arma(t, pivo))
@@ -511,7 +665,12 @@ def longa(id_, mov, ficha=None):
         feitos['tiro'] = construir(E, 'tiro', T['dur'], lambda t: dict(G=coice(t), pega=pega, pecas={'Bolt': na_arma(z=S['ferrolho'] * vai(t))}, cam=camera_do_tiro(t)), P)
     for nome in ('sacar', 'guardar'):                                    # o saque e o guardar da referência (1,0 e 0,7 s), no tempo do jogo
         k = mov.duracao(nome) / S[nome]
-        feitos[nome] = construir(E, nome, S[nome], lambda t, nome=nome, k=k: dict(G=Gp @ mov.arma(nome, t * k), pega=pega, cam=mov.camera(nome, t * k, 0.6)), P)
+        # ``sacar_perto`` (a MP-153): no começo do saque (e no fim do guardar) a arma vem tantos metros para a câmera — a
+        # mão direita, que nesta arma não aparece em quadro nenhum, cruzava o canto de baixo da tela enquanto a arma subia.
+        def perto(t, nome=nome):
+            u = t / S[nome] if nome == 'sacar' else 1.0 - t / S[nome]
+            return rigida(AR.O2R @ mover(0.0, 0.0, S.get('sacar_perto', 0.0) * (1.0 - suave(u / 0.6))) @ AR.R2O)
+        feitos[nome] = construir(E, nome, S[nome], lambda t, nome=nome, k=k, perto=perto: dict(G=perto(t) @ Gp @ mov.arma(nome, t * k), pega=pega, cam=mov.camera(nome, t * k, 0.6)), P)
     # a recarga: a do AR-15 (a da referência, já sobre a pose do Jhon), com a mão esquerda levada ao carregador desta arma
     dur = S['recarga']; k = AR.duracao('recarga') / dur; kc = mov.duracao('recarga') / dur
     def recarregar(t):
@@ -523,18 +682,48 @@ def longa(id_, mov, ficha=None):
         G = rigida(AR.O2R @ mover(0.0, 0.0, RECARGA_PERTO * (1 - w)) @ AR.R2O) @ G
         leva = entre(S['carregador'], apoio, w)
         D = trs(*antes[mag]) @ np.linalg.inv(Mm0)                         # o movimento do carregador, no espaço da arma
+        Dm = S['carregador'] @ D @ np.linalg.inv(S['carregador']); mao_l = leva @ AR.mao_na_arma(antes, 'l')
+        if 'bico' in S:
+            # O carregador de bico de pato: perto do alojamento ele gira em volta do bico (a traseira desce primeiro e
+            # sobe por último, até a trava estalar); a mão, que o segura, gira junto.
+            Bc = S['bico']; perto = suave(np.linalg.norm(D[:3, 3]) / (100 * Bc['curso']))
+            K = da_arma(em_torno(Bc['pivo'], giro(pitch=Bc['graus'] * perto)))
+            mao_l = parte(Dm @ K @ np.linalg.inv(Dm), 1 - w) @ mao_l; Dm = Dm @ K
         # os ombros e os cotovelos são os do animador neste instante (com os da pose parada, o cotovelo esquerdo passava na
         # frente da câmera quando a mão ia buscar o carregador: um vulto escuro de um décimo de segundo)
-        return dict(G=G, corpo=antes, pega={'r': pega['r'], 'l': leva @ AR.mao_na_arma(antes, 'l')}, dedos={'r': dedos_r, 'l': misturar_dedos(AR.dedos_de(antes, 'l'), dedos_l, w) if propria else AR.dedos_de(antes, 'l')},
-                    pecas={'Magazine': S['carregador'] @ D @ np.linalg.inv(S['carregador'])}, cam=mov.camera('recarga', recarga.relogio(ta), 2.8))
+        return dict(G=G, corpo=antes, pega={'r': pega['r'], 'l': mao_l}, dedos={'r': dedos_r, 'l': misturar_dedos(AR.dedos_de(antes, 'l'), dedos_l, w) if propria else AR.dedos_de(antes, 'l')},
+                    pecas={'Magazine': Dm}, cam=mov.camera('recarga', recarga.relogio(ta), 2.8))
     if 'escopeta' in S:
         # a escopeta de tubo não troca carregador: entra na pose de carregar, um cartucho por vez, e sai (``cartuchos``)
         feitos.update(cartuchos(E, AR, id_, S['escopeta'], Gp, pega, dedos_r, dedos_l, P))
     else:
         feitos['recarga'] = construir(E, 'recarga', dur, recarregar, P)
+    if 'alavanca' in S:
+        # A semiautomática cujo ferrolho fica aberto no último tiro (a SKS): a recarga vazia é a troca com ele aberto e,
+        # no fim, a direita larga o punho, puxa a alavanca de manejo um nada e solta — o ferrolho bate à frente.
+        Al = S['alavanca']; M_ = Maos(AR); aberto = S['ferrolho']; puxa = Al.get('puxa', 0.014)
+        na_alav = mao_no_bastao(M_, 'r', Al['centro'], Al['eixo'], Al.get('rolo', 0.0)); dedos_alav = M_.fechada('r', Al.get('aperto', 1.1))
+        vai = Chaves((0.0, 0.0), (0.20, 1.0), (0.36, 1.0), (0.60, 0.0))
+        corre = Chaves((0.0, aberto), (0.20, aberto), (0.30, aberto + puxa), (0.325, aberto + puxa), (0.365, 0.0), (0.7, 0.0), facil=False)
+        FIM = 0.66
+        def vazia_semi(t):
+            if t < dur:
+                q = recarregar(t); q['pecas']['Bolt'] = na_arma(z=aberto); return q
+            u = t - dur; w = vai(u); z = corre(u); zm = z if u <= 0.325 else aberto + puxa      # solta: a alavanca foge da mão
+            tranco = mola(u - 0.365, 7, 0.5)
+            G = Gp @ da_arma(em_torno(MEIO_DO_PUNHO, giro(pitch=-0.8 * suave(u / 0.2) * (1 - suave((u - 0.36) / 0.25)) - 1.4 * tranco, roll=5.0 * suave(u / 0.2) * (1 - suave((u - 0.38) / 0.25)))))
+            out = dict(G=G, pega={'l': pega['l']}, pecas={'Bolt': na_arma(z=z)}, dedos={'l': dedos_l},
+                       cam=np.array((0.5 * mola(u - 0.30, 6, 0.5) - 0.9 * tranco, 0.3 * tranco, -0.4 * tranco)))
+            if w <= 0: out['pega']['r'] = pega['r']; out['dedos']['r'] = dedos_r
+            else:
+                fora = np.sin(np.pi * min(w, 1.0)) if w < 1.0 else 0.0
+                out['livre'] = {'r': rigida(G @ na_arma(0.03 * fora, -0.01 * fora, 0.0) @ entre(pega['r'], na_arma(z=zm) @ na_alav, w))}
+                out['dedos']['r'] = misturar_dedos(dedos_r, dedos_alav, min(1.0, w * 1.4)); out['braco'] = ('r',)
+            return out
+        feitos['recarga_vazia'] = construir(E, 'recarga_vazia', dur + FIM, vazia_semi, P)
     if 'ferrolho_manual' in S:
         # Vazio, o fuzil de ferrolho troca o carregador e ainda tem de pôr bala na câmara: a recarga e o ciclo da culatra.
-        C2 = CicloDoFerrolho(**dict(S['ferrolho_manual'], de=0.02)); M_ = Maos(AR); na_bola = mao_na_alavanca(M_); dedos_bola = M_.fechada('r', 1.1)
+        C2 = CicloDoFerrolho(**dict(S['ferrolho_manual'], de=0.02)); M_ = Maos(AR); na_bola = mao_na_alavanca(M_); dedos_bola = M_.fechada('r', 1.0)
         def vazia(t):
             if t < dur: return recarregar(t)
             u = t - dur; w = C2.vai(u); B = ferrolho_manual(C2.gira(u), C2.corre(u)); G = Gp @ da_arma(C2.arma(u, MEIO_DO_PUNHO))
@@ -549,6 +738,8 @@ def longa(id_, mov, ficha=None):
     for nome, falta in feitos.items(): print(f"  {id_}.{nome}: {E.duracao(nome):.2f} s, alcance que faltou {falta * 10:.1f} mm")
     entrada = dict(chave=id_, armas=[id_], arquivo=f'res://src/assets/armas/fp/{id_}.glb', ajuste=[0.0, 0.0, 0.0], fiel=True, fov=63.09, sacar=True,
                    animacoes=clipes_da_ficha(E, feitos), cano=boca(E, reais.arma(id_)['cano']))
+    if 'alavanca' in S or 'escopeta' in S: entrada['aberto'] = S['ferrolho']      # o ferrolho fica aberto depois do último tiro (``ViewModel``)
+    if S.get('mira_so_de_fora'): entrada['mira_so_de_fora'] = True               # a primeira pessoa não usa os clipes de mira (``ViewModel.HasSights``)
     fechar(E, ficha, entrada)
     return E.path
 
@@ -559,86 +750,162 @@ def cartuchos(E, AR, id_, C, Gp, pega, dedos_r, dedos_l, base):
 
     - ``recarga_entra``: a arma tomba para a direita e sobe um pouco (a janela de carga, embaixo da caixa, vira para o
       olho) e a mão esquerda larga a telha e vai para baixo da janela;
-    - ``recarga_um``: um cartucho — a mão desce para fora da tela, volta com um cartucho, encaixa-o na janela e o empurra
-      para dentro do tubo com o polegar; termina como começou, e o jogo toca um por cartucho;
+    - ``recarga_um``: um cartucho — a mão desce para fora da tela, volta com um cartucho na ponta dos dedos, enfia o
+      bico dele na janela, deita-o e **o polegar o empurra para dentro do tubo**; termina como começou, e o jogo toca
+      um por cartucho;
     - ``recarga_sai``: a arma volta e a mão volta para a telha.
 
     O cartucho é uma peça da arma (``reais.cartucho_12``, no osso do carregador): mora dentro do tubo, sob a telha, e só
     sai de lá na mão, fora da tela.
-    """
-    import pegada
-    M = Maos(AR); pele = pegada.Pele(); G0 = AR.arma_de(base)
-    repouso = np.array(reais.ARMAS[id_]['cartucho'], float); janela = np.array(C['janela'], float)
-    COMPRIDO = 0.070
-    def cartucho_em(culote, inclina=0.0):
-        """O movimento do cartucho (osso da arma) do repouso até o culote em ``culote``, com o bico erguido ``inclina`` graus."""
-        return da_arma(em_torno(culote, giro(pitch=inclina)) @ mover(*(np.asarray(culote, float) - repouso)))
-    no_poco = cartucho_em(janela)
-    # a mão no cartucho: o punho fechado em volta dele (o indicador para a frente, o mindinho para trás), o polegar atrás
-    # do culote; a caixa logo acima entra no sólido, para os dedos não passarem por dentro dela
-    centro = janela + np.array([0.0, 0.0, -COMPRIDO / 2])
-    F = mao_no_bastao(M, 'l', centro, C.get('eixo', (0.0, 0.0, 1.0)), C.get('rolo', 0.0))
-    casca = pegada.amostrar(reais.cartucho_12(janela)['pos'], 0.002)
-    caixa = _pontos(id_, lambda q: (q[:, 2] > janela[2] - 0.13) & (q[:, 2] < janela[2] + 0.05) & (q[:, 1] > janela[1] - 0.02) & (q[:, 1] < janela[1] + 0.05) & (np.abs(q[:, 0]) < 0.03))
-    partes = [casca] + [caixa[(caixa[:, 2] >= a) & (caixa[:, 2] < a + 0.022)] for a in np.arange(caixa[:, 2].min(), caixa[:, 2].max(), 0.02)]
-    solido = pegada.Solido(*[k for k in partes if len(k) > 8 and np.ptp(k, axis=0).min() > 1e-4])
-    prova = dict(base); AR.prender(prova, G0, {'r': pega['r'], 'l': F}, base)
-    onde, dedos_cart, medidas = pegada.pegar(AR, prova, 'l', solido, np.eye(4), M.aberta('l'), M.fechada('l', 1.0), reta=C.get('reta', (0.0, -1.0, 0.0)), pele=pele)
-    H = na_arma(*(-onde[:3, 3])) @ F                                     # a mão com o cartucho na janela (osso da arma)
-    print(f"  {id_}: a mão esquerda no cartucho, em mm — {medidas['mm']}")
-    na_mao = np.linalg.inv(no_poco) @ H                                   # a mão em relação ao cartucho (no repouso)
-    solta = na_arma(0.0, -0.022, 0.012) @ H                               # a mão vazia, logo abaixo da janela
-    dedos_soltos = misturar_dedos(M.aberta('l'), dedos_cart, 0.45)
 
-    # a arma na pose de carregar: tombada para a direita, o cano um pouco acima e para dentro, mais perto do meio da tela
+    A arma não fica parada enquanto isso (Jhon, 07/12: "o recarregar dela tá muito estático, falta movimentação da arma
+    ao colocar as balas; ela precisa empurrar as balas com o dedo"): quando a mão sai para buscar o cartucho a arma
+    desvira um pouco e desce; quando o bico entra na janela ela leva um tranco para cima; quando o polegar empurra,
+    ela vai para a frente e o cano mergulha, e volta assentando como mola.
+    """
+    M = Maos(AR)
+    repouso = np.array(reais.ARMAS[id_]['cartucho'], float); janela = np.array(C['janela'], float)
+    def cartucho_em(culote, inclina=0.0, vira=0.0):
+        """O movimento do cartucho (osso da arma) do repouso até o culote em ``culote``, com o bico erguido ``inclina`` graus e virado ``vira`` para a esquerda."""
+        return da_arma(em_torno(culote, giro(pitch=inclina, yaw=vira)) @ mover(*(np.asarray(culote, float) - repouso)))
+    guardado = cartucho_em(np.array(C.get('guardado', (0.0, -0.045, 0.25))))
+
+    # A arma na pose de carregar: **deitada de lado, a barriga virada para a câmera**, o cano para cima e para dentro.
+    # A janela de carga fica embaixo da caixa: com a arma só tombada 36° (a pose de antes) a câmera via o lado e o alto
+    # dela, a mão esquerda sumia atrás da caixa e o polegar direito enchia a tela (Jhon, 07/12: "pulso está torto ao
+    # recarregar, ele pode ir mais para trás, não preciso ver a mão do lado direito"; "foque na mão esquerda"). Procurada
+    # por conta: a janela a um terço da altura abaixo do meio da tela, a 30 cm do olho, de frente para ele; o pescoço
+    # da coronha (a mão direita) fora da tela, por baixo.
     x, y, z, pitch, yaw, roll = C['pose']
     pivo = (AR.R2O @ Gp)[:3, 3]
     Gl = rigida(AR.O2R @ mover(x, y, z) @ em_torno(pivo, giro(pitch, yaw, roll)) @ AR.R2O) @ Gp
-    def arma_na(u, tranco=0.0):
-        G = entre(Gp, Gl, u)
-        if tranco: G = rigida(AR.O2R @ mover(0.0, 0.004 * tranco, 0.0) @ em_torno(pivo, giro(pitch=1.2 * tranco)) @ AR.R2O) @ G
-        return G
+    def arma_na(u): return entre(Gp, Gl, u)
+    def mexer(G, dx=0.0, dy=0.0, dz=0.0, pitch=0.0, yaw=0.0, roll=0.0):
+        """A arma G com um movimento a mais, no espaço do olho, girando em volta do punho."""
+        return rigida(AR.O2R @ mover(dx, dy, dz) @ em_torno(pivo, giro(pitch, yaw, roll)) @ AR.R2O) @ G
+
+    # **A mão segura o cartucho e não entra na arma** (refeita em 08/12; Jhon: "a bala não tá vindo na mão, ela tá
+    # surgindo em cima e não tá combinando com a mão colocando mais balas nela"; e, vendo uma tentativa em que a mão
+    # atravessava a caixa e o guarda-mato: "isso não pode acontecer, mão por dentro da arma, deixe perfeito, movimento do
+    # braço, pulso").
+    # - **A mão**: de palma para cima embaixo da caixa, os dedos para a direita da arma e o polegar para a frente e para
+    #   cima (``aponta``) — posta pela ponta do polegar esticado encostada atrás do culote do cartucho deitado na janela,
+    #   que é a pose de empurrar. **Esse jeito não muda**: a mão só anda (girando-a com o cartucho, os dedos ou o punho
+    #   entravam na barriga da arma ou no guarda-mato; duas tentativas de 08/12).
+    # - **O cartucho vem pinçado**: deitado na polpa do polegar, paralelo a ele, com o indicador fechado por cima — antes
+    #   ele ia solto à frente da ponta do polegar, fora da mão. Chegando embaixo da janela, enfia o bico e deita girando
+    #   em cima do polegar; o indicador larga; o polegar escorrega para trás do culote e o empurra para o tubo (a mão
+    #   acompanha ``acompanha`` do caminho).
+    # - **Conferido aqui mesmo** (``dentro_da_arma``): a pele da mão e do punho contra a arma (a caixa, a telha e o
+    #   guarda-mato com o vão tapado) em cada pose do caminho; só as pontas do polegar e dos dois dedos podem entrar, na
+    #   janela.
+    # **Onde o cartucho mora enquanto não está na mão**: dentro da coronha (``guardado``), fora da tela. Ele morava no
+    # tubo, sob a telha, e ia de lá para a mão — que o pega fora da tela — em um quadro, riscando a tela de cima a baixo:
+    # era o cartucho "surgindo em cima". A ida do tubo para a coronha acontece por dentro da arma, no primeiro quadro do
+    # ``recarga_entra`` (a barriga ainda para baixo), e a volta, no último do ``recarga_sai``.
+    import pegada
+    ab, fe = M.aberta('l'), M.fechada('l', 1.0); polegar = {AR.N(f'thumb_0{k}_l') for k in (1, 2, 3)}; indicador = [AR.N(f'index_0{k}_l') for k in (1, 2, 3)]
+    def dedos_em(fecha, pol): return {i: (ab[i][0], slerp(ab[i][1], fe[i][1], pol if i in polegar else fecha)) for i in ab}
+    dedos_soltos, dedos_larga = dedos_em(0.32, 0.25), dedos_em(*C.get('empurra', (0.28, 0.02)))
+    RAIO, POLPA, RECUO = 0.0105, C.get('polpa', 0.009), C.get('recuo', 0.018)    # o raio do cartucho, a meia grossura do polegar, e quanto da ponta do polegar fica debaixo do cartucho
+    Ail = np.linalg.inv(Gl @ ARMA); pele_ = pegada.Pele(); t3 = AR.N('thumb_03_l'); t1 = AR.N('thumb_01_l'); i3 = AR.N('index_03_l')
+    def posar(Hm, dedos):
+        prova = dict(base); AR.por_dedos(prova, dedos); AR.prender(prova, Gl, {'r': pega['r'], 'l': Hm}, base); return prova
+    def ponta(prova, osso, comp):
+        return (Ail @ AR.mundo(prova, osso) @ np.append(prova[osso][0] / np.linalg.norm(prova[osso][0]) * comp, 1.0))[:3]
+    def polegar_de(Hm, dedos):
+        """(a base do polegar, a ponta dele) no espaço da arma (m), com a arma na pose de carregar, a mão em ``Hm`` e os dedos dados."""
+        prova = posar(Hm, dedos); return (Ail @ AR.mundo(prova, t1))[:3, 3], ponta(prova, t3, C.get('falange', 2.6))
+    casca = pegada.Solido.de_malha(np.vstack([m['pos'] for _, no, m in reais.arma(id_)['pecas'] if no != 'Magazine']), -0.60, 0.40, fatia=0.02)
+    def dentro_da_arma(Hm, dedos, quais):
+        """Quantos pontos da pele dos ossos da mão esquerda que começam por ``quais`` entram mais de 2 mm na arma."""
+        m = np.array([n.endswith('_l') and n.startswith(quais) for n in pele_.dono]); return int((casca.fora(pele_.em(AR, posar(Hm, dedos), Ail, m)) < -0.002).sum())
+    def por_osso(Hm, dd): return {o: n for o in ('hand', 'lowerarm', 'thumb_01', 'thumb_02', 'index_01', 'index_02', 'middle', 'ring', 'pinky') if (n := dentro_da_arma(Hm, dd, (o,)))}
+    # a pose de empurrar: a ponta do polegar, esticado, atrás do meio do culote, apontando ao longo de ``aponta``
+    aponta = np.asarray(C.get('aponta', (-0.4, 0.8, -1.0)), float); aponta /= np.linalg.norm(aponta); atras = janela + np.array(C.get('toque', (0.0, -0.001, 0.003)))
+    Hb = mao_no_bastao(M, 'l', janela + np.array(C.get('mao', (-0.020, -0.034, 0.042))), (0.0, 0.0, 1.0), C.get('rolo', 90.0))
+    for _ in range(3):                                                    # (o braço cede um pouco a cada volta: três bastam)
+        b0, p0 = polegar_de(Hb, dedos_larga); R = np.eye(4); R[:3, :3] = arco(p0 - b0, aponta)
+        Hb = da_arma(em_torno(p0, R)) @ Hb; b0, p0 = polegar_de(Hb, dedos_larga); Hb = na_arma(*(atras - p0)) @ Hb
+    b0, p0 = polegar_de(Hb, dedos_larga)
+    def mao_com_a_ponta_em(alvo): return na_arma(*(np.asarray(alvo, float) - p0)) @ Hb      # o mesmo jeito, a ponta do polegar noutro lugar
+    # o cartucho na polpa do polegar: paralelo a ele, do lado da barriga da arma
+    SOBE, VIRA = float(np.degrees(np.arcsin(aponta[1]))), float(np.degrees(np.arctan2(-aponta[0], -aponta[2])))
+    cima = np.array([0.0, 1.0, 0.0]) - aponta * aponta[1]; cima /= np.linalg.norm(cima)
+    def eixo_de(sobe, vira): return giro(pitch=sobe, yaw=vira)[:3, :3] @ np.array([0.0, 0.0, -1.0])
+    def sob(culote, sobe, vira):
+        """Onde fica a ponta do polegar com o cartucho (o culote em ``culote``, o bico erguido ``sobe`` e virado ``vira``) deitado na polpa dele."""
+        return np.asarray(culote, float) + eixo_de(sobe, vira) * RECUO - cima * (RAIO + POLPA)
+    # o caminho do cartucho (o culote a partir da janela, o bico erguido, virado): chega por baixo e por trás paralelo ao
+    # polegar, enfia o bico, deita na janela, vai para o tubo
+    CHEGA, BICO, POCO = (np.array(C.get('chega', (0.0, -0.050, 0.028))), SOBE, VIRA), (np.array([0.0, -0.017, 0.008]), 13.0, 0.4 * VIRA), (np.zeros(3), 0.0, 0.0)
+    FUNDO, EMPURRA = C.get('fundo', 0.055), C.get('acompanha', 0.70)      # até onde o cartucho entra no tubo, e quanto disso o polegar acompanha
+    def passo(a, b, u): return tuple(x * (1 - u) + y * u for x, y in zip(a, b))
+    Hc = mao_com_a_ponta_em(sob(janela, SOBE, VIRA)); na_mao = np.linalg.inv(cartucho_em(janela, SOBE, VIRA)) @ Hc      # a mão em relação ao cartucho que ela carrega
+    # o indicador fecha por cima do cartucho até a ponta encostar nele: a pinça
+    def do_indicador(w):
+        d_ = dict(dedos_larga)
+        for i in indicador: d_[i] = (ab[i][0], slerp(ab[i][1], fe[i][1], w))
+        return d_
+    def folga_do_indicador(w):
+        pt = ponta(posar(Hc, do_indicador(w)), i3, 2.2) - janela; d = eixo_de(SOBE, VIRA); t = np.clip(pt @ d, 0.0, 0.070); return float(np.linalg.norm(pt - t * d))
+    pinca = min(np.arange(0.0, 1.21, 0.05), key=lambda w: abs(folga_do_indicador(w) - (RAIO + 0.007))); dedos_cart = do_indicador(pinca)
+    solta = mao_com_a_ponta_em(janela + np.array(C.get('solta', (0.0, -0.050, 0.040))))    # a mão vazia: abaixo e atrás da janela
     fora_da_tela = lambda G: rigida(AR.O2R @ mover(-0.02, -0.26, 0.10) @ AR.R2O) @ G @ solta
+    entra_ = {nome: por_osso(Hm, dd) for nome, Hm, dd in (('chega', mao_com_a_ponta_em(sob(janela + CHEGA[0], CHEGA[1], CHEGA[2])), dedos_cart),
+              ('bico', mao_com_a_ponta_em(sob(janela + BICO[0], BICO[1], BICO[2])), dedos_cart), ('na janela', mao_com_a_ponta_em(sob(janela, 0.0, 0.0)), dedos_larga),
+              ('atrás do culote', Hb, dedos_larga), ('empurrou', mao_com_a_ponta_em(atras + np.array([0.0, 0.0, -FUNDO * EMPURRA])), dedos_larga), ('vazia', solta, dedos_soltos))}
+    print(f"  {id_}: a mão no cartucho — o polegar aponta a {np.degrees(np.arccos(np.clip((p0 - b0) @ aponta / np.linalg.norm(p0 - b0), -1, 1))):.0f}° do pedido, a ponta a {np.linalg.norm(p0 - atras) * 1000:.1f} mm de trás do culote; "
+          f"o indicador fecha {pinca:.2f} e a ponta fica a {folga_do_indicador(pinca) * 1000:.1f} mm do eixo do cartucho (raio 10,5); pele da mão e do punho dentro da arma, por pose: {entra_}")
     feitos = {}
 
     ENTRA, UM, SAI = C['tempos']
     def entrar(t):
-        u = suave(t / ENTRA); w = suave((t - 0.05) / (ENTRA - 0.05)); G = arma_na(u)
+        u = suave(t / ENTRA); w = suave((t - 0.05) / (ENTRA - 0.05)); G = mexer(arma_na(u), dy=-0.010 * np.sin(np.pi * u), pitch=-2.0 * np.sin(np.pi * u))
         return dict(G=G, pega={'r': pega['r']}, livre={'l': entre(G @ pega['l'], G @ solta, w)}, dedos={'r': dedos_r, 'l': misturar_dedos(dedos_l, dedos_soltos, w)},
-                    cam=(-1.2 * np.sin(np.pi * u), 0.6 * u, -1.5 * u))
+                    pecas={'Magazine': guardado if t > 1e-6 else da_arma(np.eye(4))}, cam=(-1.6 * np.sin(np.pi * u), 0.8 * u, -2.0 * u))
     feitos['recarga_entra'] = construir(E, 'recarga_entra', ENTRA, entrar, base)
 
-    # o cartucho: as chaves de um ciclo, em frações de UM
-    desce, pega_t, sobe, encaixa, empurra = np.array(C['ciclo']) * UM
-    caminho = Chaves((0.0, 0.0), (desce, 1.0), (pega_t, 1.0), (sobe, 2.0), (encaixa, 3.0), (empurra, 4.0), (UM, 5.0), facil=False)
+    # um cartucho: os instantes (frações de UM) em que a mão some, pega, chega embaixo da janela, deita o cartucho nela e
+    # acaba de empurrar; entre deitar e empurrar, o polegar sai de baixo do cartucho e vai para trás do culote
+    some, pegou, chegou, deitou, empurrou = np.array(C['ciclo']) * UM; atras_em = deitou + 0.35 * (empurrou - deitou)
     def um(t):
-        f = caminho(t); i = min(int(f), 4); v = suave(f - i)
-        G = arma_na(1.0, mola(t - encaixa, 7, 0.45) * 0.8 + mola(t - empurra, 7, 0.5) * 0.5)
-        abaixo = cartucho_em(janela + np.array([0.0, -0.050, 0.014]), 14.0)
-        dentro = cartucho_em(janela + np.array([0.0, 0.0, -0.042]))
-        livre = None; peca = da_arma(np.eye(4)); dedos = dedos_soltos
-        if i == 0:                                                        # a mão vazia desce para fora da tela
-            livre = entre(G @ solta, fora_da_tela(G), v)
-        elif i == 1:                                                      # lá embaixo pega o cartucho: ele sai do tubo e vai para a mão
-            livre = fora_da_tela(G); dedos = misturar_dedos(dedos_soltos, dedos_cart, v)
+        fim = 1 - suave((t - (UM - 0.07)) / 0.07)                         # (os trancos acabam antes do fim: o clipe emenda nele mesmo)
+        longe = np.sin(np.pi * min(max(t / chegou, 0.0), 1.0)) ** 2       # a mão foi buscar: a arma desvira e desce
+        t_bico = (chegou + deitou) / 2; t_dedo = atras_em
+        entra = mola(t - t_bico, 6.0, 0.45) * fim; dedo = mola(t - t_dedo, 5.5, 0.40) * fim
+        G = mexer(arma_na(1.0), dx=0.004 * longe, dy=-0.010 * longe + 0.009 * entra + 0.003 * dedo, dz=-0.016 * dedo,
+                  pitch=-1.8 * longe + 2.6 * entra - 3.6 * dedo, yaw=-1.5 * longe + 0.8 * dedo, roll=7.0 * longe - 3.0 * entra + 1.5 * dedo)
+        livre = None; peca = guardado; dedos = dedos_soltos
+        if t < some:                                                      # a mão vazia desce para fora da tela
+            livre = entre(G @ solta, fora_da_tela(G), suave(t / some))
+        elif t < pegou:                                                   # lá embaixo pega o cartucho (ele vem da coronha, fora da tela)
+            v = (t - some) / (pegou - some); livre = fora_da_tela(G); dedos = misturar_dedos(dedos_soltos, dedos_cart, suave(v))
             if v > 0.5: peca = np.linalg.inv(G) @ livre @ np.linalg.inv(na_mao)
-        elif i == 2:                                                      # volta com ele até embaixo da janela
-            alvo = entre(fora_da_tela(G), G @ abaixo @ na_mao, v); livre = alvo; dedos = dedos_cart
-            peca = np.linalg.inv(G) @ alvo @ np.linalg.inv(na_mao)
-        elif i == 3:                                                      # encaixa na janela
-            peca = entre(abaixo, no_poco, v); livre = G @ peca @ na_mao; dedos = dedos_cart
-        else:                                                             # o polegar empurra para dentro do tubo e a mão sai
-            peca = entre(no_poco, dentro, suave(f - 4.0) if f < 4.6 else 1.0) if f < 4.6 else da_arma(np.eye(4))
-            junto = entre(no_poco, dentro, min(suave(f - 4.0), 0.55)) @ na_mao
-            livre = entre(G @ junto, G @ solta, suave((f - 4.45) / 0.55)); dedos = misturar_dedos(dedos_cart, dedos_soltos, suave((f - 4.3) / 0.7))
+        elif t < chegou:                                                  # volta com ele pinçado até embaixo da janela, o bico para cima
+            livre = entre(fora_da_tela(G), G @ mao_com_a_ponta_em(sob(janela + CHEGA[0], CHEGA[1], CHEGA[2])), suave((t - pegou) / (chegou - pegou))); dedos = dedos_cart
+            peca = np.linalg.inv(G) @ livre @ np.linalg.inv(na_mao)
+        elif t < deitou:                                                  # enfia o bico na janela e deita o cartucho nela, em cima do polegar; o indicador larga
+            v = (t - chegou) / (deitou - chegou)
+            d, sb, vr = passo(CHEGA, BICO, suave(v / 0.5)) if v < 0.5 else passo(BICO, POCO, suave((v - 0.5) / 0.5))
+            peca = cartucho_em(janela + d, sb, vr); livre = G @ mao_com_a_ponta_em(sob(janela + d, sb, vr)); dedos = misturar_dedos(dedos_cart, dedos_larga, suave((v - 0.15) / 0.45))
+        elif t < atras_em:                                                # o polegar sai de baixo do cartucho e vai para trás do culote
+            v = suave((t - deitou) / (atras_em - deitou)); peca = cartucho_em(janela); dedos = dedos_larga
+            livre = G @ mao_com_a_ponta_em(sob(janela, 0.0, 0.0) * (1 - v) + atras * v + np.array([0.0, -0.006, 0.010]) * np.sin(np.pi * v))    # (por fora: desce e recua um nada no meio do caminho)
+        elif t < empurrou:                                                # e empurra para dentro do tubo
+            v = suave((t - atras_em) / (empurrou - atras_em)); peca = cartucho_em(janela + np.array([0.0, 0.0, -FUNDO * v])); dedos = dedos_larga
+            livre = G @ mao_com_a_ponta_em(atras + np.array([0.0, 0.0, -FUNDO * EMPURRA * v]))
+        else:                                                             # entrou: o cartucho volta à coronha por dentro da arma e a mão desce
+            v = suave((t - empurrou) / (UM - empurrou)); peca = cartucho_em(janela + np.array([0.0, 0.0, -FUNDO])) if t < empurrou + 0.02 else guardado
+            livre = entre(G @ mao_com_a_ponta_em(atras + np.array([0.0, 0.0, -FUNDO * EMPURRA])), G @ solta, v); dedos = misturar_dedos(dedos_larga, dedos_soltos, v)
         return dict(G=G, pega={'r': pega['r']}, livre={'l': livre}, dedos={'r': dedos_r, 'l': dedos}, pecas={'Magazine': peca},
-                    cam=(0.25 * mola(t - encaixa, 6, 0.5), 0.0, 0.0))
+                    cam=(0.5 * entra - 0.9 * dedo, 0.3 * longe, -0.6 * longe + 0.4 * dedo))
     feitos['recarga_um'] = construir(E, 'recarga_um', UM, um, base)
 
     def sair(t):
-        u = 1 - suave(t / SAI); w = suave(t / (SAI - 0.04)); G = arma_na(u)
+        u = 1 - suave(t / SAI); w = suave(t / (SAI - 0.04)); G = mexer(arma_na(u), dy=-0.008 * np.sin(np.pi * u), pitch=1.5 * np.sin(np.pi * u))
         return dict(G=G, pega={'r': pega['r']}, livre={'l': entre(G @ solta, G @ pega['l'], w)}, dedos={'r': dedos_r, 'l': misturar_dedos(dedos_soltos, dedos_l, w)},
-                    cam=(0.8 * np.sin(np.pi * (1 - u)), 0.6 * u, -1.5 * u))
+                    pecas={'Magazine': guardado if t < SAI - 1e-6 else da_arma(np.eye(4))}, cam=(1.0 * np.sin(np.pi * (1 - u)), 0.8 * u, -2.0 * u))
     feitos['recarga_sai'] = construir(E, 'recarga_sai', SAI, sair, base)
     return feitos
 
@@ -1574,7 +1841,13 @@ CURTAS = dict(deagle=lambda mov, ficha=None: pistola('deagle', mov, ficha), ucp=
 # M4A4: a 7–8,5 cm o bloco da alça tapava o meio da tela (Jhon, 19/11, jogando: "tá tampando e ficando ruim de enxergar o
 # oponente"). A 14 cm ele fica com metade do tamanho, e a linha de mira passa por cima dele, na ponta do pino da massa
 # (``reais.ONDE``): o centro da tela e tudo acima dele ficam livres.
-MIRAS = dict(m4a4=0.14, ak74=0.28, scar=0.07, svd=0.075, deagle=0.118, ucp=0.118)
+# As de 27/11: a SKS e o Timberwolf miram pela luneta, como a SVD; a MP-153, pela fita em cima do cano (a "alça" é um
+# ponto da fita a 23 cm do punho, a 30 cm do olho). **Na MP-153 os clipes de mira só valem vistos de fora**
+# (``mira_so_de_fora`` na ficha, 07/12): sem punho de pistola a mão direita fica alta, no pescoço da coronha, e com a
+# fita no eixo do olho o braço direito cruzava a câmera (via-se a manga por dentro; mais longe do olho, pior). Na
+# primeira pessoa o botão direito dela é o zoom leve com a mira circular do jogo, como nas escopetas do Counter-Strike;
+# o corpo visto pelos outros leva a arma ao ombro com estes clipes.
+MIRAS = dict(m4a4=0.14, ak74=0.28, scar=0.07, svd=0.075, deagle=0.118, ucp=0.118, sks=0.075, timberwolf=0.075, mp153=0.30)
 # quanto a linha de mira fica abaixo do centro da tela (m, na mira de trás): a pistola mira mais baixa e mais perto
 # (Jhon, 19/11: "na mira da pistola, desça ela mais e aproxima mais")
 BAIXO = dict(deagle=0.011, ucp=0.011)
@@ -1582,7 +1855,7 @@ BAIXO = dict(deagle=0.011, ucp=0.011)
 # (Jhon, 19/11: "precisão da M4A1 mirada precisa ser mais estável")
 # A UCP mirada coiceia um pouco mais que a Desert Eagle (28% de um tiro de 38%, contra 25% de 40%): o mais do recuo
 # dela (28/11) vale também na mira.
-COICE_NA_MIRA = dict(m4a4=0.26, deagle=0.25, ucp=0.28)
+COICE_NA_MIRA = dict(m4a4=0.26, deagle=0.25, ucp=0.28, sks=0.40)
 
 
 def mirar(id_, ficha=None):

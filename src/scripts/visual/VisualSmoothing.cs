@@ -27,6 +27,19 @@ public partial class VisualSmoothing : Node
 	private static readonly string[] Parts =
 		{ "Head", "MeshInstance3D", "Human", "WolfVisual", "Weapon", "HealthBar" };
 
+	/// <summary>
+	/// Os efeitos do lobo (<see cref="WolfFx"/>: a casca do escudo, o rugido, os
+	/// raios) andam com o lobo desenhado. Ficavam onde a física está enquanto o
+	/// lobo e a câmera iam alisados: a casca ia e voltava em volta dele a cada
+	/// quadro, num dente de serra do tamanho de um passo da física — 1,6 cm
+	/// andando, 12 cm de quatro, o degrau inteiro numa escada (Jhon, 08/12: "o
+	/// escudo ao redor dos lobos fica subindo e descendo rápido, como se
+	/// estivesse com glitches"). Quem cria o WolfFx é o WolfVisual, depois do
+	/// _Ready daqui: ele entra quando aparece.
+	/// </summary>
+	private const string LateFx = "WolfFx";
+	private bool _fxFound;
+
 	/// <summary>Andar mais que isto num passo é teleporte (nascer,
 	/// renascer, a correção da rede): o desenho vai direto.</summary>
 	public const float TeleportStep = 2f;
@@ -152,6 +165,11 @@ public partial class VisualSmoothing : Node
 	public override void _Process(double delta)
 	{
 		Restore();
+		if (!_fxFound && _body.GetNodeOrNull<Node3D>(LateFx) is Node3D fx)
+		{
+			_fxFound = true;
+			_parts.Add(fx);
+		}
 		if (_health != null && _health.IsDead)
 		{
 			_correction = _correctionSpeed = Vector3.Zero;

@@ -2,7 +2,9 @@ using Godot;
 
 /// <summary>
 /// Corrida em parede do lobo: grudar no alto do pulo, correr ao longo
-/// da face, contornar quinas e saltar da parede.
+/// da face e saltar da parede. Não vira em quina nem em canto (Jhon,
+/// 08/12): a corrida que precisaria virar mais que <see cref="WallMaxTurn"/>
+/// solta o lobo.
 /// </summary>
 public partial class Player
 {
@@ -64,23 +66,33 @@ public partial class Player
 	[Export] public float WallGrabHeight = 0.45f;
 
 	/// <summary>Quanto o lobo passa da ponta da parede, em metros, antes
-	/// de decidir a quina: contornar para a face seguinte ou, se ela é
-	/// estreita, seguir reto.</summary>
+	/// de decidir a quina.</summary>
 	[Export] public float WallEndMargin = 0.1f;
 
 	/// <summary>Largura mínima da face seguinte, em metros, para o lobo
-	/// contornar a quina. Bloco, contêiner, pilar e coluna fina contornam
-	/// (decisão do Jhon: na quina ele continua pela parede); só uma chapa
-	/// mais fina que isto — onde contornar seria dar meia-volta no ar —
-	/// faz o lobo seguir reto.</summary>
+	/// acompanhar a aresta (um enfeite de fachada, a aresta em que grudou).
+	/// Mais fina que isto é a ponta de uma chapa: segue reto. Acompanhar
+	/// nunca passa de <see cref="WallMaxTurn"/>.</summary>
 	[Export] public float WallWrapMinFace = 0.25f;
+
+	/// <summary>
+	/// O quanto, no máximo, a corrida vira em relação ao rumo em que começou,
+	/// em graus. Acompanhar uma aresta torta ou o enfeite de uma fachada vira
+	/// pouco; quina e canto viram 90°, e aí o lobo solta (Jhon, 08/12:
+	/// "remova por completo a funcionalidade de andar na parede após quinas,
+	/// fazendo com que ele dê voltas num quarto"). Até 08/12 ele contornava a
+	/// quina e virava no canto, e dava a volta inteira num quarto ou num
+	/// bloco. Poste, coluna fina e tonel ficam de fora: neles a volta é a
+	/// corrida (<see cref="WallPoleMaxWidth"/>).
+	/// </summary>
+	[Export] public float WallMaxTurn = 30f;
 
 	/// <summary>Até que fundura, atrás da face que acabou, a parede que
 	/// continua conta como a mesma corrida (m): o degrau de uma fachada, o
 	/// fim de um pilar, de um batente ou de uma porta de contêiner. O lobo
 	/// segue colado nela em vez de achar que a parede acabou (Jhon, 26/11:
 	/// "na parede, não contorna mais — anda reto").</summary>
-	[Export] public float WallStepBack = 0.6f;
+	[Export] public float WallStepBack = 0.8f;
 
 	/// <summary>Quanto o lobo sobe, no máximo, para passar por cima de um
 	/// obstáculo pequeno à frente na parede (caixote, ar-condicionado,
@@ -208,9 +220,29 @@ public partial class Player
 	/// <summary>Sentido da corrida na parede.</summary>
 	public Vector3 WallAlong => _onWall ? _wallAlong : Vector3.Zero;
 
-	/// <summary>Contornando uma quina: o sentido gira com a parede até a
-	/// face seguinte.</summary>
+	/// <summary>Acompanhando uma aresta: o sentido gira com a parede, até
+	/// <see cref="WallMaxTurn"/>.</summary>
 	private bool _rounding;
+
+	/// <summary>O rumo da corrida: o sentido ao longo da face em que ela
+	/// começou. A corrida não vira mais que <see cref="WallMaxTurn"/> dele.</summary>
+	private Vector3 _runHeading;
+
+	/// <summary>
+	/// Soltou numa quina ou num canto: não gruda de novo até tocar o chão ou
+	/// saltar da parede. Sem isto, no canto o lobo soltava, encostava na
+	/// parede da frente e grudava nela — a mesma volta no quarto, com um
+	/// tropeço. O salto da parede continua valendo: pular para a parede da
+	/// frente é escolha, não a corrida virando sozinha.
+	/// </summary>
+	private bool _cornerStop;
+
+	/// <summary>O rumo da corrida que soltou na quina: só uma parede nele vale.</summary>
+	private Vector3 _stopHeading;
+
+	/// <summary>O sentido em que o lobo vinha no ar, antes de encostar na
+	/// parede (o rumo de quem gruda numa aresta).</summary>
+	private Vector3 _approach;
 
 	/// <summary>A face em que o lobo corre de fato (normal e sentido), a
 	/// do último quadro com a parede ao lado, e não na frente nem atrás.
@@ -226,6 +258,9 @@ public partial class Player
 
 	/// <summary>Subindo por cima de um obstáculo à frente.</summary>
 	private bool _climbing;
+
+	/// <summary>Dando um passo para fora de uma saliência rasa à frente.</summary>
+	private bool _sidestepping;
 
 	/// <summary>O lobo está passando por cima de algo na parede (para os testes).</summary>
 	public bool IsWallClimbing => _onWall && _climbing;
@@ -247,6 +282,12 @@ public partial class Player
 		{
 			ReleaseWall();
 			return TryLateWallJump();
+		}
+
+		if (!_onWall)
+		{
+			var flat = new Vector3(Velocity.X, 0, Velocity.Z);
+			if (flat.Length() > 1f) _approach = flat.Normalized();
 		}
 
 		bool found = ProbeWall(out Vector3 normal, out float wallDistance);
@@ -334,6 +375,15 @@ public partial class Player
 		if (_wallCooldown > 0)
 		{
 			WallLog("still on cooldown since the last run");
+			return false;
+		}
+
+		// Soltou numa quina, ponta ou canto: só vale parede que mantém o rumo
+		// (outra fachada mais adiante); a virada — a parede da frente no canto,
+		// a outra face do mesmo bloco — espera o chão ou um salto da parede.
+		if (_cornerStop && _stopHeading.Dot(ChooseDirection(normal, out _)) < Mathf.Cos(Mathf.DegToRad(WallMaxTurn)))
+		{
+			WallLog("let go at a corner — touch the floor or wall-jump");
 			return false;
 		}
 
@@ -452,6 +502,13 @@ public partial class Player
 		_faceNormal = _wallNormal;
 		_faceAlong = _wallAlong;
 		_faceKnown = FaceStraightAhead(normal);
+		// Grudou numa aresta: o sentido do grudar sai torto (perpendicular à
+		// normal diagonal dela). O rumo é o caminho que o lobo fazia no ar
+		// antes de encostar — raspando na quina, a velocidade de agora já
+		// quase não tem sentido.
+		_runHeading = !_faceKnown && _approach != Vector3.Zero && _approach.Dot(_wallAlong) > 0f
+			? _approach
+			: _wallAlong;
 		_climbing = false;
 		WallLog($"stuck, normal {_wallNormal}, direction {_wallAlong}");
 		// Na parede não se bate: a garrada que vinha do ar some, e o relógio dela
@@ -495,6 +552,7 @@ public partial class Player
 	{
 		WallResumeBlock = _onWall ? "already on it" : !_form.IsWolf ? "not a wolf" : IsOnFloor() ? "on the floor"
 			: IsStunned ? "stunned" : _moves.Controls ? "in a move" : !_intent.Forward ? "not holding W"
+			: _cornerStop ? "let go at a corner"
 			: "";
 		if (WallResumeBlock != "") return false;
 		if (!ProbeWall(out Vector3 normal, out _))
@@ -591,10 +649,30 @@ public partial class Player
 				_gapLeft = gap;
 				WallLog(gap > 0f ? "a gap in the wall: keeps running across it" : "the wall goes on behind the edge");
 			}
-			else if (!NextFaceIsWide(normal, wallDistance, _faceKnown))
+			else if (_faceKnown && ClimbNeeded(_faceAlong) is float over && over > 0f)
+			{
+				// Logo depois da ponta, um obstáculo pequeno: a parede não
+				// acabou, o lobo sobe por cima dele (RunAlongWall).
+				normal = _faceNormal;
+				wallDistance = WallHoldDistance;
+				_wallAlong = _faceAlong;
+				side = 0f;
+				WallLog("an obstacle right past the edge: climbs it");
+			}
+			else if (!NextFaceIsWide(normal, wallDistance, _faceKnown, out Vector3 next))
 			{
 				WallLog("thin wall end: keep going straight");
 				LeaveWallStraight();
+				StopAtTurn();
+				return false;
+			}
+			else if (TooFarFromHeading(AlongNextFace(next)))
+			{
+				// A face seguinte vira mais que WallMaxTurn: é quina de verdade
+				// (bloco, contêiner, a parede de um quarto). Sai reto.
+				WallLog("corner: let go, keep going straight");
+				LeaveWallStraight();
+				StopAtTurn();
 				return false;
 			}
 			else
@@ -612,12 +690,23 @@ public partial class Player
 		// em volta da aresta e o sentido gira junto, sem tranco. Chegou
 		// na face seguinte (a normal parou de girar), acabou a quina.
 		// Nunca vira para trás.
+		// Nunca além de WallMaxTurn do rumo: chegando numa saliência, o que
+		// passaria disso fica para o passo para fora (SidestepNeeded) ou é
+		// canto (TurnIntoCorner); acompanhando uma aresta, é quina, e solta.
 		if (side < 0f || _rounding)
 		{
 			Vector3 along = _wallAlong - normal * side;
 			along.Y = 0;
-			if (along.LengthSquared() > 0.04f)
+			if (along.LengthSquared() > 0.04f && !TooFarFromHeading(along.Normalized()))
 				_wallAlong = along.Normalized();
+			else if (_rounding)
+			{
+				WallLog("corner: let go, keep going straight");
+				_wallAlong = _runHeading;
+				LeaveWallStraight();
+				StopAtTurn();
+				return false;
+			}
 		}
 
 		if (_rounding && Mathf.Abs(side) < 0.01f)
@@ -650,9 +739,41 @@ public partial class Player
 		Vector3 along = _wallAlong - normal * normal.Dot(_wallAlong);
 		along.Y = 0;
 		if (along.LengthSquared() < 0.04f) return;
+		// A primeira face: só uma face reta de verdade (de frente para ela),
+		// não a normal torta de uma aresta, que viraria o rumo da corrida.
+		if (!_faceKnown && !FaceStraightAhead(normal)) return;
 		_faceNormal = normal;
 		_faceAlong = along.Normalized();
+		// Grudou numa aresta: o rumo é o da face que ela revelou, não o
+		// sentido torto do grudar.
+		if (!_faceKnown && !TooFarFromHeading(_faceAlong)) _runHeading = _faceAlong;
 		_faceKnown = true;
+	}
+
+	/// <summary>Soltou numa quina, numa ponta ou num canto: daqui até o chão
+	/// (ou um salto da parede), parede virada não gruda.</summary>
+	private void StopAtTurn()
+	{
+		_cornerStop = true;
+		_stopHeading = _runHeading != Vector3.Zero ? _runHeading : _wallAlong;
+	}
+
+	/// <summary>Este sentido passa de <see cref="WallMaxTurn"/> do rumo da
+	/// corrida? Na parede redonda (poste, tonel) a volta é a corrida.</summary>
+	private bool TooFarFromHeading(Vector3 along)
+	{
+		if (_wallRound || WallMaxTurn <= 0f || _runHeading == Vector3.Zero) return false;
+		return along.Dot(_runHeading) < Mathf.Cos(Mathf.DegToRad(WallMaxTurn));
+	}
+
+	/// <summary>O sentido da corrida depois de contornar a aresta para a face
+	/// seguinte (normal <paramref name="next"/>): ao longo dela, para o lado da
+	/// face que acabou (é para lá que se contorna).</summary>
+	private Vector3 AlongNextFace(Vector3 next)
+	{
+		Vector3 a = next.Cross(Vector3.Up).Normalized();
+		Vector3 face = _faceKnown ? _faceNormal : _wallNormal;
+		return a.Dot(face) > 0f ? -a : a;
 	}
 
 	/// <summary>
@@ -695,8 +816,18 @@ public partial class Player
 			n.Y = 0;
 			Vector3 point = (Vector3)hit["position"];
 			float depth = (from - point).Dot(_faceNormal) - WallHoldDistance;   // atrás da linha da face antiga
-			// Na frente da face antiga: o que salta para fora é obstáculo, não continuação.
-			if (depth < -0.05f) break;
+			// Na frente da face antiga: o que salta muito para fora é obstáculo,
+			// não continuação. Pouco para fora (até WallStepBack) é a fachada
+			// vizinha mais para a frente: segue nela, e o passo para fora ou a
+			// subida (SidestepNeeded, ClimbNeeded) passam a quina dela. Até
+			// 08/12 isto se passava virando para a lateral dela e contornando.
+			if (depth < -0.05f)
+			{
+				if (depth < -WallStepBack || n.LengthSquared() < 1e-6f || n.Normalized().Dot(_faceNormal) < 0.85f) break;
+				behind = n.Normalized();
+				behindDistance = Mathf.Max((GlobalPosition - point).Dot(behind), 0.05f);
+				return true;
+			}
 			if (n.LengthSquared() < 1e-6f || n.Normalized().Dot(_faceNormal) < 0.85f) continue;
 			n = n.Normalized();
 			if (BackedByBarrier(point, n)) break;
@@ -817,6 +948,7 @@ public partial class Player
 		RememberWall();
 
 		ReleaseWall();
+		_cornerStop = false;         // saltou: a parede seguinte é escolha dele
 		_wallJumpGrace = 0;          // já saltou: a folga é para quem soltou sem saltar
 		_wallCooldown = WallRunCooldown;
 
@@ -860,9 +992,9 @@ public partial class Player
 	/// <summary>Falso: o caminho está fechado à frente e soltou.</summary>
 	private bool TurnIntoCorner(ref Vector3 velocity)
 	{
-		// Parede à frente: é um canto. Ela vira a parede da corrida e o
-		// lobo segue por ela, para longe da antiga, no mesmo passo. Antes
-		// ele soltava e regrudava na parede de trás, voltando.
+		// Parede à frente: é um canto. Virando pouco (uma saliência rasa,
+		// torta), ela vira a parede da corrida e o lobo segue por ela; virando
+		// mais que WallMaxTurn (o canto de um quarto), solta e cai.
 		if (!IsBlocked(_wallAlong, out Vector3 front)) return true;
 
 		// O que fecha à frente é o limite invisível do mapa: não se vira
@@ -885,6 +1017,19 @@ public partial class Player
 		{
 			WallLog("let go, path blocked ahead");
 			ReleaseWall();
+			return false;
+		}
+
+		if (TooFarFromHeading(turn.Normalized()))
+		{
+			// Saliência rasa à frente (pilar, batente, a fachada vizinha um
+			// pouco para fora): o lobo dá um passo para fora e segue reto
+			// (RunAlongWall), em vez de virar para a lateral dela.
+			if (SidestepNeeded(_wallAlong) is float step && step > 0f) return true;
+
+			WallLog("let go: a wall ahead (corner)");
+			ReleaseWall();
+			StopAtTurn();
 			return false;
 		}
 
@@ -947,6 +1092,30 @@ public partial class Player
 		return null;
 	}
 
+	/// <summary>
+	/// Quanto o lobo precisa se afastar da parede para passar reto pelo que
+	/// fecha à frente: 0 se o caminho está livre; nulo se nem a
+	/// <see cref="WallStepBack"/> da parede o caminho abre (aí é canto). É a
+	/// saliência rasa de uma fachada — pilar, batente, a casa vizinha um pouco
+	/// para fora —, que antes se passava virando para a lateral dela e
+	/// contornando (o mesmo virar que dava a volta num quarto, até 08/12).
+	/// </summary>
+	private float? SidestepNeeded(Vector3 along)
+	{
+		Vector3 ahead = along * WallRunClearance;
+		Vector3 outward = _faceKnown ? _faceNormal : _wallNormal;
+		Transform3D at = GlobalTransform;
+		if (!TestMove(at, ahead)) return 0f;
+		for (float d = 0.05f; d <= WallStepBack + 0.001f; d += 0.05f)
+		{
+			if (TestMove(at, outward * d)) return null;            // algo atrás
+			Transform3D shifted = at;
+			shifted.Origin += outward * d;
+			if (!TestMove(shifted, ahead)) return d;
+		}
+		return null;
+	}
+
 	/// <summary>Corre ao longo da parede, na altura em que grudou, colado a
 	/// <see cref="WallHoldDistance"/> dela.</summary>
 	private void RunAlongWall(Vector3 velocity, float wallDistance, double delta)
@@ -960,6 +1129,11 @@ public partial class Player
 		if (climb > 0f && !_climbing) WallLog($"small obstacle ahead: climbs {climb:0.0} m over it");
 		_climbing = climb > 0f;
 		velocity.Y = _climbing ? Mathf.Min(climb / (float)delta, WallClimbSpeed) : WallRunVerticalDrift;
+
+		// Saliência rasa à frente que não se sobe: passo para fora, e segue reto.
+		float step = _climbing ? 0f : SidestepNeeded(_wallAlong) ?? 0f;
+		if (step > 0f && !_sidestepping) WallLog($"shallow jut ahead: steps {step:0.00} m out");
+		_sidestepping = step > 0f;
 
 		float target = HumanSpeed * SpeedScale * WallRunSpeedBonus;
 
@@ -986,9 +1160,12 @@ public partial class Player
 		float stick = _cornerGrace > 0 || _gapLeft > 0f
 			? 0f
 			: Mathf.Clamp((wallDistance - WallHoldDistance) * 12f, -2f, WallStickForce);
+		Vector3 pull = _wallNormal * stick;
+		if (_sidestepping)
+			pull = -(_faceKnown ? _faceNormal : _wallNormal) * Mathf.Min(step / (float)delta, WallClimbSpeed);
 
-		velocity.X = _wallAlong.X * speed - _wallNormal.X * stick;
-		velocity.Z = _wallAlong.Z * speed - _wallNormal.Z * stick;
+		velocity.X = _wallAlong.X * speed - pull.X;
+		velocity.Z = _wallAlong.Z * speed - pull.Z;
 
 		Velocity = velocity;
 		MoveAndSlide();
@@ -1010,7 +1187,7 @@ public partial class Player
 			}
 		}
 		// Subindo por cima de algo, o avanço espera a subida: não é estar preso.
-		_wallStall = target > 1f && moved < target * 0.3f && !_climbing ? _wallStall + delta : 0;
+		_wallStall = target > 1f && moved < target * 0.3f && !_climbing && !_sidestepping ? _wallStall + delta : 0;
 		if (_wallStall >= WallStallTime)
 		{
 			WallLog("let go, stuck on something ahead");
@@ -1077,6 +1254,7 @@ public partial class Player
 		_rounding = false;
 		_wallStall = 0;
 		_climbing = false;
+		_sidestepping = false;
 		_gapLeft = 0f;
 	}
 
@@ -1086,8 +1264,9 @@ public partial class Player
 	/// dentro da parede, procura a face seguinte. Numa parede fina ele
 	/// passa por trás dela e não acha nada.
 	/// </summary>
-	private bool NextFaceIsWide(Vector3 normal, float distance, bool byFace)
+	private bool NextFaceIsWide(Vector3 normal, float distance, bool byFace, out Vector3 next)
 	{
+		next = Vector3.Zero;
 		// Pela face em que corria (não pelo sentido de agora, que gira ao
 		// contornar uma saliência): o raio vai paralelo a ela.
 		Vector3 face = byFace ? _faceNormal : _wallNormal;
@@ -1103,6 +1282,9 @@ public partial class Player
 		var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
 		if (hit.Count == 0 || hit["collider"].Obj is CharacterBody3D) return false;
 
+		next = (Vector3)hit["normal"];
+		next.Y = 0;
+		next = next.LengthSquared() > 1e-6f ? next.Normalized() : along;
 		return ((Vector3)hit["normal"]).Dot(along) > 0.7f;
 	}
 
@@ -1336,7 +1518,16 @@ public partial class Player
 			// o lobo dá a volta nele.
 			_wallSmall = SmallAt(_wallBody, index, shape, type, out _wallCenter);
 			_wallRound = round || _wallSmall;
-			if (round && !_wallSmall)
+			// A barreira da ultimate de gelo é um anel: redonda, por dentro e por
+			// fora. O lobo corre nela dando a volta, como no tonel — sem isto cada
+			// lado do anel era uma quina, e a corrida soltava (WallMaxTurn).
+			if (rest.TryGetValue("collider_id", out Variant id) && IceWall.Is(InstanceFromId(id.AsUInt64()), out Vector3 ring))
+			{
+				_wallSmall = false;
+				_wallRound = true;
+				_wallCenter = new Vector2(ring.X, ring.Z);
+			}
+			else if (round && !_wallSmall)
 			{
 				Transform3D at = (Transform3D)PhysicsServer3D.BodyGetState(_wallBody, PhysicsServer3D.BodyState.Transform)
 					* PhysicsServer3D.BodyGetShapeTransform(_wallBody, index);

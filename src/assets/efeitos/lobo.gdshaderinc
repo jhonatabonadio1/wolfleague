@@ -29,6 +29,10 @@ uniform float neon_boost_gain = 0.6;
 // não é LED (abaixo de 0,04) continua apagado. 0 volta à textura como veio.
 uniform float neon_even = 1.0;
 uniform float neon_breath = 0.14;
+// A cor do que é neon quando ele está apagado (neon_level 0), sobre a da textura.
+uniform float neon_dark = 0.3;
+// A cor do brilho do corpo no uivo de gelo (frost_glow).
+uniform vec3 frost_color : source_color = vec3(0.22, 0.58, 1.0);
 uniform float sway = 0.014;
 uniform float rim = 0.24;
 
@@ -37,6 +41,15 @@ uniform float rim = 0.24;
 instance uniform float neon_boost : hint_range(0.0, 1.0), instance_index(4) = 0.0;
 instance uniform vec3 fur_push : instance_index(5) = vec3(0.0);
 instance uniform float fur_gust : instance_index(6) = 0.0;
+// Quanto do neon está aceso, de 0 a 1 (WolfFx). 1 em todo lobo; o lobo de gelo
+// baixa quando está sem a bola (Jhon, 07/12: "mãos brilhando, pode atirar;
+// mãos mais escuras, precisa uivar"): o que é neon apaga e escurece. E sobe
+// acima de 1 com a bola guardada ("o braço após o uivo deve brilhar mais").
+instance uniform float neon_level : hint_range(0.0, 4.0), instance_index(7) = 1.0;
+// O corpo inteiro aceso por dentro, de 0 a 1 (WolfFx; o uivo do lobo de gelo:
+// Jhon, 08/12, "o brilho interno deve ser no corpo todo, não só no centro").
+// 0 em todo outro lobo.
+instance uniform float frost_glow : hint_range(0.0, 2.0), instance_index(8) = 0.0;
 
 varying float fur;
 varying float tone;
@@ -107,7 +120,14 @@ void fragment() {
 	float lit = max(glow.r, max(glow.g, glow.b));
 	glow = mix(glow, glow / max(lit, 1e-4) * smoothstep(0.04, 0.4, lit), neon_even);
 	float breath = 1.0 + neon_breath * sin(TIME * 2.1);
-	EMISSION = glow * neon_energy * breath * (1.0 + neon_boost_gain * neon_boost);
+	EMISSION = glow * neon_energy * breath * (1.0 + neon_boost_gain * neon_boost) * neon_level;
+	// Apagado, o que era luz vira gelo escuro, sem brilho.
+	ALBEDO *= mix(1.0, mix(neon_dark, 1.0, min(neon_level, 1.0)), smoothstep(0.02, 0.1, lit));
+	// O uivo de gelo: a cor fria sai do corpo todo, mais forte no contorno.
+	if (frost_glow > 0.001) {
+		float contorno = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+		EMISSION += frost_color * frost_glow * (0.30 + 1.5 * contorno);
+	}
 
 	RIM = rim * fur;
 	RIM_TINT = 0.65;

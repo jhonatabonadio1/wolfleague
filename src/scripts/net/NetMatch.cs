@@ -145,6 +145,13 @@ public partial class NetMatch : Node
 		_weapon.Stabbed += () => SendAttack(Slot.Knife, NetWire.KnifeStabMove);
 		_weapon.Butted += () => SendAttack(_weapon.CurrentSlot, NetWire.ButtMove);
 		_weapon.WolfMoveStarted += move => SendMoveSoon(null, (WolfMove)move);
+		// O poder de gelo (Weapon.Ice): a bola, o aviso da área e em quem pegou.
+		_weapon.IceShotFired += (from, to, _) => SendIce(NetWire.IceShot, w => { w.Write(from); w.Write(to); });
+		_weapon.IceAreaStarted += (center, landing) => SendIce(NetWire.IceArea, w => { w.Write(center); w.Write(landing); });
+		_weapon.IceLanded += SendIceChilled;
+		_weapon.IceTouched += SendIceTouched;
+		_weapon.IceAreaCancelled += () => SendIce(NetWire.IceCancelled, _ => { });
+		_weapon.IceAirStarted += () => SendIce(NetWire.IceAir, _ => { });
 
 		_peer = new ENetMultiplayerPeer();
 		Error error = _peer.CreateClient(OnlineMatch.Address, OnlineMatch.Port);
@@ -341,7 +348,7 @@ public partial class NetMatch : Node
 			Howling = _me != null && _me.HowlProgress > 0f,
 			Quiet = _me is { IsCrouching: true },
 			GrenadeReady = _weapon.IsGrenadeReady,
-			Aiming = _weapon.IsAiming,
+			Aiming = _weapon.IsAiming || _weapon.IceAiming,
 			Dead = _health.IsDead,
 			Hp = _health.Hp,
 			MaxHp = _health.MaxHp,
@@ -380,6 +387,7 @@ public partial class NetMatch : Node
 		c.Epoch = _epoch;
 		c.Dead = _health.IsDead;
 		c.Frozen = _me.Frozen;
+		c.Chilled = _me.IsChilled;
 		c.OnWall = MyWall();
 		if (!_spawnConfirmed)
 		{
@@ -691,6 +699,154 @@ public partial class NetMatch : Node
 	/// quadro, quando a arma já calculou o voo do salto (o sinal sai antes,
 	/// no meio da conta). O uivo vai no estado, não aqui.
 	/// </summary>
+	/// <summary>O personagem em uso (07/12), logo depois do Welcome: o
+	/// servidor confere, tira dele o poder do lobo (o de gelo da Eve Winter
+	/// não salta no Q, e o corpo do servidor tem de saber) e conta aos
+	/// outros, que mostram o corpo e o lobo dele.</summary>
+	private void SendLook()
+	{
+		BinaryWriter w = NetWire.Begin(NetWire.Look, out MemoryStream stream);
+		w.Write(Catalog.All.FirstOrDefault(i => i.Character != null && i.Character == _me?.Character)?.Id ?? "");
+		Send(stream);
+	}
+
+	/// <summary>
+	/// O personagem de outro jogador. O boneco dele monta os modelos ao
+	/// nascer (MatchSetup.AddPuppet), então, se já está em cena com outro
+	/// corpo, sai e entra um novo no lugar — como quando alguém volta no
+	/// outro time (<see cref="ReadSeat"/>).
+	/// </summary>
+	private void ReadLook(BinaryReader r)
+	{
+		long id = r.ReadInt64();
+		string look = r.ReadString();
+		if (id == OnlineMatch.AccountId || _owned.ContainsKey(id)) return;
+		if ((OnlineMatch.Looks.TryGetValue(id, out string had) ? had : "") == look) return;
+		OnlineMatch.Looks[id] = look;
+
+		OnlineMatch.Seat seat = OnlineMatch.Roster.FirstOrDefault(s => s.Id == id);
+		if (Setup == null || seat == null || !_puppets.TryGetValue(id, out Bot old) || !IsInstanceValid(old)) return;
+		if (old.Character == OnlineMatch.LookOf(seat)) return;
+
+		Vector3 at = old.GlobalPosition;
+		_puppets.Remove(id);
+		_poses.Remove(id);
+		_relayed.Remove(id);
+		Retire(old);
+		Bot puppet = Setup.AddPuppet(seat);
+		puppet.GlobalPosition = at;
+		Register(puppet);
+		Match.Current?.Enlist();
+	}
+
+	private void SendIce(byte what, System.Action<BinaryWriter> body)
+	{
+		if (!Joined || _left) return;
+		BinaryWriter w = NetWire.Begin(NetWire.Ice, out MemoryStream stream);
+		w.Write(what);
+		body(w);
+		Send(stream);
+	}
+
+	/// <summary>Estes encostaram na barreira da minha área e congelaram: o
+	/// servidor confere (a barreira de pé, a distância) e conta aos outros.</summary>
+	private void SendIceTouched(Vector3 center, List<Node3D> victims)
+	{
+		var ids = new List<long>();
+		foreach (Node3D victim in victims)
+		{
+			long id = IdOf(victim);
+			if (id != 0 && ids.Count < 32) ids.Add(id);
+		}
+		if (ids.Count == 0) return;
+		SendIce(NetWire.IceTouched, w =>
+		{
+			w.Write((byte)ids.Count);
+			foreach (long id in ids) w.Write(id);
+		});
+	}
+
+	/// <summary>O gelo pegou nestes corpos: o servidor confere (ritmo e
+	/// distância) e conta aos outros — o jogo de cada um deixa lento ou
+	/// parado quem ele move.</summary>
+	private void SendIceChilled(bool frozen, Vector3 point, List<Node3D> victims)
+	{
+		var ids = new List<long>();
+		foreach (Node3D victim in victims)
+		{
+			long id = IdOf(victim);
+			if (id != 0 && ids.Count < 32) ids.Add(id);
+		}
+		if (ids.Count == 0) return;
+		SendIce(NetWire.IceChilled, w =>
+		{
+			w.Write(frozen);
+			w.Write(point);
+			w.Write((byte)ids.Count);
+			foreach (long id in ids) w.Write(id);
+		});
+	}
+
+	/// <summary>O gelo de outro jogador, repassado pelo servidor: a bola e o
+	/// círculo são só o que se vê; o gelo que pegou vale em quem este jogo
+	/// move (eu e os meus bots) e veste a crosta em todos.</summary>
+	private readonly Dictionary<long, Node3D> _iceAreas = new();
+	private readonly Dictionary<long, Node3D> _iceBalls = new();
+
+	private void ReadIce(BinaryReader r)
+	{
+		long caster = r.ReadInt64();
+		Node world = _player?.GetParent();
+		// De que time é quem lançou: o gelo do inimigo de quem joga aqui é avermelhado.
+		int casterTeam = _puppets.TryGetValue(caster, out Bot owner) && IsInstanceValid(owner) ? owner.Team : 0;
+		bool foe = IceFx.IsFoe(this, casterTeam);
+		switch (r.ReadByte())
+		{
+			case NetWire.IceCancelled:
+				if (_iceAreas.Remove(caster, out Node3D cut)) IceFx.CancelArea(cut);
+				if (_puppets.TryGetValue(caster, out Bot stopped) && IsInstanceValid(stopped)) stopped.GetNode<Weapon>("Weapon").CancelIceMirror();
+				break;
+
+			case NetWire.IceShot:
+				Vector3 from = r.ReadVector(), to = r.ReadVector();
+				_iceBalls[caster] = IceFx.Ball(world, from, to, IceRules.BallTravel(from.DistanceTo(to)), foe);
+				// O boneco de quem lançou joga os braços à frente.
+				if (_puppets.TryGetValue(caster, out Bot thrower) && IsInstanceValid(thrower)) thrower.GetNode<Weapon>("Weapon").RemoteIceThrow();
+				break;
+
+			case NetWire.IceArea:
+				Vector3 center = r.ReadVector();
+				// Depois do centro, se a ultimate veio do ar (só falta o golpe no pouso).
+				bool landing = r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean();
+				_iceAreas[caster] = IceFx.Area(world, center, landing ? IceRules.AreaLandWindup : IceRules.AreaWindup, foe: foe);
+				// O boneco de quem lançou faz o gesto (carrega no alto e crava no
+				// chão) e ergue a barreira neste jogo também.
+				if (_puppets.TryGetValue(caster, out Bot casting) && IsInstanceValid(casting)) casting.GetNode<Weapon>("Weapon").MirrorIceCast(center, landing);
+				break;
+
+			case NetWire.IceAir:
+				// A ultimate dele saiu no ar: o boneco sobe os braços com a carga e espera o pouso.
+				if (_puppets.TryGetValue(caster, out Bot rising) && IsInstanceValid(rising)) rising.GetNode<Weapon>("Weapon").MirrorIceAir();
+				break;
+
+			case NetWire.IceChilled:
+				bool frozen = r.ReadBoolean();
+				Vector3 point = r.ReadVector();
+				// A bola dele estourou ali (perto de alguém), não no fim do caminho.
+				if (!frozen && _iceBalls.Remove(caster, out Node3D ball)) IceFx.EndBall(ball, point);
+				float seconds = frozen ? IceRules.AreaSeconds : IceRules.BallSeconds;
+				for (int n = System.Math.Min((int)r.ReadByte(), 32); n > 0; n--)
+				{
+					long id = r.ReadInt64();
+					Node3D body = id == OnlineMatch.AccountId ? _player
+						: _owned.TryGetValue(id, out Bot mine) ? mine
+						: _puppets.TryGetValue(id, out Bot puppet) ? puppet : null;
+					if (body != null && IsInstanceValid(body)) IceChill.Apply(body, frozen, seconds, casterTeam);
+				}
+				break;
+		}
+	}
+
 	private void SendMoveSoon(Bot bot, WolfMove move)
 	{
 		if (move == WolfMove.Howl) return;
@@ -823,6 +979,7 @@ public partial class NetMatch : Node
 				case NetWire.Welcome:
 					Joined = true;
 					ReadWelcome(r);
+					SendLook();
 					break;
 
 				case NetWire.Snapshot:
@@ -918,8 +1075,22 @@ public partial class NetMatch : Node
 					ReadFire(r);
 					break;
 
+				case NetWire.Ice:
+					ReadIce(r);
+					break;
+
+				case NetWire.Look:
+					ReadLook(r);
+					break;
+
 				case NetWire.Seat:
 					ReadSeat(r);
+					break;
+
+				case NetWire.Ready:
+					OnlineMatch.NeededToStart = r.ReadByte();
+					OnlineMatch.Arrived.Clear();
+					for (int n = r.ReadByte(); n > 0; n--) OnlineMatch.Arrived.Add(r.ReadInt64());
 					break;
 
 				case NetWire.BotOwner:

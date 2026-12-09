@@ -79,6 +79,8 @@ O chat da partida, o da sala e as conversas com os amigos entraram
 
 ## Online: o que ainda falta fechar (decisão 0019)
 
+- **A espera do carregamento com dois jogos de verdade (7/12).** A partida começa com metade dos jogadores e a tela de carregamento espera por isso (CHANGELOG). Falta rodar `src/tools/testar_online.sh` (pede `docker compose stop partida`) e ver jogando com alguém de internet lenta: a tela de quem já carregou, a marca de quem chegou, e o lento entrando com a partida valendo.
+
 - **Os bots no servidor** (item 3 da decisão 0011) — o maior buraco que sobra, e o que segura os outros. Hoje o dono
   da sala ainda decide onde o bot está e em quem atira; o servidor limita o dano, o ritmo, o teleporte e mata o bot
   que o dono não mata. O que falta para rodar o bot no servidor de partida, na ordem:
@@ -206,42 +208,45 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
 
 - **Rugido do lobo AAA+**: melhorar o efeito do rugido (R).
 - **Loja e perfil**: ajustar a visualização das duas telas, e o ícone do perfil.
-- **Quatro armas novas, pela metade** (pedido de 27/11: "coloque a animação completa e implemente a source.zip na raiz,
-  primeira, segunda pessoa, segurar, recarregar, mirar e etc. capriche. e a archive 2 tmb. extremamente detalhado, e
-  depois crie 2 skins para cada, gold e outra que vc escolher", "e a melhoria na textura também", "padrão AAA+";
-  parado a pedido do Jhon: "deixe para depois"). Os arquivos: `source.zip` (SKS Sage) e `Archive 2.zip` (HK UCP,
-  Baikal MP153, PGM Timberwolf), na raiz; cópias em `src/assets/pacotes/reais/origem/` (fora do git). Licença dos
-  modelos: ainda é do Jhon confirmar (`PACOTES.md` §3). Papéis pensados: SKS, semiautomática de precisão com luneta
-  (classe Sniper ou Rifle: decidir); Timberwolf, de ferrolho, 1 tiro no corpo mata, 5 balas; MP-153, escopeta
-  semiautomática de 8 chumbos, cartucho a cartucho; UCP, pistola rápida de pente grande.
-  - **Feito:** a conversão (`tools/armas/blender/reais.py`, ids `sks timberwolf mp153 ucp`); as entradas em
-    `tools/armas/reais.py` (`ARMAS`, `ONDE`, `MAOS`, `LUNETAS`), os modelos do mundo em `assets/armas/<id>/` e as
-    entradas em `armas.json`; um cartucho calibre 12 feito por código para a MP-153 (`reais.cartucho_12`; mora no tubo,
-    cores avulsas no fim da paleta). Em `tools/armas/conjuntos.py`: as entradas de `LONGAS` das três longas e as pegadas
-    próprias — `empunhadura_vertical` (a esquerda da SKS), `punho_na_coronha` (a direita da MP-153, sem punho),
-    `CicloDoFerrolho` (o Timberwolf abre e fecha a culatra a cada tiro, e na `recarga_vazia`) e `cartuchos` (a
-    MP-153: `recarga_entra`, `recarga_um`, `recarga_sai`). Só o conjunto da SKS foi gerado (`fp/sks.glb`, fora da
-    `bracos.json`); as outras duas ainda não rodaram.
-  - **O que a primeira olhada na SKS mostrou:** a luneta tapa a tela no parado (a arma está perto e alta demais: descer e
-    afastar, como a SVD) e a mão esquerda na empunhadura ficou com o indicador para cima (o fechamento atravessou 5 mm;
-    ajustar `rolo`/`reta` de `empunhadura_vertical`). Conferir com `python3 src/tools/armas/ver_fp.py fp/<id>.glb
-    saida.png parado:0 tiro:0.05` (`VISTA=yaw,pitch,x,y,z,dist` olha de lado).
-  - **Falta:** acertar as poses e gerar Timberwolf e MP-153; a UCP (`pistola()` e `RefP9` estão presas à `deagle`:
-    generalizar); `MIRAS`/`BAIXO`/`COICE_NA_MIRA` das quatro; `correr.py` (`TIPOS`: a UCP como pistola) e
-    `coronhada_pistola.py`; rodar com `SEM_PELES=1` (`peles.reaplicar` não existe) e a `--ficha` de verdade. As
-    texturas de fábrica (`peles.py`, estilo `fabrica`) e as 8 peles (ouro — o estilo `ouro` é do AR-15, fazer um
-    genérico — e mais uma de cada). A terceira pessoa (`animacoes_armas.py`, `mao_manny_anim.py`, Eve e Barut). No
-    jogo: os `.tres`, `Arsenal`, `Catalog` (tipo "Escopeta"), `WeaponModel.IsPistol` pela classe (hoje é
-    `== "deagle"`), o modo `Bolt` de verdade (sai da luneta no ciclo), `recarga_entra`/`recarga_sai` no
-    `ViewModel.Rig` e `recarga_um` no `HeldRig`, os sons (`tools/sons/reais.py`), as fotos (`fotos_armas.gd`,
-    `WeaponPhotos.Ids`), i18n, `exportar_dados.py`, créditos, docs e os testes (`SkinTests` tem a tabela das peles à mão).
-  - **Andamento (28/11)**: a pesquisa das quatro está no `ARSENAL.md` ("As armas de 27/11"). **UCP pronta** (primeira e
-    terceira pessoa, textura de fábrica, `.tres`, loja, sons, idiomas; ferrolho aberto no último tiro). Faltam nela: a foto
-    da loja pelo `fotos_armas.tscn` (a que está é de `tools/armas/foto.py`, sem janela) e alguém jogar. **As 8 peles
-    (ouro e mais uma de cada) ficam para depois das quatro armas de base** (Jhon, 28/11). **Licença: a da UCP está
-    resolvida** (28/11: é a "Low-Poly HK UCP" do TastyTony, CC BY 4.0, no `Credits.cs`); **a das outras três, a
-    confirmar — não vão num lançamento público antes disso.** UCP, 28/11: tiro seco, mais coice e a pintura do modelo
-    de origem (CHANGELOG); falta alguém jogar com ela.
+- **As armas de 27/11 (UCP, SKS, Timberwolf, MP-153): estão no jogo; o que falta** (a UCP desde 28/11; as outras três
+  desde 07/12 — CHANGELOG). Os arquivos de origem: `source.zip` (SKS) e `Archive 2.zip` (UCP, MP153, Timberwolf), na raiz;
+  cópias em `src/assets/pacotes/reais/origem/` (fora do git).
+  - **Licença (bloqueia lançamento público e commit das três):** a origem dos modelos da SKS, do Timberwolf e da MP-153
+    ainda é do Jhon dizer (`PACOTES.md` §3; procurados no Sketchfab em 07/12, não achados). Sem isso não têm linha em
+    `Credits.cs` nem em `audio/CREDITOS.md` — a regra do projeto é não entrar asset sem licença comercial e crédito.
+  - **Falta validar jogando.** O Jhon jogou uma vez em 07/12 e pediu ajustes (feitos: CHANGELOG). Os números (`AJUSTES.md` §7) são a primeira proposta: o Timberwolf mata com um tiro
+    no corpo; a MP-153 mata de perto com um disparo se sete dos oito chumbos pegam. Os testes de validação do `ARSENAL.md`
+    (duelos, lobo no corredor) não foram refeitos com elas.
+  - **As peles** (ouro e mais uma de cada: 6 para as três; a UCP não leva): depois das armas de base (Jhon, 28/11). O
+    estilo `ouro` é do AR-15: fazer um genérico sobre `por_peca`.
+  - **Polimento de animação, visto nas imagens:** a coronhada da SVD (arma de antes) passa o braço direito a 2,7 cm do
+    olho, como passava nas três novas antes do `coronhada.EXTRA` (07/12): falta a linha dela, se o Jhon quiser; no ciclo do Timberwolf o pulso direito torce até 95° e
+    o cotovelo fecha até 156° (`juntas.py`: a régua das armas aprovadas vai a 33° e 142°; o antebraço já vem de baixo,
+    `FERROLHO_ROLO` 120°, e não por cima da coronha) — isto na primeira pessoa; visto de fora foi resolvido em 08/12 (a mão gira na bola até o antebraço vir do cotovelo natural); o polegar esquerdo da SKS encosta no guarda-mão; a
+    mão no cartucho da MP-153 é uma pose desenhada (os dedos meio fechados, o polegar atrás do culote), sem ajuste
+    dedo a dedo na malha; vazia, o primeiro cartucho devia ir
+    pela janela de ejeção (ARSENAL.md) e hoje vai por baixo, como os outros; **na primeira pessoa da recarga da MP-153 o
+    punho esquerdo dobra muito para dois lados (88° medidos de manhã em 08/12; a mão de agora tem o mesmo jeito)** (a borda da tela esconde; a causa é a barriga da arma virada para a
+    esquerda: com o polegar para a frente os dedos apontam para baixo e o antebraço devia vir de cima — a terceira pessoa
+    contorna girando a mão, 08/12; o conserto de verdade é outra pose de carregar); na MP-153 os três dedos de baixo da
+    mão direita fecham em punho por dentro da madeira (não se vê na primeira pessoa; de fora, de perto, sim); a
+    coronhada do Timberwolf vista de fora dobra o punho direito 88° (a da SVD aprovada, 82°). `juntas.py <id>` (as articulações contra as armas
+    aprovadas) foi rodado na SKS e no Timberwolf (o que sai da régua é o gesto da mão direita na alavanca; os dedos da
+    mão direita parada são os mesmos da M4A4, osso por osso); na MP-153 ele para por não achar o clipe `recarga`.
+  - **MP-153, terceira pessoa:** a raiz do indicador direito passa pelo poste de trás do guarda-mato (até 17 mm, embaixo
+    da caixa) — o pescoço da coronha é curto para a mão com a fileira dos nós em pé chegar ao gatilho por fora; na
+    recarga, o cotovelo esquerdo do Barut estala num quadro (`recarga_um`, quadro 7: 67° → 170° → 13°); o indicador
+    esquerdo na telha entra até 7 mm (corrigi-lo esticava o dedo na primeira pessoa, aprovada).
+  - **SKS:** o indicador esquerdo fica esticado por baixo do trilho (dobrado, entra no cabo); a coronhada vista de fora
+    torce o ombro esquerdo (106–151°).
+  - **Malha da MP-153:** 2,5 mil triângulos (a coronha e a caixa são facetadas); a textura de 08/12 dá o detalhe
+    (zigrinado, veio, gravação), mas a silhueta de perto segue de poucos polígonos. Trocar o modelo pede outro arquivo.
+  - **O braço direito da MP-153 fora da tela** foi medido clipe a clipe (nenhum ponto da pele em quadro); falta ver
+    jogando, com o balanço que o jogo soma por cima (andar, pular, virar a câmera).
+  - **Sons provisórios** (feitos do AR-15): sem gravação delas. A escopeta usa o "cartucho" comum a cada um que entra;
+    falta o estalo do ferrolho fechando quando entra o primeiro com a arma vazia.
+  - **Bots:** não escolhem as três (usam o conjunto deles); o Timberwolf sem mirar tem 5° de dispersão.
+  - **Servidor:** os três itens entram na loja online só depois de um deploy (a semente grava item novo ao subir).
 - **Teste proposto (decisão 0020), esperando o sim do Jhon**: no servidor, "o painel muda o nível: XP no começo do nível, auditoria, recusa sem motivo e fora de 1–3000, e o aviso `conta` chega à conexão do saguão do jogador" (crescer o `PanelTests` existente).
 
 ### Armas, lobos e site (anotado em 24/11)

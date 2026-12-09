@@ -116,6 +116,7 @@ public partial class Hud : CanvasLayer
 		_weapon.SlotChanged += OnSlotChanged;
 		_weapon.GrenadesChanged += OnGrenadesChanged;
 		_weapon.HitConfirmed += OnHitConfirmed;
+		_weapon.IceHit += OnIceHit;
 		_weapon.AmmoChanged += OnAmmoChanged;
 		_weapon.AttackCooldown += OnAttackCooldown;
 		_weapon.PickedUp += OnPickedUp;
@@ -197,6 +198,7 @@ public partial class Hud : CanvasLayer
 			_weapon.SlotChanged -= OnSlotChanged;
 			_weapon.GrenadesChanged -= OnGrenadesChanged;
 			_weapon.HitConfirmed -= OnHitConfirmed;
+			_weapon.IceHit -= OnIceHit;
 			_weapon.AmmoChanged -= OnAmmoChanged;
 			_weapon.AttackCooldown -= OnAttackCooldown;
 			_weapon.PickedUp -= OnPickedUp;
@@ -237,7 +239,7 @@ public partial class Hud : CanvasLayer
 		if (on && !_saidOnFire)
 		{
 			CharacterSkin skin = _player?.Character ?? CharacterSkin.DefaultFor(_health.Team);
-			string who = skin?.ResourcePath.GetBaseDir().GetFile();
+			string who = skin?.VoiceFolder;
 			string line = Sfx.First($"voz_em_chamas_{who}");
 			Sfx.Local("em_chamas");   // o brilho de quem pegou fogo, junto com a fala
 			if (line != null) Sfx.Local(line);

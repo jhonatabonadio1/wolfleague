@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scripts/combat/WeaponDefinition.cs" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+Id = "mp153"
+DisplayName = "MP-153"
+Class = 2
+WpCost = 350
+Description = "Escopeta semiautomática de tubo. Oito chumbos por tiro: de perto resolve num disparo, a vinte metros faz cócegas. Recarrega cartucho a cartucho, e o tiro interrompe."
+Damage = 21.0
+HeadshotMultiplier = 1.3
+Pellets = 8
+WolfStun = 0.25
+Rpm = 150.0
+Mode = 1
+Magazine = 6
+Reserve = 24
+ReloadTactical = 2.5
+ReloadEmpty = 2.5
+ShellByShell = true
+ShellTime = 0.62
+ShellEnter = 0.35
+DrawTime = 0.6
+HolsterTime = 0.55
+SpreadBase = 2.2
+SpreadPerShot = 0.0
+SpreadMax = 2.2
+SpreadRecovery = 9.0
+MoveSpreadMultiplier = 1.0
+CrouchSpreadMultiplier = 0.85
+MoveSpread = 0.3
+AirSpread = 1.2
+RecoilVertical = 4.5
+RecoilVerticalLate = 4.5
+RecoilEarlyShots = 1
+RecoilHorizontal = 0.3
+RecoilRecovery = 5.0
+Range = 40.0
+FalloffStart = 9.0
+FalloffEnd = 24.0
+FalloffMin = 0.25
+SpeedMultiplier = 0.92
+NoiseRadius = 70.0
+AimFov = 62.0
+AimSpreadMultiplier = 0.85
+AimSpeedMultiplier = 0.8
+StarDamage = 5.0
+StarPenetration = 1.0
+StarAccuracy = 1.5
+StarRate = 2.5
+StarMobility = 3.0
+StarRecoil = 1.5
+StarRange = 1.0

@@ -59,6 +59,13 @@ public partial class CharacterSkin : Resource
 	/// Transparente (alfa 0) = a cor do time.</summary>
 	[Export] public Color EffectColor = new(0, 0, 0, 0);
 
+	[ExportGroup("Poder")]
+	/// <summary>O poder do lobo deste personagem, no lugar do salto (o
+	/// especial do Q) e com um tiro no botão direito. Vazio = o lobo de todo
+	/// mundo. "gelo" (<see cref="IceRules.PowerId"/>): a bola de gelo e a
+	/// área de gelo da Eve Winter (scripts/combat/weapon/Weapon.Ice.cs).</summary>
+	[Export] public string WolfPower = "";
+
 	[ExportGroup("Atributos")]
 	/// <summary>Multiplica a vida (a mesma nas duas formas,
 	/// FormController.HumanHp, 200). 1 = a vida de todo mundo.</summary>
@@ -79,6 +86,20 @@ public partial class CharacterSkin : Resource
 	/// na Eve ela sobe (Jhon, 27/11: "o barulho de coronhada da Eve deve ter
 	/// pitch"). 1 = como foi gravada.</summary>
 	[Export] public float VoicePitch = 1f;
+
+	/// <summary>De quem são as falas deste personagem, quando não são as
+	/// dele: a pasta de outro (a Eve Winter fala como a Eve; Jhon, 08/12: "o
+	/// barulho da Eve Winter é o mesmo da Eve, todos os sons femininos").
+	/// Vazio = as da própria pasta.</summary>
+	[Export] public string VoiceOf = "";
+
+	/// <summary>A pasta das falas (<c>voz_em_chamas_&lt;pasta&gt;</c> e afins).</summary>
+	public string VoiceFolder => string.IsNullOrEmpty(VoiceOf) ? ResourcePath.GetBaseDir().GetFile() : VoiceOf;
+
+	/// <summary>Voz feminina: os gritos, a respiração e o frio tocam na versão
+	/// (ou no tom) feminino. Vale para quem tem o tom da voz acima do gravado
+	/// (a Eve e a Eve Winter).</summary>
+	public bool FemaleVoice => VoicePitch > 1.15f;
 
 	/// <summary>O personagem cujo corpo humano é <paramref name="model"/> (nulo se nenhum).</summary>
 	public static CharacterSkin OfHumanModel(string model) =>

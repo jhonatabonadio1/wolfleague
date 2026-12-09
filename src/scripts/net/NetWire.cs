@@ -95,6 +95,15 @@ using System.Text;
 /// | Take | jogo → servidor | número da arma e quem pede (a conta ou um bot da máquina) |
 /// | Hurt | servidor → todos menos a vítima | autoritativa: um acerto valeu — vítima, autor, dano, vida e escudo como ficaram, caiu?, de onde veio |
 /// | Taken | servidor → todos | número da arma, quem levou (0: sumiu no chão), a arma, pente e reserva |
+///
+/// **Quem já chegou** (7/12): enquanto a partida espera metade dos jogadores
+/// (<see cref="Referee.NeededToStart"/>), o servidor conta a todos, duas
+/// vezes por segundo, quem já está dentro: a tela de carregamento fica na
+/// frente até a espera acabar e marca cada um na lista.
+///
+/// | Tipo | Quem manda | Conteúdo |
+/// |---|---|---|
+/// | Ready | servidor → todos, só na espera | quantos precisam chegar, quantos chegaram e a conta de cada um |
 /// </summary>
 public static class NetWire
 {
@@ -110,7 +119,34 @@ public static class NetWire
 		BotState = 11, BotAttack = 12, BotHit = 13, BotDied = 14, HitBot = 15, Touch = 16,
 		Input = 17, Snapshot = 18, Status = 19, Loadout = 20, Radio = 21,
 		Damage = 22, Vitals = 23, Fire = 24, Seat = 25, BotOwner = 26,
-		Drop = 27, Take = 28, Taken = 29, Hurt = 30;
+		Drop = 27, Take = 28, Taken = 29, Hurt = 30, Ready = 31, Ice = 32, Look = 33;
+
+	/// <summary>
+	/// O poder de gelo do lobo (Weapon.Ice; 07/12), no pacote <see cref="Ice"/>:
+	/// <c>[tipo][o que]</c> e, conforme o que:
+	/// <see cref="IceShot"/> <c>[de onde][para onde]</c> — a bola saiu;
+	/// <see cref="IceArea"/> <c>[centro]</c> — o aviso da área começou;
+	/// <see cref="IceChilled"/> <c>[parado?][onde][n][n contas]</c> — o gelo pegou nestes;
+	/// Do jogo ao servidor sem a conta; do servidor aos outros com a conta de
+	/// quem lançou depois do tipo (<see cref="Relay"/>).
+	/// </summary>
+	/// <see cref="IceCancelled"/> (sem mais nada) — o aviso da área foi cortado.
+	public const byte IceShot = 0, IceArea = 1, IceChilled = 2, IceCancelled = 3;
+
+	/// <summary><c>[n][n contas]</c> — estes encostaram na barreira da área de
+	/// quem manda e congelaram. O servidor confere e conta aos outros como um
+	/// <see cref="IceChilled"/> de parado, no centro da área.</summary>
+	public const byte IceTouched = 4;
+
+	/// <summary>(sem mais nada) — a ultimate saiu no ar (08/12): o boneco de
+	/// quem lançou sobe os braços com a carga e espera o <see cref="IceArea"/>
+	/// do pouso. Só o gesto: não vale gelo nenhum.</summary>
+	public const byte IceAir = 5;
+
+	// Look (07/12): o personagem em uso. Do jogo ao servidor, <c>[tipo][id do item]</c>,
+	// logo depois do Welcome; do servidor aos outros (e a quem entra depois),
+	// <c>[tipo][conta][id]</c>. É como o boneco de cada um ganha o corpo e o
+	// lobo do personagem dele, e como o servidor sabe do poder do lobo.
 
 	/// <summary>O número de uma arma no chão é a conta de quem soltou vezes
 	/// isto, mais um contador da máquina dele: nunca se repete entre duas

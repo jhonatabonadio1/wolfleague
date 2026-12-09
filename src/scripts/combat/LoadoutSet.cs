@@ -116,8 +116,10 @@ public sealed class LoadoutSet
 			error = "O segundo utilitário só aceita granada de luz ou de fumaça";
 		else if (IsDefault && !DefaultAllows())
 			error = "Este item não pode ir no conjunto padrão";
-		else if (!OwnsAll())
-			error = "Item fora do inventário";
+		else if (MissingItem() is string missing)
+			// (diz qual: "Item fora do inventário" sozinho mandava procurar a arma que se
+			// acabou de comprar, e o que faltava era outro item do conjunto — Jhon, 07/12)
+			error = Loc.F("{0} fora do inventário ou vencido", Catalog.Get(missing)?.Name is string name ? Loc.T(name) : Arsenal.NameOf(missing));
 
 		return error == null;
 	}
@@ -131,7 +133,7 @@ public sealed class LoadoutSet
 	/// </summary>
 	public static bool AllowedInDefault(string id)
 	{
-		if (string.IsNullOrEmpty(id)) return true;
+		if (string.IsNullOrEmpty(id) || Arsenal.IsStock(id)) return true;
 		if (Arsenal.Get(id) != null || Arsenal.IsKnife(id)) return Catalog.Get(id)?.Rarity == 0;
 		return Arsenal.CostOf(id) <= 0 || Catalog.Get(id)?.DefaultOk == true;
 	}
@@ -164,15 +166,19 @@ public sealed class LoadoutSet
 		return false;
 	}
 
-	private bool OwnsAll()
+	/// <summary>O primeiro item do conjunto que o jogador não tem (ou que
+	/// venceu); nulo se tem todos.</summary>
+	public string MissingItem()
 	{
-		if (!Profile.Owns(Primary) || !Profile.Owns(Secondary) || !Profile.Owns(Melee ?? Arsenal.KnifeId)) return false;
-		if (HasSecondPrimary && !Profile.Owns(Primary2)) return false;
+		if (!Profile.Owns(Primary)) return Primary;
+		if (HasSecondPrimary && !Profile.Owns(Primary2)) return Primary2;
+		if (!Profile.Owns(Secondary)) return Secondary;
+		if (!Profile.Owns(Melee ?? Arsenal.KnifeId)) return Melee;
 
 		foreach (string id in Utilities)
-			if (!Profile.Owns(id)) return false;
+			if (!Profile.Owns(id)) return id;
 
-		return true;
+		return null;
 	}
 
 	/// <summary>Itens do conjunto em texto, um por linha.</summary>

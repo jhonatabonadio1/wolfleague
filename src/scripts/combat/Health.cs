@@ -78,7 +78,7 @@ public partial class Health : Node
 	/// <summary>Carência antes do escudo voltar a escorrer depois de
 	/// ser recarregado. Sem ela, o rugido termina e o escudo já começa
 	/// a cair no mesmo instante — o jogador não vê o que ganhou.</summary>
-	[Export] public float ShieldDecayGrace = 1f;
+	[Export] public float ShieldDecayGrace = 3f;
 
 	/// <summary>Segundos sem levar dano até a vida começar a voltar
 	/// (pedido do Jhon, 17/11). Zero desliga. O escudo não volta: é do

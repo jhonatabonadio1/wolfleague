@@ -264,8 +264,9 @@ Multiplicam o lobo do jogador (não o dos bots):
 | `WallLeaveSpeed` | 0,5 m/s | Afastando-se mais rápido que isto, não gruda |
 | `WallRunClearance` | 0,7 m | Checagem à frente: bater em algo solta |
 | `WallEndMargin` | 0,1 m | Quanto passa da ponta antes de decidir a quina |
-| `WallWrapMinFace` | 0,25 m | Face mínima para contornar a quina (mais fina: segue reto) |
-| `WallStepBack` | 0,6 m | Passou da ponta e a parede continua até esta fundura atrás da face (degrau da fachada, fim de pilar, batente): segue nela em vez de achar que acabou (26/11) |
+| `WallMaxTurn` | 30° | O quanto a corrida vira, no máximo, em relação ao rumo em que começou. Quina e canto viram 90°: o lobo solta (sai reto na quina, cai no canto) e, até o chão ou um salto da parede, só gruda numa parede que mantém o rumo. Até 08/12 ele contornava a quina e virava no canto, e dava a volta num quarto ("remova por completo", Jhon). Poste, coluna fina e tonel ficam de fora. 0 desliga o limite (volta a contornar) |
+| `WallWrapMinFace` | 0,25 m | Face mínima para acompanhar a aresta (mais fina: segue reto); acompanhar nunca passa de `WallMaxTurn` |
+| `WallStepBack` | 0,8 m (0,6 até 08/12) | Passou da ponta e a parede continua até esta fundura atrás da face (degrau da fachada, fim de pilar, batente): segue nela em vez de achar que acabou (26/11). Vale também para a frente: a fachada vizinha até esta fundura mais para fora é continuação, e o lobo dá um passo para fora da quina dela em vez de contornar (08/12; subiu para 0,8 pelo recuo de 62 cm do Armazém, que antes só se passava contornando) |
 | `WallGapMax` | 1,6 m | O maior vão (porta, janela, espaço entre casas) que o lobo atravessa correndo pela linha da parede; maior que isto, solta como na ponta (26/11) |
 | `WallClimbReach` | 1,8 m | Obstáculo à frente com o topo até esta altura acima de onde corre: o lobo sobe por cima e segue na parede. Mais alto é parede (vale o canto) (26/11) |
 | `WallClimbSpeed` | 7 m/s | Velocidade da subida por cima do obstáculo |
@@ -399,7 +400,7 @@ quem espera é o dano — duas pancadas nunca a menos de `StrikeSpacing` (0,34 s
 
 Dura **1,53 s** (o Howl do Jhon a 1×, em `WolfMoves.Of`) e devolve o escudo
 inteiro. Pode andar rugindo. `HowlNoise` 45 m (ouvido pelos bots) e
-`Health.ShieldDecayGrace` 1 s (o escudo espera isso para voltar a
+`Health.ShieldDecayGrace` 3 s (era 1 s até 08/12; e o rugido já vale a 88% dele, `Player.HowlFullAt`) (o escudo espera isso para voltar a
 escorrer).
 
 O que se vê e se ouve (27/11): o rugido em quatro tempos (`RoarBurst`):
@@ -419,7 +420,11 @@ humano tocam o "puff" (`CombatantAudio.TransformSound` e
 | `RoarBurst` | `GroundEvery` | 0,5 s | Uma onda fraca pelo chão a cada tanto, na sustentação |
 | `RoarBurst` | `FlickerFrom` / `FlickerTo` | 7 / 20 por s | Tremor da luz, do começo ao cheio (o som treme igual: `TREME`) |
 | `RoarBurst` | `GroundRadius` | 4,0 m | Meio lado do chão do efeito (as ondas vão até 3,4 m) |
-| `RoarBurst` | `ShellWidth` / `ShellHalfHeight` / `ShellCenter` | 0,95 / 1,1 / 1,1 m | A casca do escudo (topo a 2,20 m) |
+| `RoarBurst` | `ShellWidth` / `ShellHalfHeight` / `ShellCenter` | 1,08 / 1,1 / 1,1 m | A casca do escudo, quase esfera (topo a 2,20 m; a largura era 0,95 até 8/12) |
+| `RoarBurst` | `HoldLow` / `HoldFull` | 0 / 1,25 | Força da casca parada em volta do lobo, com o escudo no fim e cheio: some junto com o número (eram 0,22 / 0,5, e depois 0,6 / 1,25) |
+| `rugido_escudo.gdshader` | respiração | 4,2 rad/s (1,5 s) / 0,6 a 1,15 | O escudo parado acende e apaga de leve, subindo dos pés à cabeça; cada lobo na sua `fase` |
+| `HexShell` | `DefaultFrequency` | 5 | Divisão do favo da casca: 252 hexágonos, uns 25 numa volta |
+| `rugido_escudo.gdshader` | largura da linha / força parada | 0,035 da célula / 0,2 + 0,3 na borda | As linhas dos hexágonos do escudo parado; a metade de trás entra a 32%, e no próprio lobo a frente a 40% |
 | `RoarBurst` | `BreathLength` / `BreathSpread` | 1,9 / 0,62 m | O cone de ar da boca |
 | `RoarBurst` | `RisingRate` / `MouthRate` | 46 / 34 por s | Faíscas subindo do chão e saindo da boca (na qualidade Alta) |
 | `RoarBurst` | `SealArcs` / `SealCrawls` | 7 / 4 | Arcos da descarga do escudo cheio: do corpo e pelo chão |
@@ -529,7 +534,8 @@ dano passa pela resistência do corpo como qualquer outro.
 | `RegenDelay` | 15 s | Sem levar dano por este tempo, a vida começa a voltar (0 desliga). O escudo não volta sozinho |
 | `RegenRate` | 0,08 | Fração da vida máxima que volta por segundo (do zero ao cheio em 12,5 s) |
 | `AutoRespawn` | sim (o jogador desliga) | Renascer sozinho |
-| `ShieldDecayGrace` | 1 s | Carência do escudo depois do rugido |
+| `ShieldDecayGrace` | 3 s | Carência do escudo depois do rugido (1 s até 08/12) |
+| `CombatRules.ShieldHardness` | 0,5 (novo, 08/12) | Quanto de escudo cada ponto de dano gasta: 0,5 = o escudo aguenta o dobro (100 de escudo seguram 200 de dano). O que ele não segura vai na vida pelo valor cheio. 1 volta ao de antes |
 
 O tiro acerta o que se vê (25/11, `BodyHitbox`, conta em
 `src/scripts/domain/BodyHit.cs`): cada peça do corpo (cabeça, pescoço,
@@ -718,7 +724,66 @@ Depois de mudar: `SEM_PELES=1 conjuntos.py ucp --ficha …/bracos.json`, `correr
 `coronhada_pistola.py …/fp/ucp.glb`, `peles.py ucp` (a textura de fábrica; `peles.reaplicar`
 devolve o UV sem repintar), `mao_manny_anim.py eve ucp` e `barut ucp`, `sons/armas_2711.py ucp`
 (os ruídos da recarga nos instantes do clipe) e `juntas.py ucp` (as articulações contra as
-armas aprovadas). A foto da loja sem janela: `foto.py ucp`.
+armas aprovadas). A foto da loja, pelo Blender sem janela: `Blender -b -P src/tools/armas/blender/foto_loja.py -- . ucp` (7/12; `-- . todas` tira todas; a luz do estúdio é a tabela `RIG` no topo do arquivo).
+
+**SKS, Timberwolf e MP-153 (07/12)** — `src/resources/weapons/sks.tres`, `timberwolf.tres`, `mp153.tres`. Os números são a
+primeira proposta (ninguém jogou ainda); no jogo o dano vale × 1,38 (`CombatRules.FirearmDamageScale`), contra 200 de vida.
+
+| Campo | SKS | Timberwolf | MP-153 |
+|---|---|---|---|
+| Classe | precisão (luneta) | precisão (luneta) | escopeta |
+| `WpCost` | 480 | 800 | 350 |
+| `Damage` / `HeadshotMultiplier` | 50 / 2,3 (69 por tiro: 3 no corpo; cabeça + corpo) | 150 / 1,5 (207: 1 no corpo) | 21 / 1,3, × 8 chumbos (29 cada: sete de perto matam; os oito, 232) |
+| `Pellets` / `WolfStun` (s) | 1 / 0 | 1 / 0 | 8 / 0,25 |
+| `Rpm` / `Mode` | 240 / Semi | 44,1 / Bolt (1,36 s: o clipe do tiro, 1,31 s, traz o ciclo da culatra) | 150 / Semi |
+| `Magazine` / `Reserve` | 20 / 60 | 5 / 15 | 6 / 24 |
+| `ReloadTactical` / `Empty` (s; = os clipes) | 2,8 / 3,46 | 3,0 / 4,17 | cartucho a cartucho: `ShellEnter` 0,35 + `ShellTime` 0,62 cada (0,55 até a tarde de 07/12) |
+| `DrawTime` / `HolsterTime` (s) | 0,6 / 0,55 | 0,65 / 0,55 | 0,6 / 0,55 |
+| `SpreadBase` / `PerShot` / `Max` (°) | 2,2 / 0,35 / 4 | 5 / 0,5 / 6,5 | 2,2 / 0 / 2,2 (o cone dos chumbos) |
+| `MoveSpreadMultiplier` / `Crouch` | 1,8 / 0,7 | 2 / 0,7 | 1 / 0,85 |
+| `MoveSpread` / `AirSpread` (°) | 0 / 2,5 | 0 / 3 | 0,3 / 1,2 |
+| `RecoilVertical` (= `Late`) / `RecoilHorizontal` / `RecoilRecovery` | 2,4 / 0,08 / 6 (1,7 até a tarde de 07/12) | 4,2 / 0,15 / 4,5 | 4,5 / 0,3 / 5 (era 3,2) |
+| `AimRecoilMultiplier` | 0,8 (era 0,6) | 1 | 1 |
+| `Range` (m) / queda (m → fração) | 250 / 120–200 → 0,85 | 400 / sem queda | 40 / 9–24 → 0,25 |
+| `SpeedMultiplier` / `NoiseRadius` (m) | 0,88 / 45 (tem silenciador) | 0,82 / 100 | 0,92 / 70 |
+| `AimFov` / `AimSpread` / `AimSpeed` | 30 / 0 / 0,55 | 12 / 0 / 0,45 | 62 / 0,85 / 0,8 |
+
+| Onde | Valor | O quê |
+|---|---|---|
+| `Weapon.BoltCycleShare` (nó `Weapon`, grupo "Mira") | 0,9 | Fuzil de ferrolho: que parte do intervalo entre dois tiros é o ciclo da culatra. Enquanto dura (`Weapon.IsCycling`) não se mira: a luneta sai do olho e volta sozinha se o botão direito seguir apertado |
+| `LONGAS['sks']['lugar']` (`conjuntos.py`) | 0,030 / −0,036 / −0,035 (m, em relação ao AR-15) | Onde a SKS fica parada: mais baixa e à direita que o AR-15, para a luneta não tapar o meio da tela (era −0,055 na altura; Jhon, 07/12: "precisa subir um pouco") |
+| `LONGAS['sks']['coice']`, `LONGAS['mp153']['coice']` | SKS: sobe 3,6°, recua 2,2 cm, tomba 2,2°; MP-153: 7,5°, 4,0 cm, 4,5°, volta em 0,46 s | O tranco a mais do tiro, por cima do coice da referência (Jhon, 07/12: "falta dinamismo nos tiros"): no pico a SKS anda 5,8 cm e gira 7,3° (eram 3,3 e 5,6; a SVD: 4,6 e 8,0) e a MP-153, 9,1 cm e 12,2° (eram 4,3 e 7,3) |
+| `LONGAS[...]['parado']['forca']`, `['andar']['forca']` da SKS e da MP-153 | 1,35 e 1,6 (eram 1,05 e 1,25) | Quanto a arma respira parada e balança andando (0,9 cm e 1,5° no passo; as outras, 0,6 a 0,8 cm) |
+| `LONGAS['sks']['empunhadura']` | centro (0; −7,4; −36,45) cm | A mão esquerda na empunhadura vertical (o cabo tem 4 cm de grossura e 8 de altura: `afasta` 6 mm, `macio` 3 mm) |
+| `LONGAS['sks']['bico']` | pivô (0; 1,2; −26,2) cm, 26°, 1,8 cm | O carregador de bico de pato gira em volta do bico da frente ao sair e ao entrar |
+| `LONGAS['sks']['alavanca']` | (4,0; 5,0; −20,0) cm, rolo 110° | Onde a mão direita pega a alavanca de manejo na recarga vazia (o rolo põe o antebraço vindo de baixo) |
+| `LONGAS['sks']['ferrolho']` → `"aberto"` | 7,5 cm | O curso do ferrolho no tiro e quanto fica atrás com o pente vazio (a MP-153: o mesmo, e segue aberto até o primeiro cartucho entrar) |
+| `LONGAS['timberwolf']['ferrolho_manual']`, `CicloDoFerrolho`, `FERROLHO_ROLO` | começa aos 0,14 s; alavanca 62°, curso 10,5 cm, a arma tomba 9°; a mão girada 120° em volta da haste | O ciclo da culatra depois do tiro (o giro da mão põe o antebraço vindo de baixo, não por cima da coronha) |
+| `LONGAS['mp153']['lugar']`, `['inclina']`, `['sacar_perto']` | 0,018 / −0,020 / −0,010, o cano 2° para cima em volta da mão de apoio; o saque começa 5,8 cm mais perto (08/12: 3 cm para perto e os 2°, para a mão direita sair da tela; a profundidade era −0,040 e a altura −0,034 até a noite de 07/12: "suba um pouco") | Onde a MP-153 fica parada (era 0,025 / −0,055 / −0,075; Jhon, 07/12: "tá muito para baixo e muito para frente") |
+| `LONGAS['sks']['empunhadura']['rolo']` | −22° | Quanto a mão esquerda da SKS gira em volta da empunhadura vertical: menos, a mão entra no cabo; mais, o ombro esquerdo torce na terceira pessoa (a −35°, 94–151°) |
+| `RECARGA_CANO` (`mao_manny_anim.py`) | 5° | Na recarga cartucho a cartucho vista de fora, o cano não passa disso acima da horizontal |
+| `LONGAS['mp153']['apoio']`, `['fechar']['telha']` | a mão esquerda 12,5 cm à frente de onde fica no AR-15 (eram 6); fecha dedo a dedo na telha desta arma | A mão de apoio no meio da telha, com a palma e os dedos encostados na madeira (08/12: "tem um vão na mão") |
+| `LONGAS['mp153']['coronha']` | centro (0; −2,2; 3,7) cm, eixo (0; −0,96; 0,28), `rolo` −45°, `reta` (0,7; −0,6; 0,3) — a palma por baixo do pescoço —, `afasta` 4 mm; cada dedo de baixo fecha até encostar na malha (o eixo era (0; −0,8; 0,6) até 08/12; `rolo` −35° e `reta` (0,8; 0,4; 0,3) até a noite de 08/12) | A mão direita no pescoço da coronha. O eixo quase em pé e o giro põem o antebraço vindo de baixo: é o que deixa o cotovelo da terceira pessoa a 51–63° do "para baixo" (era 92–104°). `fecha`: o médio, o anelar e o mínimo em punho |
+| `coronhada.TRANCOS` (`coronhada.py`) | mp153: a câmera sobe 1,6° ao armar (0,058 s), mergulha 3,4° no golpe (0,092 s; 1,5° de lado, 2,4° tombada) e volta até 0,30 s | O tranco da câmera na coronhada de uma arma (as outras não têm) |
+| `coronhada.GOLPES` (`coronhada.py`, `_de_cima`) | mp153: arma com o cano 52° para cima, −14° de lado, 20° tombada, o punho a (3; 3; 6,5) cm; bate a 12° / 44° / −58° com o punho a (1,2; −5,2; −7) cm; segue 22%; tempos 0,058 / 0,090 / 0,126 / 0,190 / 0,310 s (a primeira versão, de manhã: 42°, 15%, 0,050 / 0,092) | O golpe próprio da MP-153, de cima para baixo, com a telha e o cano, no lugar da coronhada de 90° dos fuzis: a mão direita fica fora da tela o golpe inteiro (08/12; a primeira versão, de lado, ficou feia) |
+| `coronhada.EXTRA` (`coronhada.py`) | timberwolf e sks (10; 0; 3) cm (a mp153 tinha (10; −4; 4) até 08/12) | Quanto o golpe da coronhada vai para a direita, para baixo e para trás nestas armas, para o braço direito não passar a menos de 3,3 cm do olho (o corte da câmera); com isto fica a 7,6–9,1 cm, como nos fuzis de antes |
+| `LONGAS['mp153']['escopeta']` | pose (0; −0,5; 3 cm; 30°, 18°, −105°: a arma deitada de lado, a barriga para a câmera — era 7°, 7°, −36°); `janela` (0; −1; −13,5) cm (era −6,5 até 08/12: a mão atravessava o guarda-mato); `rolo` 90° (a mão de palma para cima, os dedos para a direita), posta pela ponta do polegar atrás do culote (`toque`; `aponta` (−0,4; 0,8; −1): o polegar empurra de baixo e de lado); o cartucho vem deitado na polpa do polegar (`recuo` 1,8 cm da ponta debaixo dele, `polpa` 0,9 cm) com o indicador fechado por cima; `chega` (0; −5; 2,8) cm; `acompanha` 0,70; `guardado` (0; −4,5; 25) cm (dentro da coronha); tempos 0,35 / 0,62 / 0,35 s; `ciclo` 0,17 / 0,26 / 0,50 / 0,66 / 0,88 | A arma tombada para carregar, os três clipes (`recarga_entra`, `recarga_um`, `recarga_sai`) e, no `recarga_um`, as frações em que a mão some, pega o cartucho, chega à janela, deita o cartucho e o polegar acaba de empurrar. Os trancos da arma em cada cartucho estão em `cartuchos()` (`um`: desvira 7° e desce 1 cm quando a mão sai; 0,9 cm para cima quando o bico entra; 1,6 cm para a frente e o cano mergulha 3,6° no empurrão) |
+| `CORONHADA_ARMA`, `COTOVELO_NATURAL_D`, `COTOVELO_NATURAL_E` (`mao_manny_anim.py`) | mp153: tronco gira 30°, inclina 14°, o conjunto avança 5 cm, sobe 2 e vai 4 para a esquerda; sks: sem os 10 cm para a direita; cotovelos naturais a (10; 4; −25) cm do ombro direito e (−4; 10; −26) cm do esquerdo | A terceira pessoa: o corpo na coronhada de uma arma só; e de onde o antebraço deve vir quando a mão de lá não serve de modelo (a direita na alavanca do Timberwolf, a esquerda nos cartuchos da MP-153) |
+| `MIRAS` | sks e timberwolf 7,5 cm; mp153 30 cm | A que distância do olho fica a lente de trás (ou, na escopeta, o ponto da fita) na mira |
+| `LONGAS['mp153']['mira_so_de_fora']` → `"mira_so_de_fora"` em `bracos.json` | ligado | Os clipes de mira da MP-153 só valem vistos de fora (`HeldRig`). Na primeira pessoa (`ViewModel.SightsOnlyOutside`) o botão direito é o zoom leve (`AimFov` 62) com a mira circular: com a arma no olho, o braço direito, alto no pescoço da coronha, cruzava a câmera |
+| `COICE_NA_MIRA['sks']` | 0,40 | Quanto do coice do tiro fica na luneta |
+
+A textura das três (`peles.py`, `sks_fabrica`, `timberwolf_fabrica`, `mp153_fabrica`, 2048 px): a cor de cada peça é a do
+material dela no modelo de origem (`SKS_CORES`, `TIMBERWOLF_CORES`: cor linear × `_clara`, aspereza, metal, acabamento); a
+MP-153 veio sem cor e leva as da arma de verdade (`MP153_CORES`: nogueira, aço oxidado, ferrolho cromado). Os acabamentos
+estão em `POR_PECA` (tinta, anodizado, aço, oxidado, polímero, borracha, madeira, lente).
+
+Os sons (`src/tools/sons/armas_2711.py`, `sks`, `timberwolf`, `mp153`): feitos do AR-15. A SKS tem silenciador (7 dB
+abaixo, sem agudo); o tiro do Timberwolf traz o ciclo da culatra nos instantes do clipe (0,37 / 0,60 / 0,78 s).
+
+Depois de mudar uma delas: `SEM_PELES=1 conjuntos.py <id> --ficha …/bracos.json`, `correr.py …/fp/<id>.glb --ficha …`,
+`peles.py <id>` (ou `peles.reaplicar`), `mao_manny_anim.py eve <id>` e `barut <id>` (dentro do Blender, que precisa do
+scipy), `sons/armas_2711.py <id>`, `foto_loja.py -- . <id>` e, se a duração de um clipe mudou, o `.tres`.
 
 ---
 
@@ -860,6 +925,9 @@ O cérebro (as notas de cada ação) está em `src/scripts/ai/BotBrain.cs`.
 | `LoadoutMenu.cs` | `ChooseTime` | 15 s para escolher o conjunto ao renascer (não escolheu, vai o padrão) |
 | `RoomConfig.cs` | `RoomSettings` | Modo Livre, 6 por time (de 1 a 6, `TeamSizes`), Armazém, 40 pontos, 10 min, todas as armas, bots no Médio |
 | `LoadingScreen.cs` | `MinShown` | 2 s mínimos na tela de carregamento |
+| `LoadingScreen.cs` | `MaxHold` | Online: no máximo 30 s esperando os outros depois de carregar (o servidor começa antes; é só para a tela nunca ficar presa) |
+| `domain/Referee.cs` | `StartShare` | 0,5: a contagem online começa quando metade dos jogadores (gente, arredondado para cima) chegou. Era todos (7/12) |
+| `domain/Referee.cs` | `StartAfter` | 20 s depois do primeiro chegar, começa com quem estiver |
 | `servidor/Alcateia.Dominio/Frota/Fleet.cs` (`MatchProgress`) | `LastSeconds`, `LastShare` | A partida online fecha para quem chega nos últimos 120 s ou nos últimos 20% do tempo, o que for menor (36 s numa de 3 min) |
 | `servidor/Alcateia.Dominio/Frota/Fleet.cs` (`MatchProgress`) | `DecidedShare` | ...ou quando um time tem 80% dos pontos para vencer |
 | `servidor/Alcateia.Dominio/Salas/Room.cs` | `CanEnter` | Entrar no meio: um time nunca fica com dois a mais que o outro (regra fixa, decisão do Jhon) |

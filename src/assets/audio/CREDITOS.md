@@ -59,6 +59,7 @@ as versões por superfície (`_metal`, `_neve`, `_madeira`, `_terra`),
 | `recarga_deagle`, `recarga_vazia_deagle` (27/11, recortados de `src/tools/sons/fontes/recarga_deagle_original.wav` por `src/tools/sons/recarga_deagle.py`) | Walther PPQ (a recarga da M9, mais grave) |
 | `recarga_ucp`, `recarga_vazia_ucp`, `recarga_fim_ucp` (28/11, `src/tools/sons/armas_2711.py`: recortados de `fontes/recarga_deagle_original.wav` nos instantes do clipe da UCP) | Walther PPQ |
 | `tiro_ucp_1..3`, `tiro_proprio_ucp_1..3`, `tiro_distante_ucp` (28/11, `src/tools/sons/armas_2711.py`, dos recortes em `src/tools/sons/fontes/ffsl_*.wav`: o estalo da .22 por cima do corpo da .380, sem o grave, 8 dB abaixo da Desert Eagle; "Prepared SFX" `R_35P`, `R_30P`, `F_47P`, `F_41P`) | Ruger Mark III (.22) e Bersa (.380) |
+| `tiro_sks_*`, `tiro_timberwolf_*`, `tiro_mp153_*` (e os `tiro_proprio_*`, `tiro_distante_*`), `recarga_sks`, `recarga_vazia_sks`, `recarga_timberwolf`, `recarga_vazia_timberwolf`, `recarga_mp153`, `recarga_fim_sks`, `recarga_fim_timberwolf`, `recarga_fim_mp153` (07/12, `src/tools/sons/armas_2711.py`: o tiro e a recarga do AR-15 com outro tom, filtro e cauda; os ruídos da recarga e do ferrolho nos instantes dos clipes) | AR-15 |
 | `tiro_distante_*` | Versões "mid distance" das mesmas armas |
 
 **Kenney** ([kenney.nl](https://kenney.nl)), CC0: UI Audio
@@ -223,3 +224,14 @@ os carros voadores são sintetizados no próprio script.
 senoides e ruído filtrado, com a reverberação feita no próprio roteiro). Nenhuma gravação; sem material nem
 licença de terceiros.
 
+## Poder de gelo (07/12)
+
+`gelo_carga`, `gelo_disparo`, `gelo_estouro`, `gelo_area_aviso`, `gelo_area_congela`, `gelo_pego`, `gelo_uivo`,
+`gelo_uivo_fim` e `gelo_golpe` (os três últimos de 08/12: o uivo com peso, o estouro do fim dele e as garras no chão) são **sintetizados
+por código** (`src/tools/lobo/gelo/sons.py`: vento de ruído filtrado, estalos e parciais agudas de "vidro").
+Nenhuma gravação; sem material nem licença de terceiros.
+
+
+`frio_m` e `frio_f` (08/12, quem foi pego pelo gelo treme de frio) saem de `respiracao_ofegante.ogg` — a respiração
+masculina do **Oculus Audio Pack 1**, a mesma licença do resto do pacote, acima —, picada por um tremor e com o bater
+de dentes sintetizado por cima (`src/tools/lobo/gelo/frio.py`); a feminina é a mesma, mais aguda.

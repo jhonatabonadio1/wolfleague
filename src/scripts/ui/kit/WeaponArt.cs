@@ -6,9 +6,11 @@ using Godot;
 /// **As armas são fotos do próprio modelo do jogo** (pedido do Jhon,
 /// 17/11: "as armas que são utilizadas mesmo"): assets/ui/armas/&lt;id&gt;.png,
 /// tiradas por scenes/tools/fotos_armas.tscn (<see cref="WeaponPhotos"/>)
-/// do mesmo <see cref="WeaponModel"/> que vai na mão. A foto aparece
-/// clareada (<see cref="BleachCode"/>): as armas são quase pretas, e
-/// sobre os painéis escuros e sobre o jogo sumiriam.
+/// do mesmo <see cref="WeaponModel"/> que vai na mão; desde 7/12, pelo
+/// Blender sem janela, com luz de estúdio (tools/armas/blender/foto_loja.py).
+/// Por cima do jogo (HUD, escolha de conjunto) a foto aparece um pouco
+/// clareada (<see cref="BleachCode"/>): as armas são quase pretas. Nos
+/// menus (<see cref="Showcase"/>), como ela é.
 ///
 /// O que não tem foto (melhoria, classe de lobo, serviço, ou uma arma
 /// nova antes de fotografar) continua na silhueta desenhada por código,
@@ -230,8 +232,13 @@ void fragment() {
 	private static ShaderMaterial Shine() =>
 		_shine ??= new ShaderMaterial { Shader = new Shader { Code = ShineCode } };
 
-	// Clareia a foto para ela se destacar no escuro: o metal quase preto
-	// vira cinza, e a madeira, o verde e o bege continuam com a cor.
+	// Clareia a foto para ela se destacar no escuro (o HUD e a escolha de
+	// conjunto, por cima do jogo): os tons escuros sobem, o preto continua
+	// preto e o claro não estoura. Era um véu branco de 30% por cima da foto
+	// inteira, que tirava o contraste e a cor: a textura da arma sumia
+	// (Jhon, 7/12: "as thumbs das armas no jogo não estão com a textura
+	// AAA+"). As fotos de agora já vêm com luz de recorte
+	// (tools/armas/blender/foto_loja.py); isto só levanta um pouco o metal.
 	private const string BleachCode = @"
 shader_type canvas_item;
 varying vec4 tint;
@@ -242,7 +249,7 @@ void fragment() {
 	// COLOR já chega multiplicado pela textura: a cor do desenho (o
 	// esmaecido de item bloqueado) vem pelo vértice.
 	vec4 c = texture(TEXTURE, UV);
-	vec3 lit = c.rgb + (1.0 - c.rgb) * 0.3;
+	vec3 lit = pow(c.rgb, vec3(0.8));
 	COLOR = vec4(lit, c.a) * tint;
 }";
 

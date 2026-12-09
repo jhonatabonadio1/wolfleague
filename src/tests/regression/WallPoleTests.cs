@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 public sealed class WallPoleTest : RegressionTest
 {
 	public override string Name => "ParedePosteEPlaca";
-	public override string Description => "o lobo gruda e dá a volta em poste fino, poste quadrado, poste redondo e coluna; numa placa e numa parede curta corre na face e sai reto na ponta; numa mureta de 25 cm contorna; o mesmo poste não vira elevador";
+	public override string Description => "o lobo gruda e dá a volta em poste fino, poste quadrado, poste redondo e coluna; numa placa, numa parede curta e numa mureta de 25 cm corre na face e sai reto na ponta, sem contornar; o mesmo poste não vira elevador";
 
 	public override async Task Run(RegressionBench b)
 	{
@@ -48,6 +48,9 @@ public sealed class WallPoleTest : RegressionTest
 		{
 			("placa de 1,2 m x 5 cm", new Vector3(1.2f, 1.0f, 0.05f)),
 			("parede curta de 1,5 m x 20 cm", new Vector3(1.5f, 3f, 0.2f)),
+			// Até 08/12 a mureta (25 cm, a largura mínima de então) era
+			// contornada; o lobo não contorna mais quina nenhuma (Jhon).
+			("mureta de 3 m x 25 cm", new Vector3(3f, 1.2f, 0.25f)),
 		})
 		{
 			PoleRun run = await RunBeside(b, new BoxShape3D { Size = size }, 1.5);
@@ -58,12 +61,6 @@ public sealed class WallPoleTest : RegressionTest
 			b.AtLeast(0.0, run.End.Z, $"{name}: do lado em que corria, sem dar a volta na ponta (z)");
 			b.AtLeast(2.0, run.LeaveVelocity.X, $"{name}: saiu no mesmo passo, para a frente (m/s)");
 		}
-
-		// Mureta de 25 cm (a largura mínima para contornar): contorna. Medida
-		// pela face, ela passou a sair reto na ponta (26/11) — de guarda.
-		PoleRun wall = await RunBeside(b, new BoxShape3D { Size = new Vector3(3f, 1.2f, 0.25f) }, 3.0);
-		RegressionBench.Note($"mureta de 3 m x 25 cm: {wall.On} de {wall.Frames} quadros na parede, volta de {RegressionBench.F(wall.Swept)}°");
-		b.Check(wall.On == wall.Frames, "mureta de 25 cm: contorna, sem soltar");
 
 		// O mesmo poste não vira elevador: saltou dele, do outro lado ele não
 		// regruda (só depois do chão). Outro poste, sim.

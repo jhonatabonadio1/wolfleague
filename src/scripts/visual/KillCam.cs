@@ -217,8 +217,29 @@ public partial class KillCam : Node3D
 			// O brilho do ombro já é vermelho e é um quadrado montado no
 			// shader: com a silhueta por cima virava um quadrado vermelho.
 			if (mesh.IsInGroup(EnemyMarks.MarkGroup)) continue;
+			if (!Marks(mesh)) continue;
 			_marked[mesh] = BodyOverlay.Edge(mesh);
 			BodyOverlay.SetEdge(mesh, Silhouette.Killer);
 		}
+	}
+
+	/// <summary>
+	/// Só o personagem ganha a silhueta: o corpo e o que ele leva na mão. Os
+	/// efeitos presos nele ficam de fora — do lobo (<see cref="WolfFx"/>: o
+	/// escudo, o rugido, o chão marcado, o sopro), o brilho dos olhos
+	/// (<see cref="EyeGlow"/>) e o rastro da garra (<see cref="ClawTrail"/>).
+	/// Jhon, 08/12: "não exiba a silhueta do rugido e do chão marcado... somente
+	/// a silhueta do escudo"; depois: "pode tirar a silhueta do escudo na câmera
+	/// de abate também, deixe somente a do personagem". Com a borda por cima,
+	/// as camadas recortadas no shader viravam quadrados e manchas vermelhas.
+	/// </summary>
+	private static bool Marks(MeshInstance3D mesh)
+	{
+		for (Node up = mesh; up != null; up = up.GetParent())
+		{
+			if (up is WolfFx or EyeGlow or ClawTrail) return false;
+			if (up is CharacterBody3D) break;
+		}
+		return true;
 	}
 }

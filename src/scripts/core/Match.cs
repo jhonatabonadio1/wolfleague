@@ -175,9 +175,15 @@ public partial class Match : Node
 	/// servidor (<see cref="NetSync"/>); daqui só se mostra.</summary>
 	public bool Online { get; private set; }
 
+	/// <summary>Online: o servidor ainda espera metade dos jogadores chegar
+	/// (<see cref="RefPhase.Waiting"/>). A tela de carregamento fica na frente
+	/// até isto virar falso. Verdadeiro até o servidor dizer o contrário.</summary>
+	public bool NetWaiting { get; private set; } = true;
+
 	/// <summary>O servidor disse em que pé a partida está.</summary>
 	public void NetSync(RefPhase phase, double countdownLeft, double timeLeft, int blue, int orange)
 	{
+		NetWaiting = phase == RefPhase.Waiting;
 		NetScore(blue, orange);
 		TimeLeft = timeLeft;
 		CountdownLeft = phase == RefPhase.Waiting ? CountdownTime : countdownLeft;

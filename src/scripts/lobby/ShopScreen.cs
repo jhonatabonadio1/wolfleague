@@ -349,7 +349,7 @@ public partial class ShopScreen : LobbyScreen
 		body.CustomMinimumSize = new Vector2(420, 0);
 
 		HBoxContainer what = UiKit.Row(UiTokens.S3);
-		what.AddChild(WeaponArt.Make(item.Id, new Vector2(120, 52)));
+		what.AddChild(WeaponArt.Make(item.Id, new Vector2(120, 52), showcase: true));
 		VBoxContainer names = UiKit.Column(0);
 		names.AddChild(UiKit.Text(item.Name, "Subtitle"));
 		names.AddChild(UiKit.Text(Catalog.DurationLabels[(int)duration], "Muted"));

@@ -111,6 +111,11 @@ Suba mais com `docker compose up -d --scale partida=3` — tirando do
    (`HMAC-SHA256(segredo, "partida|conta|validade")`, vale 3 minutos).
 3. Cada jogo troca de cena, monta os outros jogadores como bonecos e
    liga no servidor de partida por UDP (ENet), mostrando o ingresso.
+   A contagem começa quando **metade dos jogadores** chegou (7/12,
+   `Referee.StartShare`; bot não conta; ou 20 s depois do primeiro):
+   até lá o servidor conta a todos quem já está dentro (pacote `Ready`)
+   e a tela de carregamento de cada jogo fica na frente. Quem carrega
+   devagar entra na contagem ou na partida já valendo.
 4. Durante a partida, 20 vezes por segundo cada jogo conta onde está;
    ataques, acertos e mortes vão com garantia de entrega. O juiz
    (`Referee`) valida os abates e manda o placar e o relógio.

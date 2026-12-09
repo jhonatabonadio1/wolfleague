@@ -207,7 +207,7 @@ void fragment() {
 		{
 			_breath = Sfx.Ambience(this, "respiracao_ofegante", -50f);
 			CharacterSkin skin = _player?.Character ?? CharacterSkin.DefaultFor(_health.Team);
-			if (_breath != null && skin?.ResourcePath.GetBaseDir().GetFile() == "eve")
+			if (_breath != null && skin?.FemaleVoice == true)
 				_breath.PitchScale = FemaleBreathPitch;
 		}
 		if (_breath != null && IsInstanceValid(_breath))

@@ -52,8 +52,28 @@ public partial class Player
 	/// <summary>A câmera fecha na mira e abre ao soltar.</summary>
 	private void UpdateAimCamera()
 	{
+		UpdateIceAimCamera();
 		if (_camera == null) return;
 		_camera.Fov = _weapon.AimFovFor(_baseFov);
+	}
+
+	/// <summary>Na mira da bola de gelo a câmera do lobo vai para o lado, por
+	/// cima do ombro, e chega mais perto (Jhon, 07/12: "a câmera deve ir um
+	/// pouco para o lado e aproximar um pouco para ver o crosshair na direção
+	/// que estiver apontando"): o lobo sai do meio da tela e o ponto da mira
+	/// fica livre. Metros para a direita, e a fração da distância que sobra.</summary>
+	[Export] public float IceAimShoulder = 0.85f;
+	[Export] public float IceAimCloser = 0.62f;
+
+	private void UpdateIceAimCamera()
+	{
+		if (_springArm == null || _weapon == null) return;
+		float aim = _weapon.IceAimBlend;
+		aim = aim * aim * (3f - 2f * aim);
+		Vector3 at = _springArm.Position;
+		if (aim <= 0f && Mathf.IsZeroApprox(at.X) && Mathf.IsEqualApprox(_springArm.SpringLength, ThirdPersonDistance)) return;
+		_springArm.Position = at with { X = IceAimShoulder * aim };
+		_springArm.SpringLength = Mathf.Lerp(ThirdPersonDistance, ThirdPersonDistance * IceAimCloser, aim);
 	}
 
 	/// <summary>Distância da câmera na forma lobo (era 3,5; o Jhon achou

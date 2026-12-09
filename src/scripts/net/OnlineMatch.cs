@@ -33,6 +33,25 @@ public static class OnlineMatch
 	public static string Ticket { get; private set; }
 	public static List<Seat> Roster { get; } = new();
 
+	/// <summary>O personagem em uso de cada jogador (o id do item), como a
+	/// partida contou (NetWire.Look). Quem não está aqui usa o do time.</summary>
+	public static Dictionary<long, string> Looks { get; } = new();
+
+	/// <summary>O personagem do jogador deste lugar, se ele usa um que vale
+	/// para o time dele. Nulo: o de sempre (e todo bot).</summary>
+	public static CharacterSkin LookOf(Seat seat)
+	{
+		if (seat == null || seat.IsBot || !Looks.TryGetValue(seat.Id, out string id) || string.IsNullOrEmpty(id)) return null;
+		CharacterSkin skin = Catalog.Get(id) is { Kind: ItemKind.Character } item ? item.Character : null;
+		return skin != null && (skin.Team == 0 || skin.Team == seat.Team) ? skin : null;
+	}
+
+	/// <summary>Na espera do começo (o servidor conta, <c>NetWire.Ready</c>):
+	/// as contas que já chegaram à partida e quantas bastam para ela começar
+	/// (metade dos jogadores). A tela de carregamento mostra.</summary>
+	public static HashSet<long> Arrived { get; } = new();
+	public static int NeededToStart { get; set; }
+
 	/// <summary>Um recado para a tela Online mostrar na volta (a conexão
 	/// caiu, o servidor recusou).</summary>
 	public static string Notice { get; set; }
@@ -63,6 +82,7 @@ public static class OnlineMatch
 		// dia passarem para cá. Até lá, todos são bonecos aqui.
 		bool late = start["late"]?.GetValue<bool>() ?? false;
 		Roster.Clear();
+		Looks.Clear();
 		foreach (JsonNode m in room?["members"] as JsonArray ?? new JsonArray())
 		{
 			// Entrando no meio, quem está na sala mas de fora da partida (ainda
@@ -72,6 +92,8 @@ public static class OnlineMatch
 				m["xp"]?.GetValue<long>() ?? 0, late ? 0 : m["owner"]?.GetValue<long>() ?? 0, m["photo"]?.GetValue<string>()));
 		}
 		Roster.Sort((a, b) => a.Id.CompareTo(b.Id));
+		Arrived.Clear();
+		NeededToStart = 0;
 
 		RoomConfig.Settings = SettingsFrom(start["settings"] as JsonObject);
 

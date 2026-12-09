@@ -412,7 +412,7 @@ public static class Profile
 	/// <summary>Possui e não expirou. Item inicial conta sempre.</summary>
 	public static bool Owns(string id)
 	{
-		if (Catalog.Get(id)?.Starter == true) return true;
+		if (Catalog.Get(id)?.Starter == true || Arsenal.IsStock(id)) return true;
 		OwnedItem item = Find(id);
 		if (item == null || item.IsExpired) return false;
 

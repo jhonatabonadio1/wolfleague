@@ -209,8 +209,9 @@ public partial class Player : CharacterBody3D
 	/// com a cabeça para onde ele olhava. É o mesmo passo que o jogo dele
 	/// deu — por isso, com a mesma entrada, os dois chegam ao mesmo lugar.
 	/// </summary>
-	public void Simulate(in CharacterIntent intent, float yaw, float pitch, double delta, bool frozen = false)
+	public void Simulate(in CharacterIntent intent, float yaw, float pitch, double delta, bool frozen = false, bool chilled = false)
 	{
+		_drivenChilled = chilled;
 		Rotation = new Vector3(0, yaw, 0);
 		_head.Rotation = new Vector3(pitch, 0, 0);
 		_intent = intent;
@@ -228,8 +229,13 @@ public partial class Player : CharacterBody3D
 	/// <summary>Neste passo o corpo fica parado, com gravidade: só na
 	/// contagem. O menu do Esc e o fim da partida não congelam: o corpo
 	/// segue, com a intenção vazia (pedidos do Jhon, 17/11: a animação
-	/// parava no meio de um golpe ou de um pulo).</summary>
-	public bool Frozen => Driven ? _drivenFrozen : Match.IsCountdown;
+	/// parava no meio de um golpe ou de um pulo).
+	///
+	/// O gelo também para: quem foi pego pela área (<see cref="ApplyChill"/>)
+	/// e o lobo de gelo no aviso dela (Weapon.Ice). No corpo do servidor quem
+	/// diz é o comando, que já vem parado nos dois casos — os dois corpos
+	/// param e soltam no mesmo passo.</summary>
+	public bool Frozen => Driven ? _drivenFrozen : Match.IsCountdown || _chill.Frozen || (_weapon?.IceHolds ?? false);
 
 	/// <summary>Põe o corpo do servidor onde o jogador nasceu (primeira
 	/// leva: quem diz é o jogo), parado e fora da parede.</summary>
@@ -246,8 +252,10 @@ public partial class Player : CharacterBody3D
 		ApplyFloorSnap();
 		ReleaseWall();
 		_lastWall = Vector3.Zero;
+		_cornerStop = false;
 		_stunTimer = 0;
 		_stunSlow = 1f;
+		_chill.Clear();
 	}
 
 	/// <summary>
@@ -306,8 +314,10 @@ public partial class Player : CharacterBody3D
 
 		ReleaseWall();
 		_lastWall = Vector3.Zero;
+		_cornerStop = false;
 		_stunTimer = 0;
 		_stunSlow = 1f;
+		_chill.Clear();
 	}
 
 	public override void _Input(InputEvent @event)
@@ -418,6 +428,11 @@ public partial class Player : CharacterBody3D
 	/// <summary>Um passo do corpo, com a intenção já lida (do teclado ou da rede).</summary>
 	private void Step(double delta)
 	{
+		// O gelo conta o tempo dele em todo passo (parado, a contagem abaixo
+		// nem chega nos outros relógios). Morreu: o gelo vai junto.
+		if (_health.IsDead) _chill.Clear();
+		else _chill.Tick(delta);
+
 		// Caiu do mapa: morre de queda (27/11; até aqui voltava vivo para onde nasceu). A Obra não tem
 		// parede na beira — "eu posso cair" (Jhon) — e lá embaixo só há nuvem. Morto, o corpo continua
 		// caindo até sumir (Corpse.FallAway). O corpo do servidor (Driven) não decide: o jogo conta a
@@ -427,6 +442,7 @@ public partial class Player : CharacterBody3D
 			_fall.Reset();
 			ReleaseWall();
 			_lastWall = Vector3.Zero;
+			_cornerStop = false;
 			if (!Driven && !_health.IsDead) _health.TakeOwnDamage(OutOfMapDamage, GlobalPosition, KillCause.Fall, "");
 			if (_health.IsDead) _corpse.FallAway(delta, _gravity, FallLimit - FallAwayDepth);
 			else Velocity = Vector3.Zero;
@@ -476,6 +492,7 @@ public partial class Player : CharacterBody3D
 			ReleaseWall();
 			_wallTimer = 0;
 			_lastWall = Vector3.Zero;
+			_cornerStop = false;
 		}
 
 		if (_wallCooldown > 0)

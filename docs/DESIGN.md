@@ -179,27 +179,36 @@ acabar.
   ao outro lado é preciso cair e recomeçar. Com embalo, se o sentido
   do embalo está bloqueado, não gruda — virar ao contrário fazia o lobo
   voltar pela parede
-- **Na quina, contorna e continua pela parede** (decisão do Jhon: "ele
-  não continua a parede, ele cai" era o erro). Passou 10 cm da ponta
-  (`WallEndMargin`), o sentido gira junto com a normal em volta da
-  aresta e o lobo segue na face seguinte, na mesma altura e no mesmo
-  passo. Bloco, contêiner, pilar e coluna de 30 cm: dá a volta inteira.
-  Só uma chapa mais fina que `WallWrapMinFace` (0,25 m) faz o lobo
-  seguir reto no ar — contornar ali seria dar meia-volta. Indo para
-  longe da parede (`WallLeaveSpeed`, 0,5 m/s) ele não gruda, então uma
-  ponta que ficou para trás não o puxa de volta
-- **No canto, vira e continua.** Uma parede à frente vira a parede da
-  corrida: o lobo segue por ela, para longe da antiga, no mesmo passo.
-  Antes ele soltava e regrudava na parede de trás, voltando
+- **Não vira em quina nem em canto** (Jhon, 08/12: "remova por completo
+  a funcionalidade de andar na parede após quinas, fazendo com que ele dê
+  voltas num quarto"). A corrida não vira mais que `WallMaxTurn` (30°) do
+  rumo em que começou. Na quina (a parede acaba e a face seguinte é
+  perpendicular) o lobo solta e segue reto no mesmo passo; no canto (uma
+  parede fecha à frente) ele solta e cai. Nos dois casos, até tocar o chão
+  ou saltar da parede, só gruda numa parede que mantém o rumo — senão, no
+  canto, ele encostava na parede da frente e grudava nela, a mesma volta
+  no quarto com um tropeço. Grudando numa aresta, o rumo é o sentido em
+  que ele vinha no ar. Saltar para a parede da frente vale: é escolha, não a
+  corrida virando sozinha. Ficam de fora o poste, a coluna fina e o tonel
+  (abaixo): neles a volta é a corrida. Até 08/12 o lobo contornava a quina
+  (bloco, contêiner, pilar: a volta inteira) e virava no canto
+- Acompanhar uma aresta torta continua: grudando na ponta de uma parede, o
+  sentido do grudar sai torto, e o lobo gira até a face (até achar a face,
+  o limite não conta). Indo para longe da parede (`WallLeaveSpeed`,
+  0,5 m/s) ele não gruda, então uma ponta que ficou para trás não o puxa
+  de volta
 - **A parede que continua não é ponta** (26/11, alpha fechado: "não
   contorna mais — anda reto"). Nos mapas de verdade a face "acaba" toda
   hora sem acabar: o degrau de uma fachada, o fim de um pilar raso, um
   batente, a junta entre duas casas. Passando da ponta, o lobo procura a
-  mesma face logo atrás (até `WallStepBack`, 0,6 m de fundo) ou depois de
+  mesma face logo atrás (até `WallStepBack`, 0,8 m de fundo) ou depois de
   um vão (até `WallGapMax`, 1,6 m: porta, janela): achou, segue nela — no
-  vão, reto pela linha da parede, sem entrar nele. A regra da quina vale
-  quando não há continuação, medida pela face em que ele corria (e não
-  pelo sentido de agora, que gira ao contornar um pilar à frente)
+  vão, reto pela linha da parede, sem entrar nele. A fachada vizinha um
+  pouco **para fora** (até a mesma fundura) também é continuação: o lobo dá
+  um passo para fora da quina dela e segue reto — o pilar raso, o batente,
+  a casa mais à frente (08/12; antes isso se passava virando para a lateral
+  dela e contornando). A regra da quina vale quando não há continuação,
+  medida pela face em que ele corria
 - **Obstáculo pequeno, passa por cima.** Caixote, ar-condicionado,
   peitoril, cano: a cápsula inteira varre o caminho à frente, e o que
   fecha com o topo até `WallClimbReach` (1,8 m) acima de onde ele corre o
@@ -858,6 +867,17 @@ um corpo-a-corpo não pode fazer numa luta.
 Vida e escudo aparecem como **números**, não barras. Com um recurso
 que vaza continuamente, o jogador precisa ler quanto resta, não
 estimar por comprimento.
+
+**O escudo se vê no corpo** (Jhon, 8/12: "o escudo fica aparente por
+volta do lobo, isso em todos os lobos"; "mais desenhos hexagonais, mais
+cara de escudo esférico"): enquanto o lobo tem escudo, uma esfera de
+hexágonos fica em volta dele, e fica transparente conforme o número do
+escudo desce, até sumir no zero, e respira — acende e apaga de leve,
+como energia viva — no aliado na cor do personagem, no inimigo em vermelho. É como
+quem luta contra ele sabe que ainda tem de passar pelo escudo. No próprio
+lobo a frente da esfera fica apagada, para não tapar a mira. A luz
+continua baixa (o topo a 2,20 m) e some atrás de parede, como o rugido:
+não entrega lobo escondido.
 
 ### Som é informação de jogo
 
@@ -1990,6 +2010,16 @@ em segundo plano do mapa e da cena da partida; depois da troca ela
 espera o `MatchSetup` pôr cada um no seu ponto e a navegação ser
 assada, e some. A contagem offline só começa depois dela. Quando o
 servidor passar a servir o mapa e as posições, é nela que se espera.
+
+**Online, a partida começa com metade dos jogadores** (decisão do Jhon,
+7/12: "ficar na tela de loading até a maioria dos jogadores ou metade
+deles estiverem prontos; os outros, com internet mais lenta, ficam
+carregando"). O servidor de partida começa a contagem quando metade da
+gente escalada chegou (`Referee.StartShare`; bot não conta), e a tela de
+carregamento de quem já carregou fica na frente até isso, dizendo
+quantos chegaram e marcando cada um na lista dos times. Quem demora
+entra na contagem ou na partida já valendo. A lista dos times, online, é
+a escalação inteira da partida, não a sala (que só tem o próprio jogador).
 
 **A foto do mapa.** Cada mapa tem a sua (1920 × 1080), de um ângulo
 bom, tirada no próprio jogo por `src/tools/fotos_mapas.gd`. Aparece na

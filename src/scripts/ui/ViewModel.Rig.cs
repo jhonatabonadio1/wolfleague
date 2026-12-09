@@ -97,6 +97,10 @@ public partial class ViewModel
 	private double _rigBusy;
 	private float _rigLastReload;
 
+	/// <summary>A recarga cartucho a cartucho está (ou estava no quadro
+	/// passado) tocando: falta sair da pose de carregar.</summary>
+	private bool _rigShells;
+
 	/// <summary>Os braços animados estão em uso (arma de fogo com conjunto).</summary>
 	public bool HasRig => _rigPlayer != null;
 
@@ -246,11 +250,14 @@ public partial class ViewModel
 		AttachMuzzle(rig, scene);
 
 		_rigPlayer = scene.FindChild("AnimationPlayer", true, false) as AnimationPlayer;
+		bool noSights = SightsOnlyOutside(rig);
 		foreach (var (name, value) in rig["animacoes"].AsGodotDictionary())
 		{
 			Godot.Collections.Dictionary a = value.AsGodotDictionary();
 			string clip = a["clipe"].AsString();
 			if (_rigPlayer == null || !_rigPlayer.HasAnimation(clip)) continue;
+			// Os clipes de mira que só valem de fora (a escopeta) não entram aqui.
+			if (noSights && IsAimClip(name.AsString())) continue;
 			// "contato" na faca (a lâmina chega no alvo), "soltar" na granada (sai da mão).
 			_rigClips[name.AsString()] = new Clip(clip, a["de"].AsDouble(), a["ate"].AsDouble(),
 				a.ContainsKey("contato") ? a["contato"].AsDouble() : a.ContainsKey("soltar") ? a["soltar"].AsDouble() : 0);
@@ -552,11 +559,14 @@ public partial class ViewModel
 
 	/// <summary>Com o pente vazio e fora da recarga, o ferrolho fica atrás
 	/// (no osso da arma, para trás é +Y). Na recarga quem o mexe é o clipe:
-	/// a vazia começa com ele aberto e o solta no fim.</summary>
+	/// a vazia começa com ele aberto e o solta no fim. Na escopeta de tubo (a
+	/// MP-153) não há clipe de vazia: ele segue aberto até o primeiro cartucho
+	/// entrar, e aí bate à frente.</summary>
 	private void UpdateHoldOpen()
 	{
 		if (_openPieces == null || !IsInstanceValid(_openPieces)) return;
-		RigHeldOpen = _weapon.Held != null && _weapon.AmmoInMag <= 0 && !_weapon.IsReloading && !_form.IsWolf;
+		RigHeldOpen = _weapon.Held != null && _weapon.AmmoInMag <= 0 && !_form.IsWolf
+			&& (!_weapon.IsReloading || _weapon.Held.ShellByShell);
 		_openPieces.Hold(_openBone, RigHeldOpen ? Vector3.Up * _openBy : Vector3.Zero);
 	}
 
@@ -718,12 +728,18 @@ public partial class ViewModel
 	{
 		if (!HasRig) return;
 
-		// Na mira, o tiro da mira: a arma fica no olho.
+		// Na mira, o tiro da mira: a arma fica no olho. O fuzil de ferrolho sai
+		// dela a cada tiro (Weapon.IsCycling): o tiro é o da cintura, com o ciclo
+		// da culatra, e quando acabar a mira sobe de novo sozinha.
+		bool bolt = _weapon.Held?.Mode == FireMode.Bolt;
+		if (bolt) _rigAiming = false;
 		string name = _rigAiming && _rigClips.ContainsKey("mira_tiro") ? "mira_tiro" : "tiro";
 		if (!_rigClips.TryGetValue(name, out Clip shot)) return;
 
-		// Atirou no meio do caminho (subindo ou descendo): a arma chega um pouco mais devagar.
-		bool moving = _rigPlaying is "mirar" or "desmirar" && _rigPlayer.IsPlaying();
+		// Atirou no meio do caminho (subindo ou descendo, saindo da luneta ou da
+		// pose de carregar da escopeta): a arma chega um pouco mais devagar.
+		bool moving = (_rigPlaying is "mirar" or "desmirar" && _rigPlayer.IsPlaying())
+			|| _rigPlaying is "recarga_um" or "recarga_entra" || bolt;
 		ShotTiming timing = KickBack(shot);
 		double seconds = ShotSeconds(shot, timing);
 		// O clipe começa perto do pico do coice dele, não no começo do arquivo
@@ -864,10 +880,24 @@ public partial class ViewModel
 		if (reloading && !codeReload)
 		{
 			float p = _weapon.ReloadProgress;
-			bool shells = _weapon.Held.ShellByShell;
-			string name = shells && _rigClips.ContainsKey("recarga_um") ? "recarga_um"
+			bool shells = _weapon.Held.ShellByShell && _rigClips.ContainsKey("recarga_um");
+			string name = shells ? "recarga_um"
 				: _emptyReload && _rigClips.ContainsKey("recarga_vazia") ? "recarga_vazia"
 				: "recarga";
+
+			// A escopeta de tubo (a MP-153): a arma entra na pose de carregar
+			// ("recarga_entra", uma vez, no começo do primeiro ciclo — o ciclo da
+			// regra é ShellEnter + ShellTime), toca "recarga_um" a cada cartucho e
+			// sai dela ("recarga_sai") quando a recarga acaba, cheia ou cortada.
+			double skip = 0;
+			if (shells)
+			{
+				_rigShells = true;
+				double enter = _rigClips.ContainsKey("recarga_entra") && _weapon.ReloadDuration > _weapon.Held.ShellTime + 0.01f
+					? _weapon.ReloadDuration - _weapon.Held.ShellTime : 0;
+				if (p * _weapon.ReloadDuration < enter) name = "recarga_entra";
+				else skip = enter;
+			}
 
 			// Começou a recarga — ou, na escopeta, o cartucho seguinte. O clipe
 			// toca sempre a 1× (Jhon, 27/11: "às vezes sinto a recarga ir mais
@@ -878,8 +908,9 @@ public partial class ViewModel
 			// está, se os braços chegaram no meio (troca de câmera).
 			if (_rigPlaying != name || p < _rigLastReload - 0.2f)
 			{
-				PlayRig(name, 0);
-				double into = p * _weapon.ReloadDuration;
+				// (da entrada para o primeiro cartucho a pose é a mesma: troca seca)
+				PlayRig(name, 0, _rigPlaying is "recarga_entra" or "recarga_um" ? 0 : 0.08);
+				double into = p * _weapon.ReloadDuration - skip;
 				if (into > 0.02 && _rigClips.TryGetValue(name, out Clip reload))
 					_rigPlayer.Seek(reload.From + Mathf.Min(into, reload.Length), true);
 			}
@@ -892,6 +923,18 @@ public partial class ViewModel
 		}
 
 		_rigLastReload = 0f;
+		if (_rigShells)
+		{
+			// A recarga da escopeta acabou: a arma volta da pose de carregar. Se
+			// foi o tiro que a cortou, quem toca já é o tiro.
+			_rigShells = false;
+			if (_rigPlaying is "recarga_um" or "recarga_entra" && _rigClips.TryGetValue("recarga_sai", out Clip leave))
+			{
+				PlayRig("recarga_sai", 0, 0.03);
+				_rigBusy = leave.Length;
+				return;
+			}
+		}
 		if (RigGrenade()) return;
 		if (UpdateRigAim()) return;
 		// Olhando a arma: andar interrompe (mirar, atirar e trocar já tocam o delas por cima).

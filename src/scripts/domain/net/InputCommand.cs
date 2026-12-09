@@ -86,6 +86,12 @@ public struct InputCommand
 	/// menu aberto): o servidor segura o dele também.</summary>
 	public bool Frozen;
 
+	/// <summary>O jogador estava lento pela bola de gelo neste passo
+	/// (<see cref="IceRules"/>): o corpo do servidor anda lento junto. Vai no
+	/// bit alto do byte da arma na mão (os outros bits de sinal acabaram), sem
+	/// mudar o tamanho do comando.</summary>
+	public bool Chilled;
+
 	/// <summary>O lobo do jogo estava correndo na parede neste passo. Se o
 	/// do servidor saiu dela sozinho (o que sobra de diferença entre os
 	/// dois: uma quina tomada um passo antes, o corpo de outro jogador no
@@ -144,7 +150,7 @@ public struct InputCommand
 		w.I16(Pitch);
 		w.Byte((byte)flags);
 		w.Byte(Form);
-		w.Byte(HeldSlot);
+		w.Byte((byte)((HeldSlot & 0x7F) | (Chilled ? 0x80 : 0)));
 		w.Byte(Epoch);
 		w.Byte(SlotRequest);
 		if (HasSpawn) w.Position(Spawn);
@@ -170,7 +176,9 @@ public struct InputCommand
 		};
 		var flags = (Flags)r.Byte();
 		c.Form = r.Byte();
-		c.HeldSlot = r.Byte();
+		byte held = r.Byte();
+		c.HeldSlot = (byte)(held & 0x7F);
+		c.Chilled = (held & 0x80) != 0;
 		c.Epoch = r.Byte();
 		c.SlotRequest = r.Byte();
 		c.Dead = (flags & Flags.Dead) != 0;

@@ -17,6 +17,12 @@ public partial class Player
 	/// no meio do pulo parecia travar.
 	/// </summary>
 	public static float HowlDuration => WolfMoves.Duration(WolfMove.Howl);
+
+	/// <summary>A fração do rugido a partir da qual ele já vale: dá para
+	/// soltar o R um instante antes do fim da animação (Jhon, 08/12: "só tira
+	/// alguns milésimos disso para eu poder soltar milésimos antes"). Com o
+	/// rugido de 1,53 s são 0,18 s de folga.</summary>
+	public const float HowlFullAt = 0.88f;
 	private bool _howling;
 	private double _howlProgress;
 	private bool IsHowling => _howling;
@@ -75,22 +81,34 @@ public partial class Player
 		}
 
 		_howlProgress += delta;
-		if (_howlProgress < HowlDuration) return;
+		if (_howlProgress < HowlDuration * HowlFullAt) return;
 
 		_health.RestoreShield(_health.MaxShield);
+		// O lobo de gelo ganha a bola dele no uivo completo (Weapon.Ice).
+		_weapon.GrantIceShot();
 		_howling = false;
 		_howlProgress = 0;
 	}
 
 	/// <summary>Fração do rugido já concluída, para o HUD mostrar.</summary>
 	public float HowlProgress =>
-		_howling ? (float)(_howlProgress / HowlDuration) : 0f;
+		_howling ? Mathf.Min((float)(_howlProgress / (HowlDuration * HowlFullAt)), 1f)
+		// O aviso da área de gelo conta como rugido: é o gesto que os outros
+		// veem (e ouvem) e a barra que quem lança acompanha.
+		: _weapon != null ? _weapon.IceCastProgress : 0f;
 
 	private void HandleActions(double delta)
 	{
 		// Botão direito segurado, de humano: zoom com mira circular (Weapon.Aim).
 		// Com menu aberto, solta a mira.
 		_weapon.SetAiming(!UiState.AnyOpen && !_form.IsWolf && _intent.AimHeld);
+		// De lobo de gelo, com a bola guardada: a mira dela, no chão (Weapon.Ice).
+		// Correndo de quatro não mira, como não arranha (Jhon, 08/12: "não posso
+		// apertar WW e conseguir usar o secundário"): tem de sair da corrida. E
+		// o W duplo no meio da mira desiste dela e sai correndo — a bola fica
+		// guardada. No ar a corrida não conta, mas a mira já é só no chão.
+		_weapon.SetIceAim(!UiState.AnyOpen && !Match.IsOver && _form.IsWolf && _intent.AimHeld && !_howling && !_onWall
+			&& !(_sprinting && IsOnFloor()));
 
 		// Menu aberto ou partida acabada: o que estava sendo segurado é
 		// largado sem disparar (o salto carregado não sai, o rugido é cortado).
@@ -137,7 +155,17 @@ public partial class Player
 
 		// Especial armado: o clique salta (no alvo travado, se houver), não
 		// arranha.
-		if (_weapon.SpecialArmed)
+		// Mirando a bola de gelo (Jhon, 07/12: "segurou o botão direito, soltou,
+		// ele atira"): soltar dispara. O clique esquerdo na mira desiste dela,
+		// sem gastar a bola, e não arranha — os braços estão à frente.
+		// (Na corrida de quatro a mira foi desfeita acima: soltar o botão no
+		// resto de pose dela não atira.)
+		if (_form.IsWolf && _intent.SpecialReleased && !(_sprinting && IsOnFloor())) _weapon.ReleaseIceShot();
+		if (_weapon.IceAiming)
+		{
+			if (_intent.Attack) _weapon.CancelIceAim();
+		}
+		else if (_weapon.SpecialArmed)
 		{
 			if (_intent.Attack) _weapon.TryPounce();
 		}
@@ -210,8 +238,13 @@ public partial class Player
 
 		// Q, de lobo: arma o especial (o lobo segue andando, com o modo alvo
 		// aberto) ou desarma. Quem salta é o clique (acima).
+		// O lobo de gelo não salta: o Q é a área de gelo, em volta dele (e no
+		// corpo do servidor, nada: quem conta é o jogo, pelo comando parado).
 		if (_intent.Pounce && _form.IsWolf)
-			_weapon.ToggleSpecial();
+		{
+			if (_weapon.IcePower) _weapon.TryIceArea();
+			else _weapon.ToggleSpecial();
+		}
 
 		// R faz o que a forma permite: ruge de lobo, recarrega de
 		// humano. Uma tecla, um gesto, dois corpos.

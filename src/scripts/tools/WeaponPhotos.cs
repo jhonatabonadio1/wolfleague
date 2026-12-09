@@ -24,7 +24,7 @@ public partial class WeaponPhotos : Node
 		"m4a4_neon", "m4a4_dragao", "ak74_tigre", "ak74_imperial", "scar_artico", "scar_galaxia", "svd_carbono", "svd_tempestade", "deagle_cobra", "deagle_fenix", "faca_damasco", "faca_obsidiana",
 		"choque_carbono", "choque_neon", "choque_magma", "choque_ouro",
 		// as de 27/11
-		"ucp" };
+		"ucp", "sks", "timberwolf", "mp153" };
 
 	/// <summary>Só estas (<c>-- --armas=ar15_ouro,ar15_8bit</c>); sem isso, todas.</summary>
 	private static string[] Wanted()

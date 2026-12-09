@@ -246,6 +246,9 @@ Carabina de assalto. Cadência alta e recuo dócil; perde um pouco de dano na di
 "A arma pesada: fuzil de batalha 7,62. Tiro lento e forte, pente de 20, lenta para andar e recarregar.",,"The heavy weapon: 7.62 battle rifle. Slow, strong shots, 20-round magazine, slow to move and reload.","El arma pesada: fusil de batalla 7,62. Disparo lento y fuerte, cargador de 20, lenta para moverse y recargar.",resources/weapons/scar.tres
 "Fuzil de precisão semiautomático, com luneta. Dois tiros no corpo, um na cabeça; sem a mira não acerta nada.",,"Semi-automatic sniper rifle with a scope. Two shots to the body, one to the head; without the scope it hits nothing.","Fusil de precisión semiautomático, con mira telescópica. Dos disparos al cuerpo, uno a la cabeza; sin la mira no acierta nada.",resources/weapons/svd.tres
 "Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots; each one hits light.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar; cada uno pega poco.",resources/weapons/ucp.tres
+"Semiautomática de precisão em chassi moderno, com luneta e silenciador. Três tiros no corpo, pente de 20: troca o tiro único da SVD por volume.",,"Semi-automatic marksman rifle in a modern chassis, with scope and suppressor. Three shots to the body, 20-round magazine: trades the SVD's single shot for volume.","Semiautomática de precisión en chasis moderno, con mira telescópica y silenciador. Tres disparos al cuerpo, cargador de 20: cambia el disparo único de la SVD por volumen.",resources/weapons/sks.tres
+"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois dele, a mão sai do gatilho para ciclar a culatra. Cinco balas e nenhuma pressa.",,".338 bolt-action rifle. One shot to the body does it; after it, the hand leaves the trigger to cycle the bolt. Five rounds and no hurry.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después, la mano deja el gatillo para accionar el cerrojo. Cinco balas y ninguna prisa.",resources/weapons/timberwolf.tres
+"Escopeta semiautomática de tubo. Oito chumbos por tiro: de perto resolve num disparo, a vinte metros faz cócegas. Recarrega cartucho a cartucho, e o tiro interrompe.",,"Tube-fed semi-automatic shotgun. Eight pellets per shot: up close it settles things in one blast, at twenty meters it tickles. Reloads shell by shell, and firing interrupts it.","Escopeta semiautomática de tubo. Ocho perdigones por disparo: de cerca resuelve con un tiro, a veinte metros hace cosquillas. Recarga cartucho a cartucho, y disparar la interrumpe.",resources/weapons/mp153.tres
 "A granada explosiva, em basalto com lava acesa nas rachaduras.",,"The explosive grenade, in basalt with glowing lava in the cracks.","La granada explosiva, en basalto con lava encendida en las grietas.",scripts/combat/Arsenal.cs
 "A granada explosiva, em fibra de carbono com faixa vermelha.",,"The explosive grenade, in carbon fiber with a red stripe.","La granada explosiva, en fibra de carbono con franja roja.",scripts/combat/Arsenal.cs
 "A granada explosiva, em ouro gravado.",,"The explosive grenade, in engraved gold.","La granada explosiva, en oro grabado.",scripts/combat/Arsenal.cs
@@ -261,6 +264,7 @@ Arma no espaço errado,,Weapon in the wrong slot,Arma en el espacio equivocado,s
 Este conjunto não tem o espaço da segunda primária: libere-o na loja,,This set has no second primary slot: unlock it in the shop,Este conjunto no tiene el espacio de la segunda primaria: libéralo en la tienda,scripts/combat/LoadoutSet.cs
 Este item não pode ir no conjunto padrão,,This item can't go in the default loadout,Este objeto no puede ir en el equipo predeterminado,scripts/combat/LoadoutSet.cs
 Item fora do inventário,,Item not in inventory,Objeto fuera del inventario,scripts/combat/LoadoutSet.cs
+{0} fora do inventário ou vencido,,{0} is not in your inventory or has expired,{0} no está en el inventario o venció,scripts/combat/LoadoutSet.cs
 Item repetido no mesmo conjunto,,Item repeated in the same loadout,Objeto repetido en el mismo equipo,scripts/combat/LoadoutSet.cs
 Máximo {0} utilitários,,Up to {0} utilities,Máximo {0} utilitarios,scripts/combat/LoadoutSet.cs
 Novo conjunto,,New loadout,Nuevo equipo,scripts/combat/LoadoutSet.cs
@@ -1147,6 +1151,13 @@ Segunda primária · Conjunto 4,,Second primary · Set 4,Segunda primaria · Con
 Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição.,,Silent: makes no noise for the bots. The weapon for whoever wants the kill without giving away their position.,Silenciosa: no hace ruido para los bots. El arma de quien quiere la baja sin delatar su posición.,scripts/meta/Catalog.cs
 SVD Carbono,,SVD Carbon,SVD Carbono,scripts/meta/Catalog.cs
 SVD Dragunov,,SVD Dragunov,SVD Dragunov,scripts/meta/Catalog.cs
+"Semiautomática com luneta e silenciador. Três no corpo e vinte tiros no pente: erra-se mais barato que com a SVD, mata-se mais devagar.",,"Semi-automatic with scope and suppressor. Three to the body and twenty rounds in the magazine: missing costs less than with the SVD, killing takes longer.","Semiautomática con mira telescópica y silenciador. Tres al cuerpo y veinte balas en el cargador: fallar cuesta menos que con la SVD, matar tarda más.",scripts/meta/Catalog.cs
+"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois de cada um, a culatra abre e fecha à mão e a luneta sai do olho. Cinco balas.",,".338 bolt-action rifle. One shot to the body does it; after each one, the bolt is worked by hand and the scope leaves your eye. Five rounds.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después de cada uno, el cerrojo se acciona a mano y la mira sale del ojo. Cinco balas.",scripts/meta/Catalog.cs
+"Escopeta semiautomática. Oito chumbos por tiro: de perto, um disparo; de longe, quase nada. Recarrega cartucho a cartucho, e atirar interrompe.",,"Semi-automatic shotgun. Eight pellets per shot: up close, one blast; from afar, almost nothing. Reloads shell by shell, and firing interrupts it.","Escopeta semiautomática. Ocho perdigones por disparo: de cerca, un tiro; de lejos, casi nada. Recarga cartucho a cartucho, y disparar la interrumpe.",scripts/meta/Catalog.cs
+Escopeta,,Shotgun,Escopeta,scripts/meta/Catalog.cs
+SKS,,SKS,SKS,scripts/meta/Catalog.cs
+Timberwolf,,Timberwolf,Timberwolf,scripts/meta/Catalog.cs
+MP-153,,MP-153,MP-153,scripts/meta/Catalog.cs
 SVD Tempestade,,SVD Storm,SVD Tormenta,scripts/meta/Catalog.cs
 Troca de nome,,Name Change,Cambio de nombre,scripts/meta/Catalog.cs
 Troca o seu nickname uma vez. O nome é fixo sem este item.,,Changes your nickname once. The name is fixed without this item.,Cambia tu apodo una vez. Sin este objeto el nombre es fijo.,scripts/meta/Catalog.cs
@@ -1438,6 +1449,9 @@ Voltar,,Back,Volver,scripts/ui/GameMenu.cs
 Agachado você não faz barulho de passo. Os bots escutam.,,"Crouched, your footsteps make no noise. The bots are listening.",Agachado no haces ruido al pisar. Los bots escuchan.,scripts/ui/LoadingScreen.cs
 Carregando,,Loading,Cargando,scripts/ui/LoadingScreen.cs
 Carregando o mapa…,,Loading the map…,Cargando el mapa…,scripts/ui/LoadingScreen.cs
+Entrando na partida…,,Joining the match…,Entrando en la partida…,scripts/ui/LoadingScreen.cs
+Esperando os jogadores…,,Waiting for players…,Esperando a los jugadores…,scripts/ui/LoadingScreen.cs
+Esperando os jogadores… {0} de {1} prontos,,Waiting for players… {0} of {1} ready,Esperando a los jugadores… {0} de {1} listos,scripts/ui/LoadingScreen.cs
 Inimigo só aparece no minimapa enquanto alguém do seu time o enxerga.,,Enemies only show on the minimap while someone on your team can see them.,El enemigo solo aparece en el minimapa mientras alguien de tu equipo lo ve.,scripts/ui/LoadingScreen.cs
 Mata-mata em equipe,,Team deathmatch,Combate a muerte por equipos,scripts/ui/LoadingScreen.cs
 O lobo corre na parede: pule contra ela e segure para a frente.,,The wolf runs on walls: jump into one and hold forward.,El lobo corre por la pared: salta contra ella y mantén hacia adelante.,scripts/ui/LoadingScreen.cs

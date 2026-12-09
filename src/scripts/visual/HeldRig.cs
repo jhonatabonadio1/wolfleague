@@ -240,8 +240,11 @@ public partial class HeldRig : Node3D
 	private int _swing;
 
 	/// <summary>Atirou (ou golpeou, com a faca).</summary>
-	public void Fired(bool knife, float knifeCooldown)
+	/// <param name="bolt">Fuzil de ferrolho: o tiro tira da mira (o ciclo da
+	/// culatra é o do clipe da cintura; <see cref="Weapon.IsCycling"/>).</param>
+	public void Fired(bool knife, float knifeCooldown, bool bolt = false)
 	{
+		if (bolt) _aimed = false;
 		if (!knife && _aimed && Has("mira_tiro"))
 		{
 			_busy = Play("mira_tiro", 0, 0.02);
@@ -276,6 +279,35 @@ public partial class HeldRig : Node3D
 	public void StopReload()
 	{
 		if (Playing is "recarga" or "recarga_vazia") _busy = 0;
+	}
+
+	/// <summary>O conjunto recarrega cartucho a cartucho (a escopeta de tubo).</summary>
+	public bool HasShells => Has("recarga_um");
+
+	private bool _shells;
+
+	/// <summary>
+	/// A recarga cartucho a cartucho, como na primeira pessoa (ViewModel.Rig):
+	/// o primeiro ciclo entra na pose de carregar ("recarga_entra") e põe um
+	/// cartucho ("recarga_um"); cada ciclo seguinte, mais um. Enquanto a
+	/// recarga dura o "recarga_um" se repete sozinho — o boneco de outro
+	/// jogador só recebe o começo e o fim.
+	/// </summary>
+	public void Shell(bool first)
+	{
+		_aimed = false;
+		_shells = true;
+		if (first && Has("recarga_entra")) _busy = Play("recarga_entra", 0, 0.12);
+		else _busy = Play("recarga_um", 0, 0) + 0.1;
+	}
+
+	/// <summary>A recarga cartucho a cartucho acabou (cheia, ou cortada pelo
+	/// tiro): a arma sai da pose de carregar.</summary>
+	public void ShellsDone()
+	{
+		if (!_shells) return;
+		_shells = false;
+		if (Playing is "recarga_um" or "recarga_entra") _busy = Has("recarga_sai") ? Play("recarga_sai", 0, 0.03) : 0;
 	}
 
 	/// <summary>A granada saiu: o lance, e a da mão some quando ela sai.</summary>
@@ -337,6 +369,13 @@ public partial class HeldRig : Node3D
 		}
 
 		if (_busy > 0) return;
+
+		// Carregando cartucho a cartucho: mais um.
+		if (_shells && Has("recarga_um"))
+		{
+			_busy = Play("recarga_um", 0, 0);
+			return;
+		}
 
 		// A mira (Jhon, 22/11: "mira escopada também, de cada arma"): sobe
 		// com a animação de mirar do conjunto, fica na de mira (parado ou

@@ -348,7 +348,31 @@ public partial class WolfVisual : Node3D
 		_wallBlend = 0f;
 		_lean = 0f;
 		BeginCorpse();
+		CutMoves();
 		_playback?.Travel("Death");
+	}
+
+	/// <summary>
+	/// Morreu: tudo o que tocava por cima do corpo para na hora, e fica só o
+	/// clipe de morte (Jhon, 08/12: "quando o lobo morre, qualquer animação dele
+	/// é interrompida imediatamente e mostra a de morte, qualquer que seja").
+	/// Os golpes, o uivo, o salto e o pouso são disparos por cima da máquina
+	/// (WolfVisual.Tree): seguiam tocando até o fim deles com o lobo já morto —
+	/// e, como morto este nó não atualiza mais nada, o que estava segurado
+	/// ficava para sempre: quem morria carregando o salto caía encolhido na
+	/// pose da carga (o clipe parado no agachar, o andar agachado e a
+	/// respiração por cima). Cortados sem mistura: a morte não espera.
+	/// </summary>
+	private void CutMoves()
+	{
+		if (_tree == null) return;
+		foreach (string shot in Shots)
+			if (Has(shot)) _tree.Set($"parameters/{Cap(shot)}/request", (int)AnimationNodeOneShot.OneShotRequest.Abort);
+		_chargeWalk = 0f;
+		_chargeBreath = 0f;
+		if (Has("charge_walk")) _tree.Set("parameters/ChargeWalk/blend_amount", 0f);
+		if (Has("breath_add")) _tree.Set("parameters/ChargeBreath/add_amount", 0f);
+		_howling = false;
 	}
 
 	private void OnRespawned()

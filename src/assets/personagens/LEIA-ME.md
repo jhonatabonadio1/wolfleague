@@ -18,6 +18,7 @@ servirem: **`docs/PERSONAGENS.md`**.
 |---|---|---|---|---|---|
 | `eve/` | Eve | azul (Vanguarda) | ×1 (200) | `eve/humano.glb` | `eve/lobo_azul.glb` |
 | `barut/` | Barut | laranja (Sindicato) | ×1 (200) | `barut/humano.glb` | `barut/lobo_vermelho.glb` |
+| `eve_winter/` | Eve Winter | azul (Vanguarda) | ×1 (200) | `eve_winter/humano.glb` | `eve_winter/lobo_gelo.glb` (o lobo do time repintado: pelo azul, sem peitoral, braços de gelo) |
 
 **`_comum/`: o que todos dividem** (24/11; era `assets/characters/`). Não é
 personagem (não tem `personagem.tres`, o jogo não a lista):
@@ -88,3 +89,38 @@ fica fora do git (a pasta tem `.gdignore`: o Godot não tenta importá-lo).
 
 Na vitrine do inventário o humano fica na pose de pé, sem arma
 (`HeroPose`).
+
+## Poder do lobo (`WolfPower`)
+
+Vazio, o lobo do personagem é o de todo mundo (bote no botão direito, salto no Q).
+Com `WolfPower = "gelo"` (a Eve Winter, 07/12) o lobo troca o salto pelo poder de gelo:
+
+- **Bola de gelo**: o uivo completo (R) carrega uma. Botão direito segurado no chão abre a mira
+  (a câmera vai por cima do ombro, os braços à frente como num hadouken, a bola entre as palmas);
+  soltar dispara, e o clique esquerdo desiste sem gastar a bola. A bola voa reto para onde a mira
+  aponta (60 m/s, até 80 m) e estoura sozinha ao passar a até 1,5 m de um inimigo — mirar no meio do
+  corpo e errar por pouco ainda pega —, ou onde bate; a que chega ao fim do alcance no ar some sem
+  pegar ninguém. Inimigos a 3,5 m do estouro ficam 3 s lentos (andam 40% e atiram 35% mais devagar)
+  e azulados de gelo, e quem lançou ouve e vê o marcador de acerto. Mirando, o lobo anda a 30% do
+  passo, sem correr. No ar, o botão direito continua sendo o bote. As mãos mostram a carga: acesas, a bola está guardada;
+  escuras, é preciso uivar (`neon_level` em `lobo.gdshaderinc`).
+- **Área de gelo** (Q, com a carga do especial): apertou, congelou — em 0,4 s o lobo sobe os braços
+  e crava as garras no chão, e os inimigos a 6 m ficam parados de vez por 2,5 s. Uma barreira de
+  lanças de gelo fecha a borda do círculo enquanto ele dura: ninguém entra, ninguém sai, tiro não
+  passa (`IceWall.cs`; desliga em `IceRules.AreaWall`), e o inimigo que encosta nela congela
+  (`IceRules.OnWall`, `NetWire.IceTouched`).
+- **De quem é o gelo**: o do inimigo de quem joga sai avermelhado — a bola, o estouro, o chão, a
+  barreira, a neve, a crosta em quem foi pego e a casca do escudo (`IceFx.IsFoe`, `IceFx.Enemy`).
+  O lobo em si não muda de cor.
+- **Quem é pego** fica com a crosta de gelo por cima do corpo (`IceCrust.cs`, pela `BodyOverlay`),
+  ganha lascas de gelo nos pés e, de humano, treme de frio (`frio_f`, `frio_m`).
+- **Voz**: `VoiceOf = "eve"` no `personagem.tres` faz a Eve Winter falar como a Eve; a voz é feminina
+  para quem tem `VoicePitch` acima de 1,15.
+
+Os números estão em `src/scripts/domain/IceRules.cs`; o gesto, em `src/scripts/combat/weapon/Weapon.Ice.cs`;
+os efeitos, em `src/scripts/visual/fx/IceFx.cs`, `IceCrust.cs` e `IceAimPose.cs`, com os shaders
+`src/assets/efeitos/gelo_*.gdshader` e os sons `src/assets/audio/gelo_*.wav`. As maquetes e o gerador
+dos sons estão em `src/tools/lobo/gelo/`.
+
+O personagem de cada jogador vai pela partida (`NetWire.Look`): os outros veem o corpo e o lobo dele,
+e o servidor sabe do poder do lobo.

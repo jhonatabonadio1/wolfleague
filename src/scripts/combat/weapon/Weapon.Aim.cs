@@ -43,7 +43,29 @@ public partial class Weapon
 
 	/// <summary>Dá para mirar agora: humano, vivo, arma de fogo na mão,
 	/// sem estar recarregando.</summary>
-	public bool CanAim => !_form.IsWolf && !_health.IsDead && Held != null && !IsReloading && !IsButting;
+	public bool CanAim => !_form.IsWolf && !_health.IsDead && Held != null && !IsReloading && !IsButting && !IsCycling;
+
+	/// <summary>Quanto do intervalo entre dois tiros do fuzil de ferrolho é o
+	/// ciclo da culatra (o resto é a mão voltando ao gatilho).</summary>
+	[Export(PropertyHint.Range, "0.3,1,0.05")] public float BoltCycleShare = 0.9f;
+
+	private double _boltCycle;
+
+	/// <summary>
+	/// O fuzil de ferrolho (<see cref="FireMode.Bolt"/>, o Timberwolf) está
+	/// ciclando a culatra depois do tiro: a mão direita sai do gatilho para
+	/// abrir e fechar o ferrolho, e a luneta sai do olho — como a AWP do
+	/// Counter-Strike (docs/ARSENAL.md, "PGM Timberwolf": "os dois saem da
+	/// luneta a cada tiro para ciclar; as semiautomáticas ficam"). Enquanto
+	/// isso não se mira; segurando o botão direito, a luneta volta sozinha.
+	/// </summary>
+	public bool IsCycling => _boltCycle > 0;
+
+	/// <summary>O tiro saiu: se a arma é de ferrolho, começa o ciclo.</summary>
+	private void StartBoltCycle(WeaponDefinition held)
+	{
+		if (held.Mode == FireMode.Bolt) _boltCycle = held.Interval * BoltCycleShare;
+	}
 
 	/// <summary>O dono está pedindo a mira e dá para mirar agora: é o que
 	/// a arma na mão segue para subir ao olho (<see cref="ViewModel"/>).</summary>
@@ -81,6 +103,7 @@ public partial class Weapon
 
 	private void UpdateAim(double delta)
 	{
+		if (_boltCycle > 0) _boltCycle = Held?.Mode == FireMode.Bolt ? _boltCycle - delta : 0;
 		float target = _aimWanted && CanAim ? 1f : 0f;
 		float time = HasScope ? ScopeTime : AimTime;
 		AimBlend = Mathf.MoveToward(AimBlend, target, (float)delta / Mathf.Max(time, 0.01f));

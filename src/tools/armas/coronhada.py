@@ -55,15 +55,71 @@ CHAVES = [
     (0.400, (0, 0, 0), (0.000, 0.000, 0.000)),
 ]
 
-_curvas = None
+# O golpe deslocado, por arma (m, no olho; some no começo e no fim do clipe, acompanhando o giro). Nas armas que ficam mais
+# baixas e à direita na tela (as de luneta) e na escopeta (a mão direita no pescoço da coronha, mais alta) o braço
+# direito, que vem do ombro, passava a menos de 3,3 cm do olho no golpe — o plano de corte da câmera — e via-se o braço
+# por dentro (Jhon, 07/12: "a coronhada, tô vendo por dentro do braço direito, isso não pode"). Medido na pele das mãos
+# padrão: M4A4, AK-74 e SCAR-H ficam a 8–9 cm do olho; com o deslocamento, estas também (``EXTRA`` vale para a arma e
+# para as pinturas dela: o começo do nome do arquivo).
+EXTRA = dict(timberwolf=(0.10, 0.0, 0.03), sks=(0.10, 0.0, 0.03))
 
 
-def pose(t):
-    global _curvas
-    if _curvas is None:
+def _de_cima(recolhe, bate, passa=1.15, tempos=(0.050, 0.092, 0.132, 0.180, 0.300)):
+    """As chaves de um golpe de cima para baixo: a arma arma para o alto e para trás (``recolhe``: (pitch, yaw, roll) em
+    graus e (x, y, z) em metros, no olho), desce atravessando a tela até ``bate``, segue um pouco além (``passa``) e
+    volta passando um nada do lugar. ``tempos``: quando acaba de armar, quando bate, o fim do que segue, o começo da
+    volta e o instante em que passa do lugar."""
+    (rr, rm), (br, bm) = ((np.asarray(g, float), np.asarray(m, float)) for g, m in (recolhe, bate)); t1, t2, t3, t4, t5 = tempos
+    return [(0.000, (0, 0, 0), (0.0, 0.0, 0.0)), (t1, tuple(rr), tuple(rm)), (t2, tuple(br), tuple(bm)),
+            (t3, tuple(br * np.array([1.0, 1.10, 1.05])), tuple(bm * passa)), (t4, tuple(br * 0.92), tuple(bm * 0.92)),
+            (t5, (-2, -3, 2), (0.004, -0.005, 0.010)), (0.360, (0, 0, 0), (0.0, 0.0, 0.0)), (0.400, (0, 0, 0), (0.0, 0.0, 0.0))]
+
+
+# O golpe próprio de uma arma, no lugar de ``CHAVES``. A MP-153 (Jhon, 08/12: "na câmera primeira pessoa, a mão e o braço
+# direito não devem aparecer, somente o braço esquerdo segurando a arma na frente"): com a arma atravessada a 90° a
+# coronha vem para o meio da tela e a mão direita, que mora no pescoço dela, vem junto — o antebraço enchia a tela.
+# A primeira saída foi um golpe de lado (a arma virava 46° e ia para a direita e para baixo): a mão ficava de fora, mas
+# a arma passava rente à borda de baixo da tela, pequena, e o golpe não tinha peso (Jhon, 08/12: "coronhada da MP-153
+# tá feia demais, capriche nela"). O alcance dos braços só deixa a arma ir uns 7 cm para a frente sem a mão direita
+# entrar em quadro; o que é livre é o giro em volta do punho. Então ela bate **de cima para baixo, com a telha e o
+# cano**: arma para o alto e para trás em 0,05 s (o cano sobe 42°, passa do alto da tela, a mão esquerda sobe com ele),
+# desce na diagonal atravessando o meio da tela e chega em 0,09 s deitada de lado (virada 44°, tombada 56°: vê-se o
+# flanco da arma inteiro), segue 15% e volta. Procurado por conta, numa cópia do conjunto: nenhum ponto da pele do
+# braço direito em quadro o clipe inteiro, os braços a 99% do alcance, as mãos a 2 mm do lugar delas na arma.
+# Mais agressiva (Jhon, 08/12, depois de ver a primeira: "coronhada também pode ficar mais agressiva"): arma mais alto
+# (o cano sobe 52°, o punho recua 6,5 cm), desce mais depressa (0,032 s do alto ao golpe), bate mais atravessada e
+# segue 22% além; e a câmera leva o tranco (``TRANCOS``).
+GOLPES = dict(mp153=_de_cima(((52, -14, 20), (0.03, 0.03, 0.065)), ((12, 44, -58), (0.012, -0.052, -0.07)), 1.22, (0.058, 0.090, 0.126, 0.190, 0.310)))
+# O tranco da câmera no golpe de uma arma: (tempo, (pitch, yaw, roll) em graus) — vai no osso da câmera do conjunto
+# (``interaction``, como nos outros clipes). A cabeça acompanha a arma subindo, mergulha com o golpe e volta.
+TRANCOS = dict(mp153=((0.0, (0.0, 0.0, 0.0)), (0.058, (1.6, -0.7, -0.9)), (0.092, (-3.4, 1.5, 2.4)), (0.128, (-2.2, 0.9, 1.4)), (0.200, (0.7, -0.3, -0.4)),
+                      (0.300, (0.0, 0.0, 0.0)), (0.400, (0.0, 0.0, 0.0))))
+CAMERA = 'interaction'
+if os.environ.get('CORONHADA_EXTRA'): EXTRA['*'] = tuple(float(v) for v in os.environ['CORONHADA_EXTRA'].split(','))
+
+
+def _da_arma(tabela, path, padrao):
+    nome = os.path.basename(path).split('.')[0]
+    return next((v for k, v in tabela.items() if nome == k or nome.startswith(k + '_')), padrao)
+
+
+def extra_de(path):
+    if '*' in EXTRA: return np.array(EXTRA['*'])
+    return np.array(_da_arma(EXTRA, path, (0.0, 0.0, 0.0)), float)
+
+
+def chaves_de(path): return _da_arma(GOLPES, path, CHAVES)
+
+
+_curvas = {}
+
+
+def pose(t, chaves=None):
+    chaves = CHAVES if chaves is None else chaves
+    if id(chaves) not in _curvas:
         from esqueleto import Curva                 # aqui dentro: o esqueleto.py importa este módulo (rot, arco)
-        _curvas = (Curva(*[(t_, g) for t_, g, _ in CHAVES]), Curva(*[(t_, m) for t_, _, m in CHAVES]))
-    return _curvas[0](t), _curvas[1](t)
+        _curvas[id(chaves)] = (Curva(*[(t_, g) for t_, g, _ in chaves]), Curva(*[(t_, m) for t_, _, m in chaves]))
+    return _curvas[id(chaves)][0](t), _curvas[id(chaves)][1](t)
 
 def rot(m):
     """A rotação pura de uma 4×4 com escala uniforme."""
@@ -100,8 +156,9 @@ def fazer(path, ficha=None):
     gt = np.zeros((n, 3)); gq = np.zeros((n, 4))
     quats = {(b['lado'], osso): np.zeros((n, 4)) for b in bracos for osso in ('upperarm', 'lowerarm', 'hand')}
     estica = 0.0
+    extra = extra_de(path); chaves = chaves_de(path)
     for i, t in enumerate(ts):
-        giro, move = pose(float(t))
+        giro, move = pose(float(t), chaves); move = np.asarray(move, float) + extra * min(abs(giro[1]) / 80.0, 1.0)
         Rd = euler(*giro); D = rigido(move, Rd, pivo)
         L = np.linalg.inv(Wpai) @ D @ G0
         gt[i] = L[:3, 3]; gq[i] = matq(rot(L))
@@ -126,6 +183,10 @@ def fazer(path, ficha=None):
 
     # O clipe: tudo parado como no começo do "parado", menos a arma e os braços.
     meus = {(gun, 'translation'), (gun, 'rotation')} | {(N(f'{osso}_{lado}'), 'rotation') for (lado, osso) in quats}
+    tranco = _da_arma(TRANCOS, path, None); cam = None
+    if tranco is not None and CAMERA in c.names and (N(CAMERA), 'translation') in parado:
+        from esqueleto import Curva
+        curva = Curva(*tranco); cam = parado[(N(CAMERA), 'translation')]['v'][0] + np.array([curva(float(t)) for t in ts]); meus.add((N(CAMERA), 'translation'))
     t_in = c.add_times(ts); dois = c.add_times([0.0, DURA])
     samplers, channels = [], []
     def por(node, caminho, entrada, saida, interp):
@@ -137,6 +198,7 @@ def fazer(path, ficha=None):
         por(node, caminho, dois, c.g.add_acc(np.stack([ch['v'][0], ch['v'][0]]), tipo), 'STEP')
     por(gun, 'translation', t_in, c.g.add_acc(gt, 'VEC3'), 'LINEAR')
     por(gun, 'rotation', t_in, c.g.add_acc(gq, 'VEC4'), 'LINEAR')
+    if cam is not None: por(N(CAMERA), 'translation', t_in, c.g.add_acc(cam.astype(np.float32), 'VEC3'), 'LINEAR')
     for (lado, osso), q in quats.items():
         por(N(f'{osso}_{lado}'), 'rotation', t_in, c.g.add_acc(q, 'VEC4'), 'LINEAR')
     j['animations'].append({'name': NOME, 'channels': channels, 'samplers': samplers, 'extras': {'coronhada': 1}})

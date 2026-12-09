@@ -100,6 +100,11 @@ três (SKS, Timberwolf, MP-153) ainda são do Jhon confirmar** e não vão num
 lançamento público antes disso. Os sons são feitos dos que o jogo já tinha
 (`src/tools/sons/armas_2711.py`; `src/assets/audio/CREDITOS.md`).
 
+**07/12: as três entraram no jogo** (primeira e terceira pessoa, textura pelas cores do modelo de origem —
+`peles.py`, `sks_fabrica`, `timberwolf_fabrica`, `mp153_fabrica` —, sons, loja), **mas continuam sem origem nem licença
+confirmadas**: procuradas no Sketchfab (o autor da UCP e do AR-15, TastyTony, e os nomes dos arquivos) e não achadas.
+Não têm linha nos créditos e não vão num lançamento público até o Jhon dizer de onde vieram.
+
 ## 4. O AR-15 (o fuzil padrão): pacote da InfimaGames
 
 [FPS Tutorial Blender Starter Files](https://infimagames.gumroad.com/l/fps-tutorial-blender-starter-files),

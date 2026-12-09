@@ -91,6 +91,8 @@ public partial class RoarBurst
 
 	private void Add(Spark spark)
 	{
+		// Faísca é elétrica: o uivo de gelo tem os flocos dele (IceFx.Flurry).
+		if (Frost) return;
 		if (_sparks.Count < SparkMax) _sparks.Add(spark);
 	}
 

@@ -272,7 +272,16 @@ public partial class ProfileScreen : LobbyScreen
 		tile.AddChild(row);
 
 		CatalogItem item = Catalog.Get(id);
-		if (item != null) row.AddChild(WeaponArt.Make(item.Id, new Vector2(140, 60)));
+		// A foto como na loja e no inventário (Jhon, 7/12: "ajuste também as
+		// thumbs na tela de perfil"): nítida, sem clarear, recortada no que a
+		// arma ocupa. Era a foto inteira clareada, pequena e lavada.
+		if (item != null)
+		{
+			WeaponArt art = WeaponArt.Make(item.Id, new Vector2(176, 72), showcase: true);
+			art.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+			art.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+			row.AddChild(art);
+		}
 
 		VBoxContainer text = UiKit.Column(0);
 		text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
