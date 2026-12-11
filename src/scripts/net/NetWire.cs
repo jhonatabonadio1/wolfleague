@@ -187,6 +187,47 @@ public static class NetWire
 
 	/// <summary>O pacote que o dono mandou em nome de um bot, como o de um
 	/// jogador: troca o tipo e deixa o número do bot onde iria a conta.</summary>
+	/// <summary>
+	/// O ataque repassado pelo servidor, sempre inteiro (10/12):
+	/// <c>[Attack][quem][arma][giro][inclinação][golpe][a][b][onde?]</c>.
+	/// <paramref name="body"/> é onde, no pacote que chegou, começa a arma (o
+	/// golpe e os dois números dele são opcionais no que o jogo manda; aqui
+	/// vão sempre, com zero). <paramref name="at"/> é onde o corpo de quem
+	/// atacou está no servidor: o jogo que não via o atacante (o servidor
+	/// escondia o lugar dele, HostedMatch.Sight) tira o tiro de lá, e não do
+	/// último lugar em que o viu (Jhon, 10/12: "pessoas atirando dentro de
+	/// prédios, mas estavam em outro lugar").
+	/// </summary>
+	public static byte[] AttackRelay(byte[] packet, int body, long from, Vector3? at)
+	{
+		using var input = new System.IO.MemoryStream(packet, body, packet.Length - body, false);
+		using var r = new System.IO.BinaryReader(input);
+		byte slot = r.ReadByte();
+		float yaw = r.ReadSingle(), pitch = r.ReadSingle();
+		byte move = input.Position < input.Length ? r.ReadByte() : (byte)0;
+		float a = 0f, b = 0f;
+		if (input.Length - input.Position >= 8)
+		{
+			a = r.ReadSingle();
+			b = r.ReadSingle();
+		}
+		BinaryWriter w = Begin(Attack, out System.IO.MemoryStream stream);
+		w.Write(from);
+		w.Write(slot);
+		w.Write(yaw);
+		w.Write(pitch);
+		w.Write(move);
+		w.Write(a);
+		w.Write(b);
+		if (at is Vector3 place)
+		{
+			w.Write(place.X);
+			w.Write(place.Y);
+			w.Write(place.Z);
+		}
+		return stream.ToArray();
+	}
+
 	public static byte[] AsPlayer(byte[] packet, byte type)
 	{
 		var copy = (byte[])packet.Clone();

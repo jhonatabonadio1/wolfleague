@@ -83,10 +83,9 @@ public static class ModePicker
 		name.MouseFilter = Control.MouseFilterEnum.Ignore;
 		text.AddChild(name);
 		// Uma linha só: o cartão não cresce com o texto (é um botão).
-		Label line = UiKit.Text(mode.Line, "Muted");
-		line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		line.TooltipText = mode.Line;
-		line.MouseFilter = Control.MouseFilterEnum.Ignore;
+		// (Cortada, mostra a linha inteira na dica: com o mouse ignorado, a dica
+		// que havia aqui nunca aparecia.)
+		Label line = UiKit.Truncated(mode.Line, "Muted");
 		line.AddThemeFontSizeOverride("font_size", UiTokens.Caption);
 		text.AddChild(line);
 		row.AddChild(text);

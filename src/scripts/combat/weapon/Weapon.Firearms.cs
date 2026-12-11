@@ -147,6 +147,9 @@ public partial class Weapon
 				{
 					// O furo de cada bala (de cada chumbo, na escopeta); o estalo, um por disparo.
 					BulletMarks.Add(_body.GetParent(), impact, _lastNormal, collider);
+					// E o que salta do lugar: faíscas, poeira e lascas do material
+					// (cada chumbo da escopeta, menos).
+					ImpactFx.Bullet(_body.GetParent(), impact, _lastNormal, direction, collider, i == 0 ? 1f : 0.45f);
 					if (i == 0) EmitSignal(SignalName.WorldHit, impact, _lastNormal, collider);
 				}
 				continue;
@@ -315,6 +318,11 @@ public partial class Weapon
 		// No servidor sem tela ninguém vê: só gastaria um nó e uma malha por disparo.
 		if (!ShowTracer || DisplayServer.GetName() == "headless") return;
 		BulletTracer.Spawn(_body.GetTree().CurrentScene, from, to, TracerColor, flash: flash && !_muzzleFirstPerson);
+		// A luz do disparo no lugar, o brilho e a fumaça na boca do cano. Visto de
+		// fora, tudo; na arma de quem joga a luz e o clarão são dela (ViewModel).
+		if (!flash) return;
+		if (_muzzleFirstPerson) ImpactFx.MuzzleSmoke(_body.GetTree().CurrentScene, from, to - from);
+		else ImpactFx.Muzzle(_body.GetTree().CurrentScene, from, to - from, TracerColor);
 	}
 
 	/// <summary>A normal da superfície do último raio que bateu.</summary>

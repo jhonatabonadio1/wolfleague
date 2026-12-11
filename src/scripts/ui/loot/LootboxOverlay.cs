@@ -336,8 +336,10 @@ void fragment() {
 			Color color = UiTokens.Rarity[Mathf.Clamp(item.Rarity, 0, 4)];
 			HBoxContainer row = UiKit.Row(UiTokens.S2);
 			row.AddChild(new ColorRect { Color = color, CustomMinimumSize = new Vector2(4, 16), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-			Label name = UiKit.Text(item.Name, null, color);
+			// Largura fixa: nome comprido corta, e a coluna do prazo não anda.
+			Label name = UiKit.Truncated(item.Name, null, color);
 			name.CustomMinimumSize = new Vector2(190, 0);
+			name.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 			name.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 			row.AddChild(name);
 			Label term = UiKit.Text(item.Consumable ? "" : Loot.Term(days), "Muted");
@@ -448,35 +450,43 @@ void fragment() {
 		_flash.CreateTween().TweenProperty(_flash, "color:a", 0f, seconds).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
 	}
 
-	/// <summary>O nome da raridade bate no alto da tela: nasce enorme e trava no tamanho, com o golpe do som.</summary>
+	/// <summary>A faixa do alto da tela onde o nome da raridade toca, e onde a linha dele fica nela.</summary>
+	private const float SlamStrip = 560f, SlamLine = 88f;
+
+	private VerdictBanner _slam;
+
+	/// <summary>
+	/// O nome da raridade no alto da tela, com o golpe do som: a mesma vinheta
+	/// do veredito da partida (<see cref="VerdictBanner"/>; Jhon, 11/12: "esses
+	/// textos precisam ser melhores também, bem parecido com o de vitória,
+	/// derrota e empate") — um clarão, o feixe de luz que rasga a tela e o nome
+	/// acendendo do meio para as pontas, em brasa, até assentar na cor da
+	/// raridade. Sem o anel de raios: o cartão do prêmio vem logo embaixo.
+	/// </summary>
 	private void Slam(string text, Color color)
 	{
-		Label title = UiKit.Text(Loc.Upper(Loc.T(text)), "Display", color.Lerp(Colors.White, 0.45f));
-		title.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
-		title.AddThemeFontOverride("font", UiFonts.Display);
-		title.AddThemeFontSizeOverride("font_size", 92);
-		// O halo da cor em volta das letras.
-		title.AddThemeColorOverride("font_shadow_color", new Color(color, 0.9f));
-		title.AddThemeConstantOverride("shadow_outline_size", 30);
-		title.AddThemeConstantOverride("shadow_offset_x", 0);
-		title.AddThemeConstantOverride("shadow_offset_y", 0);
-		title.HorizontalAlignment = HorizontalAlignment.Center;
-		title.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-		title.OffsetTop = 14;
-		_prizeLayer.AddChild(title);
-		title.Resized += () => title.PivotOffset = title.Size / 2f;
-		title.PivotOffset = new Vector2(Size.X / 2f, 70f);
+		VerdictBanner.Look look = VerdictBanner.Look.Of(color);
+		look.FontSize = 112;
+		// As letras mais juntas que no veredito (Jhon, 11/12: "estão muito separadas").
+		look.Tracking = 1;
+		look.Ring = false;
+		look.CenterY = SlamLine / SlamStrip;
 
-		title.Scale = new Vector2(3.2f, 3.2f);
-		title.Modulate = new Color(1, 1, 1, 0);
-		Tween slam = title.CreateTween().SetParallel();
-		slam.TweenProperty(title, "scale", Vector2.One, 0.17f).SetTrans(Tween.TransitionType.Expo).SetEase(Tween.EaseType.In);
-		slam.TweenProperty(title, "modulate:a", 1f, 0.08f);
-		slam.Chain().TweenCallback(Callable.From(() =>
+		// A vinheta se mede pela altura do retângulo em que está: uma faixa no alto, não a tela toda.
+		var strip = new Control { MouseFilter = MouseFilterEnum.Ignore };
+		strip.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+		strip.OffsetBottom = SlamStrip;
+		_slam = VerdictBanner.Make(Loc.Upper(Loc.T(text)), look);
+		strip.AddChild(_slam);
+		_prizeLayer.AddChild(strip);
+
+		// O golpe: o som e o tranco quando o nome acende.
+		Tween hit = strip.CreateTween();
+		hit.TweenInterval(0.17f);
+		hit.TweenCallback(Callable.From(() =>
 		{
 			Sfx.Ui("caixa_titulo");
 			_shake2d = Mathf.Max(_shake2d, 0.8f);
-			Motion.Pop(title, 1.12f, 0.3f);
 		}));
 	}
 
@@ -604,7 +614,7 @@ void fragment() {
 			again.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 			actions.AddChild(again);
 		}
-		if (prize.IsItem && !prize.Duplicate && LobbyShell.Instance != null)
+		if (prize.IsItem && !prize.Duplicate && !prize.Unknown && LobbyShell.Instance != null)
 			actions.AddChild(CtaButton.Make("Ver no inventário", CtaKind.Ghost, () => Close(() => LobbyShell.Instance?.GoInventory(prize.ItemId)), 52, 20));
 		// De papel, não só o contorno: por cima do clarão o contorno sumia.
 		actions.AddChild(CtaButton.Make("Continuar", CtaKind.Paper, Close, 52, 20));
@@ -638,6 +648,8 @@ void fragment() {
 	{
 		if (_step is Step.Opening or Step.Closing) return;
 		_step = Step.Closing;
+		// A vinheta da raridade não segue o Modulate da tela: apaga por conta dela.
+		if (IsInstanceValid(_slam)) _slam.Leave(UiTokens.Normal);
 		FadeLoop(_aura, Silent, UiTokens.Normal);
 		FadeLoop(_hum, Silent, UiTokens.Normal);
 		Tween fade = CreateTween();
@@ -716,8 +728,10 @@ void fragment() {
 		else
 		{
 			var center = UiKit.Fill(new CenterContainer { MouseFilter = MouseFilterEnum.Ignore });
-			center.AddChild(Icon.Make(prize.Kind == LootPrize.Xp ? IconKind.Star : IconKind.Presa, 120,
-				prize.Kind == LootPrize.Xp ? color : CurrencyLabel.ColorOf(Currency.Presas)));
+			// Item que o jogo não conhece e não virou Cash: o ícone do inventário, não a moeda.
+			bool cash = prize.Kind == LootPrize.Cash || prize.Duplicate;
+			center.AddChild(Icon.Make(cash ? IconKind.Presa : prize.IsItem ? IconKind.Inventory : IconKind.Star, 120,
+				cash ? CurrencyLabel.ColorOf(Currency.Presas) : color));
 			art.AddChild(center);
 		}
 		column.AddChild(art);
@@ -732,13 +746,36 @@ void fragment() {
 		margin.AddChild(text);
 		column.AddChild(margin);
 
+		if (prize.Unknown && !prize.Duplicate)
+		{
+			// O item saiu e está na conta, mas este jogo não o conhece (versão
+			// antiga, ou item criado no painel): diz o que saiu. Antes caía na
+			// conta de Cash aqui embaixo e mostrava "+0 Cash" (Jhon, 11/12:
+			// "relataram ter ganho 0 cash como item raro").
+			Label unknown = UiKit.Wrapped(UiKit.Text(prize.ShownName, "Title", UiTokens.TextPrimary));
+			unknown.HorizontalAlignment = HorizontalAlignment.Center;
+			unknown.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+			text.AddChild(unknown);
+			string kind = string.IsNullOrWhiteSpace(prize.ItemType) ? Loot.Term(prize.Days) : $"{Loc.T(prize.ItemType)}  ·  {Loot.Term(prize.Days)}";
+			Label about = UiKit.Wrapped(UiKit.Text(kind, "Muted"));
+			about.HorizontalAlignment = HorizontalAlignment.Center;
+			about.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+			text.AddChild(about);
+			Label update = UiKit.Wrapped(UiKit.Text(Loc.T("Já está na sua conta. Atualize o jogo para ver e usar."), "Caption", UiTokens.Warning));
+			update.HorizontalAlignment = HorizontalAlignment.Center;
+			update.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+			text.AddChild(update);
+			return card;
+		}
+
 		if (item != null && !prize.Duplicate)
 		{
-			Label name = UiKit.Text(item.Name, "Title", UiTokens.TextPrimary);
+			// O nome do prêmio quebra linha: o cartão não alarga com ele.
+			Label name = UiKit.Wrapped(UiKit.Text(item.Name, "Title", UiTokens.TextPrimary));
 			name.HorizontalAlignment = HorizontalAlignment.Center;
 			name.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 			text.AddChild(name);
-			Label term = UiKit.Text(item.Consumable ? item.Type : $"{item.Type}  ·  {Loot.Term(prize.Days)}", "Muted");
+			Label term = UiKit.Wrapped(UiKit.Text(item.Consumable ? item.Type : $"{item.Type}  ·  {Loot.Term(prize.Days)}", "Muted"));
 			term.HorizontalAlignment = HorizontalAlignment.Center;
 			term.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 			text.AddChild(term);
@@ -759,11 +796,12 @@ void fragment() {
 		count.SetParallel(false);
 		count.TweenCallback(Callable.From(() => Motion.Pop(amount, 1.25f)));
 
-		string note = item != null && prize.Duplicate
-			? Loc.F("Você já tem {0} para sempre: virou Cash.", item.Name)
-			: prize.IsItem ? Loc.T("Nenhum item desta raridade para o seu nível: virou Cash.")
+		// (Sem item que sirva na raridade, o servidor manda Cash, não item: a
+		// faixa diz Cash e o valor é o da raridade.)
+		string note = prize.IsItem && prize.Duplicate
+			? Loc.F("Você já tem {0} para sempre: virou Cash.", prize.ShownName)
 			: prize.Kind == LootPrize.Xp ? Loc.T("Direto para o seu nível.") : Loc.T("Direto para a sua carteira.");
-		Label line = UiKit.Text(note, "Muted");
+		Label line = UiKit.Wrapped(UiKit.Text(note, "Muted"));
 		line.HorizontalAlignment = HorizontalAlignment.Center;
 		line.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 		text.AddChild(line);

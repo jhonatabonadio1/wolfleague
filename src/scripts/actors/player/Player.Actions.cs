@@ -99,7 +99,7 @@ public partial class Player
 
 	private void HandleActions(double delta)
 	{
-		// Botão direito segurado, de humano: zoom com mira circular (Weapon.Aim).
+		// Botão direito segurado, de humano: a mira (Weapon.Aim).
 		// Com menu aberto, solta a mira.
 		_weapon.SetAiming(!UiState.AnyOpen && !_form.IsWolf && _intent.AimHeld);
 		// De lobo de gelo, com a bola guardada: a mira dela, no chão (Weapon.Ice).

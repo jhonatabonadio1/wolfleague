@@ -7,7 +7,8 @@ using System.Linq;
 /// de novo. Três tempos (docs/UI.md, "Fim de partida"):
 ///
 /// 1. **Veredito** — Vitória, Derrota ou Empate, grande, com o placar
-///    final. Um segundo e meio sozinho na tela.
+///    final: a vinheta do <see cref="VerdictBanner"/> (feixe, anel, raios),
+///    quatro segundos sozinha na tela, por cima da partida em câmera lenta.
 /// 2. **Placar completo**, com o MVP no topo.
 /// 3. **Recompensa animada** — as linhas de ganho entrando uma a uma, a
 ///    barra de patente enchendo, as Presas contando para cima e, se
@@ -29,6 +30,9 @@ public partial class ResultScreen : CanvasLayer
 	/// 4 segundos no jogo antes do resultado, e todo mundo em câmera lenta").</summary>
 	[Export] public float VerdictTimeScale = 0.3f;
 
+	/// <summary>Quanto o veredito leva para apagar antes do resultado.</summary>
+	[Export] public float VerdictOut = 0.25f;
+
 	/// <summary>Intervalo entre uma linha de recompensa e a próxima.</summary>
 	[Export] public float LineStep = 0.28f;
 
@@ -39,7 +43,7 @@ public partial class ResultScreen : CanvasLayer
 	private int _localTeam;
 
 	private Control _root;
-	private Control _hero;
+	private VerdictBanner _hero;
 	private Control _page;
 	private Control _overlay;
 	private Button _again;
@@ -97,14 +101,14 @@ public partial class ResultScreen : CanvasLayer
 		_overlay = UiKit.Fill(new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
 		_root.AddChild(_overlay);
 
-		Motion.FadeIn(_hero, UiTokens.Normal);
-		Motion.Pop(_hero.GetChild<Control>(0), 1.08f, 0.35f);
+		// O veredito entra sozinho (a vinheta tem a entrada dela).
 		_dim.CreateTween().SetIgnoreTimeScale(true).TweenProperty(_dim, "modulate:a", 1f, 0.4f);
 
 		// No relógio de verdade: o jogo está em câmera lenta.
 		Tween flow = CreateTween().SetIgnoreTimeScale(true);
 		flow.TweenInterval(VerdictAlone);
-		flow.TweenProperty(_hero, "modulate:a", 0f, 0.25f);
+		flow.TweenCallback(Callable.From(() => _hero.Leave(VerdictOut)));
+		flow.TweenInterval(VerdictOut);
 		flow.TweenCallback(Callable.From(ShowPage));
 	}
 
@@ -130,7 +134,8 @@ public partial class ResultScreen : CanvasLayer
 	{
 		NormalSpeed();
 		_dim.Modulate = Colors.White;
-		_hero.Visible = false;
+		// A vinheta acabou: sai da árvore, com as telas à parte do texto dela.
+		_hero.QueueFree();
 		_page.Visible = true;
 
 		// Sem música (Jhon, 28/11: "tire a música da tela de resultados"): só a vinheta de vitória ou
@@ -251,49 +256,44 @@ public partial class ResultScreen : CanvasLayer
 
 	// ================================================================== veredito
 
+	private VerdictBanner.Kind Outcome => _match.Winner == 0 ? VerdictBanner.Kind.Draw
+		: _match.Winner == _localTeam ? VerdictBanner.Kind.Victory : VerdictBanner.Kind.Defeat;
+
 	private string Verdict(out Color color)
 	{
-		int winner = _match.Winner;
-		if (winner == 0)
+		VerdictBanner.Kind outcome = Outcome;
+		color = outcome switch
 		{
-			color = UiTokens.TextPrimary;
-			return "EMPATE";
-		}
-
-		bool won = winner == _localTeam;
-		color = won ? UiTokens.Accent : UiTokens.Danger;
-		return won ? "VITÓRIA" : "DERROTA";
+			VerdictBanner.Kind.Victory => UiTokens.Accent,
+			VerdictBanner.Kind.Defeat => UiTokens.Danger,
+			_ => UiTokens.TextPrimary,
+		};
+		return outcome switch
+		{
+			VerdictBanner.Kind.Victory => "VITÓRIA",
+			VerdictBanner.Kind.Defeat => "DERROTA",
+			_ => "EMPATE",
+		};
 	}
 
 	private string How => _match.EndedByScore ? Loc.F("primeiro a {0}", _match.ScoreToWin) : "fim do tempo";
 
-	private Control BuildHero()
+	/// <summary>O veredito grande (a vinheta) com o placar final e o motivo
+	/// do fim embaixo.</summary>
+	private VerdictBanner BuildHero()
 	{
-		var center = UiKit.Fill(new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore });
-
-		VBoxContainer column = UiKit.Column(UiTokens.S2);
-		column.Alignment = BoxContainer.AlignmentMode.Center;
-		center.AddChild(column);
-
-		string verdict = Verdict(out Color color);
-		Label title = UiKit.Text(verdict, "Display", color);
-		title.AddThemeFontSizeOverride("font_size", 132);
-		// Por cima da partida (sem fundo escuro): contorno para ler.
-		title.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
-		title.AddThemeConstantOverride("outline_size", 14);
-		title.HorizontalAlignment = HorizontalAlignment.Center;
-		title.PivotOffset = new Vector2(300, 80);
-		column.AddChild(title);
+		VBoxContainer below = UiKit.Column(UiTokens.S2);
+		below.Alignment = BoxContainer.AlignmentMode.Center;
 
 		HBoxContainer score = ScoreLine(56);
 		score.Alignment = BoxContainer.AlignmentMode.Center;
-		column.AddChild(score);
+		below.AddChild(score);
 
 		Label how = UiKit.Text(How, "Muted");
 		how.HorizontalAlignment = HorizontalAlignment.Center;
-		column.AddChild(how);
+		below.AddChild(how);
 
-		return center;
+		return VerdictBanner.Make(Verdict(out _), Outcome, below);
 	}
 
 	/// <summary>AZUL 40 × 32 LARANJA, cada lado na cor do time.</summary>

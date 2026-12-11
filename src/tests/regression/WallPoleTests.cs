@@ -2,22 +2,22 @@ using Godot;
 using System.Threading.Tasks;
 
 /// <summary>
-/// O lobo em objeto pequeno: poste, haste de placa, coluna fina, placa e
-/// parede curta (Jhon, 26/11: "o lobo não gruda em paredes e objetos muito
-/// curtos ou pequenos, como um poste ou placa de rua").
+/// Só parede de tamanho considerável segura o lobo (Jhon, 11/12: "andar
+/// somente em linha reta em paredes com tamanho considerável... nunca grudar
+/// em postes, fios, placas e muito finas e pequenas, pois o lobo fica
+/// extremamente bugado com isso").
 ///
-/// Até 26/11 o poste de 12 cm (a haste das placas da Cidade) era "a ponta de
-/// uma parede fina": o lobo grudava e, no quadro seguinte, saía reto e caía
-/// (1 quadro na parede, caiu 10 m). Agora ele dá a volta no poste, como no
-/// tonel, com teto de giro (<see cref="Player.WallOrbitMaxTurn"/>, 360°/s).
-/// Na placa e na parede curta (comprida num sentido só) ele corre na face
-/// até a ponta e sai reto, no mesmo passo: não dá meia-volta em volta de uma
-/// chapa de 5 cm. Tudo no alto, longe do cenário da bancada.
+/// De 26/11 a 11/12 o lobo grudava em tudo: dava a volta no poste (a duas
+/// voltas por segundo), corria a placa de rua e a mureta e saía reto na
+/// ponta. Agora, passando rente a poste, coluna, tonel pequeno, placa, fio,
+/// parede curta e mureta, ele não gruda nenhum quadro; na
+/// parede de verdade gruda, corre reto e sai reto na ponta. Tudo no alto,
+/// longe do cenário da bancada.
 /// </summary>
 public sealed class WallPoleTest : RegressionTest
 {
 	public override string Name => "ParedePosteEPlaca";
-	public override string Description => "o lobo gruda e dá a volta em poste fino, poste quadrado, poste redondo e coluna; numa placa, numa parede curta e numa mureta de 25 cm corre na face e sai reto na ponta, sem contornar; o mesmo poste não vira elevador";
+	public override string Description => "o lobo não gruda em poste, coluna, tonel pequeno, placa, fio, parede curta nem mureta; numa parede de 4 m e numa chapa grande de 5 cm (as fachadas dos mapas de kit) gruda, corre reto e sai reto na ponta";
 
 	public override async Task Run(RegressionBench b)
 	{
@@ -25,71 +25,47 @@ public sealed class WallPoleTest : RegressionTest
 		await b.BecomeWolf();
 		Player p = b.Player;
 
-		// Postes e coluna: a volta inteira, sem soltar, no teto de giro.
+		// Pequeno, fino ou baixo: nenhum quadro na parede.
 		foreach (var (name, shape) in new (string, Shape3D)[]
 		{
 			("poste fino de 12 cm", new BoxShape3D { Size = new Vector3(0.12f, 8, 0.12f) }),
 			("poste quadrado de 28 cm", new BoxShape3D { Size = new Vector3(0.28f, 8, 0.28f) }),
 			("poste redondo de 12 cm", new CylinderShape3D { Radius = 0.06f, Height = 8 }),
 			("coluna de 50 cm", new BoxShape3D { Size = new Vector3(0.5f, 8, 0.5f) }),
+			("pilar de 1 m", new BoxShape3D { Size = new Vector3(1f, 8, 1f) }),
+			("tonel de 80 cm", new CylinderShape3D { Radius = 0.4f, Height = 8 }),
+			("placa de 1,2 m x 5 cm", new BoxShape3D { Size = new Vector3(1.2f, 1.0f, 0.05f) }),
+			("fio de 4 cm", new BoxShape3D { Size = new Vector3(6f, 0.04f, 0.04f) }),
+			("parede curta de 1,5 m x 20 cm", new BoxShape3D { Size = new Vector3(1.5f, 3f, 0.2f) }),
+			("mureta de 3 m x 1,2 m de altura", new BoxShape3D { Size = new Vector3(3f, 1.2f, 0.25f) }),
 		})
 		{
-			PoleRun run = await RunBeside(b, shape, 3.0);
-			RegressionBench.Note($"{name}: {run.On} de {run.Frames} quadros na parede, volta de {RegressionBench.F(run.Swept)}° em 3 s, altura variou {RegressionBench.F(run.Drop)} m");
-			b.Check(run.Grabbed, $"{name}: grudou");
-			b.Check(run.On == run.Frames, $"{name}: não soltou ({run.Frames - run.On} quadros fora)");
-			b.AtLeast(720, run.Swept, $"{name}: deu duas voltas ou mais em 3 s (graus; antes, o de 12 cm: 6°)");
-			b.AtMost(p.WallOrbitMaxTurn * 3.05f, run.Swept, $"{name}: sem passar do teto de giro (graus)");
-			b.AtMost(0.3, run.Drop, $"{name}: sem cair (m)");
+			PoleRun run = await RunBeside(b, shape, 1.2);
+			RegressionBench.Note($"{name}: {run.On} de {run.Frames} quadros na parede");
+			b.Check(!run.Grabbed && run.On == 0, $"{name}: não gruda ({run.On} quadros na parede; antes grudava)");
 		}
 
-		// Placa e parede curta: corre na face até a ponta e sai reto.
+		// Parede de verdade: gruda, corre reto e sai reto na ponta.
 		foreach (var (name, size) in new[]
 		{
-			("placa de 1,2 m x 5 cm", new Vector3(1.2f, 1.0f, 0.05f)),
-			("parede curta de 1,5 m x 20 cm", new Vector3(1.5f, 3f, 0.2f)),
-			// Até 08/12 a mureta (25 cm, a largura mínima de então) era
-			// contornada; o lobo não contorna mais quina nenhuma (Jhon).
-			("mureta de 3 m x 25 cm", new Vector3(3f, 1.2f, 0.25f)),
+			("parede de 4 m", new Vector3(4f, 4f, 0.5f)),
+			// A grossura não decide: a fachada de um prédio de kit é uma chapa.
+			("chapa de 4 m x 5 cm", new Vector3(4f, 3f, 0.05f)),
 		})
 		{
-			PoleRun run = await RunBeside(b, new BoxShape3D { Size = size }, 1.5);
-			RegressionBench.Note($"{name}: correu {RegressionBench.F(run.Path)} m na face; terminou em x = {RegressionBench.F(run.End.X)}, z = {RegressionBench.F(run.End.Z)}; na saída ia a ({RegressionBench.F(run.LeaveVelocity.X)}, {RegressionBench.F(run.LeaveVelocity.Z)}) m/s");
+			PoleRun run = await RunBeside(b, new BoxShape3D { Size = size }, 2.0);
+			RegressionBench.Note($"{name}: correu {RegressionBench.F(run.Path)} m na face, desviou {RegressionBench.F(run.Swerve)} m de lado; terminou em x = {RegressionBench.F(run.End.X)}, z = {RegressionBench.F(run.End.Z)}; na saída ia a ({RegressionBench.F(run.LeaveVelocity.X)}, {RegressionBench.F(run.LeaveVelocity.Z)}) m/s");
 			b.Check(run.Grabbed, $"{name}: grudou");
-			b.AtLeast(size.X - 0.25f, run.Path, $"{name}: correu a face inteira (m)");
+			b.AtLeast(size.X - 1.2f, run.Path, $"{name}: correu a face até a ponta (m)");
+			b.AtMost(0.12, run.Swerve, $"{name}: em linha reta (desvio de lado na parede, m)");
 			b.AtLeast(size.X * 0.5f + 1f, run.End.X, $"{name}: passou da ponta e seguiu em frente (x)");
 			b.AtLeast(0.0, run.End.Z, $"{name}: do lado em que corria, sem dar a volta na ponta (z)");
 			b.AtLeast(2.0, run.LeaveVelocity.X, $"{name}: saiu no mesmo passo, para a frente (m/s)");
+			b.AtMost(0.3, Mathf.Abs(run.LeaveVelocity.Z), $"{name}: saiu reto, sem virar na quina (m/s de lado)");
 		}
-
-		// O mesmo poste não vira elevador: saltou dele, do outro lado ele não
-		// regruda (só depois do chão). Outro poste, sim.
-		var pole = await Make(b, new BoxShape3D { Size = new Vector3(0.12f, 8, 0.12f) }, new Vector3(0, 40, 0));
-		var other = await Make(b, new BoxShape3D { Size = new Vector3(0.12f, 8, 0.12f) }, new Vector3(6, 40, 0));
-		await Land(b);
-		await b.Place(new Vector3(-0.36f, 40, 0.42f), -90f, settle: 0.02);
-		p.Velocity = new Vector3(3.5f, 0, 0);
-		RegressionBench.Press("move_forward");
-		b.Check(await b.Until(() => p.IsWallRunning, 0.6), "grudou no poste");
-		await b.Seconds(0.3);
-		RegressionBench.Press("jump");
-		b.Check(await b.Until(() => !p.IsWallRunning, 0.3), "saltou do poste");
-		RegressionBench.Release("jump");
-		await b.Seconds(0.25);
-		// Ainda no ar, sem tocar o chão: do outro lado do mesmo poste, passando rente.
-		p.GlobalPosition = new Vector3(-0.36f, 41, -0.42f);
-		p.Velocity = new Vector3(3.5f, -0.5f, 0);
-		bool again = await b.Until(() => p.IsWallRunning, 0.5);
-		b.Check(!again, "do outro lado do mesmo poste, sem tocar o chão, não regruda (antes regrudava: subia o poste como elevador)");
-		p.GlobalPosition = new Vector3(5.64f, 41, 0.42f);
-		p.Velocity = new Vector3(3.5f, -0.5f, 0);
-		b.Check(await b.Until(() => p.IsWallRunning, 0.5), "num outro poste, gruda");
-		RegressionBench.ReleaseAll();
-		pole.QueueFree();
-		other.QueueFree();
 	}
 
-	private record struct PoleRun(bool Grabbed, int On, int Frames, float Swept, float Path, float Drop, Vector3 End, Vector3 LeaveVelocity);
+	private record struct PoleRun(bool Grabbed, int On, int Frames, float Path, float Swerve, Vector3 End, Vector3 LeaveVelocity);
 
 	private static async Task<StaticBody3D> Make(RegressionBench b, Shape3D shape, Vector3 at)
 	{
@@ -122,7 +98,7 @@ public sealed class WallPoleTest : RegressionTest
 		RegressionBench.Press("move_forward");
 		bool grabbed = await b.Until(() => p.IsWallRunning, 0.6);
 		int on = 0, frames = 0;
-		float swept = 0, path = 0, last = Angle(p, center), y0 = p.GlobalPosition.Y, lowest = y0;
+		float path = 0, zMin = float.MaxValue, zMax = float.MinValue;
 		Vector3 prev = p.GlobalPosition, leave = Vector3.Zero;
 		bool was = p.IsWallRunning;
 		double end = b.Time + seconds;
@@ -133,51 +109,33 @@ public sealed class WallPoleTest : RegressionTest
 			if (p.IsWallRunning)
 			{
 				on++;
+				grabbed = true;
 				path += (p.GlobalPosition - prev).Length();
+				zMin = Mathf.Min(zMin, p.GlobalPosition.Z);
+				zMax = Mathf.Max(zMax, p.GlobalPosition.Z);
 			}
 			else if (was) leave = p.Velocity;
 			was = p.IsWallRunning;
-			float now = Angle(p, center);
-			if (p.IsWallRunning) swept += Mathf.Abs(Mathf.Wrap(now - last, -Mathf.Pi, Mathf.Pi));
-			last = now;
 			prev = p.GlobalPosition;
-			lowest = Mathf.Min(lowest, p.GlobalPosition.Y);
 		}
 		RegressionBench.ReleaseAll();
-		var run = new PoleRun(grabbed, on, frames, Mathf.RadToDeg(swept), path, y0 - lowest, p.GlobalPosition - center, leave);
+		var run = new PoleRun(grabbed, on, frames, path, on > 0 ? zMax - zMin : 0f, p.GlobalPosition - center, leave);
 		body.QueueFree();
 		await b.Frames(3);
 		return run;
 	}
-
-	private static float Angle(Player p, Vector3 c)
-	{
-		Vector3 d = p.GlobalPosition - c;
-		return Mathf.Atan2(d.Z, d.X);
-	}
 }
 
 /// <summary>
-/// Os postes da Cidade (as hastes das placas de rua, 12 cm, e os postes de
-/// 28 cm): o lobo gruda e dá a volta. Medido em 26/11 nos 44 postes do mapa,
-/// antes → depois: 28 → 44 (os 16 de 12 cm não seguravam: o lobo saía reto
-/// no quadro em que grudava). Nos outros mapas (varredura dos objetos finos):
-/// Estação 4 → 12 de 12 postes; Distrito Neon, postes 0 → 10 de 18 e placas
-/// e muretas 7 → 17 de 30 (o que sobra são grades de mourão e painel com
-/// colisão de um lado só, onde a parede "acaba" para o raio); Armazém, 32 →
-/// 34 de 36 placas.
-///
-/// Desde 27/11 a Cidade é a cena de demonstração do kit (docs/MAPAS.md), e os
-/// postes são outros: os de luz, de 12 cm, ficam todos colados à cerca da
-/// calçada (a menos de meio metro: não há como dar a volta), e os que estão
-/// soltos são os da rede elétrica, de 20 cm, e os troncos das árvores da
-/// praça, de 28 cm. O teste passou a usar esses; a haste de 12 cm continua
-/// medida no ParedePosteEPlaca, com o poste posto pelo teste.
+/// Os postes da Cidade (os da rede elétrica, de 20 cm, e os troncos das
+/// árvores da praça, de 28 cm): o lobo passa rente e não gruda (Jhon, 11/12:
+/// "nunca grudar em postes"). De 26/11 a 11/12 ele grudava e dava a volta
+/// neles.
 /// </summary>
 public sealed class WallPolesOnCityTest : RegressionTest
 {
 	public override string Name => "PostesNaCidade";
-	public override string Description => "na Cidade, o lobo gruda nos postes (20 e 28 cm) e dá a volta neles";
+	public override string Description => "na Cidade, o lobo passa rente aos postes (20 e 28 cm) e não gruda neles";
 	public override string Scene => RegressionBench.Match;
 
 	public override void Prepare()
@@ -215,29 +173,16 @@ public sealed class WallPolesOnCityTest : RegressionTest
 			p.GlobalPosition = new Vector3(flat.X, floor + 1.45f, flat.Z);
 			p.Velocity = new Vector3(3.5f, 0, 0);
 			RegressionBench.Press("move_forward");
-			bool grabbed = await b.Until(() => p.IsWallRunning, 0.5);
-			float swept = 0, last = Angle(p, pole);
-			int off = 0;
-			double end = b.Time + 2.0;
-			while (grabbed && b.Time < end)
+			int on = 0;
+			double end = b.Time + 1.0;
+			while (b.Time < end)
 			{
 				await b.PhysicsFrame();
-				if (!p.IsWallRunning) { off++; break; }
-				float now = Angle(p, pole);
-				swept += Mathf.Abs(Mathf.Wrap(now - last, -Mathf.Pi, Mathf.Pi));
-				last = now;
+				if (p.IsWallRunning) on++;
 			}
 			RegressionBench.ReleaseAll();
-			RegressionBench.Note($"{name}: grudou {grabbed}, volta de {RegressionBench.F(Mathf.RadToDeg(swept))}° em 2 s");
-			b.Check(grabbed, $"{name}: grudou");
-			b.Check(off == 0, $"{name}: não soltou");
-			b.AtLeast(600, Mathf.RadToDeg(swept), $"{name}: deu a volta no poste (graus)");
+			RegressionBench.Note($"{name}: {on} quadros na parede em 1 s");
+			b.Check(on == 0, $"{name}: não gruda ({on} quadros na parede; antes dava a volta nele)");
 		}
-	}
-
-	private static float Angle(Player p, Vector3 c)
-	{
-		Vector3 d = p.GlobalPosition - c;
-		return Mathf.Atan2(d.Z, d.X);
 	}
 }

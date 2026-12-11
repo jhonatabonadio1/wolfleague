@@ -24,7 +24,7 @@ using Godot;
 /// (<c>cano_osso</c>).
 ///
 /// Conjunto sem esses clipes (as outras armas) mira como antes: a arma
-/// fica na cintura e a mira circular aparece (<see cref="Crosshair"/>).
+/// fica na cintura, a câmera fecha e a cruz fica (<see cref="Crosshair"/>).
 /// </summary>
 public partial class ViewModel
 {
@@ -34,7 +34,7 @@ public partial class ViewModel
 	public bool RigAiming => _rigAiming;
 
 	/// <summary>Esta arma mira pela própria mira (tem os clipes)? É o que
-	/// a cruz pergunta para não desenhar a mira circular por cima.</summary>
+	/// a cruz pergunta para sumir quando a arma sobe ao olho.</summary>
 	public static bool HasSights(string weaponId)
 	{
 		if (string.IsNullOrEmpty(weaponId)) return false;
@@ -51,8 +51,8 @@ public partial class ViewModel
 	/// O conjunto tem clipes de mira que só valem vistos de fora (a ficha diz:
 	/// <c>"mira_so_de_fora"</c>; a MP-153, 07/12). Sem punho de pistola a mão
 	/// direita fica alta, no pescoço da coronha, e com a arma no olho o braço
-	/// cruzava a câmera. Na primeira pessoa o botão direito dela é o zoom com a
-	/// mira circular; o corpo visto pelos outros leva a arma ao ombro (HeldRig).
+	/// cruzava a câmera. Na primeira pessoa o botão direito dela só fecha a
+	/// câmera, com a cruz de sempre; o corpo visto pelos outros leva a arma ao ombro (HeldRig).
 	/// </summary>
 	private static bool SightsOnlyOutside(Godot.Collections.Dictionary rig) =>
 		rig != null && rig.ContainsKey("mira_so_de_fora") && rig["mira_so_de_fora"].AsBool();

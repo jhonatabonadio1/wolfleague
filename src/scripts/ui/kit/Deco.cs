@@ -96,10 +96,14 @@ public static class Deco
 	/// três quartos da altura.</summary>
 	private const float BigScale = 0.74f;
 
-	/// <summary>Texto grande de título (a Kanit itálica pesada), em caixa alta.</summary>
-	public static Label Big(string text, int size = 44, Color? color = null)
+	/// <summary>Texto grande de título (a Kanit itálica pesada), em caixa alta.
+	/// Com <paramref name="truncated"/>, corta com reticências na largura que
+	/// tiver (<see cref="UiKit.Truncated"/>): para título que vem de fora.</summary>
+	public static Label Big(string text, int size = 44, Color? color = null, bool truncated = false)
 	{
-		Label label = UiKit.Text(Loc.Upper(text), "Title", color ?? UiTokens.TextPrimary);
+		Label label = truncated
+			? UiKit.Truncated(Loc.Upper(text), "Title", color ?? UiTokens.TextPrimary)
+			: UiKit.Text(Loc.Upper(text), "Title", color ?? UiTokens.TextPrimary);
 		label.AddThemeFontOverride("font", UiFonts.Wide);
 		label.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(size * BigScale));
 		return label;

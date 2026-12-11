@@ -146,6 +146,14 @@ public static class LootRules
 	public const int Rarities = 5, Epic = 3, Legendary = 4;
 	public const int MaxItems = 300, MaxDays = 3650, MaxBoxes = 10, MaxAmount = 1_000_000, MaxPity = 10_000;
 
+	/// <summary>O menor prêmio em Cash ou XP: caixa nenhuma paga zero. O painel
+	/// recusa menos que isto (<see cref="Check"/>), e o sorteio garante mesmo
+	/// com uma tabela antiga guardada no banco (<see cref="Paid"/>).</summary>
+	public const int MinAmount = 1;
+
+	/// <summary>O Cash que entra no lugar de um item da raridade, nunca zero.</summary>
+	private static long Paid(LootTable t, int tier) => Math.Max(MinAmount, t.Compensation[tier]);
+
 	public static bool IsBox(string itemId) => itemId is BoxId or GiftId;
 
 	public static void Check(LootTable t, IReadOnlyDictionary<string, CatalogEntry> catalog)
@@ -157,9 +165,11 @@ public static class LootRules
 		if (t.RarityWeights.Append(t.CashWeight).Append(t.XpWeight).Any(w => double.IsNaN(w) || w < 0 || w > 1_000_000))
 			throw Invalid("peso_invalido", "Peso inválido: de 0 para cima.");
 		if (t.TotalWeight <= 0) throw Invalid("peso_invalido", "Pelo menos um prêmio precisa de peso.");
-		if (t.CashMin < 0 || t.CashMax < t.CashMin || t.CashMax > MaxAmount) throw Invalid("cash_invalido", "O Cash vai do mínimo ao máximo, e o máximo não passa de um milhão.");
-		if (t.XpMin < 0 || t.XpMax < t.XpMin || t.XpMax > MaxAmount) throw Invalid("xp_invalido", "O XP vai do mínimo ao máximo, e o máximo não passa de um milhão.");
-		if (t.Compensation.Any(c => c is < 0 or > MaxAmount)) throw Invalid("cash_invalido", "Cash de item repetido inválido.");
+		// Nenhum prêmio vale zero (Jhon, 11/12: jogadores viram "0 Cash" numa
+		// caixa; "isso não pode acontecer nunca"): o mínimo de tudo é 1.
+		if (t.CashMin < MinAmount || t.CashMax < t.CashMin || t.CashMax > MaxAmount) throw Invalid("cash_invalido", "O Cash vai do mínimo (pelo menos 1) ao máximo, e o máximo não passa de um milhão.");
+		if (t.XpMin < MinAmount || t.XpMax < t.XpMin || t.XpMax > MaxAmount) throw Invalid("xp_invalido", "O XP vai do mínimo (pelo menos 1) ao máximo, e o máximo não passa de um milhão.");
+		if (t.Compensation.Any(c => c is < MinAmount or > MaxAmount)) throw Invalid("cash_invalido", "O Cash de item repetido vai de 1 a um milhão.");
 		if (t.DefaultDays.Any(d => d is < 0 or > MaxDays)) throw Invalid("prazo_invalido", "Prazo inválido.");
 		if (t.PityEpic is < 0 or > MaxPity || t.PityLegendary is < 0 or > MaxPity) throw Invalid("garantia_invalida", "Garantia inválida.");
 
@@ -228,7 +238,7 @@ public static class LootRules
 	/// <summary>Um valor do mínimo ao máximo puxado para baixo: o cubo de um
 	/// número de 0 a 1. Metade das vezes fica no primeiro oitavo da faixa; só
 	/// uma em vinte passa de 86% dela.</summary>
-	public static long Skewed(int min, int max, double u) => min + (long)Math.Round((max - min) * u * u * u);
+	public static long Skewed(int min, int max, double u) => Math.Max(MinAmount, min + (long)Math.Round((max - min) * u * u * u));
 
 	/// <summary>A cor do prêmio em Cash ou XP: comum, incomum ou raro, pelo
 	/// quanto de sorte foi (o roxo e o dourado ficam para os itens).</summary>
@@ -270,7 +280,7 @@ public static class LootRules
 		// Só o que a patente do jogador usa. Sem item nessa raridade, o Cash dela.
 		var fits = pool.Where(c => c.Rarity == tier && c.MinRank <= ctx.Rank).ToList();
 		if (fits.Count == 0)
-			return new LootPrize(LootKinds.Cash, tier, null, 0, t.Compensation[tier]) { Pity = pity, DryEpic = dryEpic, DryLegendary = dryLegendary };
+			return new LootPrize(LootKinds.Cash, tier, null, 0, Paid(t, tier)) { Pity = pity, DryEpic = dryEpic, DryLegendary = dryLegendary };
 
 		// Primeiro o que ele ainda não tem para sempre; se já tem todos, sai
 		// um repetido, que vira Cash.
@@ -280,7 +290,7 @@ public static class LootRules
 		LootCandidate won = from[Math.Min((int)(next() * from.Count), from.Count - 1)];
 
 		if (duplicate)
-			return new LootPrize(LootKinds.Item, tier, won.ItemId, won.Days, t.Compensation[tier])
+			return new LootPrize(LootKinds.Item, tier, won.ItemId, won.Days, Paid(t, tier))
 				{ Duplicate = true, Pity = pity, DryEpic = dryEpic, DryLegendary = dryLegendary };
 
 		return new LootPrize(LootKinds.Item, tier, won.ItemId, won.Consumable ? 0 : won.Days, 0)
@@ -313,7 +323,7 @@ public static class LootRules
 		LootCandidate won = from[Math.Min((int)(next() * from.Count), from.Count - 1)];
 
 		if (duplicate)
-			return new LootPrize(LootKinds.Item, won.Rarity, won.ItemId, won.Days, t.Compensation[won.Rarity])
+			return new LootPrize(LootKinds.Item, won.Rarity, won.ItemId, won.Days, Paid(t, won.Rarity))
 				{ Duplicate = true, DryEpic = ctx.DryEpic, DryLegendary = ctx.DryLegendary };
 
 		return new LootPrize(LootKinds.Item, won.Rarity, won.ItemId, won.Consumable ? 0 : won.Days, 0)

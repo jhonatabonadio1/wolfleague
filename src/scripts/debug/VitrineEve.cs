@@ -254,12 +254,18 @@ public partial class VitrineEve : Node3D
 	}
 
 	private Station AddStation(string title, string primary, string secondary, Slot slot, Kind kind,
-		int team, Vector3 at, float radius, float angle)
+		int team, Vector3 at, float radius, float angle, CharacterSkin skin = null)
 	{
 		var body = Puppet.Instantiate<Bot>();
 		body.Name = "Vitrine_" + primary + "_" + _stations.Count;
 		body.Team = team;
 		body.Remote = true;
+		// (o personagem pedido, como na partida online; sem ele, o do time)
+		if (skin != null)
+		{
+			body.Character = skin;
+			if (body.GetNodeOrNull<CharacterAnimator>("Human") is CharacterAnimator human) human.ModelOverride = skin.HumanModel;
+		}
 		AddChild(body);
 		body.GlobalPosition = at;
 
@@ -531,17 +537,194 @@ public partial class VitrineEve : Node3D
 		GetTree().Quit();
 	}
 
+	// ------------------------------------------------------------ a revisão da terceira pessoa (todas as armas)
+
+	/// <summary>Quanto a cabeça olha para cima e para baixo nos passos "_cima" e "_baixo" da revisão (rad).</summary>
+	[Export] public float ReviewPitch = 0.6f;
+
+	private static bool HasArg(string name)
+	{
+		foreach (string arg in OS.GetCmdlineUserArgs())
+			if (arg == name) return true;
+		return false;
+	}
+
+	/// <summary>Onde está a mão de um boneco (o osso dela no esqueleto humano que se vê), ou nulo.</summary>
+	private static Vector3? HandOf(Node body, string bone)
+	{
+		foreach (Node node in body.FindChildren("*", "Skeleton3D", true, false))
+		{
+			if (node is not Skeleton3D skeleton || !skeleton.IsVisibleInTree()) continue;
+			int index = skeleton.FindBone("mixamorig_" + bone);
+			if (index < 0) index = skeleton.FindBone("mixamorig:" + bone);
+			if (index >= 0) return skeleton.GlobalTransform * skeleton.GetBoneGlobalPose(index).Origin;
+		}
+		return null;
+	}
+
+	private static string ArgOr(string name, string fallback)
+	{
+		foreach (string arg in OS.GetCmdlineUserArgs())
+			if (arg.StartsWith(name + "=")) return arg[(name.Length + 1)..];
+		return fallback;
+	}
+
+	/// <summary>Todas as armas da revisão: (id, o espaço em que ela vai).</summary>
+	private static readonly (string id, Slot slot)[] ReviewOnes =
+	{
+		("ak74", Slot.Primary), ("ar15", Slot.Primary), ("m4a4", Slot.Primary), ("scar", Slot.Primary), ("svd", Slot.Primary),
+		("sks", Slot.Primary), ("timberwolf", Slot.Primary), ("mp153", Slot.Primary),
+		("deagle", Slot.Secondary), ("ucp", Slot.Secondary), ("faca", Slot.Knife), ("granada", Slot.Grenade),
+	};
+
+	/// <summary>O roteiro da revisão de uma arma: os passos (como em <see cref="NewScript"/>) e, de cada passo, os
+	/// instantes (s desde o começo dele) em que se fotografa.</summary>
+	private static List<(string what, float seconds, string kind, float[] shots)> ReviewScript(string id, Slot slot)
+	{
+		var common = new List<(string, float, string, float[])>
+		{
+			("parado", 1.2f, "parado", new[] { 0.9f }), ("cima", 0.8f, "parado_cima", new[] { 0.6f }), ("baixo", 0.8f, "parado_baixo", new[] { 0.6f }),
+			("andar", 1.6f, "andar", new[] { 0.8f, 1.3f }), ("correr", 1.6f, "correr", new[] { 0.8f, 1.3f }),
+			("agachado", 1.4f, "agachar", new[] { 1.1f }), ("agachado_andando", 1.6f, "agachar_andar", new[] { 0.8f, 1.3f }),
+		};
+		if (slot == Slot.Knife)
+		{
+			var knife = new List<(string, float, string, float[])> { ("arma", 0.8f, "arma", System.Array.Empty<float>()), ("sacar", 1.2f, "parado", new[] { 0.1f, 0.25f }) };
+			knife.AddRange(common);
+			for (int g = 1; g <= 4; g++) knife.Add(("golpe" + g, 0.8f, "golpe", new[] { 0.36f, 0.45f, 0.56f }));
+			knife.Add(("parado", 0.8f, "parado", System.Array.Empty<float>()));
+			knife.Add(("estocada", 1.2f, "estocada", new[] { 0.38f, 0.5f, 0.65f }));
+			return knife;
+		}
+		if (slot == Slot.Grenade)
+		{
+			var grenade = new List<(string, float, string, float[])> { ("arma", 0.8f, "arma", System.Array.Empty<float>()), ("sacar", 1.2f, "parado", new[] { 0.1f, 0.25f }) };
+			grenade.AddRange(common);
+			grenade.Add(("armar", 1.6f, "armar", new[] { 0.15f, 0.3f, 0.6f, 1.3f }));
+			grenade.Add(("arremesso", 1.2f, "arremesso", new[] { 0.36f, 0.45f, 0.55f, 0.75f }));
+			return grenade;
+		}
+		var (_, gap, _, tactical, empty) = Timing(id);
+		float[] Along(float total) => new[] { total * 0.12f, total * 0.27f, total * 0.42f, total * 0.57f, total * 0.72f, total * 0.88f };
+		var list = new List<(string, float, string, float[])> { ("faca", 0.8f, "faca", System.Array.Empty<float>()), ("sacar", 1.2f, "parado", new[] { 0.1f, 0.25f }) };
+		list.AddRange(common);
+		list.AddRange(new (string, float, string, float[])[]
+		{
+			("agachado_mira", 1.0f, "agachar_mira", new[] { 0.8f }),
+			("mira", 1.0f, "mira", new[] { 0.8f }), ("mira_cima", 0.8f, "mira_cima", new[] { 0.6f }), ("mira_baixo", 0.8f, "mira_baixo", new[] { 0.6f }),
+			("mira_andando", 1.2f, "mira_andar", new[] { 0.8f }),
+			("tiro_mira", gap * 2 + 0.4f, "tiro_mira", new[] { 0.34f, 0.42f }), ("parado", 0.7f, "parado", System.Array.Empty<float>()),
+			("tiro", gap * 2 + 0.4f, "tiro", new[] { 0.34f, 0.42f }),
+			("recarga", tactical + 0.4f, "recarga", Along(tactical)), ("parado", 0.7f, "parado", System.Array.Empty<float>()),
+			("recarga_vazia", empty + 0.4f, "vazia", Along(empty)),
+			("coronhada", 1.3f, "coronhada", new[] { 0.34f, 0.40f, 0.48f, 0.60f }), ("parado", 0.6f, "parado", System.Array.Empty<float>()),
+		});
+		return list;
+	}
+
+	/// <summary>
+	/// As fotos da revisão (<c>-- --fotos=pasta --revisao [--armas=a,b] [--personagens=eve,barut,eve_winter] [--passos=parado,mira] [--vistas=frente,mao_d_fora]</c>): um
+	/// boneco por arma e por personagem, todos no mesmo relógio, cada um no roteiro da arma dele
+	/// (<see cref="ReviewScript"/>: tudo o que o corpo faz com ela, mais o agachado e a cabeça para cima e para baixo);
+	/// em cada instante marcado, o tempo para e saem as vistas: de corpo inteiro (três quartos, os dois perfis, as
+	/// costas) e de perto em cada mão (por fora e pela frente). Grava
+	/// <c>pasta/personagem_arma/NN_passo_k_vista.png</c> e fecha.
+	/// </summary>
+	private async void PhotographReview(Vector3 origin, Vector3 forward, Vector3 right)
+	{
+		Vector3 look = (-forward).Rotated(Vector3.Up, Mathf.DegToRad(50f));
+		float yaw = Mathf.Atan2(-look.X, -look.Z);
+		Vector3 side = look.Cross(Vector3.Up).Normalized();
+		string[] who = ArgOr("--personagens", "eve,barut,eve_winter").Split(',');
+		var wanted = new List<string>(ArgOr("--armas", "").Split(',', System.StringSplitOptions.RemoveEmptyEntries));
+		var ids = new List<(string id, Slot slot)>();
+		foreach (var one in ReviewOnes)
+			if (wanted.Count == 0 || wanted.Contains(one.id)) ids.Add(one);
+
+		var spots = new Vector3[ids.Count, who.Length];
+		var scripts = new List<List<(string what, float seconds, string kind, float[] shots)>>();
+		for (int i = 0; i < ids.Count; i++)
+		{
+			var script = ReviewScript(ids[i].id, ids[i].slot);
+			scripts.Add(script);
+			var steps = new List<(string what, float seconds, string kind)>();
+			foreach (var (what, seconds, kind, _) in script) steps.Add((what, seconds, kind));
+			for (int n = 0; n < who.Length; n++)
+			{
+				CharacterSkin skin = GD.Load<CharacterSkin>($"res://src/assets/personagens/{who[n]}/personagem.tres");
+				spots[i, n] = OnFloor(origin + forward * (6f + n * 6f) + right * (i * 7f));
+				bool gun = ids[i].slot is Slot.Primary or Slot.Secondary;
+				Station station = AddStation("", ids[i].slot == Slot.Primary ? ids[i].id : "ar15", ids[i].slot == Slot.Secondary ? ids[i].id : Arsenal.DefaultSecondary,
+					ids[i].slot, gun ? Kind.Firearm : ids[i].slot == Slot.Knife ? Kind.Knife : Kind.Grenade, skin.Team == 0 ? Teams.Blue : skin.Team, spots[i, n], 0f, 0f, skin);
+				station.Yaw = yaw;
+				station.Steps = steps;
+				station.Label.Visible = false;
+			}
+		}
+		_photoCamera = new Camera3D { Fov = 38f, Current = true };
+		AddChild(_photoCamera);
+
+		// --passos=parado,mira e --vistas=frente,mao_d_fora: só esses passos e essas vistas (a rodada inteira é longa)
+		var onlySteps = new List<string>(ArgOr("--passos", "").Split(',', System.StringSplitOptions.RemoveEmptyEntries));
+		var onlyViews = new List<string>(ArgOr("--vistas", "").Split(',', System.StringSplitOptions.RemoveEmptyEntries));
+		var shots = new List<(float at, int weapon, string name, bool low)>();
+		for (int i = 0; i < ids.Count; i++)
+		{
+			float start = 0f;
+			int k = 0;
+			foreach (var (what, seconds, kind, moments) in scripts[i])
+			{
+				for (int f = 0; f < moments.Length; f++)
+					if (onlySteps.Count == 0 || onlySteps.Contains(what))
+						shots.Add((start + moments[f], i, $"{k:00}_{what}_{f}", kind.StartsWith("agachar")));
+				start += seconds;
+				k++;
+			}
+			for (int n = 0; n < who.Length; n++) DirAccess.MakeDirRecursiveAbsolute($"{_photos}/{who[n]}_{ids[i].id}");
+		}
+		shots.Sort((a, b) => a.at.CompareTo(b.at));
+		foreach (var (at, weapon, name, low) in shots)
+		{
+			while (_stations[0].Clock < at) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+			Engine.TimeScale = 0;
+			for (int n = 0; n < who.Length; n++)
+			{
+				Vector3 chest = spots[weapon, n] + Vector3.Up * (low ? 0.8f : 1.05f) + look * 0.22f;
+				Vector3 fallback = spots[weapon, n] + Vector3.Up * (low ? 0.95f : 1.3f) + look * 0.3f;
+				Bot body = _stations[weapon * who.Length + n].Body;
+				Vector3 handR = HandOf(body, "RightHand") ?? fallback, handL = HandOf(body, "LeftHand") ?? fallback;
+				foreach (var (view, from, target, fov) in new[]
+				{
+					("frente", chest + (look * 0.8f + side * 0.6f).Normalized() * 2.9f + Vector3.Up * 0.2f, chest, 38f),
+					("direita", chest + side * 2.9f + Vector3.Up * 0.2f, chest, 38f),
+					("esquerda", chest - side * 2.9f + Vector3.Up * 0.2f, chest, 38f),
+					("costas", chest + (-look * 0.9f + side * 0.45f).Normalized() * 2.9f + Vector3.Up * 0.35f, chest, 38f),
+					// de perto, cada mão (o lugar do osso dela): por fora e pela frente
+					("mao_d_fora", handR + (side * 0.9f + look * 0.3f).Normalized() * 0.7f + Vector3.Up * 0.12f, handR + look * 0.06f, 30f),
+					("mao_d_frente", handR + (look * 0.9f + side * 0.35f).Normalized() * 0.7f + Vector3.Up * 0.1f, handR + look * 0.06f, 30f),
+					("mao_e_fora", handL + (-side * 0.9f + look * 0.3f).Normalized() * 0.7f + Vector3.Up * 0.12f, handL + look * 0.06f, 30f),
+					("mao_e_frente", handL + (look * 0.9f - side * 0.35f).Normalized() * 0.7f + Vector3.Up * 0.1f, handL + look * 0.06f, 30f),
+				})
+				{
+					if (onlyViews.Count > 0 && !onlyViews.Contains(view)) continue;
+					_photoCamera.Fov = fov;
+					_photoCamera.LookAtFromPosition(from, target, Vector3.Up);
+					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+					GetViewport().GetTexture().GetImage().SavePng($"{_photos}/{who[n]}_{ids[weapon].id}/{name}_{view}.png");
+				}
+			}
+			Engine.TimeScale = 1;
+		}
+		GetTree().Quit();
+	}
+
 	private double _giveIn = -1;
 
 	/// <summary>As animações de uma arma nova, uma por estação: (o nome na placa, o roteiro em laço).</summary>
 	private static List<(string name, List<(string what, float seconds, string kind)> steps)> NewAnimations(string id)
 	{
-		WeaponDefinition def = Arsenal.Get(id);
-		bool shells = def?.ShellByShell == true;
-		float gap = Mathf.Max(def?.Interval ?? 0.3f, 0.3f) + 0.12f;
-		int aimed = def?.Mode == FireMode.Bolt ? 2 : 3;
-		float tactical = shells ? def.ShellEnter + 3 * def.ShellTime : def?.ReloadTactical ?? 2.5f;
-		float empty = shells ? def.ShellEnter + 5 * def.ShellTime : def?.ReloadEmpty ?? 3f;
+		var (shells, gap, aimed, tactical, empty) = Timing(id);
 		List<(string, float, string)> One(string what, float seconds, string kind) => new() { (what, seconds, kind) };
 		List<(string, float, string)> After(string before, float wait, string what, float seconds, string kind) =>
 			new() { (before == "mira" ? "mira" : "parado", wait, before), (what, seconds, kind), (before == "mira" ? "mira" : "parado", 0.5f, before) };
@@ -561,14 +744,14 @@ public partial class VitrineEve : Node3D
 	/// <summary>
 	/// A terceira pessoa das armas novas, animação por animação (Jhon, 08/12: "crie uma cena para eu ver o 3ª pessoa de
 	/// todas as animações dessas armas novas"): uma fileira por arma e uma estação por animação, todas tocando ao mesmo
-	/// tempo, em laço, com o nome em cima. O jogador anda entre elas. F4 troca a Eve pelo Barut; T liga e desliga a
+	/// tempo, em laço, com o nome em cima. O jogador anda entre elas. F4 passa de personagem (Eve, Barut, Eve Winter); T liga e desliga a
 	/// câmera lenta (30%); F1, F2 e F3 põem a arma na mão dele.
 	/// </summary>
 	private void BuildNewGrid(Node field, Vector3 origin, Vector3 forward, Vector3 right)
 	{
 		field.GetNodeOrNull("Walls")?.Free();
 		_gridOrigin = origin; _gridForward = forward; _gridRight = right;
-		SpawnGrid(Teams.Blue);
+		SpawnGrid(0);
 		_playerWeapon = field.GetNodeOrNull<Weapon>("Player/Weapon");
 		if (_playerWeapon != null)
 		{
@@ -578,7 +761,7 @@ public partial class VitrineEve : Node3D
 		var layer = new CanvasLayer { Layer = 50 };
 		var help = new Label
 		{
-			Text = "TERCEIRA PESSOA DAS ARMAS NOVAS  ·  uma fileira por arma (SKS, Timberwolf, MP-153), uma estação por animação, em laço\nF4 troca Eve / Barut  ·  T câmera lenta  ·  F1 SKS   F2 Timberwolf   F3 MP-153 na sua mão",
+			Text = "TERCEIRA PESSOA DAS ARMAS NOVAS  ·  uma fileira por arma (SKS, Timberwolf, MP-153), uma estação por animação, em laço\nF4 troca o personagem (Eve → Barut → Eve Winter)  ·  T câmera lenta  ·  F1 SKS   F2 Timberwolf   F3 MP-153 na sua mão",
 			Position = new Vector2(24, 96),
 		};
 		help.AddThemeFontSizeOverride("font_size", 18);
@@ -589,20 +772,26 @@ public partial class VitrineEve : Node3D
 	}
 
 	private bool _slowKey, _slow, _teamKey;
-	private int _gridTeam;
+	private int _gridWho;
+
+	/// <summary>Os personagens da grade, na ordem do F4: (a pasta, o nome na placa).</summary>
+	private static readonly (string folder, string name)[] GridWho = { ("eve", "Eve"), ("barut", "Barut"), ("eve_winter", "Eve Winter") };
 	private Vector3 _gridOrigin, _gridForward, _gridRight;
 
 	/// <summary>As estações da grade com um personagem só (39 bonecos; os dois de uma vez, 78, pesavam): tira as que
-	/// houver e põe as do time pedido. F4 troca entre a Eve e o Barut.</summary>
-	private void SpawnGrid(int team)
+	/// houver e põe as do personagem pedido (o índice em <see cref="GridWho"/>). F4 passa ao seguinte.</summary>
+	private void SpawnGrid(int who)
 	{
+		var (folder, name) = GridWho[who];
+		CharacterSkin skin = GD.Load<CharacterSkin>($"res://src/assets/personagens/{folder}/personagem.tres");
+		int team = skin.Team == 0 ? Teams.Blue : skin.Team;
 		foreach (Station old in _stations)
 		{
 			if (IsInstanceValid(old.Body)) old.Body.QueueFree();
 			if (IsInstanceValid(old.Label)) old.Label.QueueFree();
 		}
 		_stations.Clear();
-		_gridTeam = team;
+		_gridWho = who;
 		Vector3 look = (-_gridForward).Rotated(Vector3.Up, Mathf.DegToRad(TurnAway));
 		int row = 0;
 		foreach (var (title, id) in NewOnes)
@@ -611,8 +800,8 @@ public partial class VitrineEve : Node3D
 			for (int k = 0; k < animations.Count; k++)
 			{
 				Vector3 at = OnFloor(_gridOrigin + _gridForward * (Ahead + 2f + row * 3.4f) + _gridRight * ((k - (animations.Count - 1) * 0.5f) * 2.3f));
-				Station station = AddStation((team == Teams.Blue ? "Eve · " : "Barut · ") + title + "\n" + animations[k].name, id, Arsenal.DefaultSecondary,
-					Slot.Primary, Kind.Firearm, team, at, 0f, 0f);
+				Station station = AddStation(name + " · " + title + "\n" + animations[k].name, id, Arsenal.DefaultSecondary,
+					Slot.Primary, Kind.Firearm, team, at, 0f, 0f, skin);
 				station.Yaw = Mathf.Atan2(-look.X, -look.Z);
 				station.Steps = animations[k].steps;
 				station.Label.FontSize = 36;
@@ -662,7 +851,8 @@ public partial class VitrineEve : Node3D
 		}
 		if (_photos != null)
 		{
-			PhotographNewWeapons(origin, forward, right);
+			if (HasArg("--revisao")) PhotographReview(origin, forward, right);
+			else PhotographNewWeapons(origin, forward, right);
 			return;
 		}
 
@@ -721,7 +911,7 @@ public partial class VitrineEve : Node3D
 			if (slowKey && !_slowKey) { _slow = !_slow; Engine.TimeScale = _slow ? 0.3 : 1.0; }
 			_slowKey = slowKey;
 			bool teamKey = Input.IsPhysicalKeyPressed(Key.F4);
-			if (teamKey && !_teamKey) SpawnGrid(_gridTeam == Teams.Blue ? Teams.Orange : Teams.Blue);
+			if (teamKey && !_teamKey) SpawnGrid((_gridWho + 1) % GridWho.Length);
 			_teamKey = teamKey;
 		}
 		if (_giveIn > 0 && (_giveIn -= delta) <= 0) GiveNew(0);
@@ -730,15 +920,21 @@ public partial class VitrineEve : Node3D
 		_newKey = key;
 	}
 
-	/// <summary>O roteiro de uma estação das armas novas: (o que é, quanto dura, o tipo do passo).</summary>
-	private static List<(string what, float seconds, string kind)> NewScript(string id)
+	/// <summary>Os tempos de uma arma para os roteiros: se recarrega cartucho a cartucho, o intervalo entre dois tiros
+	/// do roteiro, quantos tiros na mira, e quanto duram a recarga com bala e a vazia (s).</summary>
+	private static (bool shells, float gap, int aimed, float tactical, float empty) Timing(string id)
 	{
 		WeaponDefinition def = Arsenal.Get(id);
 		bool shells = def?.ShellByShell == true;
-		float gap = Mathf.Max(def?.Interval ?? 0.3f, 0.3f) + 0.12f;
-		int aimed = def?.Mode == FireMode.Bolt ? 2 : 3;
-		float tactical = shells ? def.ShellEnter + 3 * def.ShellTime : def?.ReloadTactical ?? 2.5f;
-		float empty = shells ? def.ShellEnter + 5 * def.ShellTime : def?.ReloadEmpty ?? 3f;
+		return (shells, Mathf.Max(def?.Interval ?? 0.3f, 0.3f) + 0.12f, def?.Mode == FireMode.Bolt ? 2 : 3,
+			shells ? def.ShellEnter + 3 * def.ShellTime : def?.ReloadTactical ?? 2.5f,
+			shells ? def.ShellEnter + 5 * def.ShellTime : def?.ReloadEmpty ?? 3f);
+	}
+
+	/// <summary>O roteiro de uma estação das armas novas: (o que é, quanto dura, o tipo do passo).</summary>
+	private static List<(string what, float seconds, string kind)> NewScript(string id)
+	{
+		var (shells, gap, aimed, tactical, empty) = Timing(id);
 		return new List<(string, float, string)>
 		{
 			("faca", 0.8f, "faca"), ("sacar", 1.3f, "parado"), ("parado", 1.5f, "parado"),
@@ -760,19 +956,23 @@ public partial class VitrineEve : Node3D
 	private void NewWeapon(Station s, float t)
 	{
 		List<(string what, float seconds, string kind)> script = s.Steps ?? NewScript(s.Primary);
-		WeaponDefinition def = Arsenal.Get(s.Primary);
+		WeaponDefinition def = Arsenal.Get(s.Slot == Slot.Secondary ? s.Secondary : s.Primary);
 		float cycle = 0f;
 		foreach (var step in script) cycle += step.seconds;
 		float c = Mathf.PosMod(t, cycle);
 		int index = 0;
 		while (index < script.Count - 1 && c >= script[index].seconds) { c -= script[index].seconds; index++; }
 		var (what, seconds, kind) = script[index];
+		// "_cima" e "_baixo" no fim do passo: o mesmo passo com a cabeça olhando para cima ou para baixo (o peito
+		// dobra junto, HeldWeapon.PitchChest).
+		float pitch = kind.EndsWith("_cima") ? ReviewPitch : kind.EndsWith("_baixo") ? -ReviewPitch : 0f;
+		if (pitch != 0f) kind = kind[..kind.LastIndexOf('_')];
 
 		Bot b = s.Body;
 		var facing = new Vector3(-Mathf.Sin(s.Yaw), 0f, -Mathf.Cos(s.Yaw));
-		Slot slot = kind == "faca" ? Slot.Knife : Slot.Primary;
-		bool aiming = kind is "mira" or "tiro_mira" or "mira_andar";
-		bool sprinting = kind == "correr", crouching = kind is "agachar" or "agachar_andar";
+		Slot slot = kind == "faca" ? Slot.Knife : kind == "arma" ? Slot.Primary : s.Slot;
+		bool aiming = kind is "mira" or "tiro_mira" or "mira_andar" or "agachar_mira";
+		bool sprinting = kind == "correr", crouching = kind is "agachar" or "agachar_andar" or "agachar_mira";
 		// Andando e correndo no lugar: a velocidade diz ao corpo o que tocar, a posição não sai.
 		Vector3 velocity = kind is "andar" or "mira_andar" ? facing * 2.82f : sprinting ? facing * RunSpeed : kind == "agachar_andar" ? facing * 1.27f : Vector3.Zero;
 		bool reloading = kind is "recarga" or "vazia" && c < seconds - 0.4f;
@@ -785,9 +985,9 @@ public partial class VitrineEve : Node3D
 				? start + Mathf.Max(0, Mathf.FloorToInt((c - def.ShellEnter) / def.ShellTime)) : start;
 		}
 
-		b.RemoteUpdate(s.At + (crouching ? Vector3.Down * b.RemoteCrouchDrop : Vector3.Zero), velocity, s.Yaw, 0f, true, Form.Human, slot,
+		b.RemoteUpdate(s.At + (crouching ? Vector3.Down * b.RemoteCrouchDrop : Vector3.Zero), velocity, s.Yaw, pitch, true, Form.Human, slot,
 			s.Primary, s.Secondary, 200f, 200f, 0f, 0f, false);
-		b.RemoteMotion(sprinting, crouching, false, false, false, aiming);
+		b.RemoteMotion(sprinting, crouching, false, false, kind == "armar", aiming);
 		b.RemoteGear(ammo, reloading, 2, 0f, 0f);
 		b.CollisionLayer = 0;
 		s.Label.Text = s.Steps == null ? s.Title + "\n" + what : s.Title;
@@ -800,12 +1000,14 @@ public partial class VitrineEve : Node3D
 			int shots = kind == "tiro" ? 2 : def?.Mode == FireMode.Bolt ? 2 : 3;
 			if (c >= 0.3f) beat = Mathf.Min(shots, (int)((c - 0.3f) / gap) + 1);
 		}
-		else if (kind == "coronhada" && c >= 0.3f) beat = 1;
+		else if (kind is "coronhada" or "golpe" or "estocada" or "arremesso" && c >= 0.3f) beat = 1;
 		int stamp = index * 10 + beat;
 		if (beat > 0 && stamp != s.Step)
 		{
-			if (kind == "coronhada") b.RemoteAttack(Slot.Primary, s.Yaw, 0f, NetWire.ButtMove);
-			else b.RemoteAttack(Slot.Primary, s.Yaw, 0f);
+			if (kind == "coronhada") b.RemoteAttack(s.Slot, s.Yaw, 0f, NetWire.ButtMove);
+			else if (kind == "estocada") b.RemoteAttack(Slot.Knife, s.Yaw, 0f, NetWire.KnifeStabMove);
+			else if (kind == "arremesso") b.RemoteAttack(Slot.Grenade, s.Yaw, -0.15f);
+			else b.RemoteAttack(s.Slot, s.Yaw, pitch);
 		}
 		s.Step = stamp;
 	}

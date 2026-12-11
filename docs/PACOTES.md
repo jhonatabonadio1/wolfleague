@@ -167,6 +167,7 @@ lobo são do **Mixamo**.
 
 | Do pacote | Onde entrou | Como |
 |---|---|---|
+| Texturas do Poly Haven para o material de fotografia (16 camadas; 8 baixadas em 11/12: `asphalt_02`, `painted_plaster_wall`, `damaged_plaster`, `red_brick_03`, `roof_slates_02`, `bark_brown_02`, `concrete_pavement_02`, `brick_wall_10`) | `src/assets/mapas/detalhe/foto_c.jpg`, `foto_n.jpg`, `foto_a.jpg` — a Cidade | `python3 src/tools/mapas/foto_texturas.py --baixar` (CC0) |
 | Texturas do Poly Haven (44 conjuntos copiados) | `src/assets/textures/pbr/`; os mapas de hoje usam areia, asfalto, cascalho e madeira | copiadas pelo `mapas/texturas.py` (saiu em 24/11); hoje, à mão |
 | 1 céu do Poly Haven (dia claro) | `src/assets/mapas/ceus/dia_claro.hdr` — só a prévia do personagem no lobby (`CharacterPreview`); os mapas de dia têm o céu calculado desde 27/11 (`ceu_nuvens.gdshader`, `docs/MAPAS.md`) | copiado; o da Neon (`noite_neon.hdr`) é desenhado (`src/tools/mapas/kits/fundos.py`) |
 | Objetos do Poly Haven | `src/assets/mapas/pecas/*.glb` (barris, caixotes, gerador...) — **nenhum mapa de hoje os usa**: eram da Vila e da Polar. O conversor (`pecas_polyhaven.py`) saiu em 24/11 | — |

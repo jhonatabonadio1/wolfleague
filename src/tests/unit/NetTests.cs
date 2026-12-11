@@ -9,6 +9,41 @@ public static class NetTests
 	private static InputCommand Cmd(uint seq, InputButtons buttons = InputButtons.None) =>
 		new() { Seq = seq, Buttons = buttons, MoveY = -127, Yaw = 1000 };
 
+	[Test("a parede em que o corpo corre vai em 1 byte e volta com menos de 1 grau de erro")]
+	public static void WallByteRoundTrip()
+	{
+		Check.Equal(0, Quant.WallByte(Vector3.Zero), "sem parede: 0");
+		Check.True(Quant.WallNormal(0) == Vector3.Zero, "0: sem parede");
+		for (int i = 0; i < 360; i += 7)
+		{
+			float a = i * MathF.PI / 180f;
+			var n = new Vector3(MathF.Sin(a), 0f, MathF.Cos(a));
+			byte b = Quant.WallByte(n);
+			Check.True(b != 0, $"a normal de {i}° não vira 'sem parede'");
+			Vector3 back = Quant.WallNormal(b);
+			float err = MathF.Acos(Math.Clamp(Vector3.Dot(back, n), -1f, 1f)) * 180f / MathF.PI;
+			Check.True(err < 0.8f, $"normal de {i}° volta com {err:0.00}° de erro");
+		}
+		Span<byte> buffer = stackalloc byte[64];
+		var w = new PacketWriter(buffer);
+		new EntityState { Index = 3, Wall = 200, Position = new Vector3(1, 2, 3) }.Write(ref w);
+		Check.Equal(EntityState.Size, w.Length, "o estado tem o tamanho que diz ter");
+		var r = new PacketReader(w.Written);
+		Check.Equal(200, EntityState.Read(ref r).Wall, "a parede volta no estado");
+	}
+
+	[Test("a velocidade só é corrigida quando o servidor discorda de verdade, e os passos depois andam junto")]
+	public static void VelocityReconcile()
+	{
+		var p = new Prediction();
+		for (uint s = 1; s <= 10; s++) p.Record(s, new Vector3(s, 0, 0), new Vector3(1, 0, 0));
+		Check.True(p.ReconcileVelocity(5, 10, new Vector3(1.3f, 0, 0)) == Vector3.Zero, "0,3 m/s de diferença: ruído");
+		Vector3 dv = p.ReconcileVelocity(5, 10, new Vector3(1, 4, 0));
+		Check.Near(4, dv.Y, 1e-4, "4 m/s para cima: corrige a diferença");
+		Check.True(p.ReconcileVelocity(8, 10, new Vector3(1, 4, 0)) == Vector3.Zero, "os passos depois já foram corrigidos junto");
+		Check.Equal(1, p.VelocityCorrections, "uma correção de velocidade");
+	}
+
 	[Test("comprime posição em cm, ângulos em 2 bytes e devolve quase o mesmo")]
 	public static void QuantizationRoundTrip()
 	{

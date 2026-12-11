@@ -626,6 +626,8 @@ CLIMAS = {
     'dia':     dict(sol=(1.0, 0.90, 0.72), energia=2.8, sombra=(0.74, 0.80, 1.0), volta=(1.0, 0.86, 0.68), ar=(0.74, 0.84, 1.0)),
     'tarde':   dict(sol=(1.0, 0.72, 0.44), energia=2.6, sombra=(0.80, 0.74, 1.0), volta=(1.0, 0.72, 0.50), ar=(1.0, 0.80, 0.64)),
     'deserto': dict(sol=(1.0, 0.88, 0.66), energia=3.0, sombra=(0.82, 0.81, 0.98), volta=(1.0, 0.82, 0.58), ar=(0.98, 0.89, 0.74)),
+    # a manhã dourada da Cidade (dez/2026): o sol ainda quente, a sombra morna e clara (não azul), o ar com bruma
+    'manha':   dict(sol=(1.0, 0.87, 0.68), energia=3.2, sombra=(0.90, 0.85, 0.90), volta=(1.0, 0.82, 0.62), ar=(0.97, 0.90, 0.80)),
 }
 
 
@@ -641,13 +643,16 @@ CEUS = {
     'deserto': dict(topo=(0.04, 0.22, 0.62), horizonte=(0.80, 0.85, 0.88), chao=(0.62, 0.52, 0.38), curva=0.5, clarao=0.55,
                     nuvens=dict(cobertura=0.30, maciez=0.30, densidade=1.2, escala=0.07, espessura=0.06, vento=(0.004, 0.0015),
                                 nuvem_luz=(1.0, 0.97, 0.90), nuvem_sombra=(0.72, 0.70, 0.72), contra_luz=1.6)),
+    'manha':   dict(topo=(0.07, 0.22, 0.58), horizonte=(0.80, 0.83, 0.88), chao=(0.45, 0.43, 0.42), curva=0.5, clarao=0.65,
+                    nuvens=dict(cobertura=0.42, maciez=0.24, densidade=1.5, escala=0.085, espessura=0.11, vento=(0.005, 0.002),
+                                nuvem_luz=(1.0, 0.95, 0.86), nuvem_sombra=(0.58, 0.60, 0.74), contra_luz=1.5)),
     'tarde':   dict(topo=(0.07, 0.12, 0.40), horizonte=(1.0, 0.60, 0.34), chao=(0.34, 0.30, 0.30), curva=0.6, clarao=0.8, disco=10.0,
                     nuvens=dict(cobertura=0.52, maciez=0.24, densidade=1.6, escala=0.09, espessura=0.13, vento=(0.005, 0.002),
                                 nuvem_luz=(1.0, 0.84, 0.62), nuvem_sombra=(0.36, 0.30, 0.48), contra_luz=2.2)),
 }
 
 
-def luz_de_jogo(m, clima, yaw, queda, giro_ceu=74.0, alcance=170.0, nuvens=False, **mais):
+def luz_de_jogo(m, clima, yaw, queda, giro_ceu=74.0, alcance=170.0, nuvens=False, volta=0.6, **mais):
     """A luz de um mapa de kit ao ar livre: ``clima`` é uma linha de ``CLIMAS``; ``yaw``/``queda`` o sol. ``mais``
     troca qualquer valor do ambiente (``exposicao=…``, ``neblina=…``). ``nuvens``: o céu calculado do clima
     (``CEUS``), com nuvens que andam, no lugar da fotografia parada."""
@@ -662,7 +667,7 @@ def luz_de_jogo(m, clima, yaw, queda, giro_ceu=74.0, alcance=170.0, nuvens=False
     if nuvens: m.ambiente['neblina'] = dict(m.ambiente['neblina'], ceu=0.0)
     m.ambiente.update(mais)
     m.sol = dict(yaw=yaw, queda=queda, cor=c['sol'], energia=c['energia'], alcance=alcance, tamanho=0.8)
-    m.preenchimento = dict(yaw=yaw, queda=-38, cor=c['volta'], energia=0.6)
+    m.preenchimento = dict(yaw=yaw, queda=-38, cor=c['volta'], energia=volta)          # (``volta``: a força da luz que volta do chão)
     m.borrao_sombra = 1.2
 
 

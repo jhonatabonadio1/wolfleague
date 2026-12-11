@@ -10,6 +10,9 @@ public struct NetPose
 	public float Yaw, Pitch;
 	public EntityFlags Flags;
 	public byte Form, Slot, Epoch;
+
+	/// <summary>A parede em que corre (<see cref="EntityState.Wall"/>).</summary>
+	public byte Wall;
 }
 
 /// <summary>
@@ -132,8 +135,14 @@ public sealed class ServerClock
 	/// <summary>O quanto o desenho pode andar mais rápido ou mais devagar que o relógio daqui.</summary>
 	public const double MaxRate = 0.1;
 
-	/// <summary>Quanto a irregularidade da rede pode somar ao atraso do desenho, em segundos.</summary>
-	public const double MaxExtraDelay = 0.08;
+	/// <summary>
+	/// Quanto a irregularidade da rede pode somar ao atraso do desenho, em
+	/// segundos (10/12: era 0,08). Com o atraso preso em 0,18 s e a rede
+	/// oscilando mais que isso, o desenho alcançava o último estado e o
+	/// boneco parava e pulava 5 a 6 m (o registro do Paulinho, 10/12). Agora o
+	/// atraso acompanha a rede até 0,35 s — sobe logo, desce devagar.
+	/// </summary>
+	public const double MaxExtraDelay = 0.25;
 
 	/// <summary>O quanto o desenho pode passar do último estado que chegou (adivinhando
 	/// pela velocidade) enquanto freia, em segundos. Menos que
@@ -163,13 +172,19 @@ public sealed class ServerClock
 
 	/// <summary>Chegou um estado do passo <paramref name="tick"/> quando o
 	/// relógio daqui marcava <paramref name="localSeconds"/>.</summary>
-	public void Observe(uint tick, double localSeconds) => Observe(tick * NetRates.TickSeconds, localSeconds);
+	public void Observe(uint tick, double localSeconds, bool timed = true) => Observe(tick * NetRates.TickSeconds, localSeconds, timed);
 
 	/// <summary>Chegou um estado do instante <paramref name="remoteSeconds"/>
 	/// (no relógio de quem mandou) quando o daqui marcava <paramref name="localSeconds"/>.</summary>
-	public void Observe(double remoteSeconds, double localSeconds)
+	/// <param name="timed">Falso quando este jogo travou antes de ler o
+	/// estado (um quadro longo, 10/12): a hora em que ele foi lido diz da
+	/// máquina, não da rede — não entra na conta da irregularidade. Num M1 a
+	/// 30 quadros por segundo, com quadros de 100 ms, a "irregularidade da
+	/// rede" chegava a 0,65 s sem a rede ter nada (o Paulinho, 10/12).</param>
+	public void Observe(double remoteSeconds, double localSeconds, bool timed = true)
 	{
 		if (remoteSeconds > _newest || !_known) _newest = remoteSeconds;
+		if (!timed && _known) return;
 		double sample = remoteSeconds - localSeconds;
 		if (!_known)
 		{

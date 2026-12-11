@@ -109,6 +109,8 @@ plano da ferramenta. Até 26/11 a explosão também era sintetizada.
 
 `faca_vento` (27/11: a lâmina cortando o ar, na facada e, mais grave, na estocada) e `granada_quique_1..3` (27/11) foram **gerados por Jhonata Bonadio no ElevenLabs** (elevenlabs.io, efeitos sonoros; prompt "Single metal hand grenade dropping onto a concrete floor, one short sharp metallic clank with a tiny tinny rattle, close-up, dry, no reverb, no music"): as três batidas de uma queda, cortadas uma por arquivo e com o pico a −1 dB. Uso conforme os termos do plano do ElevenLabs.
 
+`veredito` (11/12: o estrondo do fim da partida, que toca com a vinheta de VITÓRIA, DERROTA ou EMPATE) foi **gerado por Jhonata Bonadio no ElevenLabs** (elevenlabs.io, efeitos sonoros; o arquivo veio como `DSGNBoom-High-quality_FM_radi-Elevenlabs.wav`), usado como veio: 4,5 s, estéreo, 48 kHz. A vinheta anda no tempo dele (`VerdictBanner.Look.Verdict`), então trocar o arquivo pede medir de novo onde ele bate. Uso conforme os termos do plano do ElevenLabs.
+
 ## O uivo
 
 O uivo (R, de lobo) toca `lobo_rugido` (`WorldAudio.HowlSound`); sem ele, cai

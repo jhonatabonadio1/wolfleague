@@ -168,6 +168,7 @@ public sealed class DeadBody
 		_begun = true;
 		_offset = 0f;
 		_fallen = false;
+		_pooled = false;
 		_progress = 0f;
 		_tilt = Quaternion.Identity;
 		HasGround = false;
@@ -187,6 +188,11 @@ public sealed class DeadBody
 		if (!_begun || !Shown) return;
 
 		_fallen = timer >= clip;
+		if (_fallen && !_pooled)
+		{
+			_pooled = true;
+			Pool();
+		}
 		_progress = clip > 0.01 ? (float)(timer / clip) : 1f;
 		_delta = (float)delta;
 		if (_listening == null) OnPose();
@@ -201,6 +207,21 @@ public sealed class DeadBody
 			_model.Visible = false;
 			Listen(null);
 		}
+	}
+
+	/// <summary>A poça já saiu nesta morte.</summary>
+	private bool _pooled;
+
+	/// <summary>O corpo deitou: a poça de sangue abre debaixo do quadril dele
+	/// (<see cref="Blood.Pool"/>; 11/12).</summary>
+	private void Pool()
+	{
+		if (!GodotObject.IsInstanceValid(_model) || !_model.IsInsideTree()) return;
+		Vector3 at = _model.GlobalPosition;
+		if (_tiltBones.Count > 0 && _skin.Count > 0 && GodotObject.IsInstanceValid(_skin[0].Skeleton) && _skin[0].Skeleton.IsInsideTree())
+			at = _skin[0].Skeleton.GlobalTransform * _skin[0].Skeleton.GetBoneGlobalPose(_tiltBones[0]).Origin;
+		Node world = GodotObject.IsInstanceValid(_body) ? _body.GetParent() : _model.GetTree().CurrentScene;
+		Blood.Pool(world, at, _body);
 	}
 
 	/// <summary>A pose do quadro está pronta: encosta o corpo no chão.</summary>

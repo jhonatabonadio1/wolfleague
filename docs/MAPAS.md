@@ -249,6 +249,46 @@ O ângulo de cada mapa (de onde a câmera olha e para onde) está em
 3. Acrescente um teste em `src/tests/regression/MapTests.cs` (três linhas).
 4. `src/tools/testar.sh Mapa`.
 
+## A Cidade refeita por fora (11/12)
+
+Pedido do Jhon: a Cidade e a Obra "muito simples e meio Roblox", sem "aquela essência de AAA+ nas texturas e na
+iluminação, padrão Overwatch e Valorant"; "comece pela cidade, e atualize a thumb"; e, no meio do trabalho, "cuidado para
+não ficar muito realista". A planta e a colisão não mudaram (conferido ponto a ponto, de cima, contra a cena de antes);
+mudou o que se vê. Tudo sai do gerador (`python3 src/tools/gerar_mapas.py cidade`):
+
+- **A luz** (`cidade.py`, `luz_de_jogo(m, 'manha', 208, 40, …)`; o clima `manha` em `CLIMAS` e `CEUS`): manhã dourada. O sol
+  vem do lado do estacionamento e da praça, que são abertos — a avenida fica no sol e as fachadas altas do outro lado
+  acesas. A sombra é a **luz rebatida do mapa** (SDFGI, energia 3,6, rebote 0,9), não mais o ambiente azul chapado; a luz
+  que volta do chão sobe para 1,3 (`volta=`), a exposição vai a 0,96 e a névoa cai para 0,0012. A foto precisa de uns 200
+  quadros para a luz rebatida encher (`quadros=` em `fotos_mapas.gd`).
+- **O material de fotografia** (`superficie.gdshader`, `foto` no `fps1.tres`): o relevo, a aspereza e a oclusão de tijolo,
+  reboco, concreto, calçada, madeira, telhado e tronco vêm de 16 camadas do Poly Haven (CC0), montadas por
+  `src/tools/mapas/foto_texturas.py` em `foto_c/n/a.jpg`. A cor da foto entra **dividida pela média**: o tijolo é de
+  verdade, da cor que o kit pintou, e só com `foto_cor` (0,45) da força — é o que segura o jogo no desenhado. `F1`, no
+  shader, diz a camada, os metros e o relevo de cada material. Com `foto = 0` (o padrão) o material é o de antes: o
+  Deserto, a Estação, a Obra e o Armazém não mudaram.
+- **A paleta menos crua** (`cor_saturacao`, `cor_min`, `cor_max`), **a sujeira ao pé das paredes** (`sujeira`) e **a
+  folhagem macia** (`folhagem`): parâmetros do mesmo material, em zero nos outros kits.
+- **Janela com fundo** (`vidro_fundo`): atrás do vidro de prédio há um cômodo falso com profundidade (piso, teto, fundo,
+  um móvel, uma em quinze de luz acesa, cortina em algumas). O que é prédio vem marcado no verde da cor do vértice
+  (`detalhe.PREDIO`); o vidro de carro e de poste fica só escuro e liso.
+- **A rua** (`assets/mapas/detalhe/rua.gdshader`, `RUA` em `cidade.py`): o asfalto em duas escalas, manchas largas, poças
+  rasas e a faixa tracejada no eixo da avenida. `Mapa.material(..., shader=[...])` é o que deixa um material do kit ser
+  um shader próprio.
+- **As árvores** (`kits/arvores.py`): a copa da `Tree_02` em gomos, de normal macia, no lugar da bolha de faces; o
+  pinheiro e o que é redondo (carro, barril, hidrante, pneu: `LISAS`) perdem a faceta e mantêm a quina viva. A caixa da
+  peça fica a de antes — é por ela que o mapa acha o pé do tronco de colisão.
+- **O fundo** (`kits/fundos.py: cidade`): quatro planos pintados com bruma, cada prédio com lado de sol e de sombra, no
+  lugar da fileira de recortes brancos; o painel desceu de 130 para 100 m.
+- **Onde nasce o azul** (Jhon: "coloque o spawn do time azul no lado oposto do time vermelho, tire-os do prédio"): no
+  começo da avenida, em (−36, 6); o laranja continua em (37, 6). As rotas dos bots saem de lá.
+- **A capa**: do alto, a sudoeste, a cidade inteira (`FOTOS` em `fotos_mapas.gd`).
+
+O que foi conferido: fotos da altura do jogador em oito pontos e do alto; a colisão igual à de antes; `MapaCidade`,
+`ParedeNaCidade` e `PostesNaCidade` passam; o tempo por quadro num M3 Max em 1080p ficou igual ao de antes (6 a 8 ms,
+dentro do ruído). **Não conferido**: uma partida jogada, o custo em máquina fraca (a luz rebatida é o que mais pesa) e o
+`TiroDeCimaCidade` (veja `docs/PENDENCIAS.md`).
+
 ## Mapas da cena de demonstração (27/11)
 
 Em 27/11 o Jhon trouxe o "Low Poly FPS Bundle" na versão do Unreal (`Archive.zip`: `.uasset` e `.umap`), que tem o que

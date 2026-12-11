@@ -53,6 +53,12 @@ public static class Sfx
 	/// tem o próprio tocador. Null se não houver arquivo.</summary>
 	public static AudioStream Stream(string name) => Get(name);
 
+	/// <summary>O arquivo deste nome como ele é, sem sorteio de variação nem
+	/// de tom: para o som que anda junto com uma imagem (a vinheta do
+	/// veredito) e não pode sair 6% mais rápido ou mais lento. Null se não
+	/// houver arquivo.</summary>
+	public static AudioStream Exact(string name) => string.IsNullOrEmpty(name) ? null : LoadAny($"{Folder}/{name}");
+
 	/// <summary>A arma de uma skin: "ar15_ultimate" soa como "ar15". Os
 	/// sons levam o id da arma no nome; a skin usa os da arma dela.</summary>
 	public static string ModelOf(string id)

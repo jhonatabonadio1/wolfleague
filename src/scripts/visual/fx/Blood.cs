@@ -31,6 +31,16 @@ using System.Collections.Generic;
 ///   escorre. No máximo <see cref="MaxStains"/> no mapa; a mais velha sai
 ///   primeiro.
 ///
+/// E, desde 11/12 (Jhon: "melhore os efeitos... de sangue... mais padrão
+/// AAA"), o sangue também chega ao chão:
+///
+/// - **pingos**: duas ou três gotas pesadas saem do acerto, voam em arco e
+///   deixam um respingo pequeno onde caem (chão, parede, caixa), na hora em
+///   que cairiam;
+/// - **poça**: debaixo de quem morreu, uma poça que abre devagar enquanto o
+///   corpo está ali (<see cref="Pool"/>; quem chama é o corpo morto,
+///   <see cref="DeadBody"/>) e seca pouco depois de ele sumir.
+///
 /// Sem textura de arquivo e sem nada que só o Forward+ tenha — vale para
 /// o renderizador de compatibilidade também.
 ///
@@ -44,7 +54,11 @@ public static class Blood
 	public static bool Enabled => Settings.Values.Blood;
 
 	/// <summary>Quantas manchas ficam no mapa ao mesmo tempo.</summary>
-	public const int MaxStains = 48;
+	public const int MaxStains = 72;
+
+	/// <summary>A poça debaixo do corpo: quanto leva para abrir e quanto fica
+	/// antes de secar, em segundos, e o tamanho dela (1 é um tiro no corpo).</summary>
+	public const float PoolGrow = 2.8f, PoolLife = 7f, PoolSize = 2.4f;
 
 	/// <summary>Quanto tempo a mancha fica, em segundos, antes de secar.</summary>
 	public const float StainLife = 12f;
@@ -70,7 +84,7 @@ public static class Blood
 	private static readonly Queue<Node3D> Stains = new();
 	private static int _bursts;
 	private static Shader _shader;
-	private static Texture2D _blobs, _mists, _drip;
+	private static Texture2D _blobs, _mists, _drip, _pool;
 	private static Texture2D[] _splash, _jet, _stainShape;
 	private static ShaderMaterial _dropMaterial, _mistMaterial;
 	private static readonly RandomNumberGenerator Rng = new();
@@ -118,6 +132,8 @@ public static class Blood
 
 		// Mancha atrás de quem levou, ou no chão logo abaixo.
 		Stain(world, at, direction, size, ignore);
+		// E os pingos que voam e caem mais longe.
+		Landings(world, at, direction, size, ignore);
 
 		root.GetTree().CreateTimer(1.3).Timeout += () =>
 		{
@@ -307,10 +323,91 @@ public static class Blood
 		}
 	}
 
-	private static void PlaceStain(Node3D world, Vector3 point, Vector3 normal, float size)
+	/// <summary>
+	/// Os pingos: gotas pesadas que saem do acerto para onde o golpe empurra,
+	/// voam em arco (a conta do voo é feita aqui, em trechos de raio) e deixam
+	/// um respingo pequeno onde caem, no instante em que cairiam.
+	/// </summary>
+	private static void Landings(Node world, Vector3 at, Vector3 direction, float size, CollisionObject3D ignore)
+	{
+		if (world is not Node3D world3D) return;
+		PhysicsDirectSpaceState3D space = world3D.GetWorld3D()?.DirectSpaceState;
+		if (space == null) return;
+
+		var exclude = new Godot.Collections.Array<Rid>();
+		if (ignore != null) exclude.Add(ignore.GetRid());
+
+		const float step = 0.08f;
+		int drops = size > 1.2f ? 3 : 2;
+		for (int d = 0; d < drops; d++)
+		{
+			Vector3 velocity = (direction + new Vector3(Rng.RandfRange(-0.45f, 0.45f), Rng.RandfRange(0.1f, 0.6f), Rng.RandfRange(-0.45f, 0.45f))).Normalized()
+				* Rng.RandfRange(2.2f, 4.6f) * Mathf.Sqrt(size);
+			Vector3 from = at;
+			for (int i = 0; i < 14; i++)
+			{
+				Vector3 to = from + velocity * step;
+				velocity += Vector3.Down * 9.8f * step;
+				var query = PhysicsRayQueryParameters3D.Create(from, to);
+				query.Exclude = exclude;
+				var hit = space.IntersectRay(query);
+				if (hit.Count == 0)
+				{
+					from = to;
+					continue;
+				}
+				if (hit["collider"].Obj is CharacterBody3D) break;
+
+				Vector3 point = (Vector3)hit["position"], normal = (Vector3)hit["normal"];
+				float drop = Rng.RandfRange(0.05f, 0.13f) * size;
+				SceneTreeTimer fall = world3D.GetTree().CreateTimer(Mathf.Max(i * step, 0.02f));
+				fall.Timeout += () =>
+				{
+					if (GodotObject.IsInstanceValid(world3D) && world3D.IsInsideTree()) PlaceStain(world3D, point, normal, drop, drips: false);
+				};
+				break;
+			}
+		}
+	}
+
+	/// <summary>
+	/// A poça debaixo de quem morreu: no chão sob <paramref name="at"/> (o
+	/// quadril do corpo caído), abre devagar em <see cref="PoolGrow"/> e seca
+	/// depois de <see cref="PoolLife"/>. Só em chão; em rampa íngreme, nada.
+	/// </summary>
+	public static void Pool(Node world, Vector3 at, CollisionObject3D ignore = null)
+	{
+		if (!Enabled || world is not Node3D world3D || !world3D.IsInsideTree()) return;
+		PhysicsDirectSpaceState3D space = world3D.GetWorld3D()?.DirectSpaceState;
+		if (space == null) return;
+		EnsureMaterials();
+
+		var exclude = new Godot.Collections.Array<Rid>();
+		if (ignore != null) exclude.Add(ignore.GetRid());
+		var query = PhysicsRayQueryParameters3D.Create(at + Vector3.Up * 0.4f, at + Vector3.Down * 1.6f);
+		for (int i = 0; i < 4; i++)
+		{
+			query.Exclude = exclude;
+			var hit = space.IntersectRay(query);
+			if (hit.Count == 0) return;
+			// Outro corpo por cima (o de quem matou, um aliado): o chão está embaixo dele.
+			if (hit["collider"].Obj is CharacterBody3D)
+			{
+				exclude.Add((Rid)hit["rid"]);
+				continue;
+			}
+			Vector3 normal = (Vector3)hit["normal"];
+			if (normal.Y < 0.7f) return;
+			PlaceStain(world3D, (Vector3)hit["position"], normal, PoolSize, drips: false, shape: _pool, grow: PoolGrow, life: PoolLife);
+			return;
+		}
+	}
+
+	private static void PlaceStain(Node3D world, Vector3 point, Vector3 normal, float size, bool drips = true,
+		Texture2D shape = null, float grow = 0f, float life = StainLife)
 	{
 		float side = Rng.RandfRange(0.5f, 0.8f) * Mathf.Sqrt(size);
-		StandardMaterial3D material = Wet(_stainShape[Rng.RandiRange(0, Variants - 1)]);
+		StandardMaterial3D material = Wet(shape ?? _stainShape[Rng.RandiRange(0, Variants - 1)]);
 		var stain = new MeshInstance3D
 		{
 			Name = "Mancha",
@@ -332,13 +429,20 @@ public static class Blood
 
 		var materials = new List<StandardMaterial3D> { material };
 
+		// A poça abre devagar, do meio para fora.
+		if (grow > 0f)
+		{
+			stain.Scale = Vector3.One * 0.18f;
+			stain.CreateTween().TweenProperty(stain, "scale", Vector3.One, grow).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Cubic);
+		}
+
 		// Na parede o sangue escorre: uns fios que descem devagar da mancha.
-		if (Mathf.Abs(y.Y) < 0.5f)
+		if (drips && Mathf.Abs(y.Y) < 0.5f)
 		{
 			Vector3 down = (Vector3.Down - y * Vector3.Down.Dot(y)).Normalized();
 			Vector3 sideways = y.Cross(down).Normalized();
-			int drips = Rng.RandiRange(2, 3);
-			for (int i = 0; i < drips; i++)
+			int threads = Rng.RandiRange(2, 3);
+			for (int i = 0; i < threads; i++)
 			{
 				float length = Rng.RandfRange(0.16f, 0.38f) * Mathf.Sqrt(size);
 				float width = Rng.RandfRange(0.035f, 0.06f);
@@ -371,7 +475,7 @@ public static class Blood
 
 		// Seca: o corte sobe e a mancha encolhe para dentro, até sumir.
 		Tween fade = stain.CreateTween();
-		fade.TweenInterval(StainLife);
+		fade.TweenInterval(life);
 		for (int i = 0; i < materials.Count; i++)
 			(i == 0 ? fade : fade.Parallel()).TweenProperty(materials[i], "alpha_scissor_threshold", 0.995f, 2.2).SetEase(Tween.EaseType.In);
 		fade.TweenCallback(Callable.From(stain.QueueFree));
@@ -475,6 +579,8 @@ void fragment() {
 		_blobs = BlobSheet();
 		_mists = MistSheet();
 		_drip = Drip();
+		// A poça: quase só miolo, com a borda torta e poucos fios curtos.
+		_pool = Splash(90, tendrils: 5, reach: 0.5f, pool: 2.2f);
 		_splash = new Texture2D[Variants];
 		_jet = new Texture2D[Variants];
 		_stainShape = new Texture2D[Variants];

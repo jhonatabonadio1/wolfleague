@@ -16,10 +16,10 @@ public enum EntityFlags : byte
 	Howling = 128
 }
 
-/// <summary>Um corpo no estado do mundo que o servidor manda: 24 bytes.</summary>
+/// <summary>Um corpo no estado do mundo que o servidor manda: 25 bytes.</summary>
 public struct EntityState
 {
-	public const int Size = 24;
+	public const int Size = 25;
 
 	/// <summary>O lugar do corpo na escalação (o Welcome diz de quem é cada
 	/// número): 1 byte em vez dos 8 da conta.</summary>
@@ -29,6 +29,17 @@ public struct EntityState
 	public Vector3 Position, Velocity;
 	public ushort Yaw;
 	public short Pitch;
+
+	/// <summary>
+	/// A parede em que o corpo corre (10/12): 0 sem parede; senão 1 + o giro
+	/// da normal dela em 254 partes (<see cref="Quant.WallByte"/>). O jogo de
+	/// quem vê de fora não sabia em que parede o lobo estava e procurava uma
+	/// dos lados, pela direção em que ele andava: subindo reto, numa quina ou
+	/// com duas paredes perto, achava a errada e desenhava o lobo encostado
+	/// nela — dentro do prédio (Jhon, 10/12: "o lobo ao andar na parede
+	/// passava por dentro do prédio").
+	/// </summary>
+	public byte Wall;
 
 	public bool Has(EntityFlags f) => (Flags & f) != 0;
 
@@ -43,6 +54,7 @@ public struct EntityState
 		w.Velocity(Velocity);
 		w.U16(Yaw);
 		w.I16(Pitch);
+		w.Byte(Wall);
 	}
 
 	public static EntityState Read(ref PacketReader r) => new()
@@ -55,7 +67,8 @@ public struct EntityState
 		Position = r.PositionCm(),
 		Velocity = r.VelocityCm(),
 		Yaw = r.U16(),
-		Pitch = r.I16()
+		Pitch = r.I16(),
+		Wall = r.Byte()
 	};
 }
 

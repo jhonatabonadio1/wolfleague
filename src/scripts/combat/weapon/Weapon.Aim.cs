@@ -3,9 +3,9 @@ using Godot;
 /// <summary>
 /// Zoom: segurar o botão direito, de humano, com arma de fogo na mão
 /// (pedido do Jhon, 13/11). A câmera fecha (a abertura da arma,
-/// <see cref="WeaponDefinition.AimFov"/>), a cruz vira a mira circular
-/// (<see cref="Crosshair.PaintScope"/>), o tiro fica mais preciso e o
-/// passo mais lento. A arma na mão fica onde está.
+/// <see cref="WeaponDefinition.AimFov"/>), a arma com mira própria sobe ao
+/// olho (a cruz some; <see cref="Crosshair"/>), o tiro fica mais preciso e o
+/// passo mais lento. A sem mira própria (a MP-153) fica onde está.
 ///
 /// A entrada e a saída levam <see cref="AimTime"/>: mirar não é de graça,
 /// e quem mira tarde atira com a dispersão de quase quem não mirou.
@@ -35,8 +35,16 @@ public partial class Weapon
 
 	private bool _aimWanted;
 
-	/// <summary>Quanto está mirando: 0 é da cintura, 1 é na mira.</summary>
-	public float AimBlend { get; private set; }
+	/// <summary>Quanto está mirando: 0 é da cintura, 1 é na mira. Vale para a
+	/// arma em que a mira começou: trocada a arma da mão (outro espaço, a
+	/// segunda primária, virar lobo), volta a 0 no mesmo instante, antes do
+	/// passo seguinte. Sem isso o zoom da arma de antes ficava fechando por
+	/// cima da nova — a cruz desenhava a mira dela num relance (a luneta preta,
+	/// se a nova era o fuzil de precisão; Jhon, 11/12).</summary>
+	public float AimBlend => Held != null && Held == _aimHeld ? _aimBlend : 0f;
+
+	private float _aimBlend;
+	private WeaponDefinition _aimHeld;
 
 	/// <summary>Na mira (passou da metade da entrada).</summary>
 	public bool IsAiming => AimBlend >= 0.5f;
@@ -106,6 +114,7 @@ public partial class Weapon
 		if (_boltCycle > 0) _boltCycle = Held?.Mode == FireMode.Bolt ? _boltCycle - delta : 0;
 		float target = _aimWanted && CanAim ? 1f : 0f;
 		float time = HasScope ? ScopeTime : AimTime;
-		AimBlend = Mathf.MoveToward(AimBlend, target, (float)delta / Mathf.Max(time, 0.01f));
+		_aimBlend = Mathf.MoveToward(AimBlend, target, (float)delta / Mathf.Max(time, 0.01f));
+		_aimHeld = Held;
 	}
 }

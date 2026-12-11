@@ -57,10 +57,8 @@ public partial class ItemDetail : PanelContainer
 		column.AddChild(head);
 
 		HBoxContainer sub = UiKit.Row(UiTokens.S2);
-		sub.AddChild(UiKit.Text(_item.Type, "Muted"));
-		sub.AddChild(UiKit.Text("·", "Muted"));
-		sub.AddChild(UiKit.Text(ItemInfo.SlotName(_item), "Muted"));
-		sub.AddChild(UiKit.Spacer());
+		// Tipo e lugar num rótulo só, que corta: o painel não alarga com eles.
+		sub.AddChild(UiKit.Truncated($"{_item.Type}  ·  {Loc.T(ItemInfo.SlotName(_item))}", "Muted"));
 		string wp = ItemInfo.WpCost(_item);
 		if (wp != "") sub.AddChild(UiKit.Text(wp, "Numeric", UiTokens.Accent));
 		column.AddChild(sub);
@@ -105,7 +103,7 @@ public partial class ItemDetail : PanelContainer
 		{
 			HBoxContainer state = UiKit.Row(UiTokens.S2);
 			state.AddChild(Icon.Make(IconKind.Clock, 14, durationColor));
-			state.AddChild(UiKit.Text(duration, null, durationColor));
+			state.AddChild(UiKit.Truncated(duration, null, durationColor));
 			column.AddChild(state);
 		}
 
@@ -113,7 +111,7 @@ public partial class ItemDetail : PanelContainer
 		{
 			HBoxContainer lockLine = UiKit.Row(UiTokens.S2);
 			lockLine.AddChild(Icon.Make(IconKind.Lock, 14, UiTokens.Warning));
-			lockLine.AddChild(UiKit.Text(Loc.F("Exige a patente {0}", Ranks.NameOf(_item.MinRank)), null, UiTokens.Warning));
+			lockLine.AddChild(UiKit.Truncated(Loc.F("Exige a patente {0}", Ranks.NameOf(_item.MinRank)), null, UiTokens.Warning));
 			column.AddChild(lockLine);
 		}
 
@@ -173,9 +171,7 @@ public partial class ItemDetail : PanelContainer
 
 			if (cmp)
 			{
-				Label note = UiKit.Text(Loc.F("Comparando com {0}, equipada no mesmo lugar", compare.Name), "Caption");
-				note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-				bars.Add(note);
+				bars.Add(UiKit.Wrapped(UiKit.Text(Loc.F("Comparando com {0}, equipada no mesmo lugar", compare.Name), "Caption")));
 			}
 
 			return bars;

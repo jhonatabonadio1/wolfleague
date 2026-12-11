@@ -93,10 +93,10 @@ public partial class ShopScreen : LobbyScreen
 
 		HBoxContainer head = UiKit.Row(UiTokens.S3);
 		head.AddChild(UiKit.Text("Loja", "Title"));
-		Label about = UiKit.Text("Tudo aqui custa Cash, a moeda que você ganha jogando.", "Muted");
+		// Ocupa o que sobra e corta: é ele que cede quando a linha aperta.
+		Label about = UiKit.Truncated("Tudo aqui custa Cash, a moeda que você ganha jogando.", "Muted");
 		about.SizeFlagsVertical = SizeFlags.ShrinkEnd;
 		head.AddChild(about);
-		head.AddChild(UiKit.Spacer());
 		Button sangue = UiKit.Button("Comprar IPs", ButtonKind.Tertiary);
 		sangue.Disabled = true;
 		sangue.TooltipText = "A venda de IPs ainda não abriu. E eles nunca compram poder.";
@@ -176,9 +176,8 @@ public partial class ShopScreen : LobbyScreen
 		row.OffsetLeft = UiTokens.S3;
 		row.OffsetRight = -UiTokens.S3;
 		row.MouseFilter = MouseFilterEnum.Ignore;
-		Label label = UiKit.Text(name, null, active ? UiTokens.TextPrimary : UiTokens.TextSecondary);
+		Label label = UiKit.Truncated(name, null, active ? UiTokens.TextPrimary : UiTokens.TextSecondary);
 		label.AddThemeFontOverride("font", active ? UiFonts.Bold : UiFonts.Medium);
-		label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		row.AddChild(label);
 		row.AddChild(UiKit.Text(count.ToString(), "Numeric", active ? UiTokens.Accent : UiTokens.TextDisabled));
 		button.AddChild(row);
@@ -351,8 +350,9 @@ public partial class ShopScreen : LobbyScreen
 		HBoxContainer what = UiKit.Row(UiTokens.S3);
 		what.AddChild(WeaponArt.Make(item.Id, new Vector2(120, 52), showcase: true));
 		VBoxContainer names = UiKit.Column(0);
-		names.AddChild(UiKit.Text(item.Name, "Subtitle"));
-		names.AddChild(UiKit.Text(Catalog.DurationLabels[(int)duration], "Muted"));
+		names.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		names.AddChild(UiKit.Truncated(item.Name, "Subtitle"));
+		names.AddChild(UiKit.Truncated(Catalog.DurationLabels[(int)duration], "Muted"));
 		what.AddChild(names);
 		body.AddChild(what);
 		body.AddChild(UiKit.Divider());
@@ -362,7 +362,7 @@ public partial class ShopScreen : LobbyScreen
 		body.AddChild(Line("Saldo depois", after, enough ? UiTokens.TextPrimary : UiTokens.Danger));
 
 		if (!enough)
-			body.AddChild(UiKit.Text("Cash insuficiente. Jogue partidas e resgate missões para ganhar mais.", "Caption", UiTokens.Danger));
+			body.AddChild(UiKit.Wrapped(UiKit.Text("Cash insuficiente. Jogue partidas e resgate missões para ganhar mais.", "Caption", UiTokens.Danger)));
 
 		// Confirmar à esquerda — longe de onde estava o Comprar.
 		Shell.Modal("Confirmar compra", body,

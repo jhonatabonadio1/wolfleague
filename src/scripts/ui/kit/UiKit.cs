@@ -30,41 +30,64 @@ public static class UiKit
 	/// <paramref name="variation"/> vier vazio.</summary>
 	public static Label Text(string text, string variation = null, Color? color = null)
 	{
-		var label = new Label { Text = text ?? "", ThemeTypeVariation = variation ?? "" };
-		if (color.HasValue) label.AddThemeColorOverride("font_color", color.Value);
+		Label label = Dress(new Label(), text, variation, color);
 		label.MouseFilter = Control.MouseFilterEnum.Ignore;
 		return label;
 	}
 
-	/// <summary>Rótulo pequeno em caixa alta, para cabeçalho de coluna e
-	/// nome de campo.</summary>
-	public static Label Caption(string text, Color? color = null)
+	private static T Dress<T>(T label, string text, string variation, Color? color) where T : Label
 	{
-		Label label = Text(Loc.Upper(text), "Caption", color);
+		label.Text = text ?? "";
+		label.ThemeTypeVariation = variation ?? "";
+		if (color.HasValue) label.AddThemeColorOverride("font_color", color.Value);
+		return label;
+	}
+
+	/// <summary>Rótulo pequeno em caixa alta, para cabeçalho de coluna e
+	/// nome de campo. Com <paramref name="truncated"/>, corta com
+	/// reticências na largura que tiver (<see cref="Truncated"/>).</summary>
+	public static Label Caption(string text, Color? color = null, bool truncated = false)
+	{
+		Label label = truncated ? Truncated(Loc.Upper(text), "Caption", color) : Text(Loc.Upper(text), "Caption", color);
 		// Nos menus, a letra de etiqueta (afastada): é rótulo, não frase.
 		if (UiTokens.Menu) label.AddThemeFontOverride("font", UiFonts.Tag);
 		return label;
 	}
 
-	/// <summary>Texto que corta com reticências em vez de quebrar linha
-	/// ou empurrar o resto.</summary>
-	public static Label Truncated(string text, string variation = null, Color? color = null)
-	{
-		Label label = Text(text, variation, color);
-		label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		label.ClipText = true;
-		label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-		return label;
-	}
+	/// <summary>Texto de uma linha que corta com reticências em vez de
+	/// empurrar o resto; cortado, mostra o texto inteiro numa dica ao
+	/// passar o mouse (<see cref="TrimLabel"/>). É o rótulo de todo texto
+	/// que vem de fora da tela: nome de item, de conjunto, de jogador, de
+	/// sala. Ocupa a largura que sobrar: num <c>HBox</c>, o que vem depois
+	/// dele fica na ponta.</summary>
+	public static Label Truncated(string text, string variation = null, Color? color = null) =>
+		Dress(new TrimLabel(), text, variation, color);
 
 	/// <summary>Parágrafo que quebra linha dentro da largura que tiver.</summary>
-	public static Label Paragraph(string text, string variation = "Muted")
+	public static Label Paragraph(string text, string variation = "Muted") => Wrapped(Text(text, variation));
+
+	/// <summary>Faz o rótulo quebrar linha na largura que tiver, em vez de
+	/// alargar a caixa em que está.</summary>
+	public static Label Wrapped(Label label)
 	{
-		Label label = Text(text, variation);
 		label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		return label;
 	}
+
+	/// <summary>A largura do texto numa linha, na letra do controle.</summary>
+	public static float TextWidth(Control control, string text, bool uppercase = false)
+	{
+		if (string.IsNullOrEmpty(text)) return 0f;
+		// O Godot traduz o texto fixo ao desenhar: mede-se o que aparece.
+		string shown = control.Tr(text);
+		if (uppercase) shown = shown.ToUpperInvariant();
+		return control.GetThemeFont("font").GetStringSize(shown, HorizontalAlignment.Left, -1, control.GetThemeFontSize("font_size")).X;
+	}
+
+	/// <summary>O texto, na letra do controle, é mais largo que o controle?</summary>
+	public static bool Overflows(Control control, string text, bool uppercase = false) =>
+		control.IsInsideTree() && TextWidth(control, text, uppercase) > control.Size.X + 0.5f;
 
 	// ------------------------------------------------------------------ botões
 
@@ -91,6 +114,28 @@ public static class UiKit
 		if (pressed != null) button.Pressed += pressed;
 
 		Sfx.Wire(button);
+		return button;
+	}
+
+	/// <summary>Botão com texto que vem de fora (nome de conjunto, de item):
+	/// corta com reticências na largura que tiver em vez de alargar a
+	/// coluna, e cortado mostra o texto inteiro na dica. Só para botão que
+	/// tem a largura dada por fora (<c>ExpandFill</c> ou tamanho mínimo):
+	/// sem isso ele encolhe até sumir o texto.</summary>
+	public static Button Fitted(Button button)
+	{
+		button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+		button.ClipText = true;
+		// A dica só aparece quando corta, e não passa por cima da que o botão já tiver.
+		string ours = null;
+		void Hint()
+		{
+			float room = button.Size.X - button.GetThemeStylebox("normal").GetMinimumSize().X;
+			bool cut = TextWidth(button, button.Text) > room + 0.5f;
+			if (cut && (button.TooltipText == "" || button.TooltipText == ours)) button.TooltipText = ours = button.Text;
+			else if (!cut && ours != null && button.TooltipText == ours) { button.TooltipText = ""; ours = null; }
+		}
+		button.Resized += Hint;
 		return button;
 	}
 

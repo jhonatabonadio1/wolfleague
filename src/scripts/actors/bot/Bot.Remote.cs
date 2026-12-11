@@ -170,6 +170,10 @@ public partial class Bot
 	/// com a animação de pulo).</summary>
 	public bool RemoteWallRun { get; set; }
 
+	/// <summary>A normal da parede em que o servidor diz que ele corre (zero:
+	/// não disse — o bot repassado, o modo de repasse; aí se procura).</summary>
+	public Vector3 RemoteWallFromServer { get; set; }
+
 	/// <summary>A parede em que o boneco corre: a normal (para fora dela)
 	/// e o sentido da corrida, achados aqui, perto do corpo — a rede não
 	/// manda. Zero fora da parede.</summary>
@@ -305,7 +309,7 @@ public partial class Bot
 	/// <summary>O dono atacou: o boneco encena. Com <paramref name="move"/>
 	/// (o golpe do lobo + 1, desde 21/11), toca exatamente aquele golpe, com
 	/// os números dele (NetWire).</summary>
-	public void RemoteAttack(Slot slot, float yaw, float pitch, int move = 0, float a = 0f, float b = 0f)
+	public void RemoteAttack(Slot slot, float yaw, float pitch, int move = 0, float a = 0f, float b = 0f, Vector3? at = null)
 	{
 		if (_health.IsDead) return;
 
@@ -325,11 +329,22 @@ public partial class Bot
 		// de atacar e passou a ser contado — espera o lugar chegar, tiro inclusive.)
 		if (_netInterpolated && RemoteAttackLag > 0f && (!gunfire || !Visible))
 		{
-			_remoteAttacks.Enqueue((_remoteClock + RemoteAttackLag, slot, yaw, pitch, move, a, b));
+			_remoteAttacks.Enqueue((_remoteClock + RemoteAttackLag, slot, yaw, pitch, move, a, b, at));
 			return;
 		}
-		PlayRemoteAttack(slot, yaw, pitch, move, a, b);
+		PlayRemoteAttack(slot, yaw, pitch, move, a, b, at);
 	}
+
+	/// <summary>O máximo que um golpe espera o boneco chegar (s): o atraso do
+	/// desenho com a rede irregular, mais um estado.</summary>
+	public const double RemoteAttackLagMax = 0.6;
+
+	/// <summary>Quantos golpes de boneco escondido saíram do lugar que o
+	/// servidor contou (para o teste e o registro da rede).</summary>
+	public int AttacksFromServerPlace { get; private set; }
+
+	/// <summary>De onde saiu o último golpe tocado (para o teste).</summary>
+	public Vector3 LastAttackFrom { get; private set; }
 
 	/// <summary>Quanto o golpe do boneco interpolado espera para tocar, em
 	/// segundos: o atraso com que a pose dele é desenhada
@@ -337,7 +352,7 @@ public partial class Bot
 	/// interpolado (o corpo adiantado pela velocidade) toca na hora.</summary>
 	[Export] public float RemoteAttackLag = 0.1f;
 
-	private readonly System.Collections.Generic.Queue<(double Due, Slot Slot, float Yaw, float Pitch, int Move, float A, float B)> _remoteAttacks = new();
+	private readonly System.Collections.Generic.Queue<(double Due, Slot Slot, float Yaw, float Pitch, int Move, float A, float B, Vector3? At)> _remoteAttacks = new();
 	private double _remoteClock;
 
 	/// <summary>Os golpes guardados cuja hora chegou.</summary>
@@ -348,13 +363,26 @@ public partial class Bot
 		while (_remoteAttacks.Count > 0 && _remoteAttacks.Peek().Due <= _remoteClock)
 		{
 			var due = _remoteAttacks.Dequeue();
-			PlayRemoteAttack(due.Slot, due.Yaw, due.Pitch, due.Move, due.A, due.B);
+			PlayRemoteAttack(due.Slot, due.Yaw, due.Pitch, due.Move, due.A, due.B, due.At);
 		}
 	}
 
-	private void PlayRemoteAttack(Slot slot, float yaw, float pitch, int move, float a, float b)
+	private void PlayRemoteAttack(Slot slot, float yaw, float pitch, int move, float a, float b, Vector3? at = null)
 	{
 		if (_health.IsDead) return;
+
+		// Escondido (o servidor não contava onde ele está), o boneco ficou
+		// parado onde foi visto pela última vez — às vezes a 20 ou 30 m, do
+		// outro lado de um prédio (o registro da partida de 10/12). O tiro sai
+		// do lugar em que o servidor diz que ele está; o boneco continua
+		// escondido até o estado do mundo trazê-lo (e aí ele aparece no lugar
+		// certo, sem deslizar: RemoteInterpolated).
+		if (!Visible && at is Vector3 place)
+		{
+			GlobalPosition = place;
+			AttacksFromServerPlace++;
+		}
+		LastAttackFrom = GlobalPosition;
 
 		Rotation = new Vector3(0, yaw, 0);
 		_head.Rotation = new Vector3(pitch, 0, 0);
@@ -447,7 +475,15 @@ public partial class Bot
 			// Teleporte (renasceu, voltou à partida): o desenho vai direto.
 			if (size > NetJumpTolerance && size < VisualSmoothing.TeleportStep)
 			{
-				if (!_health.IsDead) GetNodeOrNull<VisualSmoothing>("VisualSmoothing")?.Absorb(odd);
+				// Só o degrau pequeno é escondido, e só se o caminho do desenho
+				// até o corpo está livre (10/12). Escondendo até 2 m, o desenho
+				// ficava para trás numa virada de quina, num pulo da parede, no
+				// bote, e escorregava até o corpo cortando caminho — por dentro
+				// do contêiner, da quina do prédio (Jhon: "passando por dentro de
+				// containers"). O degrau maior, ou com parede no meio: o desenho
+				// vai junto com o corpo.
+				if (!_health.IsDead && size <= PuppetSmoothMax && PathClear(GlobalPosition - odd, GlobalPosition))
+					GetNodeOrNull<VisualSmoothing>("VisualSmoothing")?.Absorb(odd);
 				// O que se absorveu não conta como o passo de agora (o seguinte compara com o normal).
 				step -= odd;
 			}
@@ -455,6 +491,20 @@ public partial class Bot
 		_netLast = _netPosition;
 		_netLastStep = step;
 		_netHasLast = true;
+	}
+
+	/// <summary>O maior degrau da rede que o desenho do boneco esconde (m).</summary>
+	public const float PuppetSmoothMax = 0.3f;
+
+	/// <summary>Nada do mapa entre os dois pontos, na altura do peito.</summary>
+	private bool PathClear(Vector3 from, Vector3 to)
+	{
+		if (!IsInsideTree()) return true;
+		var query = PhysicsRayQueryParameters3D.Create(from + Vector3.Up * 0.3f, to + Vector3.Up * 0.3f);
+		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
+		query.CollideWithAreas = false;
+		var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+		return hit.Count == 0 || hit["collider"].Obj is CharacterBody3D;
 	}
 
 	private void UpdateRemoteWall()
@@ -470,6 +520,17 @@ public partial class Bot
 			: RemoteWallAlong != Vector3.Zero ? RemoteWallAlong
 			: new Vector3(-GlobalBasis.Z.X, 0, -GlobalBasis.Z.Z).Normalized();
 		if (along == Vector3.Zero) return;
+
+		// A parede que o servidor contou: é ela, sem procurar.
+		if (RemoteWallFromServer != Vector3.Zero)
+		{
+			Vector3 n = RemoteWallFromServer;
+			Vector3 onIt = along - n * along.Dot(n);
+			RemoteWallNormal = n;
+			RemoteWallAlong = onIt.LengthSquared() > 1e-4f ? onIt.Normalized()
+				: RemoteWallAlong != Vector3.Zero ? RemoteWallAlong : n.Cross(Vector3.Up).Normalized();
+			return;
+		}
 
 		Vector3 side = along.Cross(Vector3.Up).Normalized();
 		Vector3 bestNormal = Vector3.Zero;

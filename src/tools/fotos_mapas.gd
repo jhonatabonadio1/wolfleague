@@ -35,11 +35,13 @@ const FOTOS := {
 	},
 	"cidade": {
 		"cena": "res://src/scenes/maps/cidade.tscn",
-		# Do começo da avenida, na altura de quem joga, olhando um pouco para cima: o prédio em obras, a torre da
-		# prefeitura, as barreiras, os fios, as casas dos dois lados e o centro ao fundo, debaixo das nuvens.
-		"de": Vector3(-34.0, 1.7, 6.0),
-		"para": Vector3(10.0, 6.0, 6.0),
-		"fov": 75.0,
+		# Do alto, a sudoeste, a cidade inteira (Jhon, 11/12: "um print mais amplo dela, mais rico"): a igreja e a torre, as
+		# árvores, a avenida com os carros e as barreiras, o posto, as casas de tijolo dos dois lados e o centro ao fundo.
+		"de": Vector3(-24.0, 11.0, 16.0),
+		"para": Vector3(10.0, 1.0, 0.0),
+		"fov": 84.0,
+		# a luz rebatida do mapa (SDFGI) leva uns 200 quadros para encher
+		"quadros": 220,
 	},
 	"deserto": {
 		"cena": "res://src/scenes/maps/deserto.tscn",
@@ -119,6 +121,7 @@ void fragment() {
 
 var _limpa := false
 var _rascunho := false
+var _quadros := 0
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://src/assets/ui/mapas"))
@@ -151,6 +154,7 @@ func _run() -> void:
 		if solta.has("de"): f["de"] = _vetor(solta["de"])
 		if solta.has("para"): f["para"] = _vetor(solta["para"])
 		if solta.has("fov"): f["fov"] = float(solta["fov"])
+		if solta.has("quadros"): _quadros = int(solta["quadros"])
 		await _foto(id, f, String(solta.get("saida", "")))
 		quit()
 		return
@@ -186,7 +190,9 @@ func _foto(id: String, f: Dictionary, saida := "") -> void:
 		_capa(viewport, map, CAPA.get(id, {}))
 
 	# Uns quadros para sombras, sondas de reflexo e SSAO assentarem.
-	for i in (8 if _rascunho else 30):
+	# (a luz rebatida do mapa — SDFGI — leva dezenas de quadros para encher: `quadros=200` na foto solta)
+	var espera: int = _quadros if _quadros > 0 else int(f.get("quadros", 8 if _rascunho else 30))
+	for i in espera:
 		await process_frame
 
 	var image := viewport.get_texture().get_image()

@@ -160,6 +160,24 @@ public ref struct PacketReader
 /// <summary>As contas de compressão: quanto de precisão cada coisa leva.</summary>
 public static class Quant
 {
+	/// <summary>A normal (horizontal) de uma parede em um byte: 0 é "sem
+	/// parede"; de 1 a 255, o giro dela em 254 partes (1,4°).</summary>
+	public static byte WallByte(Vector3 normal)
+	{
+		if (normal.X * normal.X + normal.Z * normal.Z < 1e-4f) return 0;
+		float turn = MathF.Atan2(normal.X, normal.Z) / (2f * MathF.PI);   // de -0,5 a 0,5
+		if (turn < 0f) turn += 1f;
+		return (byte)(1 + (int)MathF.Round(turn * 254f) % 254);
+	}
+
+	/// <summary>A normal de volta (zero sem parede).</summary>
+	public static Vector3 WallNormal(byte wall)
+	{
+		if (wall == 0) return Vector3.Zero;
+		float angle = (wall - 1) / 254f * 2f * MathF.PI;
+		return new Vector3(MathF.Sin(angle), 0f, MathF.Cos(angle));
+	}
+
 	public static int Cm(float meters) => (int)MathF.Round(meters * 100f);
 
 	public static short CmPerSecond(float metersPerSecond) =>

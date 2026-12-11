@@ -2,9 +2,12 @@ using Godot;
 
 /// <summary>
 /// Corrida em parede do lobo: grudar no alto do pulo, correr ao longo
-/// da face e saltar da parede. Não vira em quina nem em canto (Jhon,
-/// 08/12): a corrida que precisaria virar mais que <see cref="WallMaxTurn"/>
-/// solta o lobo.
+/// da face e saltar da parede. Só em linha reta, e só em parede de tamanho
+/// considerável (Jhon, 11/12): a face tem de ser reta, comprida e alta
+/// (<see cref="WallMinFaceLength"/>, <see cref="WallMinFaceHeight"/>) —
+/// poste, fio, placa, caixote e mureta não seguram o lobo —, e a corrida
+/// que precisaria virar mais que
+/// <see cref="WallMaxTurn"/> (quina, canto) solta o lobo.
 /// </summary>
 public partial class Player
 {
@@ -77,15 +80,16 @@ public partial class Player
 
 	/// <summary>
 	/// O quanto, no máximo, a corrida vira em relação ao rumo em que começou,
-	/// em graus. Acompanhar uma aresta torta ou o enfeite de uma fachada vira
-	/// pouco; quina e canto viram 90°, e aí o lobo solta (Jhon, 08/12:
-	/// "remova por completo a funcionalidade de andar na parede após quinas,
-	/// fazendo com que ele dê voltas num quarto"). Até 08/12 ele contornava a
-	/// quina e virava no canto, e dava a volta inteira num quarto ou num
-	/// bloco. Poste, coluna fina e tonel ficam de fora: neles a volta é a
-	/// corrida (<see cref="WallPoleMaxWidth"/>).
+	/// em graus. É só a folga de uma fachada que não é perfeitamente reta;
+	/// quina e canto viram mais, e aí o lobo solta (Jhon, 08/12: "remova por
+	/// completo a funcionalidade de andar na parede após quinas, fazendo com
+	/// que ele dê voltas num quarto"; 11/12: "andar somente em linha reta...
+	/// sempre deve sair ao chegar numa quina"). Era 30° até 11/12: uma parede
+	/// que dobrava 25° ainda levava o lobo junto. Até 08/12 ele contornava a
+	/// quina e virava no canto. Só a barreira de gelo e o tonel grande ficam
+	/// de fora: são redondos, sem quina (<see cref="WallRunsBigRound"/>).
 	/// </summary>
-	[Export] public float WallMaxTurn = 30f;
+	[Export] public float WallMaxTurn = 10f;
 
 	/// <summary>Até que fundura, atrás da face que acabou, a parede que
 	/// continua conta como a mesma corrida (m): o degrau de uma fachada, o
@@ -105,21 +109,44 @@ public partial class Player
 	[Export] public float WallClimbSpeed = 7f;
 
 	/// <summary>
-	/// Objeto pequeno — poste, haste de placa, coluna fina, tubo: o corte
-	/// dele, na altura do corpo, cabe num quadrado deste lado (m). Nele o
-	/// lobo gruda e dá a volta, como no tonel, em vez de achar a "ponta de
-	/// uma parede fina" e sair reto na hora em que grudou (Jhon, 26/11: "o
-	/// lobo não gruda em paredes e objetos muito curtos ou pequenos, como um
-	/// poste ou placa de rua"). Uma placa ou parede curta é comprida num
-	/// sentido só: não é pequena, corre-se na face dela.
+	/// **Só parede de tamanho considerável** (Jhon, 11/12: "andar somente em
+	/// linha reta em paredes com tamanho considerável... nunca grudar em
+	/// postes, fios, placas e muito finas e pequenas, pois o lobo fica
+	/// extremamente bugado com isso"). Ao grudar, raios medem a face ao lado
+	/// do lobo: ela tem de ser reta e ter este comprimento, em metros, contando
+	/// os vãos que a corrida atravessa (<see cref="WallGapMax"/>: porta,
+	/// janela). Poste, coluna, caixote e placa de rua ficam abaixo disto. Até
+	/// 11/12 o lobo grudava em tudo: dava a volta no poste e corria a placa.
 	/// </summary>
-	[Export] public float WallPoleMaxWidth = 0.6f;
+	[Export] public float WallMinFaceLength = 2.0f;
 
-	/// <summary>Volta mais rápida em volta de um objeto, em graus por segundo.
-	/// Num poste de 12 cm a corrida inteira (4,45 m/s no Bruto, a 0,4 m do
-	/// eixo) dava quase duas voltas por segundo; no tonel de 3 m (170°/s) não
-	/// muda nada.</summary>
-	[Export] public float WallOrbitMaxTurn = 360f;
+	/// <summary>O pano de parede em que o lobo gruda, sem contar vão: pelo
+	/// menos isto de face contínua em volta dele, em metros. Uma fila de
+	/// mourões ou de placas não soma uma parede.</summary>
+	[Export] public float WallMinFacePanel = 1.0f;
+
+	/// <summary>Quanto de face tem de haver à frente, no sentido da corrida,
+	/// para valer grudar (m). Menos que isto é a ponta da parede: o lobo
+	/// grudava e soltava no passo seguinte.</summary>
+	[Export] public float WallMinAhead = 0.75f;
+
+	/// <summary>A altura mínima da face, em metros, e o quanto dela tem de
+	/// cobrir o corpo para cima e para baixo do centro
+	/// (<see cref="WallBodyBand"/>): mureta, peitoril, fio e a beirada de cima
+	/// de um muro não seguram o lobo.</summary>
+	[Export] public float WallMinFaceHeight = 1.5f;
+	[Export] public float WallBodyBand = 0.4f;
+
+	/// <summary>O relevo que ainda é a mesma face, em metros para dentro ou
+	/// para fora: moldura, pilastra rasa, a junta entre duas casas.</summary>
+	[Export] public float WallFaceRelief = 0.35f;
+
+	/// <summary>O tonel e o tanque grandes (colisão redonda, com pelo menos
+	/// <see cref="WallMinFaceLength"/> de diâmetro) continuam valendo, com o
+	/// lobo dando a volta neles (Jhon, 15/11, o tonel da Estação Polar): não
+	/// têm quina. Desligado, nenhum objeto redondo segura o lobo. A barreira
+	/// da ultimate de gelo vale sempre.</summary>
+	[Export] public bool WallRunsBigRound = true;
 
 	/// <summary>Indo para longe da parede mais rápido que isto (m/s), não
 	/// gruda. É o que impede de regrudar na ponta que acabou de deixar.</summary>
@@ -256,6 +283,10 @@ public partial class Player
 	/// na diagonal.</summary>
 	private bool _faceKnown;
 
+	/// <summary>A corrida de agora é numa parede redonda (a barreira de gelo,
+	/// o tonel grande): nela a volta é a corrida.</summary>
+	private bool _runRound;
+
 	/// <summary>Subindo por cima de um obstáculo à frente.</summary>
 	private bool _climbing;
 
@@ -294,7 +325,7 @@ public partial class Player
 
 		if (!_onWall)
 		{
-			if (!TryGrabWall(found, normal)) return TryLateWallJump();
+			if (!TryGrabWall(found, normal, wallDistance)) return TryLateWallJump();
 		}
 		else if (found)
 		{
@@ -368,7 +399,7 @@ public partial class Player
 
 	/// <summary>Gruda numa parede achada, se as regras deixam. Falso: não
 	/// grudou (e o motivo vai para o log).</summary>
-	private bool TryGrabWall(bool found, Vector3 normal)
+	private bool TryGrabWall(bool found, Vector3 normal, float distance)
 	{
 		// Uma corrida por ida ao ar. Sem isto o lobo regruda na
 		// mesma altura logo após o salto e a parede vira elevador.
@@ -429,53 +460,181 @@ public partial class Player
 			return false;
 		}
 
-		// Chegando pela ponta de uma placa, de uma parede curta ou de um bloco,
-		// a sonda acha a aresta antes da face: grudar ali era grudar numa
-		// normal torta e, no quadro seguinte, achar a "ponta da parede fina" e
-		// sair reto — numa placa de 1 m o lobo nem chegava a correr nela. A
-		// face está logo à frente: espera os poucos centímetros até ficar ao
-		// lado dela e gruda reto.
-		if (!_wallRound && FaceJustAhead(normal))
-		{
-			WallLog("at the edge: waits to be beside the face");
-			return false;
-		}
+		// Por último, a medida (é a parte cara): só parede de tamanho
+		// considerável, e a normal passa a ser a da face reta — chegando pela
+		// ponta, a sonda acha a aresta antes da face, e a normal dela sai na
+		// diagonal; o lobo espera os centímetros até ficar ao lado da face.
+		if (!WorthGrabbing(ref normal, distance)) return false;
 
 		return CommitGrab(normal);
 	}
 
 	/// <summary>
-	/// A parede achada é uma aresta (de frente para ela não há face reta) e
-	/// a face está logo à frente, no sentido em que o corpo vai, ao lado
-	/// dele: até 0,8 m adiante, um raio para o lado da parede acha uma face
-	/// virada para o corpo. Se já há face ao lado do corpo, não é ponta: não espera.
+	/// A regra do tamanho (<see cref="WallMinFaceLength"/>): o que a sonda achou
+	/// é parede que valha a corrida? Uma face reta ao lado do corpo, comprida,
+	/// com parede à frente e alta o bastante para o corpo inteiro. A grossura
+	/// não entra: nos mapas de kit a fachada de um prédio é uma chapa de 2 cm,
+	/// igual a um outdoor — quem separa a parede da placa é o tamanho. Em
+	/// <paramref name="normal"/> volta a normal da face (a da sonda, numa
+	/// aresta ou num enfeite, sai torta). Falso: não gruda, e o log diz por quê.
 	/// </summary>
-	private bool FaceJustAhead(Vector3 normal)
+	private bool WorthGrabbing(ref Vector3 normal, float distance)
 	{
-		var flat = new Vector3(Velocity.X, 0, Velocity.Z);
-		if (flat.Length() < 0.5f || FaceStraightAhead(normal)) return false;
-		Vector3 m = flat.Normalized();
-		Vector3 side = -(normal - m * normal.Dot(m));
-		if (side.Length() < 0.2f) return false;    // a parede está à frente, não ao lado
-		side = side.Normalized();
+		if (_wallIce) return true;
+		float reach = WallHoldDistance + WallCheckDistance;
 
-		var space = GetWorld3D().DirectSpaceState;
-		var exclude = new Godot.Collections.Array<Rid> { GetRid() };
-		foreach (float ahead in new[] { 0f, 0.25f, 0.5f, 0.8f })
+		if (_wallRound)
 		{
-			Vector3 from = GlobalPosition + m * ahead;
-			var query = PhysicsRayQueryParameters3D.Create(from, from + side * (WallHoldDistance + WallCheckDistance));
-			query.Exclude = exclude;
-			var hit = space.IntersectRay(query);
-			if (hit.Count == 0 || hit["collider"].Obj is CharacterBody3D || IsInvisibleLimit(hit["collider"].Obj)) continue;
+			// Redondo: o corte dele na altura do corpo é o raio até o eixo.
+			float radius = new Vector2(GlobalPosition.X, GlobalPosition.Z).DistanceTo(_wallCenter) - distance;
+			if (!WallRunsBigRound || radius * 2f < WallMinFaceLength)
+			{
+				WallLog("round and small (post, pipe, barrel): not a wall");
+				return false;
+			}
+			if (!TallEnough(normal, distance))
+			{
+				WallLog("too low, or at its top edge");
+				return false;
+			}
+			return true;
+		}
+
+		if (!FlatFace(normal, reach, out Vector3 face, out Vector3 point))
+		{
+			WallLog("an edge or a curve, not a flat face");
+			return false;
+		}
+
+		float gap = (GlobalPosition - point).Dot(face);
+		Vector3 along = ChooseDirection(face, out _);
+		float ahead = FaceRun(face, gap, along, out float aheadPanel);
+		if (aheadPanel < WallMinAhead)
+		{
+			WallLog("the wall ends right ahead");
+			return false;
+		}
+		float back = FaceRun(face, gap, -along, out float backPanel);
+		// O ponto do próprio corpo também é face: conta um passo da medida.
+		if (aheadPanel + backPanel + FaceStep < WallMinFacePanel || ahead + back + FaceStep < WallMinFaceLength)
+		{
+			WallLog($"too short to run on ({ahead + back + FaceStep:0.0} m of face)");
+			return false;
+		}
+		if (!TallEnough(face, gap))
+		{
+			WallLog("too low, or at its top edge");
+			return false;
+		}
+		normal = face;
+		return true;
+	}
+
+	/// <summary>
+	/// A face reta ao lado do corpo: um raio para onde a sonda achou a parede
+	/// e, se a normal de lá sai torta (a sonda achou uma aresta ou um enfeite),
+	/// outro de frente para a face que ele revelou. Falso: não há face de
+	/// frente para o corpo (ponta de parede, poste redondo de malha, quina).
+	/// </summary>
+	private bool FlatFace(Vector3 toward, float reach, out Vector3 face, out Vector3 point)
+	{
+		face = Vector3.Zero;
+		if (!FaceHit(GlobalPosition, -toward, reach, out point, out Vector3 n)) return false;
+		if (n.Dot(toward) < 0.97f)
+		{
+			if (n.Dot(toward) < 0.2f) return false;
+			Vector3 first = n;
+			if (!FaceHit(GlobalPosition, -first, reach, out point, out n) || n.Dot(first) < 0.97f) return false;
+		}
+		face = n;
+		return true;
+	}
+
+	/// <summary>
+	/// Quanto a face segue para um lado do corpo, em metros, de 25 em 25 cm,
+	/// até <see cref="WallMinFaceLength"/>: conta o vão que a corrida atravessa
+	/// (até <see cref="WallGapMax"/>) se a face volta depois dele. Em
+	/// <paramref name="panel"/>, só o pano contínuo, antes do primeiro vão.
+	/// </summary>
+	private float FaceRun(Vector3 face, float gap, Vector3 along, out float panel)
+	{
+		float last = 0f;
+		bool broken = false;
+		panel = 0f;
+		for (float s = FaceStep; s <= WallMinFaceLength + 0.001f; s += FaceStep)
+		{
+			if (OnFace(GlobalPosition + along * s, face, gap))
+			{
+				last = s;
+				if (!broken) panel = s;
+			}
+			else
+			{
+				broken = true;
+				if (s - last > WallGapMax) break;
+			}
+		}
+		return last;
+	}
+
+	/// <summary>A face cobre o corpo para cima e para baixo do centro
+	/// (<see cref="WallBodyBand"/>) e tem a altura mínima
+	/// (<see cref="WallMinFaceHeight"/>), de 20 em 20 cm, sem buraco.</summary>
+	private bool TallEnough(Vector3 face, float gap)
+	{
+		const float step = 0.2f;
+		float up = 0f, down = 0f;
+		for (float s = step; s <= WallMinFaceHeight + 0.001f && OnFace(GlobalPosition + Vector3.Up * s, face, gap); s += step) up = s;
+		if (up < WallBodyBand - 0.001f) return false;
+		for (float s = step; s <= WallMinFaceHeight + 0.001f && (down < WallBodyBand - 0.001f || up + down + step < WallMinFaceHeight)
+			&& OnFace(GlobalPosition + Vector3.Down * s, face, gap); s += step) down = s;
+		return down >= WallBodyBand - 0.001f && up + down + step >= WallMinFaceHeight - 0.001f;
+	}
+
+	/// <summary>De <paramref name="from"/>, de frente para a face, há a mesma
+	/// face: virada para o mesmo lado e na mesma fundura, com a folga do
+	/// relevo (<see cref="WallFaceRelief"/>).</summary>
+	private bool OnFace(Vector3 from, Vector3 face, float gap) =>
+		FaceHit(from, -face, gap + WallFaceRelief, out Vector3 point, out Vector3 n)
+		&& n.Dot(face) > 0.85f
+		&& Mathf.Abs((from - point).Dot(face) - gap) <= WallFaceRelief;
+
+	/// <summary>De quanto em quanto a face é medida para os lados (m).</summary>
+	private const float FaceStep = 0.25f;
+
+	private PhysicsRayQueryParameters3D _faceRay;
+	private Godot.Collections.Array<Rid> _faceRaySelf;
+
+	/// <summary>
+	/// Um raio à procura de parede: o ponto e a normal (deitada) do que ele
+	/// acha. Gente e o limite invisível do mapa não são parede nem a tapam (o
+	/// raio passa por eles); chão, teto e rampa não são parede.
+	/// </summary>
+	private bool FaceHit(Vector3 from, Vector3 into, float reach, out Vector3 point, out Vector3 normal)
+	{
+		point = normal = Vector3.Zero;
+		_faceRaySelf ??= new Godot.Collections.Array<Rid> { GetRid() };
+		_faceRay ??= new PhysicsRayQueryParameters3D { CollideWithAreas = false };
+		_faceRay.From = from;
+		_faceRay.To = from + into * reach;
+		_faceRay.Exclude = _faceRaySelf;
+		var space = GetWorld3D().DirectSpaceState;
+		for (int i = 0; i < 4; i++)
+		{
+			var hit = space.IntersectRay(_faceRay);
+			if (hit.Count == 0) return false;
+			if (hit["collider"].Obj is CharacterBody3D || IsInvisibleLimit(hit["collider"].Obj))
+			{
+				var exclude = new Godot.Collections.Array<Rid>(_faceRay.Exclude) { (Rid)hit["rid"] };
+				_faceRay.Exclude = exclude;
+				continue;
+			}
 			Vector3 n = (Vector3)hit["normal"];
+			if (Mathf.Abs(n.Y) > 0.5f) return false;
 			n.Y = 0;
-			if (n.LengthSquared() < 1e-6f || n.Normalized().Dot(-side) <= 0.9f) continue;
-			// Já ao lado da face, na altura do corpo: a aresta torta que a
-			// sonda achou é um enfeite da fachada, não a ponta da peça. Esperar
-			// ali fazia o lobo grudar um quadro depois numa normal mais torta e
-			// soltar (Distrito Neon, x −40, z 2,5: 0,56 m na parede). Gruda já.
-			return ahead > 0f;
+			point = (Vector3)hit["position"];
+			normal = n.Normalized();
+			return true;
 		}
 		return false;
 	}
@@ -499,6 +658,7 @@ public partial class Player
 			return false;
 		}
 
+		_runRound = _wallRound;
 		_faceNormal = _wallNormal;
 		_faceAlong = _wallAlong;
 		_faceKnown = FaceStraightAhead(normal);
@@ -562,6 +722,74 @@ public partial class Player
 	/// <summary>Por que o último ResumeWall não voltou (o log do servidor).</summary>
 	public string WallResumeBlock { get; private set; } = "";
 
+	/// <summary>
+	/// A regra única da parede (10/12): na partida autoritativa quem decide se
+	/// o lobo está na parede é o jogo de quem joga — é o que ele vê e sente —, e
+	/// o corpo do servidor segue (<see cref="InputCommand.OnWall"/>), no mesmo
+	/// passo. Antes os dois decidiam cada um por si, com as mesmas regras e
+	/// lugares um pouco diferentes: perto de quina, cerca e prédio com a
+	/// barreira do limite atrás eles discordavam, o servidor subia a parede
+	/// enquanto o jogo caía, e a correção puxava o lobo de um para o outro 25 a
+	/// 30 vezes por segundo (o registro do Jhon, 10/12: a tela e as mãos
+	/// tremendo). O servidor só confere o que é do corpo: lobo, sem estar preso
+	/// num golpe ou atordoado, e algo sólido ao alcance (a regra do jogo — a
+	/// quina, o chão, a barreira atrás — é do jogo). Falso: recusou
+	/// (<see cref="WallResumeBlock"/> diz por quê); o jogo solta pelo servidor.
+	/// </summary>
+	public bool FollowClientWall(bool clientOnWall)
+	{
+		if (clientOnWall == _onWall) return true;
+		if (!clientOnWall)
+		{
+			LeaveWallStraight();
+			WallLog("the client let go: the server lets go too");
+			return true;
+		}
+
+		WallResumeBlock = !_form.IsWolf ? "not a wolf" : IsStunned ? "stunned" : _moves.Controls ? "in a move" : "";
+		if (WallResumeBlock != "") return false;
+		if (!ProbeWall(out Vector3 normal, out _) && !SolidWithinReach(out normal))
+		{
+			WallResumeBlock = $"nothing solid within {WallCheckDistance}m";
+			return false;
+		}
+		_wallCooldown = 0;
+		_cornerStop = false;
+		if (!CommitGrab(normal))
+		{
+			WallResumeBlock = "could not grab it";
+			return false;
+		}
+		WallResumeBlock = "";
+		WallLog("the client is on the wall: the server follows");
+		return true;
+	}
+
+	/// <summary>Algo sólido do mapa ao alcance da parede (sem as regras de qual
+	/// parede vale): a normal horizontal dele.</summary>
+	private bool SolidWithinReach(out Vector3 normal)
+	{
+		normal = Vector3.Zero;
+		var probe = new PhysicsShapeQueryParameters3D
+		{
+			Shape = new CylinderShape3D { Radius = WallHoldDistance + WallCheckDistance * 0.55f, Height = 0.9f },
+			Transform = new Transform3D(Basis.Identity, GlobalPosition),
+			CollideWithAreas = false
+		};
+		var space = GetWorld3D().DirectSpaceState;
+		var exclude = new Godot.Collections.Array<Rid> { GetRid() };
+		foreach (var hit in space.IntersectShape(probe, 8))
+			if (hit["collider"].Obj is CharacterBody3D) exclude.Add((Rid)hit["rid"]);
+		probe.Exclude = exclude;
+		var rest = space.GetRestInfo(probe);
+		if (rest.Count == 0) return false;
+		Vector3 n = (Vector3)rest["normal"];
+		n.Y = 0;
+		if (n.LengthSquared() < 0.25f) return false;
+		normal = n.Normalized();
+		return true;
+	}
+
 	public bool ResumeWall(string why)
 	{
 		WallResumeBlock = _onWall ? "already on it" : !_form.IsWolf ? "not a wolf" : IsOnFloor() ? "on the floor"
@@ -614,12 +842,14 @@ public partial class Player
 			}
 		}
 
-		// Parede redonda (tonel, tanque, pilar cilíndrico): não tem quina.
-		// A normal gira um pouco a cada quadro e o sentido gira junto, no
-		// plano dela — o lobo dá a volta inteira, sem soltar. Antes a curva
-		// contava como "ponta de parede fina": ele saía reto, caía,
-		// grudava de novo e repetia (Jhon, 15/11, tonel da Estação Polar).
-		if (_wallRound)
+		// Parede redonda (a barreira de gelo, o tonel e o tanque grandes): não
+		// tem quina. A normal gira um pouco a cada quadro e o sentido gira
+		// junto, no plano dela — o lobo dá a volta inteira, sem soltar. Antes a
+		// curva contava como "ponta de parede fina": ele saía reto, caía,
+		// grudava de novo e repetia (Jhon, 15/11, tonel da Estação Polar). Só
+		// a parede em que ele grudou: um poste redondo ao lado da fachada em
+		// que ele corre não vira a parede da corrida.
+		if (_wallRound && _runRound)
 		{
 			Vector3 around = _wallAlong - normal * normal.Dot(_wallAlong);
 			around.Y = 0;
@@ -629,6 +859,20 @@ public partial class Player
 			_rounding = false;
 			RememberFace(normal);
 			return true;
+		}
+
+		// A face reta ao lado manda (11/12): enquanto ela está ali, de frente
+		// para o corpo, a parede é ela — e não o ponto mais perto da sonda, que
+		// perto de um poste, de uma placa ou de um enfeite da fachada sai torto:
+		// puxava o lobo para ele e, de pouquinho em pouquinho, entortava a face
+		// guardada (12° em 5 m no Neon). O que estiver no caminho é obstáculo
+		// (sobe, passo para fora ou solta), nunca a parede nova.
+		if (_faceKnown && !_rounding
+			&& FaceHit(GlobalPosition, -_faceNormal, WallHoldDistance + WallCheckDistance, out Vector3 beside0, out Vector3 flat)
+			&& flat.Dot(_faceNormal) > Mathf.Cos(Mathf.DegToRad(Mathf.Max(WallMaxTurn, 1f))))
+		{
+			normal = flat;
+			wallDistance = Mathf.Max((GlobalPosition - beside0).Dot(flat), 0.05f);
 		}
 
 		// O ponto de parede mais perto ficou para trás: ou a parede
@@ -773,10 +1017,11 @@ public partial class Player
 	}
 
 	/// <summary>Este sentido passa de <see cref="WallMaxTurn"/> do rumo da
-	/// corrida? Na parede redonda (poste, tonel) a volta é a corrida.</summary>
+	/// corrida? Na parede redonda (a barreira de gelo, o tonel grande) a volta
+	/// é a corrida.</summary>
 	private bool TooFarFromHeading(Vector3 along)
 	{
-		if (_wallRound || WallMaxTurn <= 0f || _runHeading == Vector3.Zero) return false;
+		if (_runRound || WallMaxTurn <= 0f || _runHeading == Vector3.Zero) return false;
 		return along.Dot(_runHeading) < Mathf.Cos(Mathf.DegToRad(WallMaxTurn));
 	}
 
@@ -1151,15 +1396,6 @@ public partial class Player
 
 		float target = HumanSpeed * SpeedScale * WallRunSpeedBonus;
 
-		// Em volta de um poste a volta é curta: com o passo inteiro o lobo
-		// rodopiava. A volta tem um teto de giro (WallOrbitMaxTurn); num
-		// objeto largo, como o tonel, o teto nem chega.
-		if (_wallRound && WallOrbitMaxTurn > 0f)
-		{
-			float radius = new Vector2(GlobalPosition.X, GlobalPosition.Z).DistanceTo(_wallCenter);
-			target = Mathf.Min(target, Mathf.DegToRad(WallOrbitMaxTurn) * radius);
-		}
-
 		// O passo muda aos poucos: acelera ao grudar, em vez de saltar de
 		// parado para correndo num quadro. O olhar continua livre —
 		// a direção é a escolhida ao grudar.
@@ -1225,11 +1461,10 @@ public partial class Player
 	private bool IsLastWall(Vector3 normal)
 	{
 		if (_lastWall == Vector3.Zero) return false;
-		// Poste, coluna e tonel têm todas as normais: o mesmo objeto é a mesma
-		// parede, de qualquer lado. Sem isto saltar do poste e voltar a ele
-		// por outro lado subia o poste como elevador.
-		// O objeto é a forma, não o corpo: nos mapas um corpo só guarda centenas
-		// de formas, e saltar de um poste não pode valer para todos os postes dele.
+		// O tonel tem todas as normais: o mesmo objeto é a mesma parede, de
+		// qualquer lado. Sem isto saltar dele e voltar por outro lado subia o
+		// tonel como elevador. O objeto é a forma, não o corpo: nos mapas um
+		// corpo só guarda centenas de formas.
 		if (_lastWallRoundBody.IsValid && _wallRound && _wallBody == _lastWallRoundBody && _wallShape == _lastWallRoundShape) return true;
 		if (normal.Dot(_lastWall) <= SameWallThreshold) return false;
 		return Mathf.Abs(_lastWall.Dot(GlobalPosition) - _lastWallPlane) < SameWallGap;
@@ -1242,11 +1477,11 @@ public partial class Player
 		_lastWall = _wallNormal;
 		_lastWallHeight = GlobalPosition.Y;
 		_lastWallPlane = _wallNormal.Dot(GlobalPosition);
-		_lastWallRoundBody = _wallRound ? _wallBody : default;
+		_lastWallRoundBody = _runRound ? _wallBody : default;
 		_lastWallRoundShape = _wallShape;
 	}
 
-	/// <summary>O poste, coluna ou tonel deixado agora (vazio: era parede).</summary>
+	/// <summary>O objeto redondo deixado agora (vazio: era parede).</summary>
 	private Rid _lastWallRoundBody;
 	private int _lastWallRoundShape = -1;
 
@@ -1371,128 +1606,15 @@ public partial class Player
 	private int _wallShape = -1;
 
 	/// <summary>A parede em que a sonda encostou é redonda (cilindro,
-	/// cápsula ou esfera de colisão) ou pequena (<see cref="_wallSmall"/>):
-	/// o lobo dá a volta nela.</summary>
+	/// cápsula ou esfera de colisão, ou o anel da barreira de gelo). Só as
+	/// grandes seguram o lobo (<see cref="WorthGrabbing"/>).</summary>
 	private bool _wallRound;
 
-	/// <summary>A parede em que a sonda encostou é um objeto pequeno: o corte
-	/// dele na altura do corpo cabe em <see cref="WallPoleMaxWidth"/>.</summary>
-	private bool _wallSmall;
+	/// <summary>A parede em que a sonda encostou é a barreira da ultimate de gelo.</summary>
+	private bool _wallIce;
 
-	/// <summary>O eixo do objeto redondo ou pequeno (x, z no mundo): a volta é
-	/// em torno dele.</summary>
+	/// <summary>O eixo do objeto redondo (x, z no mundo): a volta é em torno dele.</summary>
 	private Vector2 _wallCenter;
-
-	/// <summary>A medida de cada forma de colisão (corpo, forma, faixa de
-	/// meio metro de altura): pequena e o centro. Medir uma malha grande é
-	/// caro; a resposta não muda enquanto o mapa não muda. Só números, por
-	/// jogador (não é cache de recurso).</summary>
-	private readonly System.Collections.Generic.Dictionary<(ulong, int, int), (bool Small, Vector2 Center)> _wallSizes = new();
-
-	/// <summary>
-	/// O corte da forma de colisão na altura do corpo (a faixa da sonda, 0,9 m)
-	/// cabe num quadrado de <see cref="WallPoleMaxWidth"/>? Poste, haste de
-	/// placa, coluna fina. Malha: só os triângulos que passam pela faixa
-	/// contam — o braço de um poste de luz, lá em cima, não faz dele uma
-	/// parede. Para de medir assim que passa da largura.
-	/// </summary>
-	private bool SmallAt(Rid body, int index, Rid shape, PhysicsServer3D.ShapeType type, out Vector2 center)
-	{
-		center = Vector2.Zero;
-		if (WallPoleMaxWidth <= 0f) return false;
-		var key = (body.Id, index, Mathf.FloorToInt(GlobalPosition.Y / 0.5f));
-		if (_wallSizes.TryGetValue(key, out var known))
-		{
-			center = known.Center;
-			return known.Small;
-		}
-
-		Transform3D at = (Transform3D)PhysicsServer3D.BodyGetState(body, PhysicsServer3D.BodyState.Transform)
-			* PhysicsServer3D.BodyGetShapeTransform(body, index);
-		float low = GlobalPosition.Y - 0.45f, high = GlobalPosition.Y + 0.45f;
-		Vector2 min = new(float.MaxValue, float.MaxValue), max = -min;
-		bool any = false, small = true;
-
-		void Take(Vector3 p)
-		{
-			min = min.Min(new Vector2(p.X, p.Z));
-			max = max.Max(new Vector2(p.X, p.Z));
-			any = true;
-			if (max.X - min.X > WallPoleMaxWidth || max.Y - min.Y > WallPoleMaxWidth) small = false;
-		}
-
-		Variant data = PhysicsServer3D.ShapeGetData(shape);
-		switch (type)
-		{
-			case PhysicsServer3D.ShapeType.Box:
-				Vector3 h = data.AsVector3();
-				for (int i = 0; i < 8 && small; i++)
-					Take(at * new Vector3((i & 1) == 0 ? -h.X : h.X, (i & 2) == 0 ? -h.Y : h.Y, (i & 4) == 0 ? -h.Z : h.Z));
-				break;
-			case PhysicsServer3D.ShapeType.ConvexPolygon:
-				foreach (Vector3 p in data.AsVector3Array())
-				{
-					Take(at * p);
-					if (!small) break;
-				}
-				break;
-			case PhysicsServer3D.ShapeType.ConcavePolygon:
-				Vector3[] faces = data.AsGodotDictionary()["faces"].AsVector3Array();
-				for (int i = 0; i + 2 < faces.Length && small; i += 3)
-				{
-					Vector3 a = at * faces[i], b = at * faces[i + 1], c = at * faces[i + 2];
-					if (Mathf.Max(a.Y, Mathf.Max(b.Y, c.Y)) < low || Mathf.Min(a.Y, Mathf.Min(b.Y, c.Y)) > high) continue;
-					Take(a); Take(b); Take(c);
-				}
-				break;
-			case PhysicsServer3D.ShapeType.Cylinder:
-			case PhysicsServer3D.ShapeType.Capsule:
-				float r = data.AsGodotDictionary()["radius"].AsSingle();
-				Take(at * new Vector3(-r, 0, -r));
-				Take(at * new Vector3(r, 0, r));
-				break;
-			case PhysicsServer3D.ShapeType.Sphere:
-				float s = data.AsSingle();
-				Take(at * new Vector3(-s, 0, -s));
-				Take(at * new Vector3(s, 0, s));
-				break;
-			default:
-				small = false;
-				break;
-		}
-
-		small &= any;
-		center = small ? (min + max) * 0.5f : Vector2.Zero;
-		// Solto, de pé sozinho: o mourão de uma grade, o batente de uma porta
-		// ou o cano colado na parede são pequenos, mas a volta neles bateria no
-		// que está do lado. Ali vale a parede de sempre.
-		if (small && !StandsAlone(body, index, center, (max - min) * 0.5f)) small = false;
-		_wallSizes[key] = (small, center);
-		return small;
-	}
-
-	/// <summary>Nada além do próprio objeto até <see cref="WallHoldDistance"/>
-	/// em volta dele, na altura do peito (meio metro em volta do centro do
-	/// corpo): dá para dar a volta. O que fica embaixo, na altura das patas
-	/// (banco, base, meio-fio), não conta: a volta passa por cima dele
-	/// (<see cref="ClimbNeeded"/>).</summary>
-	private bool StandsAlone(Rid body, int index, Vector2 center, Vector2 half)
-	{
-		var query = new PhysicsShapeQueryParameters3D
-		{
-			Shape = new BoxShape3D { Size = new Vector3(half.X * 2f + WallHoldDistance * 2f, 0.5f, half.Y * 2f + WallHoldDistance * 2f) },
-			Transform = new Transform3D(Basis.Identity, new Vector3(center.X, GlobalPosition.Y, center.Y)),
-			CollideWithAreas = false,
-			Exclude = new Godot.Collections.Array<Rid> { GetRid() }
-		};
-		foreach (var hit in GetWorld3D().DirectSpaceState.IntersectShape(query, 8))
-		{
-			if (hit["collider"].Obj is CharacterBody3D) continue;
-			if ((Rid)hit["rid"] == body && (int)hit["shape"] == index) continue;
-			return false;
-		}
-		return true;
-	}
 
 	private bool ProbeWall(out Vector3 normal, out float distance, bool behind = false)
 	{
@@ -1526,22 +1648,19 @@ public partial class Player
 			_wallShape = index;
 			Rid shape = PhysicsServer3D.BodyGetShape(_wallBody, index);
 			var type = PhysicsServer3D.ShapeGetType(shape);
-			bool round = type == PhysicsServer3D.ShapeType.Cylinder || type == PhysicsServer3D.ShapeType.Capsule
+			_wallRound = type == PhysicsServer3D.ShapeType.Cylinder || type == PhysicsServer3D.ShapeType.Capsule
 				|| type == PhysicsServer3D.ShapeType.Sphere;
-			// Poste, haste, coluna fina: tão pequeno quanto um tonel é redondo —
-			// o lobo dá a volta nele.
-			_wallSmall = SmallAt(_wallBody, index, shape, type, out _wallCenter);
-			_wallRound = round || _wallSmall;
 			// A barreira da ultimate de gelo é um anel: redonda, por dentro e por
 			// fora. O lobo corre nela dando a volta, como no tonel — sem isto cada
 			// lado do anel era uma quina, e a corrida soltava (WallMaxTurn).
-			if (rest.TryGetValue("collider_id", out Variant id) && IceWall.Is(InstanceFromId(id.AsUInt64()), out Vector3 ring))
+			Vector3 ring = Vector3.Zero;
+			_wallIce = rest.TryGetValue("collider_id", out Variant id) && IceWall.Is(InstanceFromId(id.AsUInt64()), out ring);
+			if (_wallIce)
 			{
-				_wallSmall = false;
 				_wallRound = true;
 				_wallCenter = new Vector2(ring.X, ring.Z);
 			}
-			else if (round && !_wallSmall)
+			else if (_wallRound)
 			{
 				Transform3D at = (Transform3D)PhysicsServer3D.BodyGetState(_wallBody, PhysicsServer3D.BodyState.Transform)
 					* PhysicsServer3D.BodyGetShapeTransform(_wallBody, index);

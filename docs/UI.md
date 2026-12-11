@@ -381,7 +381,7 @@ Ordene por pontos, decrescente. Mostre jogador morto com nome esmaecido. Se tive
 
 A tela de resultado tem uma função só: fazer o jogador querer jogar de novo. Estrutura em três tempos:
 
-- **Veredito** — `Vitória` ou `Derrota` grande, com placar final. 1,5 s sozinho na tela.
+- **Veredito** — `Vitória`, `Derrota` ou `Empate` grande, com placar final. 1,5 s sozinho na tela. No jogo são 4 s por cima da partida em câmera lenta, e o veredito é uma vinheta (`VerdictBanner`, 11/12): clarão, feixe de luz horizontal, anel com raios dentro e o texto acendendo do meio para as pontas, com brilho, relevo e reflexo; ouro na vitória, vermelho na derrota, aço no empate. A mesma peça serve a outro texto grande que mereça entrada (`VerdictBanner.Make(texto, Look.Of(cor))`).
 
 - **Placar completo**, com MVP destacado no topo. A faixa do MVP leva o retrato dele com a borda do nível (64 px, com a placa e as estrelas): dentro, a foto da partida, o retrato do personagem com que ele jogou, a mesma do placar embaixo. MVP bot: o ícone de bot no lugar.
 
@@ -514,6 +514,12 @@ Quem inverte 5 e 3 refaz a UI inteira. É o erro mais caro desse tipo de projeto
 - Um `UiState` central (autoload) que guarda o estado da sessão. As telas leem dele, não umas das outras.
 
 - No multiplayer, o HUD só enxerga o peer local. Isole isso desde o primeiro dia.
+
+- **Texto nunca alarga a tela** (Jhon, 11/12: "todos os textos ou devem quebrar linha ou ter o '...', mostrando o nome completo ao passar o mouse, num tooltip"). Um `Label` comum tem a largura do próprio texto como mínimo, e esse mínimo sobe pelas caixas até empurrar as colunas vizinhas para fora da tela. Por isso, nos menus:
+  - texto que **vem de fora da tela** (nome de item, de conjunto, de jogador, de sala, de mapa; título de notícia) e todo rótulo de uma linha dentro de cartão ou painel de largura fixa é `UiKit.Truncated` (ou `UiKit.Caption(..., truncated: true)`, `Deco.Big(..., truncated: true)`): corta com "…" e, cortado, mostra o texto inteiro na dica (`TrimLabel`). Ele ocupa a largura que sobrar, então o que vem depois dele numa linha fica na ponta sem `Spacer`;
+  - **frase** (aviso, erro, descrição, nota com nome dentro) é `UiKit.Paragraph` ou `UiKit.Wrapped(rótulo)`: quebra linha na largura que tiver;
+  - **botão com nome dentro** ("Equipar em {conjunto}") é `UiKit.Fitted(botão)`, e só quando a largura dele vem de fora (`ExpandFill` ou tamanho mínimo);
+  - `UiKit.Text` puro fica para texto fixo e curto (título de tela, número, etiqueta).
 
 **Sobre addons**
 

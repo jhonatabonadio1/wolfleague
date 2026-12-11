@@ -311,7 +311,11 @@ LONGAS = dict(
     # ``bico``: o carregador "bico de pato" entra e sai girando em volta do bico da frente (docs/ARSENAL.md), não reto como
     # o do AR. ``alavanca``: onde a mão direita pega a alavanca de manejo para soltar o ferrolho na recarga vazia (ele fica
     # aberto no último tiro: ``aberto`` na ficha, o mesmo curso do tiro).
-    sks=dict(empunhadura=dict(centro=(float(os.environ.get('SKS_X', 0.0)), float(os.environ.get('SKS_Y', -0.074)), float(os.environ.get('SKS_Z', -0.3645))), rolo=float(os.environ.get('SKS_ROLO', -22.0))), lugar=(0.030, -0.036, -0.035), coice=dict(sobe=3.6, recua=0.022, tomba=2.2, vira=0.8), apoio=na_arma(), carregador=na_arma(z=-0.103, y=0.005), ferrolho=0.075,
+    # ``rolo`` 30° (11/12; era -22°): a mão esquerda gira em volta do cabo até o antebraço chegar por trás e pela esquerda,
+    # que é de onde o braço esquerdo vem. Com -22° o pulso ficava dobrado 62° aqui e 57° no corpo visto de fora, e o ombro
+    # esquerdo torcia 100° na corrida (Jhon, 11/12: "braço torto"); com 30°, 3° e 52°. Os dedos fecham de novo no cabo,
+    # cada um como um dedo (``fechar_como_dedo``): os quatro em punho, o indicador junto (antes ia esticado sob o trilho).
+    sks=dict(empunhadura=dict(centro=(float(os.environ.get('SKS_X', 0.0)), float(os.environ.get('SKS_Y', -0.074)), float(os.environ.get('SKS_Z', -0.3645))), rolo=float(os.environ.get('SKS_ROLO', 30.0))), lugar=(0.030, -0.036, -0.035), coice=dict(sobe=3.6, recua=0.022, tomba=2.2, vira=0.8), apoio=na_arma(), carregador=na_arma(z=-0.103, y=0.005), ferrolho=0.075,
              bico=dict(pivo=(0.0, 0.012, -0.262), graus=26.0, curso=0.018), alavanca=dict(centro=(0.040, 0.050, -0.200), eixo=(1.0, 0.0, 0.0), rolo=110.0),      # (rolo: a mão vem de baixo, o antebraço fora da frente da câmera)
              tiro=dict(dur=0.55, forca=1.7, lento=1.15, cam=1.7), sacar=0.6, guardar=0.55, parado=dict(dur=2.4, forca=1.35), andar=dict(dur=0.86, forca=1.6), recarga=2.8),
     # Timberwolf: de ferrolho — o tiro traz o ciclo da culatra; vazio, a recarga também (``recarga_vazia``)
@@ -444,7 +448,71 @@ def punho_fechado(AR, P, G0, F, solido, lado, reta, dedos, pele, faixa=(0.05, 1.
     return na_arma(*(d * recua)) @ F, dd, dict(aperto=round(float(aperto), 2), recua_mm=round(float(recua) * 1000, 1), pontas_mm=perto)
 
 
-def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, reta=(-0.6, 0.0, 0.8), raio=0.03, teto=-0.03, afasta=0.006, macio=0.003, junto_fecha=True):
+def fechar_como_dedo(AR, P, G0, lado, pega, dedos, aberta, tri, pele, quais=('index', 'middle', 'ring', 'pinky'), macio=(0.003, 0.0015, 0.0015),
+                     passo=4.0, toque=0.0005, perto=0.14):
+    """Os dedos ``quais`` da mão ``lado`` (já na arma: ``pega``, a mão no osso da arma) fecham como um dedo fecha em
+    volta de uma coisa: a base dobra até a pele da primeira falange tocar a arma (ou a de alguma das seguintes começar a
+    entrar), depois a junta do meio, depois a da ponta. As duas de cima são dobradiças — só dobram, no eixo em que um
+    dedo dobra (``juntas_dos_dedos``: o osso anda em X, dobra em Z) —, e a base abre para o lado só o que a pose
+    ``aberta`` abre (até 15°). A pele é a das mãos padrão contra a malha de verdade (``tri``, n×3×3, m, no espaço da
+    arma); ``macio``: quanto a carne de cada falange pode ceder (m). Devolve (os dedos, {dedo: [as três dobras em
+    graus, a que distância cada falange fica em mm]})."""
+    import pegada
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'personagens', 'blender'))
+    import juntas_dos_dedos as jd
+    outro = 'r' if lado == 'l' else 'l'
+    pr = dict(P); AR.por_dedos(pr, dedos); AR.prender(pr, G0, {outro: AR.mao_na_arma(P, outro), lado: pega}, P)
+    A = np.linalg.inv(AR.arma_de(pr) @ ARMA)
+    da_mao = np.array([n.endswith('_' + lado) for n in pele.dono])
+    meio = pele.em(AR, pr, A, da_mao).mean(0)
+    tri = tri[(np.linalg.norm(tri - meio, axis=2) < perto).any(1)]             # só a arma que está perto da mão
+    limite = (jd.DOBRA_BASE, jd.DOBRA_MEIO, jd.DOBRA_PONTA)
+    out, medidas = dict(dedos), {}
+    for f in quais:
+        js = [AR.N(f'{f}_{k}_{lado}') for k in ('01', '02', '03')]
+        segs = [pele.dono == f'{f}_{k}_{lado}' for k in ('01', '02', '03')]
+        d1, l1, t1 = jd.partes(tuple(aberta[js[0]][1]))
+        ang = [float(np.clip(np.degrees(d1), *limite[0])), float(np.clip(np.degrees(jd.partes(tuple(aberta[js[1]][1]))[0]), *limite[1])),
+               float(np.clip(np.degrees(jd.partes(tuple(aberta[js[2]][1]))[0]), *limite[2]))]
+        l1 = float(np.clip(l1, -np.radians(15.0), np.radians(15.0)))
+
+        def por(a):
+            pr[js[0]] = (aberta[js[0]][0], np.array(jd.de_partes(np.radians(a[0]), l1, t1)))
+            pr[js[1]] = (aberta[js[1]][0], np.array(jd.de_partes(np.radians(a[1]), 0.0, 0.0)))
+            pr[js[2]] = (aberta[js[2]][0], np.array(jd.de_partes(np.radians(a[2]), 0.0, 0.0)))
+
+        def fora(a, j):
+            """A distância da falange j e a menor das seguintes (m), com as dobras ``a``."""
+            por(a)
+            d = [float(pegada.fora_da_malha(pele.em(AR, pr, A, s), tri).min()) for s in segs[j:]]
+            return d[0], min(d[1:]) if len(d) > 1 else 1.0
+
+        def cabe(a, j):
+            dj, dr = fora(a, j)
+            return dj >= -macio[j] and dr >= -macio[min(j + 1, 2)], dj
+        for j in range(3):
+            a = list(ang)
+            # (se aberta já entra, abre até caber)
+            while not cabe(a, j)[0] and a[j] - passo >= limite[j][0]: a[j] -= passo
+            while a[j] + passo <= limite[j][1]:
+                b = list(a); b[j] += passo
+                ok, dj = cabe(b, j)
+                if not ok:
+                    for _ in range(4):                                         # entre a que cabe e a que entra
+                        m = list(a); m[j] = (a[j] + b[j]) / 2
+                        if cabe(m, j)[0]: a = m
+                        else: b = m
+                    break
+                a = b
+                if dj < toque: break                                           # tocou: esta junta para
+            ang = a
+        por(ang)
+        for i in js: out[i] = pr[i]
+        medidas[f] = [round(x) for x in ang] + [round(float(pegada.fora_da_malha(pele.em(AR, pr, A, s), tri).min()) * 1000, 1) for s in segs]
+    return out, medidas
+
+
+def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, reta=(-0.6, 0.0, 0.8), raio=0.03, teto=-0.03, afasta=0.006, macio=0.003, junto_fecha=True, reta_no_rolo=-22.0):
     """A mão esquerda fechada na empunhadura vertical (a SKS): parte da direita do punho, espelhada, levada ao meio da
     empunhadura; a empunhadura (até ``teto``, onde começa o guarda-mão) vira sólido, a palma encosta vindo de trás e
     da esquerda e cada dedo fecha até tocar. Devolve (o apoio — como em ``LONGAS[id]['apoio']`` —, os dedos, as medidas).
@@ -463,6 +531,8 @@ def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, r
     solido = pegada.Solido(*[k for k in partes if len(k) > 8 and np.ptp(k, axis=0).min() > 1e-4])
     prova = dict(P); AR.prender(prova, G0, {'r': AR.mao_na_arma(P, 'r'), 'l': F}, P)
     ab, fe = M.aberta('l'), M.fechada('l', 1.0)
+    # (a reta em que o cabo vem encostar na palma foi acertada com a mão sem giro: gira junto com ela)
+    reta = trs(np.zeros(3), eixo_angulo(np.asarray(baixo, float) / np.linalg.norm(baixo), rolo - reta_no_rolo))[:3, :3] @ np.asarray(reta, float)
     onde, dedos, medidas = pegada.pegar(AR, prova, 'l', solido, np.eye(4), ab, fe, reta=reta, pele=pele, afasta=afasta, macio=macio)
     F = na_arma(*(-onde[:3, 3])) @ F
     # **Os quatro dedos juntos, num punho fechado** (Jhon, 08/12, vendo a terceira pessoa: "dedos tortos, deveriam estar
@@ -471,26 +541,14 @@ def empunhadura_vertical(AR, P, id_, centro, baixo=(0.0, -1.0, 0.0), rolo=0.0, r
     # dobra** (a do punho fechado do AR-15, de ``M.fechada``), o máximo que dá sem nenhum entrar mais que ``macio`` no
     # cabo; o polegar fica o da procura.
     if junto_fecha:
-        # (o médio é o que a procura assenta melhor no cabo — encostado nas três falanges —; o indicador, o anelar e o
-        # mínimo copiam a dobra dele, junta por junta: a mão fecha como um punho, os dedos lado a lado. Cada um a copia
-        # até onde não entra na **malha de verdade** da arma (o indicador, o de cima, passava por dentro do topo do cabo
-        # copiando-a inteira): entre a pose aberta e a do médio, o máximo em que as duas falanges da ponta ficam fora)
+        # **Cada dedo fecha como um dedo** (11/12; Jhon, vendo a terceira pessoa: "tem muito dedo torto"): até aqui o
+        # indicador, o anelar e o mínimo copiavam a dobra do médio por mistura entre a pose aberta e a dele, e a mistura
+        # de duas rotações inteiras dobra a junta do meio de lado — além de o indicador não achar dobra que coubesse e
+        # ficar esticado por baixo do trilho. Agora a base dobra até a pele dela tocar o cabo, depois a junta do meio,
+        # depois a ponta, cada uma só em volta do eixo em que um dedo dobra (``fechar_como_dedo``), contra a malha de
+        # verdade. O polegar fica o da procura.
         tri = np.vstack([m_['pos'] for _, no_, m_ in reais.arma(id_)['pecas'] if no_ != 'Magazine'])
-        mao = F @ np.linalg.inv(AR.mao_na_arma(AR.parado, 'l')); medidas['mm']['punho'] = {}
-        for f in ('index', 'ring', 'pinky'):
-            js = [(AR.N(f'{f}_{k}_l'), AR.N(f'middle_{k}_l')) for k in ('01', '02', '03')]
-            pontas_f = np.array([n in (f'{f}_02_l', f'{f}_03_l') for n in pele.dono])
-            # (de 0 — aberto — a 1,6 — mais fechado que o médio: o indicador, mais alto, precisa dar a volta no cabo —,
-            # fica a dobra em que as pontas mais encostam sem entrar; empatando, a mais fechada)
-            def tentar(t):
-                tenta = dict(dedos)
-                for i, m in js: tenta[i] = (ab[i][0], slerp(ab[i][1], dedos[m][1], t))
-                pr = dict(P); AR.por_dedos(pr, tenta); AR.prender(pr, G0, {'r': AR.mao_na_arma(P, 'r'), 'l': mao @ AR.mao_na_arma(AR.parado, 'l')}, P)
-                A = np.linalg.inv(AR.arma_de(pr) @ ARMA); return tenta, float(pegada.fora_da_malha(pele.em(AR, pr, A, pontas_f), tri).min())
-            prova_t = [(t,) + tentar(t) for t in np.arange(0.0, 1.601, 0.05)]
-            boas = [x for x in prova_t if x[2] > -0.0015]
-            t, tenta, fd = min(boas, key=lambda x: (round(max(x[2], 0.0), 3), -x[0])) if boas else max(prova_t, key=lambda x: x[2])
-            dedos = tenta; medidas['mm']['punho'][f] = (round(float(t), 2), round(fd * 1000, 1))
+        dedos, medidas['mm']['punho'] = fechar_como_dedo(AR, P, G0, 'l', F, dedos, ab, tri, pele)
     return F @ np.linalg.inv(AR.mao_na_arma(AR.parado, 'l')), dedos, medidas
 
 

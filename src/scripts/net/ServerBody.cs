@@ -197,6 +197,9 @@ public sealed class ServerBody
 	/// <summary>Quantas vezes voltou para a parede pelo que o jogo contou.</summary>
 	public int WallResumes { get; private set; }
 
+	/// <summary>Quantas vezes soltou a parede porque o jogo soltou.</summary>
+	public int WallLetGos { get; private set; }
+
 	private void Apply(in InputCommand c, uint tick, double delta)
 	{
 		// Vida nova (ou a primeira): o corpo vai para onde o jogo diz que
@@ -232,20 +235,22 @@ public sealed class ServerBody
 			Weapon.RemoteAimNone = false;
 			Simulated++;
 
-			// O jogo segue na parede e este corpo saiu dela: um passo de
-			// diferença no grudar é normal (o próximo acerta), três seguidos
-			// não — volta para a parede (InputCommand.OnWall).
-			_wallBehind = c.OnWall && !Body.IsWallRunning ? _wallBehind + 1 : 0;
-			if (_wallBehind >= WallBehindSteps)
+			// A parede é a do jogo (Player.FollowClientWall, 10/12): no mesmo
+			// passo, o corpo daqui gruda ou solta junto. Só recusa o que o corpo
+			// não pode (não é lobo, preso num golpe, nada sólido ao alcance).
+			if (c.OnWall != Body.IsWallRunning && Placed && !Health.IsDead)
 			{
-				if (Body.ResumeWall("the client is on the wall: the server goes back to it"))
+				bool grabbing = c.OnWall;
+				if (Body.FollowClientWall(c.OnWall))
 				{
-					WallResumes++;
+					if (grabbing) WallResumes++;
+					else WallLetGos++;
 					_wallBehind = 0;
 				}
-				else if (_wallBehind == WallBehindSteps)
-					GD.Print($"wall server: {Account} says it is on the wall, this body can't go back ({Body.WallResumeBlock})");
+				else if (++_wallBehind == 1 || _wallBehind % 120 == 0)
+					GD.Print($"wall server: {Account} says it is on the wall, this body can't follow ({Body.WallResumeBlock})");
 			}
+			else _wallBehind = 0;
 			if (Body.IsWallRunning != _wallWas)
 			{
 				_wallWas = Body.IsWallRunning;
@@ -455,7 +460,8 @@ public sealed class ServerBody
 			Position = Body.GlobalPosition.ToNumerics(),
 			Velocity = Body.Velocity.ToNumerics(),
 			Yaw = Quant.Yaw(Body.Rotation.Y),
-			Pitch = Quant.Pitch(Body.HeadPitch)
+			Pitch = Quant.Pitch(Body.HeadPitch),
+			Wall = Body.IsWallRunning ? Quant.WallByte(Body.WallNormal.ToNumerics()) : (byte)0
 		};
 	}
 

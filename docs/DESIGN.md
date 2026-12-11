@@ -181,20 +181,28 @@ acabar.
   voltar pela parede
 - **Não vira em quina nem em canto** (Jhon, 08/12: "remova por completo
   a funcionalidade de andar na parede após quinas, fazendo com que ele dê
-  voltas num quarto"). A corrida não vira mais que `WallMaxTurn` (30°) do
-  rumo em que começou. Na quina (a parede acaba e a face seguinte é
+  voltas num quarto"; 11/12: "andar somente em linha reta... sempre deve
+  sair ao chegar numa quina"). A corrida não vira mais que `WallMaxTurn`
+  (10°, a folga de uma fachada que não é perfeitamente reta; era 30° até
+  11/12) do rumo em que começou. Na quina (a parede acaba e a face seguinte é
   perpendicular) o lobo solta e segue reto no mesmo passo; no canto (uma
   parede fecha à frente) ele solta e cai. Nos dois casos, até tocar o chão
   ou saltar da parede, só gruda numa parede que mantém o rumo — senão, no
   canto, ele encostava na parede da frente e grudava nela, a mesma volta
   no quarto com um tropeço. Grudando numa aresta, o rumo é o sentido em
   que ele vinha no ar. Saltar para a parede da frente vale: é escolha, não a
-  corrida virando sozinha. Ficam de fora o poste, a coluna fina e o tonel
-  (abaixo): neles a volta é a corrida. Até 08/12 o lobo contornava a quina
+  corrida virando sozinha. Ficam de fora só a barreira da ultimate de gelo
+  e o tonel grande (abaixo): são redondos, sem quina. Até 08/12 o lobo contornava a quina
   (bloco, contêiner, pilar: a volta inteira) e virava no canto
-- Acompanhar uma aresta torta continua: grudando na ponta de uma parede, o
-  sentido do grudar sai torto, e o lobo gira até a face (até achar a face,
-  o limite não conta). Indo para longe da parede (`WallLeaveSpeed`,
+- **Só gruda com uma face reta ao lado** (11/12). Chegando pela ponta de
+  uma parede, a sonda acha a aresta antes da face: o lobo espera os
+  centímetros até ficar ao lado dela e gruda reto, com a normal da face
+  (até 11/12 grudava na aresta, torto, e girava até a face). Correndo, **a
+  face reta ao lado manda**: enquanto ela está ali, a parede é ela, e não o
+  ponto mais perto da sonda — um poste, uma placa ou um enfeite perto da
+  fachada puxava o lobo para ele e ia entortando a corrida (12° em 5 m no
+  Neon). O que estiver no caminho é obstáculo (sobe, passo para fora ou
+  solta), nunca a parede nova. Indo para longe da parede (`WallLeaveSpeed`,
   0,5 m/s) ele não gruda, então uma ponta que ficou para trás não o puxa
   de volta
 - **A parede que continua não é ponta** (26/11, alpha fechado: "não
@@ -217,25 +225,30 @@ acabar.
   batia na cabeça ou nas patas o fazia escorregar por baixo ou parar e
   cair. Só sobe ao lado da parede (acima do topo dela, não), e não sobe
   em gente nem no limite do mapa
-- **Objeto pequeno: dá a volta** (Jhon, 26/11: "o lobo não gruda em
-  paredes e objetos muito curtos ou pequenos, como um poste ou placa de
-  rua"). Poste, haste de placa, coluna fina: o corte da colisão na altura
-  do corpo cabe num quadrado de `WallPoleMaxWidth` (0,6 m) e não há nada
-  em volta dele na altura do peito. Nele o lobo gruda e dá a volta, como
-  no tonel, com teto de giro (`WallOrbitMaxTurn`, 360°/s: num poste de
-  12 cm a corrida inteira dava quase duas voltas por segundo). Antes o
-  poste era "a ponta de uma parede fina": o lobo grudava e saía reto no
-  quadro seguinte. Mourão de grade, batente e cano colados na parede não
-  são soltos: neles vale a parede de sempre. Saltou de um poste, não
-  regruda nele (de lado nenhum) até tocar o chão — senão subia o poste
-  como elevador; o objeto é a forma de colisão, não o corpo (um corpo de
-  mapa guarda centenas de formas)
-- **Placa e parede curta: corre a face e sai reto.** Chegando pela ponta,
-  a sonda acha a aresta antes da face: o lobo espera os poucos
-  centímetros até ficar ao lado dela e gruda reto (grudar na aresta era
-  grudar torto e largar no quadro seguinte). Corre a face inteira e, na
-  ponta, segue reto no mesmo passo — não dá meia-volta em volta de uma
-  chapa de 5 cm. Já ao lado de uma face (fachada com enfeite), não espera
+- **Só parede de tamanho considerável** (Jhon, 11/12: "andar somente em
+  linha reta em paredes com tamanho considerável... nunca grudar em
+  postes, fios, placas e muito finas e pequenas, pois o lobo fica
+  extremamente bugado com isso"). Ao grudar, raios medem a face ao lado do
+  lobo, e ela tem de ter: **2 m de comprimento** (`WallMinFaceLength`,
+  contando o vão de porta ou janela que a corrida atravessa), **1 m de pano
+  contínuo** em volta dele (`WallMinFacePanel`: uma fila de mourões não
+  soma uma parede), **0,75 m de parede à frente** (`WallMinAhead`: na ponta
+  ele grudava e soltava no passo seguinte) e **1,5 m de altura**, cobrindo o
+  corpo 40 cm para cima e para baixo do centro (`WallMinFaceHeight`,
+  `WallBodyBand`: mureta, peitoril, fio e a beirada de cima de um muro não
+  seguram). O relevo de até 35 cm é a mesma face (`WallFaceRelief`:
+  moldura, pilastra rasa, a junta entre duas casas). Poste, haste de placa,
+  coluna, pilar de 1 m, caixote, placa de rua, fio e mureta: o lobo passa
+  rente e não gruda. De 26/11 a 11/12 ele grudava em tudo — dava a volta no
+  poste (até duas voltas por segundo) e corria a placa e a mureta até a
+  ponta. **A grossura não entra na conta**: nos mapas de kit a fachada de um
+  prédio é uma chapa de 2 cm, igual a um outdoor; quem separa a parede da
+  placa é o tamanho (um outdoor de 4 m ainda segura o lobo)
+- **Redondo, só o grande** (`WallRunsBigRound`): o tonel e o tanque com
+  colisão redonda e pelo menos 2 m de diâmetro continuam valendo, com o lobo
+  dando a volta neles (Jhon, 15/11, o tonel da Estação Polar), e a barreira
+  da ultimate de gelo vale sempre. Poste e cano redondos, não. Saltou do
+  tonel, não regruda nele (de lado nenhum) até tocar o chão
 - **A parede é o ponto mais próximo dela**, não o que um raio acerta:
   um cilindro em volta do lobo pega a geometria e `GetRestInfo` dá o
   ponto de contato, e a normal é a direção do ponto até o lobo. Ponto
@@ -403,8 +416,12 @@ a câmera fecha, a dispersão cai e o passo fica mais lento — cada arma
 com os seus números (fuzil fecha mais e fica mais preciso; pistola e
 escopeta quase nada). A arma não vem para o olho (mirar pela alça foi
 tentado e ficou ruim): fica onde está, sem crescer com o zoom, e a cruz
-dá lugar a uma **mira circular** detalhada — anel, hastes com marcas e
-um círculo fino com o cone de verdade do próximo tiro. Entrar e sair
+dava lugar a uma **mira circular** detalhada — anel, hastes com marcas e
+um círculo fino com o cone de verdade do próximo tiro. Depois as armas
+ganharam mira própria (sobem ao olho) e o fuzil de precisão, a luneta; a
+mira circular **saiu em 11/12** (Jhon: "essa mira não existe"): a arma sem
+mira própria nem luneta (a MP-153) só fecha a câmera, com a cruz de
+sempre, e trocar de arma ou virar lobo mirando zera a mira na hora. Entrar e sair
 levam 0,16 s, e recarregar tira do zoom. De lobo o botão direito
 continua sendo o salto e o bote.
 
@@ -1438,7 +1455,9 @@ do corpo, este fala da partida, e some inteiro numa cena sem partida.
   vez e reaproveitadas: recriá-las quatro vezes por segundo derrubava o
   jogo ao fechar.
 - **Fim** (`ResultScreen.cs`), em três tempos: o veredito sozinho por
-  1,5 s; o placar com o MVP no topo; a recompensa animada — linhas de
+  4 s, por cima da partida em câmera lenta — uma vinheta
+  (`VerdictBanner.cs`, 11/12: feixe de luz, anel com raios e o texto
+  acendendo, em ouro, vermelho ou aço); o placar com o MVP no topo; a recompensa animada — linhas de
   ganho uma a uma, barra de patente enchendo, Presas contando, missões
   concluídas e o aviso de promoção. Rodapé: **Jogar de novo**
   (primário, já sob o cursor), Voltar à sala, Sair para o lobby.
@@ -2174,6 +2193,42 @@ principalmente ao abrir".
   quinas, e o shader do palco (`LootStage.CrateCode`) pinta com isso:
   degradê pela altura, sombra nas frestas, luz nas quinas, tinta comida e
   riscos finos. A foto do inventário usa a mesma receita.
+- **Matéria de verdade** (Jhon, 11/12: "padrão AAA+, com textura, gráfico
+  e fx melhorados, mais realistas e bonitos, mais bem polido"). O que fazia
+  a caixa parecer plástico pintado era não ter o que refletir nem relevo. Agora:
+  a tinta é metálica e funda, **com verniz por cima** (o brilho de carro); o
+  aço e o latão são **escovados**; a tinta tem casca de laranja (relevo fino
+  lido de um ruído pelos três lados da peça, sem textura desenhada); poeira
+  nas frestas e no pé; e um **céu de estúdio** que não aparece dá ao metal os
+  painéis de luz que ele espelha. A caixa encosta no chão (oclusão de
+  ambiente), o **piso é polido e espelha** a caixa e as luzes dela, o fundo
+  fica **fora de foco** e as beiras da tela escurecem. Em volta da caixa há um
+  **pedestal gravado no piso** — anéis e uma coroa de marcas — que respira na
+  cor da luz da caixa, **enche durante a carga** e dispara uma onda pelo piso
+  na abertura. Nos efeitos: o feixe é desenhado com grão que corre para cima
+  e tem uma **coluna de névoa acesa** dentro; as **faíscas são riscos que voam
+  em arco, batem no piso e quicam** (e o piso as espelha); uma **onda de
+  choque entorta o ar**; sai fumaça de luz da caixa; o miolo aberto é luz
+  viva, com veios, e não uma chapa branca. O reflexo no piso, o desfoque e a
+  névoa em volume desligam com a qualidade dos efeitos em Baixa.
+- **O nome da raridade é a vinheta do veredito** (Jhon, 11/12: "esses textos
+  precisam ser melhores também, bem parecido com o de vitória, derrota e
+  empate"): o mesmo `VerdictBanner`, na cor da raridade, sem o anel de raios
+  (o cartão do prêmio vem logo embaixo) e com as letras mais juntas.
+- **As fotos de loja acompanham** ("ajeite a thumb da caixa também e dos
+  conjuntos"): a caixa, a de brinde e as quatro chaves da Segunda primária
+  saem do Blender com a mesma tinta com verniz, o mesmo metal escovado e um
+  estúdio só (`src/tools/caixa/acabamento.py`).
+- **Nenhuma caixa paga zero, e o jogo nunca inventa um prêmio** (Jhon, 11/12:
+  jogadores "relataram ter ganho 0 cash como item raro; isso não pode
+  acontecer nunca"). O servidor entregava o item certo; quem errava era a
+  tela: se o item que saiu não existia no jogo instalado (versão antiga, ou
+  item criado no painel), ela caía na conta de Cash e mostrava "+0 Cash" com a
+  faixa da raridade. Agora o servidor manda o nome e o tipo do item junto do
+  prêmio, e a tela diz o que saiu e que está na conta ("atualize o jogo para
+  ver e usar"). E a regra: o mínimo de Cash, de XP e do Cash de item repetido
+  é 1 — o painel recusa menos, e o sorteio garante mesmo com uma tabela
+  antiga guardada (`LootRules.MinAmount`).
 - **O palco tem cenário**: piso de placas de metal com junta e parede de
   lajes com filetes de luz ao fundo, lavada por uma luz que toma a cor do
   prêmio na abertura. A caixa de brinde aparece em vinho. A caixa e o palco

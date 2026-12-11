@@ -11,11 +11,12 @@ using Godot;
 /// espaço, contorno, e a abertura pode ser desligada. Mudou nas opções,
 /// vale no quadro seguinte, no meio da partida.
 ///
-/// No zoom (botão direito segurado, de humano) a cruz dá lugar a uma
-/// mira circular, maior e mais detalhada: anel, quatro hastes com marcas
-/// de distância, o ponto no meio e um círculo fino que mostra o cone de
-/// verdade do próximo tiro, na escala da câmera fechada — o que cai
-/// dentro dele pode ser atingido.
+/// Na mira (botão direito segurado, de humano) a arma com mira própria sobe
+/// ao olho e a cruz some; o fuzil de precisão corta para a luneta. A arma
+/// sem mira própria nem luneta (a MP-153) só fecha a câmera: a cruz fica a
+/// mesma. A mira circular de 13/11 (anel com hastes) saiu em 11/12 (Jhon:
+/// "essa mira não existe") — ela ainda aparecia num relance ao trocar de
+/// arma ou virar lobo mirando, com o zoom fechando e a arma já fora da mão.
 ///
 /// Na forma de lobo não aparece: o lobo não mira, ele chega — e em
 /// terceira pessoa o próprio lobo no meio da tela já diz para onde vai.
@@ -91,8 +92,8 @@ public partial class Crosshair : Control
 			return;
 		}
 
-		Paint(this, Size / 2f, Settings.Values.Crosshair, Opening(_spread), aim);
-		if (aim > 0f) PaintScope(this, Size / 2f, Size.Y, Settings.Values.Crosshair, ScopeSpread(), aim);
+		// (sem mira própria nem luneta: a cruz de sempre, que mostra a abertura do tiro)
+		Paint(this, Size / 2f, Settings.Values.Crosshair, Opening(_spread));
 	}
 
 	/// <summary>
@@ -135,61 +136,6 @@ public partial class Crosshair : Control
 		}
 		canvas.DrawCircle(center, thin * 1.6f + 1f, shadow, true, -1f, true);
 		canvas.DrawCircle(center, thin * 1.6f, white, true, -1f, true);
-	}
-
-	/// <summary>O cone do próximo tiro em pixels, na câmera de agora.</summary>
-	private float ScopeSpread()
-	{
-		Camera3D camera = GetViewport()?.GetCamera3D();
-		float fov = camera?.Fov ?? 75f;
-		return Size.Y * 0.5f * Mathf.Tan(Mathf.DegToRad(_spread)) / Mathf.Tan(Mathf.DegToRad(fov * 0.5f));
-	}
-
-	/// <summary>
-	/// A mira circular do zoom. <paramref name="height"/>: a altura da tela
-	/// (o anel acompanha o tamanho dela); <paramref name="cone"/>: o raio do
-	/// cone do tiro em pixels; <paramref name="aim"/>: quanto do zoom já
-	/// entrou (a mira aparece junto).
-	/// </summary>
-	public static void PaintScope(CanvasItem canvas, Vector2 center, float height, CrosshairSettings s, float cone, float aim)
-	{
-		Color tint = s.Tint;
-		Color line = new(tint, tint.A * aim);
-		Color soft = new(tint, tint.A * aim * 0.55f);
-		Color shadow = new(0, 0, 0, 0.5f * s.Opacity * aim);
-
-		float ring = Mathf.Round(height * 0.11f);
-		float inner = Mathf.Round(ring * 0.5f);
-		const float gap = 9f;
-
-		// O anel, com uma sombra por fora e por dentro para ler em qualquer fundo.
-		canvas.DrawArc(center, ring, 0, Mathf.Tau, 96, shadow, 3.5f, true);
-		canvas.DrawArc(center, ring, 0, Mathf.Tau, 96, line, 1.5f, true);
-
-		foreach (Vector2 dir in new[] { Vector2.Up, Vector2.Down, Vector2.Left, Vector2.Right })
-		{
-			// Haste grossa do anel até o meio do caminho, fina daí até perto do centro.
-			Vector2 side = new(dir.Y, dir.X);
-			DrawBar(canvas, center + dir * (ring + 1f), center + dir * inner, 4f, shadow);
-			DrawBar(canvas, center + dir * ring, center + dir * inner, 2.5f, line);
-			DrawBar(canvas, center + dir * inner, center + dir * gap, 1f, line);
-
-			// Marcas de distância na haste fina: uma a cada quarto do caminho.
-			for (int i = 1; i <= 3; i++)
-			{
-				Vector2 at = center + dir * Mathf.Round(gap + (inner - gap) * i / 4f);
-				float half = i == 2 ? 4f : 2.5f;
-				DrawBar(canvas, at - side * half, at + side * half, 1f, soft);
-			}
-		}
-
-		// O cone do próximo tiro: fecha parado e no zoom, abre andando e na rajada.
-		float radius = Mathf.Clamp(cone, 3f, ring - 2f);
-		canvas.DrawArc(center, radius, 0, Mathf.Tau, 48, soft, 1f, true);
-
-		// O ponto, redondo (pedido do Jhon, 17/11: era um quadrado).
-		canvas.DrawCircle(center, 2.2f, shadow, true, -1f, true);
-		canvas.DrawCircle(center, 1.4f, line, true, -1f, true);
 	}
 
 	/// <summary>Desenha a mira em <paramref name="center"/>.

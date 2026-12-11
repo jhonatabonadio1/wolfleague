@@ -222,7 +222,11 @@ public sealed class WallOnCityTest : WallOnMapTest
 	protected override string MapId => "cidade";
 	protected override (Vector3 At, Vector3 Normal, Vector3 Along, float Floor)[] Spots => new[]
 	{
-		(new Vector3(-17.3f, 1.6f, -1f), Vector3.Left, Vector3.Forward, 0f),                 // a igreja, face oeste
+		// Desde 11/12 o lobo só gruda com uma face reta ao lado (não mais na
+		// aresta de uma saliência, virando até a face): o ponto saiu de z = −1,
+		// de onde ele chegava de frente na quina do pórtico, para z = −3,5, já
+		// ao lado da fachada.
+		(new Vector3(-17.3f, 1.6f, -3.5f), Vector3.Left, Vector3.Forward, 0f),               // a igreja, face oeste
 		(new Vector3(-17.3f, 1.6f, -11f), Vector3.Left, Vector3.Back, 0f),                   // a mesma face, no outro sentido (acaba no pórtico da frente)
 		// Saiu em 08/12 (o lobo não vira mais em quina nem canto): as casas da
 		// avenida (9, 13,149). A casa do segundo degrau tem a barreira do limite

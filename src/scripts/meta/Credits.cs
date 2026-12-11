@@ -59,6 +59,7 @@ public static class Credits
 			new Line("Pavio da granada", "sintetizado por código (tools/sons/granada.py)"),
 			new Line("Acertos e faca", "Kenney (kenney.nl)", "CC0"),
 			new Line("Quique da granada e vento da faca", "gerados por Jhonata Bonadio no ElevenLabs (elevenlabs.io)", "termos do plano do ElevenLabs"),
+			new Line("Estrondo do fim da partida", "gerado por Jhonata Bonadio no ElevenLabs (elevenlabs.io)", "termos do plano do ElevenLabs"),
 			new Line("Vento da Estação Polar e da Vila", "sintetizado para o jogo")
 		}),
 		new("Braços e armas em primeira pessoa", new[]

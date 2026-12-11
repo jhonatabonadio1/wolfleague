@@ -9,6 +9,7 @@ caixas de outros jogos: facetado, escuro, com o ouro do menu.
     /Applications/Blender.app/Contents/MacOS/Blender -b -P src/tools/caixa/caixa.py
     ... -- --previa /caminho/previa.png      (só a foto de conferência, sem gravar nada no jogo)
     ... -- --brinde                          (só a foto da caixa de brinde: a mesma caixa, em vinho)
+    ... -- --so-foto                         (só a foto da caixa: o modelo do jogo fica como está)
 
 Grava:
     src/assets/ui/caixa/caixa.glb     dois objetos: Corpo e Tampa (a origem da Tampa é a dobradiça)
@@ -26,6 +27,9 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import acabamento  # noqa: E402  (a matéria e o estúdio das fotos de loja)
+
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 GLB = RAIZ / "src/assets/ui/caixa/caixa.glb"
 FOTO = RAIZ / "src/assets/ui/armas/caixa.png"
@@ -40,6 +44,7 @@ TOPO = PE + HC             # onde o corpo acaba e a tampa começa
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PREVIA = ARGS[ARGS.index("--previa") + 1] if "--previa" in ARGS else None
 BRINDE = "--brinde" in ARGS
+SO_FOTO = "--so-foto" in ARGS
 FOTO_BRINDE = RAIZ / "src/assets/ui/armas/caixa_brinde.png"
 
 
@@ -154,18 +159,21 @@ def cor(hexa):
 
 def materiais():
 	# A caixa de brinde é a mesma, em vinho: reconhece-se de longe que é outra.
-	# (Clareadas em 28/11: "tô achando muito escuro".)
-	casco, painel, tampa_ = ("7a1f33", "3a0f1b", "a02a44") if BRINDE else ("2c4477", "1c2b49", "3b5a99")
-	aco_nu = cor("9aa3ad")
+	# As cores e a matéria são as do palco da abertura (LootStage.World.cs,
+	# PaintOf): tinta metálica funda com verniz, aço e latão escovados (11/12).
+	casco, painel, tampa_ = ("6a1a2b", "2a0a13", "86223a") if BRINDE else ("1c3368", "101a30", "20408a")
+	aco_nu = cor("a4adb7")
+	acabar = acabamento.acabar
 	return {
-		"casco": material("casco", cor(casco), 0.45, 0.46, gasto=aco_nu),      # o azul-noite do corpo
-		"painel": material("painel", cor(painel), 0.3, 0.62, gasto=aco_nu),    # o rebaixo dos painéis
-		"tampa": material("tampa", cor(tampa_), 0.5, 0.4, gasto=aco_nu),
-		"aco": material("aco", cor("7c8796"), 1.0, 0.34, gasto=cor("c9d0d8")),   # cintas, cantoneiras, pés
-		"latao": material("latao", cor("d9a441"), 1.0, 0.3, gasto=cor("f3d48a")),  # o ouro do menu
-		"escuro": material("escuro", cor("161f30"), 0.4, 0.5, gasto=cor("59616c")),  # as placas atrás do lobo
-		"luz": material("luz", cor("ffb02e"), 0.0, 0.4, cor("ffb02e"), 6.0),
-		"nucleo": material("nucleo", cor("ffd98a"), 0.0, 0.4, cor("ffd98a"), 10.0),
+		"casco": acabar(material("casco", cor(casco), 0.6, 0.38, gasto=aco_nu), verniz=0.75, relevo=0.05),     # o azul-noite do corpo
+		"painel": acabar(material("painel", cor(painel), 0.25, 0.62, gasto=aco_nu), verniz=0.1, relevo=0.08),  # o rebaixo dos painéis
+		"tampa": acabar(material("tampa", cor(tampa_), 0.68, 0.34, gasto=aco_nu), verniz=0.85, relevo=0.045),
+		"aco": acabar(material("aco", cor("8792a0"), 1.0, 0.3, gasto=cor("d2d8de")), escovado=True, relevo=0.1),    # cintas, cantoneiras, pés
+		"latao": acabar(material("latao", cor("d8a546"), 1.0, 0.26, gasto=cor("f6d98f")), escovado=True, relevo=0.09),  # o ouro do menu
+		"escuro": acabar(material("escuro", cor("111723"), 0.3, 0.56, gasto=cor("5a626d")), relevo=0.12),  # as placas atrás do lobo
+		# Fortes o bastante para acender, fracas o bastante para não estourar em branco: é ouro, não bege.
+		"luz": material("luz", tuple(x * 0.3 for x in cor("ffb02e")), 0.0, 0.4, cor("ff9d12"), 1.7),
+		"nucleo": material("nucleo", cor("ffd98a"), 0.0, 0.4, cor("ffd98a"), 6.0),
 	}
 
 
@@ -438,8 +446,8 @@ def lobos():
 	figura = nos.new("ShaderNodeTexImage")
 	figura.image = imagem
 	p.inputs["Base Color"].default_value = (0, 0, 0, 1)
-	p.inputs["Emission Color"].default_value = (*cor("ffb02e"), 1)
-	p.inputs["Emission Strength"].default_value = 7.0
+	p.inputs["Emission Color"].default_value = (*cor("ff9d12"), 1)
+	p.inputs["Emission Strength"].default_value = 2.1
 	fios.new(figura.outputs["Alpha"], p.inputs["Alpha"])
 
 	def plano(nome, lado, centro, giro):
@@ -458,35 +466,8 @@ def lobos():
 # ---------------------------------------------------------------- foto
 
 def estudio(transparente):
-	cena = bpy.context.scene
-	cena.render.engine = "CYCLES"
-	cena.cycles.samples = 96
-	cena.cycles.use_denoising = True
-	cena.render.film_transparent = transparente
-	cena.view_settings.view_transform = "Filmic" if "Filmic" in [i.identifier for i in type(cena.view_settings).bl_rna.properties["view_transform"].enum_items] else cena.view_settings.view_transform
-	mundo = bpy.data.worlds.new("estudio")
-	mundo.use_nodes = True
-	fundo = next(n for n in mundo.node_tree.nodes if n.type == "BACKGROUND")
-	fundo.inputs[0].default_value = (0.05, 0.065, 0.11, 1)
-	fundo.inputs[1].default_value = 1.6
-	cena.world = mundo
-
-	def luz(nome, tipo, pos, energia, cor_, tamanho=1.5):
-		dado = bpy.data.lights.new(nome, tipo)
-		dado.energy = energia
-		dado.color = cor_
-		if tipo == "AREA":
-			dado.size = tamanho
-		o = bpy.data.objects.new(nome, dado)
-		cena.collection.objects.link(o)
-		o.location = pos
-		direcao = Vector((0, 0, 0.35)) - Vector(pos)
-		o.rotation_euler = direcao.to_track_quat("-Z", "Y").to_euler()
-		return o
-
-	luz("principal", "AREA", (-1.8, -2.6, 2.6), 560, (1.0, 0.95, 0.88), 2.0)
-	luz("recorte", "AREA", (2.4, 1.8, 2.0), 560, (0.55, 0.7, 1.0), 1.2)
-	luz("preenchimento", "AREA", (2.2, -2.2, 0.6), 200, (0.8, 0.85, 1.0), 2.5)
+	"""O estúdio comum das fotos de loja (acabamento.py)."""
+	acabamento.estudio(transparente, alvo=(0, 0, 0.35), fundo=(0.03, 0.04, 0.07))
 
 
 def camera(pos, alvo, lente, orto=None):
@@ -531,7 +512,7 @@ def main():
 	for peca in (c, t):
 		pintar_vertices(peca)
 
-	if not PREVIA and not BRINDE:
+	if not PREVIA and not BRINDE and not SO_FOTO:
 		GLB.parent.mkdir(parents=True, exist_ok=True)
 		bpy.ops.object.select_all(action="DESELECT")
 		c.select_set(True)

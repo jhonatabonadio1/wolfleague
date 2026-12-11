@@ -22,8 +22,21 @@ public sealed class LootPrize
 	/// <summary>Quantas caixas a conta ainda tem depois desta.</summary>
 	public int BoxesLeft;
 
+	/// <summary>O nome e o tipo do item, como o servidor os tem: para mostrar
+	/// um item que este jogo ainda não conhece (<see cref="Unknown"/>).</summary>
+	public string ItemName, ItemType;
+
 	public bool IsItem => Kind == Item;
 	public CatalogItem Catalogued => IsItem ? Catalog.Get(ItemId) : null;
+
+	/// <summary>Saiu um item que este jogo não tem no catálogo: uma versão
+	/// antiga do jogo, ou um item que o painel criou. Está na conta, mas não
+	/// há foto nem como usar até o jogo atualizar. (Até 11/12 a tela mostrava
+	/// isto como "+0 Cash".)</summary>
+	public bool Unknown => IsItem && Catalogued == null;
+
+	/// <summary>O nome do item que saiu, mesmo que o jogo não o conheça.</summary>
+	public string ShownName => Catalogued?.Name ?? (string.IsNullOrWhiteSpace(ItemName) ? Loc.T("Item novo") : ItemName);
 
 	public static LootPrize From(JsonObject body)
 	{
@@ -33,6 +46,8 @@ public sealed class LootPrize
 			Kind = p?["kind"]?.GetValue<string>() ?? Cash,
 			Rarity = Math.Clamp(p?["rarity"]?.GetValue<int>() ?? 0, 0, 4),
 			ItemId = p?["itemId"]?.GetValue<string>(),
+			ItemName = p?["itemName"]?.GetValue<string>(),
+			ItemType = p?["itemType"]?.GetValue<string>(),
 			Days = p?["days"]?.GetValue<int>() ?? 0,
 			Amount = p?["amount"]?.GetValue<long>() ?? 0,
 			Duplicate = p?["duplicate"]?.GetValue<bool>() ?? false,

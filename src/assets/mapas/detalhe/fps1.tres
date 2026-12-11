@@ -6,6 +6,9 @@
 [ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/detalhe_m.jpg" id="4"]
 [ext_resource type="Texture2D" path="res://src/assets/mapas/detalhe/macro.png" id="5"]
 [ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/detalhe_c.jpg" id="6"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_c.jpg" id="7"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_n.jpg" id="8"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_a.jpg" id="9"]
 
 [resource]
 render_priority = 0
@@ -15,3 +18,16 @@ shader_parameter/detalhe_n = ExtResource("3")
 shader_parameter/detalhe_m = ExtResource("4")
 shader_parameter/macro = ExtResource("5")
 shader_parameter/detalhe_c = ExtResource("6")
+shader_parameter/foto_c = ExtResource("7")
+shader_parameter/foto_n = ExtResource("8")
+shader_parameter/foto_a = ExtResource("9")
+shader_parameter/foto = 1.0
+shader_parameter/foto_cor = 0.45
+shader_parameter/foto_macia = 2.0
+shader_parameter/cor_saturacao = 0.95
+shader_parameter/cor_min = 0.04
+shader_parameter/cor_max = 0.78
+shader_parameter/sujeira = 0.8
+shader_parameter/chao_y = 0.0
+shader_parameter/vidro_fundo = 1.0
+shader_parameter/folhagem = 1.0

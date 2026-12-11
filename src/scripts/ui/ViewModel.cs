@@ -308,7 +308,7 @@ public partial class ViewModel : Node3D
 		UpdateLanding(dt);
 
 		// No zoom (botão direito) a arma fica onde está, mas quase não
-		// balança: quem mira é a mira circular (Crosshair).
+		// balança: quem mira é a cruz (Crosshair).
 		float aim = _weapon.AimEase;
 		float steady = 1f - 0.8f * aim;
 		bob *= steady;

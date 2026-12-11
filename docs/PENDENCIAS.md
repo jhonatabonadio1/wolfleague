@@ -7,6 +7,29 @@ pendências técnicas que já se conhecem.
 Resolveu um item? Tire daqui e escreva no `CHANGELOG.md`. Achou um novo?
 Ponha aqui, com o que se sabe dele.
 
+## Vitória, derrota e caixas: o impacto (pedidos do Jhon, 11/12)
+
+- **A foto da caixa de recompensa está escura e sem impacto** (`src/assets/ui/armas/caixa.png`, `caixa_brinde.png`,
+  feitas por `src/tools/caixa/`): falta o "nossa, eu quero". Mais luz, brilho e cor na caixa.
+- **Vitória, derrota e empate entram em ordem**: primeiro o efeito de fundo e o som, depois a palavra ("Victory"…) junto
+  com a fala da narradora. A palavra aparece direto na tela, **sem o fundo desfocado** atrás dela (`ResultScreen`,
+  `VerdictBanner`).
+- **As letras de vitória e derrota têm um gradiente pobre**, "sem qualidade" — e provavelmente as do nome da raridade na
+  caixa também (a mesma vinheta, `VerdictBanner`). Pedido: letras mais bonitas, com borda, brilho e acabamento.
+
+## Mapas: o acabamento novo (11/12)
+
+- **`TiroDeCimaCidade` reprova com a Cidade nova** (4 tiros parados em caixa invisível). A colisão do mapa é igual à de
+  antes; o teste sorteia os "telhados" contando também a copa das árvores (que não colide), e com as copas novas o
+  sorteio cai em quatro raios que já paravam em parede invisível na cena de antes (medido: `Barreira67`, `Barreira7`,
+  `Barreira11` e a barra de tronco `pb27`). Fazendo o sorteio contar só o que colide, o teste acha outros casos
+  parecidos na Cidade e reprova também o Deserto por dispersão (28 de 34): é decisão do Jhon mexer no teste ou nas
+  barreiras da beira.
+- **`EspecialNaCidade` já reprovava** na pasta com a cena de antes (11/12; não é do mapa).
+- **Faltam a Obra, o Distrito Neon e o Armazém** no mesmo acabamento (pedido do Jhon, 11/12). O caminho de fotografia do
+  material já serve aos três: é ligar `foto` no `.tres` do kit e acertar a luz de cada um.
+- **A Cidade nova não foi jogada**, nem medida em máquina fraca: a luz rebatida (SDFGI) é o que mais pesa.
+
 ## Caixas de recompensa (28/11)
 
 - **Ninguém ouviu os sons** (`caixa_*.wav`): foram sintetizados e ajustados por medida (pico, volume, grave, brilho).
@@ -233,12 +256,21 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
     coronhada do Timberwolf vista de fora dobra o punho direito 88° (a da SVD aprovada, 82°). `juntas.py <id>` (as articulações contra as armas
     aprovadas) foi rodado na SKS e no Timberwolf (o que sai da régua é o gesto da mão direita na alavanca; os dedos da
     mão direita parada são os mesmos da M4A4, osso por osso); na MP-153 ele para por não achar o clipe `recarga`.
-  - **MP-153, terceira pessoa:** a raiz do indicador direito passa pelo poste de trás do guarda-mato (até 17 mm, embaixo
-    da caixa) — o pescoço da coronha é curto para a mão com a fileira dos nós em pé chegar ao gatilho por fora; na
-    recarga, o cotovelo esquerdo do Barut estala num quadro (`recarga_um`, quadro 7: 67° → 170° → 13°); o indicador
-    esquerdo na telha entra até 7 mm (corrigi-lo esticava o dedo na primeira pessoa, aprovada).
-  - **SKS:** o indicador esquerdo fica esticado por baixo do trilho (dobrado, entra no cabo); a coronhada vista de fora
-    torce o ombro esquerdo (106–151°).
+  - **MP-153, terceira pessoa:** o indicador direito fica estendido ao longo da caixa, fora do gatilho (11/12: com as
+    juntas de um dedo ele não chega ao gatilho — o pescoço da coronha é curto para a mão com a fileira dos nós em pé;
+    entra 4 mm na arma, eram 17); na recarga, o cotovelo esquerdo do Barut estala num quadro (`recarga_um`, quadro 7);
+    o indicador esquerdo na telha entra até 7 mm (corrigi-lo esticava o dedo na primeira pessoa, aprovada); o cotovelo
+    direito fica a 62° do "para baixo" parado e a 95° na corrida.
+  - **SKS e Timberwolf, terceira pessoa (11/12):** na recarga o cotovelo esquerdo vai a 139–140° e o pulso esquerdo
+    dobra até 57° (a mão indo ao carregador na cintura), e o dedo que segura o carregador sai 13,7 mm de onde a
+    primeira pessoa o põe (a pose de lá não é de dedo); na coronhada o pulso direito dobra 58–65° (o do AR-15, 83°) e
+    no Timberwolf o cotovelo direito sobe a 142°. **A primeira pessoa da SKS mudou** (a mão esquerda girada 30° no
+    cabo): falta o Jhon ver.
+  - **As armas antigas** (AK-74, AR-15, M4A4, SCAR, SVD, pistolas, faca, granada) têm os mesmos dedos de juntas
+    dobradas de lado (medido: 3 a 11 juntas por arma; `juntas_dos_dedos.py <personagem>` lista) e, na Eve Winter, o
+    cotovelo escolhido pelo corpo da Eve. O conserto já está na ferramenta: basta regerar (`mao_manny_anim.py`, e a
+    coronhada a 60 quadros por segundo com `FPS_CLIPES=60 SO_CLIPES=coronhada JUNTAR=1`). Não foi feito: o Jhon
+    pediu só as novas.
   - **Malha da MP-153:** 2,5 mil triângulos (a coronha e a caixa são facetadas); a textura de 08/12 dá o detalhe
     (zigrinado, veio, gravação), mas a silhueta de perto segue de poucos polígonos. Trocar o modelo pede outro arquivo.
   - **O braço direito da MP-153 fora da tela** foi medido clipe a clipe (nenhum ponto da pele em quadro); falta ver

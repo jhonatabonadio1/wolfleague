@@ -128,6 +128,23 @@ segura a arma pela pose parada de antes (`poses_armas.py`,
 `poses_armas.json`). O teste `BonecoMaos` confere que o jogo põe as mãos
 e a arma onde o Blender pôs, e que o cano vai para a mira.
 
+**Desde 23/11 quem grava esses arquivos é o `mao_manny_anim.py`** (a mão
+do personagem com os ossos do Manny, copiando a da primeira pessoa osso
+por osso), que roda dentro do Blender: `mao_manny_anim.py <pasta> <arma>`,
+e depois a coronhada a 60 quadros por segundo
+(`FPS_CLIPES=60 SO_CLIPES=coronhada JUNTAR=1`). Ele já entrega os dedos
+com as juntas de um dedo (`juntas_dos_dedos.py`; `python3
+src/tools/personagens/blender/juntas_dos_dedos.py <pasta>` mede um
+arquivo pronto) e o cotovelo desviando do tronco conforme a roupa.
+
+**Personagem que é outro com outra roupa** (a Eve Winter é a Eve de
+casaco: o mesmo esqueleto e a mesma mão): uma linha em `VESTE`, no
+`mao_manny_anim.py`, dizendo de quem é o corpo de base; a roupa é medida
+no `humano.glb` dele. **Não copie a pasta `animacoes/` do personagem de
+base**: a cópia fica para trás quando o de base é regerado (a Eve Winter
+passou dias com três armas na versão velha, 11/12) e o cotovelo não
+desvia do casaco. Regerou um, regere o outro.
+
 ## 4. O lobo
 
 **Fonte: Meshy**, a partir do mesmo lobo de base (o lobo tático do

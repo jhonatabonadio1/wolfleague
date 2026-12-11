@@ -102,6 +102,7 @@ Os bots não ouvem estes, então eles não carregam informação de longe.
 | `contagem` | Bipe nos últimos 3 s da contagem inicial |
 | `partida_inicio` | A partida começou |
 | `vitoria` / `derrota` / `empate` | Fim da partida |
+| `veredito` | O estrondo que toca com a vinheta do veredito (um arquivo só, sem variação de tom: a imagem anda no tempo dele) |
 
 ## Interface
 

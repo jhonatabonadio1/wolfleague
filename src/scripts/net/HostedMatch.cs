@@ -101,6 +101,10 @@ public sealed partial class HostedMatch
 	/// <summary>O corpo de um jogador no mundo da partida (null fora da autoritativa).</summary>
 	public ServerBody BodyOf(long account) => _bodies.GetValueOrDefault(account);
 
+	/// <summary>Onde o corpo deste jogador está no servidor (nulo sem corpo no mundo).</summary>
+	private Vector3? PlaceOf(long account) =>
+		_bodies.TryGetValue(account, out ServerBody body) && body.Placed ? body.Body.GlobalPosition : null;
+
 	/// <summary>Corpos simulados agora.</summary>
 	public int Bodies => _bodyList.Count;
 
@@ -736,9 +740,10 @@ public sealed partial class HostedMatch
 				break;
 
 			case NetWire.Attack:
-				// Quem ataca se ouve de longe: passa a ser contado a todos (HostedMatch.Sight).
+				// Quem ataca se ouve de longe: passa a ser contado a todos (HostedMatch.Sight),
+				// e o aviso leva onde o corpo dele está aqui (NetWire.AttackRelay).
 				MarkLoud(account);
-				Broadcast(NetWire.Relay(packet, account), except: peer);
+				Broadcast(NetWire.AttackRelay(packet, 1, account, PlaceOf(account)), except: peer);
 				break;
 
 			// O call de rádio: vai a todos; cada máquina toca se for do time.
@@ -769,7 +774,8 @@ public sealed partial class HostedMatch
 				// A quem pode saber do bot (HostedMatch.Sight): o estado traz o lugar dele.
 				// O bot que o servidor matou: o que o dono conta dele não chega aos outros.
 				if (_botLedger.IsForcedDead(speaker)) break;
-				byte[] asPlayer = NetWire.AsPlayer(packet, type == NetWire.BotState ? NetWire.State : NetWire.Attack);
+				byte[] asPlayer = type == NetWire.BotState ? NetWire.AsPlayer(packet, NetWire.State)
+					: NetWire.AttackRelay(packet, 9, speaker, _botPoses.TryGetValue(speaker, out var botPose) ? botPose.Position : null);
 				foreach (var (to, toAccount) in _accountOf)
 					if (to != peer && Knows(toAccount, speaker)) _link.Send(to, asPlayer, type != NetWire.BotState);
 				break;

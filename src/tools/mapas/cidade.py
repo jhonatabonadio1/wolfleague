@@ -32,6 +32,7 @@ import numpy as np
 from .kit import Mapa, AZUL
 from .kits.demo import Demo, por, barreiras, bolsoes, fechar_predios, fora_do_anel, alcancavel, nascer_em
 from .kits.montagem import Montagem, Grade, giro, fechar, espalhar, luz_de_jogo, lampadas
+from .kits import arvores
 
 MEIO = (7.0, 26.0)             # na cena do pacote: o ponto que vira o centro do mapa
 VOLTA = giro(90)               # a cena girada 90°: a avenida (norte–sul na cena) fica no eixo dos times
@@ -51,6 +52,7 @@ ANEL = ('House_', 'Bank_', 'Church_', 'CityHall_', 'Office_')          # os pré
 # quinas: sem ela, descendo, o corpo escorregava pela quina arredondada e voava três degraus de cada vez (27/11).
 OBRA_ESCADA = ((0.03, 0.40), (3.89, 3.19), (2.03, 3.65), 3.40)
 
+LISAS = ('OldCar_', 'Barrel_', 'Hydrant', 'Wheel_', 'Trash_', 'Garbage_', 'Light_', 'Rock_', 'Mud_', 'Plant_', 'Luke_', 'RoadSign_', 'Barrier_')          # as peças que perdem a faceta (``arvores.alisar``)
 POSTES = {'Tree_01': (0.28, 3.0), 'Tree_02': (0.32, 3.4), 'Light_01': (0.12, 4.6), 'PowerLines_01': (0.2, 5.4), 'RoadSign_01': (0.08, 1.8)}      # o tronco e o poste: (largura, altura) da barra de colisão
 
 
@@ -66,7 +68,13 @@ def colisao(nome):
 
 def desenho():
     """A cena inteira, girada. Devolve a montagem e os pontos de fogo (os tambores acesos)."""
-    D = Demo('fps1'); M = Montagem(D.kit, colisao); centro = np.array([MEIO[0], CHAO, MEIO[1]])
+    D = Demo('fps1')
+    # (dez/2026) as árvores: a copa em gomos no lugar da bolha de faces, o pinheiro sem faceta (``kits/arvores.py``)
+    arvores.copa(D.kit, 'Tree_02', semente=4); arvores.alisar(D.kit, 'Tree_01')
+    # o que é redondo e o kit fez em gomos (carro, barril, hidrante, pneu, pedra) perde a faceta; a quina viva fica
+    for nome in list(D.kit.pecas):
+        if nome.startswith(LISAS): arvores.alisar(D.kit, nome, angulo=38.0, tudo=True)
+    M = Montagem(D.kit, colisao); centro = np.array([MEIO[0], CHAO, MEIO[1]])
     for item in D.itens:
         p, G, E, t, nome = item
         if nome.startswith('BG_'): continue                                   # o chão de fundo: o mapa tem o dele
@@ -87,7 +95,13 @@ def montar():
     # do kit fica no zero (o chão da cena, ``CHAO``): com o topo da caixa também no zero, as duas brigavam pelo mesmo
     # plano e a calçada aparecia em cacos claros sobre o asfalto (Jhon, 27/11: "as calçadas da cidade estão com
     # glitches"). A pista do kit, 12 cm abaixo, continua por baixo dele; quem pisa é o ``Piso``, no zero.
-    m.material("chao", "asfalto", (0.78, 0.78, 0.80), 3.2)
+    # (dez/2026: o asfalto é o da rua — ``rua.gdshader``: o grão de fotografia em duas escalas, manchas largas, poças
+    # rasas que refletem o céu e a faixa tracejada no eixo da avenida)
+    m.cru_ext += [("Shader", "res://src/assets/mapas/detalhe/rua.gdshader", "s_rua"), ("Texture2D", "res://src/assets/mapas/detalhe/macro.png", "t_macro")]
+    m.cru_ext += [("CompressedTexture2DArray", f"res://src/assets/mapas/detalhe/foto_{x}.jpg", f"t_foto_{x}") for x in "cna"]
+    m.material("chao", "asfalto", shader=['shader = ExtResource("s_rua")', 'shader_parameter/macro = ExtResource("t_macro")'] +
+               [f'shader_parameter/foto_{x} = ExtResource("t_foto_{x}")' for x in "cna"] +
+               [f"shader_parameter/{k} = {v}" for k, v in RUA.items()])
     m.caixa("Chao", "Asfalto", (0, -0.27, 0), (520, 0.5, 520), "chao", colide=False)
     M, fogos = desenho()
     ocupado = M.ocupacao((-X, -Z), (X, Z))
@@ -103,7 +117,7 @@ def montar():
     fechar(m, X, Z, altura=TETO)
     n = barreiras(m, ~fora, X, Z, TETO)
     barrados, miolos = fechar_predios(m, M, fora, X, Z, TETO, lambda nome: nome.startswith(ANEL), inicio=n); n += barrados
-    m.panorama('cidade', X + 170.0, altura=130.0, base=-6.0)
+    m.panorama('cidade', X + 170.0, altura=100.0, base=-6.0, cor=(0.86, 0.87, 0.90))          # (um pouco abaixo do branco: o painel não recebe luz, e estourava contra o céu)
 
     g = Grade(ocupado, (-X, -Z), 0.25, folga=0.55)
     g.livre &= ~np.kron(fora, np.ones((2, 2), bool))
@@ -115,7 +129,13 @@ def montar():
     def rota(*pts): return [(float(x), 0.5, float(z)) for x, z in g.rota([perto(*a)] + [perto(x, z) for x, z in pts])]
     for nome, pts in ROTAS.items(): m.rota(nome, rota(*pts))
 
-    luz_de_jogo(m, 'dia', 38, 42, alcance=150.0, nuvens=True)
+    # A luz (dez/2026; era ``'dia'``, sol a 38°/42°): a manhã dourada. O sol vem do lado do estacionamento e da praça,
+    # que são abertos — a avenida fica no sol e as fachadas altas do outro lado acesas; os becos de trás, na sombra. A
+    # sombra não é mais o azul chapado do ambiente: é a luz rebatida do próprio mapa (SDFGI) — a parede no sol devolve
+    # a cor dela para o beco —, com a luz que volta do chão mais forte para a sombra ficar clara e legível.
+    luz_de_jogo(m, 'manha', 208, 40, alcance=150.0, nuvens=True, volta=1.3, luz_energia=0.9, exposicao=0.96, saturacao=1.12, contraste=1.04,
+                sdfgi=dict(rebote=0.9, celula=0.3, energia=3.6), ssil=0.8,
+                neblina=dict(cor=(0.97, 0.90, 0.80), densidade=0.0012, ceu=0.0, aerea=0.5, sol=0.15))
     lampadas(m, [M])
     for i, q in enumerate(fogos, 1): m.luz("Luzes", f"Fogo{i}", (float(q[0]), float(q[1]) + 0.35, float(q[2])), (1.0, 0.55, 0.22), 2.2, 6.0)
     print(f"  cidade: {n} barreiras, {len(m.luzes)} luzes, {int(chao.sum() * g.cel ** 2)} m² de chão alcançável")
@@ -125,9 +145,14 @@ def montar():
     return m
 
 
-# onde nasce cada time, fora da linha de tiro da avenida: o azul debaixo da cobertura do estacionamento, junto à
-# prefeitura; o laranja no fim da avenida, atrás da fileira de barreiras, ao pé da torre
-BASES = ((-27.0, -8.0), (37.0, 6.0))
+# A rua (``assets/mapas/detalhe/rua.gdshader``): o tom do asfalto, as poças, e a faixa tracejada no eixo da avenida
+RUA = {"cor": "Color(0.31, 0.295, 0.285, 1)", "pocas": "0.22", "manchas": "1.0", "foto_cor": "0.5",
+       "faixa_de": "Vector2(-30, 6)", "faixa_ate": "Vector2(24, 6)"}
+
+# onde nasce cada time: um em cada ponta da avenida (Jhon, 11/12: "coloque o spawn do time azul no lado oposto do time
+# vermelho, tire-os do prédio" — o azul nascia debaixo da laje do prédio em obras, em (−27, −8)). O azul no largo da
+# prefeitura, no começo da avenida; o laranja no fim dela, atrás da fileira de barreiras, ao pé da torre
+BASES = ((-36.0, 6.0), (37.0, 6.0))
 # as rotas dos bots, a partir de onde nasce o azul (cada ponto cai no chão livre mais perto)
 ROTAS = dict(
     avenida=[(-30, 6), (-10, 6), (10, 6), (30, 6), (37, 6)],

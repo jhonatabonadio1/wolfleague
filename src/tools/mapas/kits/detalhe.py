@@ -334,6 +334,8 @@ PECAS = [
     (None, r'Light', luminaria),
     (None, r'(ATM|AmoBox|Barrel|Fan|Fence|Hydrant|RoadSign|TrafficLight|Generator|VendingMachine|PhoneBooth|Scaffolding|TowerCrane|Clock|Time|Sign|ConstructionStairs)', metal),
 ]
+# As peças que são prédio (o vidro delas é janela: ``remendar`` marca no verde da cor do vértice).
+PREDIO = re.compile(r'(House|Office|Bank|Church|CityHall|AutoService|Building|Wall|Window)')
 # Peça por peça, quando a regra do tipo não serve: (kit, nome) -> regra.
 FIXAS = {}
 
@@ -458,6 +460,9 @@ def remendar(caminho, kit, regra=None, quieto=False):
             v = np.concatenate([pos[idx.reshape(-1)], nor[idx.reshape(-1)], uv[idx.reshape(-1)], np.repeat(cl, 3)[:, None].astype(np.float32)], 1)
             _, primeiro, inv = np.unique(v, axis=0, return_index=True, return_inverse=True); v = v[primeiro]
             cor_v = np.zeros((len(v), 4), np.uint8); cor_v[:, 0] = v[:, 8].astype(np.uint8); cor_v[:, 3] = 255
+            # o verde diz que a peça é um prédio: o vidro dela é janela, com cômodo atrás (``vidro_fundo`` no shader);
+            # o do carro, do caixa eletrônico e do poste é só vidro
+            if regra is None and PREDIO.match(nome): cor_v[:, 1] = 255
             p['attributes'] = dict(POSITION=acc(v[:, 0:3].copy(), 'VEC3', 5126, 34962, True), NORMAL=acc(v[:, 3:6].copy(), 'VEC3', 5126, 34962),
                                    TEXCOORD_0=acc(v[:, 6:8].copy(), 'VEC2', 5126, 34962), COLOR_0=acc(cor_v, 'VEC4', 5121, 34962, normalizado=True))
             p['indices'] = acc(inv.reshape(-1).astype(np.uint32), 'SCALAR', 5125, 34963)

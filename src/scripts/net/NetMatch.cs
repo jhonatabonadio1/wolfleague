@@ -181,15 +181,24 @@ public partial class NetMatch : Node
 
 	private string _diagReady = "";
 	private double _diagTimer, _worstFrame;
-	private int _diagFrames, _diagSnapshots, _diagFixes, _gc0, _gc1, _gc2;
+	private int _diagFrames, _diagSnapshots, _diagFixes, _gc0, _gc1, _gc2, _diagInside;
 	private float _diagFixMax;
 	private Vector3 _serverMe;
 	private bool _hasServerMe;
 	private MatchPhase _diagPhase = (MatchPhase)(-1);
 	private bool _diagWaiting = true;
 
+	/// <summary>A hora do relógio de parede no fim do último quadro (s).</summary>
+	private double _frameWall;
+
+	private static double WallSeconds => Time.GetTicksUsec() / 1_000_000.0;
+
+	/// <summary>Um quadro mais longo que isto é o jogo travando, não a rede (s).</summary>
+	private const double HitchGap = 0.05;
+
 	public override void _Process(double delta)
 	{
+		_frameWall = WallSeconds;
 		if (!NetDiag.Mine(this) || _left) return;
 		if (delta > 0.15) NetDiag.Event($"hitch: a frame took {delta * 1000:0} ms");
 		_worstFrame = System.Math.Max(_worstFrame, delta);
@@ -217,6 +226,7 @@ public partial class NetMatch : Node
 		int g0 = System.GC.CollectionCount(0), g1 = System.GC.CollectionCount(1), g2 = System.GC.CollectionCount(2);
 		Vector3 me = _player?.GlobalPosition ?? Vector3.Zero;
 		string server = _hasServerMe ? $"{NetDiag.V(_serverMe)} ({me.DistanceTo(_serverMe):0.00} m)" : "?";
+		if (_player != null && NetDiag.Inside(_player, me) is string meIn) NetDiag.Event($"net: my body is inside {meIn} at {NetDiag.V(me)}");
 		NetDiag.Line($"sec: ping {PingMs} ms, loss {PacketLoss:0.0}%, jitter {_clock.Jitter * 1000:0} ms, delay {_clock.Delay * 1000:0} ms, " +
 			$"states {_diagSnapshots}, fixes {_diagFixes} (max {_diagFixMax:0.00} m), ahead {(_seq > _reconciledAck ? _seq - _reconciledAck : 0)} cmd, " +
 			$"me {NetDiag.V(me)} server {server}, {(_me?.IsWallRunning == true ? "wall, " : "")}{(_form?.IsWolf == true ? "wolf" : "human")}{(_health?.IsDead == true ? " dead" : "")}; " +
@@ -239,10 +249,20 @@ public partial class NetMatch : Node
 			}
 			else if (_relayed.TryGetValue(id, out Relayed r) && r.HasLast)
 				state = $"relayed {NetDiag.V(r.Last)} {(LocalSeconds - r.Heard) * 1000:0} ms ago";
-			NetDiag.Line($"  {puppet.Name} #{id}: drawn {NetDiag.V(puppet.GlobalPosition)} {(puppet.Visible ? "visible" : "hidden")}, {state}" +
-				$"{(puppet.RemoteWallRun ? ", wall" : "")}, {(puppet.GetNode<FormController>("FormController").IsWolf ? "wolf" : "human")}" +
-				$"{(puppet.GetNode<Health>("Health").IsDead ? ", dead" : "")}");
+			// O desenho (o corpo mais o que a suavização ainda segura) e se ele,
+			// ou o corpo, está dentro de algo sólido do mapa (Jhon, 10/12: "o
+			// personagem aparecia dentro do prédio").
+			Vector3 drawn = puppet.GlobalPosition + (puppet.GetNodeOrNull<VisualSmoothing>("VisualSmoothing")?.Correction ?? Vector3.Zero);
+			string inside = !puppet.Visible ? "" : NetDiag.Inside(puppet, puppet.GlobalPosition) is string bodyIn ? $", BODY INSIDE {bodyIn}"
+				: NetDiag.Inside(puppet, drawn) is string drawnIn ? $", DRAWING INSIDE {drawnIn}" : "";
+			NetDiag.Line($"  {puppet.Name} #{id}: drawn {NetDiag.V(puppet.GlobalPosition)} {(puppet.Visible ? "visible" : "hidden")}, " +
+				$"smoothing {drawn.DistanceTo(puppet.GlobalPosition):0.00} m, {state}" +
+				$"{(puppet.RemoteWallRun ? $", wall {NetDiag.V(puppet.RemoteWallNormal)}{(puppet.RemoteWallFromServer != Vector3.Zero ? " (server)" : " (probed)")}" : "")}, " +
+				$"{(puppet.GetNode<FormController>("FormController").IsWolf ? "wolf" : "human")}" +
+				$"{(puppet.GetNode<Health>("Health").IsDead ? ", dead" : "")}{inside}");
+			if (inside.Length > 0) _diagInside++;
 		}
+		if (_diagInside > 0) NetDiag.Line($"  (bonecos dentro de algo sólido até agora: {_diagInside})");
 	}
 
 	/// <summary>
@@ -619,7 +639,9 @@ public partial class NetMatch : Node
 	{
 		var r = new PacketReader(packet, 1);
 		int count = SnapshotWire.ReadHeader(ref r, out uint tick, out uint ack);
-		_clock.Observe(tick, LocalSeconds);
+		// Lido logo depois de um quadro longo deste jogo: a hora diz da máquina,
+		// não da rede (ServerClock.Observe).
+		_clock.Observe(tick, LocalSeconds, timed: _frameWall == 0 || WallSeconds - _frameWall < HitchGap);
 		_diagSnapshots++;
 
 		for (int i = 0; i < count; i++)
@@ -644,7 +666,8 @@ public partial class NetMatch : Node
 				Flags = e.Flags,
 				Form = e.Form,
 				Slot = e.Slot,
-				Epoch = e.Epoch
+				Epoch = e.Epoch,
+				Wall = e.Wall
 			});
 		}
 	}
@@ -671,6 +694,10 @@ public partial class NetMatch : Node
 
 		System.Numerics.Vector3 fix = _prediction.Reconcile(ack, _seq, e.Position);
 		if (fix == System.Numerics.Vector3.Zero) return;
+		// Com a posição errada, a velocidade também (Prediction.ReconcileVelocity):
+		// sem ela, o passo seguinte levava o corpo de volta para longe.
+		System.Numerics.Vector3 pace = _prediction.ReconcileVelocity(ack, _seq, e.Velocity);
+		if (pace != System.Numerics.Vector3.Zero && _me != null) _me.Velocity += pace.ToGodot();
 
 		Vector3 moved = fix.ToGodot();
 		_player.GlobalPosition += moved;
@@ -890,6 +917,8 @@ public partial class NetMatch : Node
 				p.Has(EntityFlags.Grounded), form, (Slot)p.Slot);
 			// O servidor já mandava (EntityFlags.WallRunning); o boneco não usava.
 			puppet.RemoteWallRun = p.Has(EntityFlags.WallRunning);
+			// E em que parede: a do servidor, não uma procurada dos lados (EntityState.Wall).
+			puppet.RemoteWallFromServer = Quant.WallNormal(p.Wall).ToGodot();
 			// Correr de quatro e agachar também já vinham; rugir, desde 21/11.
 			bool crouching = p.Has(EntityFlags.Crouching);
 			puppet.RemoteMotion(p.Has(EntityFlags.Sprinting), crouching, p.Has(EntityFlags.Howling), crouching, false,
@@ -1280,17 +1309,22 @@ public partial class NetMatch : Node
 						// O golpe do lobo, no fim (desde 21/11); sem ele, o ataque de antes.
 						int move = r.BaseStream.Position < r.BaseStream.Length ? r.ReadByte() : 0;
 						float moveA = 0f, moveB = 0f;
-						if (move > 0 && r.BaseStream.Length - r.BaseStream.Position >= 8)
+						if (r.BaseStream.Length - r.BaseStream.Position >= 8)
 						{
 							moveA = r.ReadSingle();
 							moveB = r.ReadSingle();
 						}
+						// Onde o corpo dele estava no servidor (desde 10/12, NetWire.AttackRelay).
+						Vector3? attackAt = r.BaseStream.Length - r.BaseStream.Position >= 12
+							? new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()) : null;
 						// O golpe do corpo espera o atraso com que o boneco é desenhado
 						// **agora** (com jitter ele passa dos 0,1 s): o lobo dos outros dá a
-						// garrada e o bote no lugar e na hora em que o corpo dele chega.
+						// garrada e o bote no lugar e na hora em que o corpo dele chega. O
+						// do boneco escondido espera um estado a mais: é o que o traz de volta.
 						if (Authoritative && _clock.Known)
-							attacker.RemoteAttackLag = (float)Math.Clamp(_clock.Now(LocalSeconds) - _clock.RenderTime(LocalSeconds), 0.05, 0.3);
-						attacker.RemoteAttack(attackSlot, attackYaw, attackPitch, move, moveA, moveB);
+							attacker.RemoteAttackLag = (float)Math.Clamp(_clock.Now(LocalSeconds) - _clock.RenderTime(LocalSeconds)
+								+ (attacker.Visible ? 0.0 : NetRates.SnapshotEvery * NetRates.TickSeconds), 0.05, Bot.RemoteAttackLagMax);
+						attacker.RemoteAttack(attackSlot, attackYaw, attackPitch, move, moveA, moveB, attackAt);
 					}
 					break;
 

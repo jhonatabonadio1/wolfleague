@@ -184,8 +184,8 @@ public sealed class WallRunOnlineTest : WallNetTest
 		Vector3 spawn = p.GlobalPosition;
 		uint seq = 0, tick = 0;
 		bool confirmed = false;
-		int clientWall = 0, serverWall = 0, puppetWall = 0, puppetClip = 0;
-		float lying = -1f;
+		int clientWall = 0, serverWall = 0, puppetWall = 0, puppetClip = 0, serverNormal = 0;
+		float lying = -1f, normalWorst = 1f;
 
 		for (int step = 0; step < 3 * 60; step++)
 		{
@@ -211,6 +211,12 @@ public sealed class WallRunOnlineTest : WallNetTest
 				puppetWall++;
 				if (CurrentState(visual) == "Wall") puppetClip++;
 				if (visual.Model != null) lying = Mathf.Max(lying, visual.Model.GlobalBasis.Y.Normalized().Dot(normal));
+				// A parede é a que o servidor contou (EntityState.Wall, 10/12), não uma procurada.
+				if (puppet.RemoteWallFromServer != Vector3.Zero)
+				{
+					serverNormal++;
+					normalWorst = Mathf.Min(normalWorst, puppet.RemoteWallNormal.Dot(normal));
+				}
 			}
 
 			if (tick % NetRates.SnapshotEvery == 0 && server.Placed)
@@ -227,13 +233,16 @@ public sealed class WallRunOnlineTest : WallNetTest
 				puppet.RemoteSnapshot(e.Position.ToGodot(), e.Velocity.ToGodot(), Quant.Yaw(e.Yaw), Quant.Pitch(e.Pitch),
 					e.Has(EntityFlags.Grounded), form, (Slot)e.Slot);
 				puppet.RemoteWallRun = e.Has(EntityFlags.WallRunning);
+				puppet.RemoteWallFromServer = Quant.WallNormal(e.Wall).ToGodot();
 				puppet.CollisionLayer = 0;
 			}
 		}
 		RegressionBench.ReleaseAll();
 		Player.NetQuantize = false;
 
-		RegressionBench.Note($"passos na parede: jogo {clientWall}, servidor {serverWall}, boneco {puppetWall} (com o clipe da parede: {puppetClip}); correções {prediction.Corrections}");
+		RegressionBench.Note($"passos na parede: jogo {clientWall}, servidor {serverWall}, boneco {puppetWall} (com o clipe da parede: {puppetClip}, com a parede do servidor: {serverNormal}, pior alinhamento {RegressionBench.F(normalWorst)}); correções {prediction.Corrections}");
+		b.AtLeast(puppetWall - 3, serverNormal, "o boneco usa a parede que o servidor contou (passos)");
+		b.AtLeast(0.99, normalWorst, "e é a parede certa (normal)");
 		b.AtLeast(60, clientWall, "o jogo correu na parede (passos)");
 		b.AtLeast(60, serverWall, "o servidor correu na parede junto (passos)");
 		b.AtMost(2, prediction.Corrections, "sem correção do servidor na parede");
@@ -253,13 +262,18 @@ public sealed class WallRunOnlineTest : WallNetTest
 /// correção só acerta a posição e, solto, o jogo não regrudava (regra da
 /// mesma parede): o lobo era arrastado pela parede de pé, na pose do pulo.
 /// O teste dá o puxão no meio da corrida (o corpo do jogo, e só ele, meio
-/// metro para fora) e confere que o jogo volta para a parede assim que o
-/// servidor diz que está nela.
+/// metro para fora).
+///
+/// Desde a regra única da parede (10/12, Player.FollowClientWall) quem decide
+/// a parede é o jogo: meio metro para fora ela já não está ao alcance, o jogo
+/// solta e o servidor solta junto, no mesmo passo. O que não pode mais
+/// acontecer é o de 21/11: o servidor seguir na parede com o jogo fora dela, e
+/// a correção arrastar o lobo de pé pela parede.
 /// </summary>
 public sealed class WallRunCorrectionTest : WallNetTest
 {
 	public override string Name => "ParedeCorrecao";
-	public override string Description => "online, com a rede oscilando: um puxão tira o jogo da parede e o servidor segue nela; o jogo volta para a parede, não fica arrastado de pé";
+	public override string Description => "online, com a rede oscilando: um puxão tira o jogo da parede; o servidor solta junto (a parede é do jogo) e a correção não arrasta o lobo de pé pela parede";
 
 	public override async Task Run(RegressionBench b)
 	{
@@ -355,10 +369,9 @@ public sealed class WallRunCorrectionTest : WallNetTest
 
 		RegressionBench.Note($"depois do puxão: o servidor na parede e o jogo fora em {apartAfter} passos; o jogo na parede {wallAfter} (com o clipe dela: {wallClipAfter}); voltou por ordem do servidor {resumed} vez(es); correções {prediction.Corrections}; servidor repetiu {server.Commands.Starved}, pulou {server.Commands.Skipped}");
 		b.Check(pushedOff, "o puxão tirou o jogo da parede");
-		b.AtLeast(1, resumed, "o jogo voltou para a parede pelo que o servidor disse");
 		b.AtMost(6, apartAfter, "do terço de segundo depois do puxão em diante, o servidor na parede e o jogo fora dela quase nunca (passos)");
-		b.AtLeast(60, wallAfter, "o jogo seguiu na parede (passos)");
-		b.AtLeast(wallAfter - 3, wallClipAfter, "com o clipe da parede (passos)");
+		b.AtLeast(wallAfter - 3, wallClipAfter, "na parede, sempre com o clipe dela (passos)");
+		b.AtMost(1, resumed, "o jogo não precisa ser puxado de volta para a parede pelo servidor");
 
 		world.QueueFree();
 	}
@@ -410,9 +423,8 @@ public sealed class WallRunServerDropTest : WallNetTest
 		uint seq = 0, tick = 0;
 		bool confirmed = false;
 		const int Push = 100, End = 240;
-		int apart = 0, serverOff = 0, fixesAfter = 0;
+		int apart = 0, serverOff = 0, fixesAfter = 0, offSteps = 0;
 		float dragged = 0f;
-		bool pushedOff = false;
 
 		for (int step = 0; step < End; step++)
 		{
@@ -439,7 +451,7 @@ public sealed class WallRunServerDropTest : WallNetTest
 
 			foreach (byte[] packet in up.Arrived(tick)) NetCommands.ReadInputPacket(packet, server.Commands);
 			server.Step(tick, NetRates.TickSeconds);
-			if (step >= Push && step < Push + 10 && !server.Body.IsWallRunning) pushedOff = true;
+			if (step >= Push && step < Push + 10 && !server.Body.IsWallRunning) offSteps++;
 
 			if (step > Push + 20)
 			{
@@ -470,8 +482,11 @@ public sealed class WallRunServerDropTest : WallNetTest
 		Player.NetQuantize = false;
 
 		RegressionBench.Note($"depois do tropeço no servidor: o jogo na parede e o servidor fora em {apart} passos (servidor fora {serverOff}); correções depois {fixesAfter}, a maior {dragged * 100f:0} cm");
-		b.Check(pushedOff, "o tropeço tirou o servidor da parede");
-		RegressionBench.Note($"o servidor voltou para a parede pelo que o jogo contou {server.WallResumes} vez(es)");
+		// Desde a regra única da parede (10/12, Player.FollowClientWall), o servidor
+		// volta para ela no mesmo passo em que o jogo conta que está nela.
+		RegressionBench.Note($"o servidor voltou para a parede pelo que o jogo contou {server.WallResumes} vez(es); fora dela, depois do tropeço, {offSteps} passo(s)");
+		b.AtLeast(1, server.WallResumes, "o servidor voltou para a parede pelo que o jogo contou");
+		b.AtMost(2, offSteps, "e voltou logo (passos fora)");
 		b.AtMost(6, apart, "do terço de segundo depois do tropeço em diante, o jogo na parede e o servidor fora dela quase nunca (passos)");
 		b.AtMost(0.25f, dragged, "a correção não arrasta o jogo (m)");
 

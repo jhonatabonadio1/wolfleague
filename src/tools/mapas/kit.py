@@ -108,12 +108,15 @@ class Mapa:
     # ------------------------------------------------------------ materiais
 
     def material(self, nome, textura=None, cor=(1, 1, 1), ladrilho=2.0, aspereza=1.0,
-                 metal=0.0, relevo=1.0, brilho=None, energia=1.0, dupla=False):
+                 metal=0.0, relevo=1.0, brilho=None, energia=1.0, dupla=False, shader=None):
         """textura: nome em assets/textures/pbr (ou None, cor lisa).
         ladrilho: metros que a textura cobre antes de repetir.
-        dupla: desenha os dois lados (lona, folha, chapa fina)."""
+        dupla: desenha os dois lados (lona, folha, chapa fina).
+        shader: o material é um shader próprio, não o padrão — as linhas do ``ShaderMaterial`` como vão na cena
+        (``shader = ExtResource(...)``, ``shader_parameter/... = ...``); os recursos que elas citam entram por
+        ``cru_ext`` (a rua da Cidade, ``assets/mapas/detalhe/rua.gdshader``)."""
         self.materiais[nome] = dict(textura=textura, cor=cor, ladrilho=ladrilho, aspereza=aspereza,
-                                    metal=metal, relevo=relevo, brilho=brilho, energia=energia, dupla=dupla)
+                                    metal=metal, relevo=relevo, brilho=brilho, energia=energia, dupla=dupla, shader=shader)
 
     # ---------------------------------------------------------------- peças
 
@@ -421,7 +424,7 @@ class Mapa:
                 obj_id[h] = f"o_{h}"
             malha._hash = h
 
-        texturas = sorted({m["textura"] for m in self.materiais.values() if m["textura"]})
+        texturas = sorted({m["textura"] for m in self.materiais.values() if m["textura"] and not m.get("shader")})
         ext, tex_id = [], {}
         for t in texturas:
             for sufixo in ("cor", "normal", "arm"):
@@ -453,6 +456,9 @@ class Mapa:
         o += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for k, p, i in ext] + [""]
 
         for nome, m in self.materiais.items():
+            if m.get("shader"):
+                o += [f'[sub_resource type="ShaderMaterial" id="M_{nome}"]'] + list(m["shader"]) + [""]
+                continue
             o.append(f'[sub_resource type="StandardMaterial3D" id="M_{nome}"]')
             o.append(f"albedo_color = {cor(m['cor'])}")
             if m["textura"]:

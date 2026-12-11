@@ -73,6 +73,10 @@ public partial class VisualSmoothing : Node
 	/// somem em ~0,3 s e a câmera nunca passa de ~1,3 m/s a mais.</summary>
 	private Vector3 _correction, _correctionSpeed;
 
+	/// <summary>Quanto o desenho está, agora, longe do corpo por causa de uma
+	/// correção (no mundo): o que o registro da rede grava.</summary>
+	public Vector3 Correction => _correction;
+
 	/// <summary>A rigidez da mola da correção (rad/s): quanto maior, mais rápido
 	/// o desenho alcança o corpo — e maior o tranco.</summary>
 	private const float CorrectionSpring = 12f;

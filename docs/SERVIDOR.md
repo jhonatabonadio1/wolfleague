@@ -337,7 +337,9 @@ no inventário, XP com o prêmio de nível — que pode trazer outra caixa),
 atualiza as contagens da garantia (`profiles.loot_dry_epic` e
 `loot_dry_legendary`) e anota a abertura em `loot_openings`. Com o mesmo
 `requestId`, devolve o prêmio da primeira vez. Sem caixa, `sem_caixa`
-(409).
+(409). O prêmio vai com `itemName` e `itemType`, do catálogo do servidor
+(11/12): um jogo que ainda não conhece o item mostra o que saiu, em vez de
+"+0 Cash". Nenhum prêmio vale zero (`LootRules.MinAmount`).
 
 A tabela é a configuração `caixas` (formato em `LootConfig`), editada em
 `PUT /admin/v1/settings/caixas` (papel de conteúdo) e conferida por

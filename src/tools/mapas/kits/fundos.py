@@ -14,28 +14,57 @@ W, H = 4096, 1024
 
 
 def cidade():
-    rnd = random.Random(7); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    # três planos: o de trás mais claro e azulado (a névoa), o da frente mais escuro e mais baixo
-    for plano, (cor, alto, largo) in enumerate((((168, 184, 204), (0.45, 0.92), (60, 150)), ((128, 146, 170), (0.30, 0.70), (70, 170)), ((92, 108, 130), (0.16, 0.46), (80, 200)))):
-        cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); x = -rnd.randint(0, 60)
+    """A cidade ao longe (refeita em dez/2026; Jhon: "esse fundo da cidade também pode melhorar, tá bem mal feito" — era
+    uma fileira de recortes brancos com pontinhos de janela). Agora são quatro planos pintados como o ar pinta: o de
+    trás quase da cor do céu, o da frente mais escuro e mais quente; cada prédio com um lado no sol e outro na sombra
+    (lê-se o volume), faixas de andar em vez de pontos, coroas diferentes (recuo, agulha, caixa d'água, grua), e a base
+    de todos se desfazendo na bruma. O painel emenda na volta (os prédios da ponta entram dos dois lados)."""
+    rnd = random.Random(19); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    bruma = (214, 220, 230)
+    # (a cor da sombra, a cor do lado do sol, a altura — fração do painel —, a largura em px, o desfoque)
+    planos = (((166, 182, 208), (188, 198, 216), (0.34, 0.78), (70, 170), 2.2),
+              ((138, 156, 188), (172, 180, 200), (0.26, 0.62), (80, 190), 1.4),
+              ((112, 130, 166), (164, 166, 180), (0.18, 0.48), (90, 220), 0.8),
+              ((90, 104, 140), (158, 150, 156), (0.10, 0.30), (110, 260), 0.0))
+    for plano, (sombra, sol, alto, largo, borrao) in enumerate(planos):
+        cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); x = -rnd.randint(0, 80); predios = []
         while x < W:
-            w = rnd.randint(*largo); h = int(H * rnd.uniform(*alto)); topo = H - h
-            d.rectangle([x, topo, x + w, H], fill=cor + (255,))
-            tipo = rnd.random()
-            if tipo < 0.25: d.rectangle([x + w * 0.2, topo - h * 0.08, x + w * 0.8, topo], fill=cor + (255,))                      # o recuo do último andar
-            elif tipo < 0.4: d.polygon([(x, topo), (x + w / 2, topo - w * 0.5), (x + w, topo)], fill=cor + (255,))                 # o telhado em ponta
-            elif tipo < 0.55: d.line([(x + w / 2, topo), (x + w / 2, topo - rnd.randint(30, 90))], fill=cor + (255,), width=3)      # a antena
-            elif tipo < 0.7: d.rectangle([x + w * 0.6, topo - 22, x + w * 0.85, topo], fill=cor + (255,))                           # a caixa d'água
-            # as janelas: fileiras de pontos claros (de dia, o vidro reflete o céu) e algumas escuras
-            pw, ph = (9, 13) if plano == 2 else (7, 10) if plano == 1 else (5, 8)
-            vidro = tuple(min(255, int(c * 1.22 + 14)) for c in cor); sombra = tuple(int(c * 0.82) for c in cor)
-            for wy in range(topo + 14, H - 8, ph + pw):
-                for wx in range(x + 8, x + w - pw - 4, pw * 2):
-                    r = rnd.random()
-                    if r < 0.72: d.rectangle([wx, wy, wx + pw, wy + ph], fill=(vidro if r < 0.5 else sombra) + (255,))
-            x += w + rnd.randint(-6, 26)
-        im = Image.alpha_composite(im, cam)
-    # a base some na névoa (o painel fica atrás do muro; por cima dele o que aparece é o alto dos prédios)
+            w = rnd.randint(*largo); h = int(H * rnd.uniform(*alto))
+            if rnd.random() < 0.10: h = int(h * 1.45)                       # a torre que passa das outras
+            predios.append((x, w, min(h, int(H * 0.94)), rnd.random(), rnd.random())); x += w + rnd.randint(-10, 34)
+        for x0, w, h, tipo, sorte in predios:
+            for x in (x0, x0 - W, x0 + W):                                   # emenda na volta
+                if x + w < 0 or x > W: continue
+                topo = H - h; lado = int(w * (0.28 + 0.18 * sorte))          # a face no sol, à esquerda
+                d.rectangle([x, topo, x + w, H], fill=sombra + (255,)); d.rectangle([x, topo, x + lado, H], fill=sol + (255,))
+                # as faixas de andar: um tom abaixo, largas, de fora a fora (de longe o vidro é uma faixa, não um ponto)
+                passo = (30, 26, 22, 18)[3 - plano] if plano else 14; faixa = tuple(int(c * 0.90) for c in sombra); faixa_sol = tuple(int(c * 0.93) for c in sol)
+                if sorte < 0.72:
+                    for y in range(topo + passo, H - 4, passo):
+                        d.rectangle([x + lado + 4, y, x + w - 4, y + passo * 0.42], fill=faixa + (255,)); d.rectangle([x + 3, y, x + lado - 2, y + passo * 0.42], fill=faixa_sol + (255,))
+                else:                                                        # a fachada de pilares: riscos em pé
+                    for xx in range(int(x + lado + 6), int(x + w - 4), max(8, passo // 2)): d.rectangle([xx, topo + 8, xx + 2, H], fill=faixa + (255,))
+                # a coroa
+                if tipo < 0.22:
+                    r = int(w * 0.18); d.rectangle([x + r, topo - h * 0.07, x + w - r, topo], fill=sombra + (255,)); d.rectangle([x + r, topo - h * 0.07, x + r + lado * 0.6, topo], fill=sol + (255,))
+                elif tipo < 0.34:
+                    r = int(w * 0.18); d.rectangle([x + r, topo - h * 0.06, x + w - r, topo], fill=sombra + (255,)); d.rectangle([x + r * 2, topo - h * 0.11, x + w - r * 2, topo], fill=sombra + (255,))
+                    d.line([(x + w / 2, topo - h * 0.11), (x + w / 2, topo - h * 0.11 - 40 - 60 * sorte)], fill=sombra + (255,), width=3)
+                elif tipo < 0.46: d.polygon([(x, topo), (x + lado, topo - w * 0.32), (x + w, topo)], fill=sombra + (255,)); d.polygon([(x, topo), (x + lado, topo - w * 0.32), (x + lado, topo)], fill=sol + (255,))
+                elif tipo < 0.58:                                            # a caixa d'água nos pés
+                    cx = x + w * (0.3 + 0.4 * sorte); d.rectangle([cx - 13, topo - 34, cx + 13, topo - 12], fill=sombra + (255,)); d.polygon([(cx - 15, topo - 34), (cx, topo - 46), (cx + 15, topo - 34)], fill=sombra + (255,))
+                    d.line([(cx - 10, topo - 12), (cx - 12, topo)], fill=sombra + (255,), width=2); d.line([(cx + 10, topo - 12), (cx + 12, topo)], fill=sombra + (255,), width=2)
+                elif tipo < 0.66 and plano >= 2:                             # a grua de uma obra
+                    cx = x + w * 0.5; alt = 90 + 60 * sorte; d.line([(cx, topo), (cx, topo - alt)], fill=sombra + (255,), width=4)
+                    d.line([(cx - 40, topo - alt + 6), (cx + 130, topo - alt + 6)], fill=sombra + (255,), width=3); d.line([(cx, topo - alt - 16), (cx + 130, topo - alt + 6)], fill=sombra + (255,), width=1)
+                elif tipo < 0.78: d.rectangle([x + w * 0.55, topo - 16, x + w * 0.85, topo], fill=sombra + (255,))
+        if borrao: cam = cam.filter(ImageFilter.GaussianBlur(borrao))
+        # a bruma: a base de cada plano vai para a cor do ar, e o plano inteiro um pouco (mais o de trás)
+        px = cam.load(); geral = (0.42, 0.28, 0.14, 0.0)[plano]
+        import numpy as np
+        a = np.asarray(cam, float); y = np.linspace(0, 1, H)[:, None, None]; sobe = np.clip((y - 0.55) / 0.45, 0, 1) ** 1.6 * 0.75
+        mistura = np.clip(geral + sobe, 0, 1); a[..., :3] = a[..., :3] * (1 - mistura) + np.array(bruma, float) * mistura
+        im = Image.alpha_composite(im, Image.fromarray(a.astype('uint8'), 'RGBA'))
     im.paste((0, 0, 0, 0), (0, H - 6, W, H))          # a última linha não vaza para o alto do painel (a textura repete)
     im.save(os.path.join(RAIZ, 'assets', 'mapas', 'fundos', 'cidade.png'))
 

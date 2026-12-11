@@ -264,14 +264,19 @@ Multiplicam o lobo do jogador (não o dos bots):
 | `WallLeaveSpeed` | 0,5 m/s | Afastando-se mais rápido que isto, não gruda |
 | `WallRunClearance` | 0,7 m | Checagem à frente: bater em algo solta |
 | `WallEndMargin` | 0,1 m | Quanto passa da ponta antes de decidir a quina |
-| `WallMaxTurn` | 30° | O quanto a corrida vira, no máximo, em relação ao rumo em que começou. Quina e canto viram 90°: o lobo solta (sai reto na quina, cai no canto) e, até o chão ou um salto da parede, só gruda numa parede que mantém o rumo. Até 08/12 ele contornava a quina e virava no canto, e dava a volta num quarto ("remova por completo", Jhon). Poste, coluna fina e tonel ficam de fora. 0 desliga o limite (volta a contornar) |
+| `WallMaxTurn` | 10° | O quanto a corrida vira, no máximo, em relação ao rumo em que começou: só a folga de uma fachada que não é perfeitamente reta (era 30° até 11/12: "andar somente em linha reta... sempre deve sair ao chegar numa quina"). Quina e canto viram mais: o lobo solta (sai reto na quina, cai no canto) e, até o chão ou um salto da parede, só gruda numa parede que mantém o rumo. Só a barreira de gelo e o tonel grande ficam de fora |
 | `WallWrapMinFace` | 0,25 m | Face mínima para acompanhar a aresta (mais fina: segue reto); acompanhar nunca passa de `WallMaxTurn` |
 | `WallStepBack` | 0,8 m (0,6 até 08/12) | Passou da ponta e a parede continua até esta fundura atrás da face (degrau da fachada, fim de pilar, batente): segue nela em vez de achar que acabou (26/11). Vale também para a frente: a fachada vizinha até esta fundura mais para fora é continuação, e o lobo dá um passo para fora da quina dela em vez de contornar (08/12; subiu para 0,8 pelo recuo de 62 cm do Armazém, que antes só se passava contornando) |
 | `WallGapMax` | 1,6 m | O maior vão (porta, janela, espaço entre casas) que o lobo atravessa correndo pela linha da parede; maior que isto, solta como na ponta (26/11) |
 | `WallClimbReach` | 1,8 m | Obstáculo à frente com o topo até esta altura acima de onde corre: o lobo sobe por cima e segue na parede. Mais alto é parede (vale o canto) (26/11) |
 | `WallClimbSpeed` | 7 m/s | Velocidade da subida por cima do obstáculo |
-| `WallPoleMaxWidth` | 0,6 m | Objeto pequeno (poste, haste de placa, coluna fina): o corte da colisão na altura do corpo cabe num quadrado deste lado, e nada em volta dele na altura do peito. Nele o lobo dá a volta, como no tonel (26/11). 0 desliga |
-| `WallOrbitMaxTurn` | 360°/s | Volta mais rápida em volta de poste, coluna ou tonel: num poste de 12 cm a corrida inteira dava quase duas voltas por segundo; no tonel não chega a agir (26/11). 0 desliga |
+| `WallMinFaceLength` | 2,0 m | **Só parede de tamanho considerável** (11/12): o comprimento mínimo da face reta ao lado do lobo para grudar, contando o vão que a corrida atravessa (`WallGapMax`). Poste, coluna, caixote e placa de rua ficam abaixo. Substitui o `WallPoleMaxWidth` (de 26/11 a 11/12 o lobo dava a volta no poste) |
+| `WallMinFacePanel` | 1,0 m | O pano contínuo de face em volta do lobo, sem contar vão: uma fila de mourões ou de placas não soma uma parede |
+| `WallMinAhead` | 0,75 m | Quanto de face tem de haver à frente, no sentido da corrida, para valer grudar (na ponta ele grudava e soltava no passo seguinte) |
+| `WallMinFaceHeight` | 1,5 m | A altura mínima da face: mureta, peitoril e fio não seguram |
+| `WallBodyBand` | 0,4 m | Quanto a face tem de cobrir o corpo para cima e para baixo do centro: na beirada de cima de um muro ele não gruda |
+| `WallFaceRelief` | 0,35 m | O relevo que ainda é a mesma face (moldura, pilastra rasa, a junta entre duas casas) |
+| `WallRunsBigRound` | ligado | O tonel e o tanque de colisão redonda com pelo menos `WallMinFaceLength` de diâmetro seguram o lobo, que dá a volta neles (15/11); desligado, nenhum objeto redondo segura. A barreira de gelo vale sempre. O teto de giro (`WallOrbitMaxTurn`) saiu com a volta no poste (11/12) |
 | `CornerGrace` | 0,15 s | Tempo sem encostar em nada antes de soltar |
 | `WallJumpClimb` | 1,02 | Altura do salto da parede (era 1,35; −40%) |
 | `WallJumpPush` | 6,5 m/s | Empurrão para fora no salto da parede |
@@ -633,8 +638,8 @@ que o tiro sai do centro.
 
 `Weapon.AimTime` 0,16 s (entrar e sair). A sensibilidade do mouse cai na
 razão das aberturas, para o mesmo gesto andar o mesmo na tela. A mira
-circular: `Crosshair.PaintScope` (anel a 11% da altura da tela; a cor e
-a opacidade são as da mira do jogador).
+circular (`Crosshair.PaintScope`) saiu em 11/12: sem mira própria nem
+luneta, o zoom mostra a cruz de sempre.
 
 Ajustes globais do recuo, no `Player`: `RecoilScale` 1 (multiplica o de
 toda arma), `RecoilMax` 4,5° (teto acumulado), `RecoilReturnDelay`
@@ -647,6 +652,24 @@ fica; o resto se pula). Traçante: `Weapon.ShowTracer` e `TracerColor`; o efeito
 `GlowWidth` 0,12 m, `TrailLife` 0,45 s, `TrailWidth` 0,03 m, `TrailStrength`
 0,38, `TrailWisp` 0,03 m, `FlashSize` 0,22 m, `FlashLife` 0,05 s). Ruído do
 tiro para os bots: `Weapon.ShotNoise` 60 m.
+
+**O que o tiro faz no mundo** (`src/scripts/visual/fx/ImpactFx.cs`, 11/12; um
+conjunto por cena, reaproveitado): tetos de `MaxSparks` 160 faíscas,
+`MaxMotes` 128 nuvens de poeira e fumaça, `MaxChips` 96 lascas, `MaxGlows`
+24 brilhos e `MaxLights` 6 luzes ao mesmo tempo; nada além de `MaxDistance`
+70 m da câmera. A luz do disparo visto de fora: `MuzzleLightEnergy` 2,6,
+`MuzzleLightRange` 7,5 m, `MuzzleLightLife` 0,075 s; a da bala no metal:
+`HitLightEnergy` 1,5, `HitLightRange` 3,2 m, `HitLightLife` 0,06 s.
+`SparkGlow` 3,2 é quanto a faísca passa do branco da tela (o que o brilho
+espalha). O que cada material solta (faíscas, poeira, lascas, clarão, luz)
+está na tabela `LookOf`, por `piso` (`metal`, `madeira`, `terra`, `neve`;
+vazio é concreto). A qualidade das opções muda a quantidade (Baixa:
+metade; Ultra: um quarto a mais).
+
+**Sangue** (`src/scripts/visual/fx/Blood.cs`): `MaxStains` 72 manchas no mapa
+(eram 48, antes dos pingos), `StainLife` 12 s, `MaxBursts` 24 esguichos ao
+mesmo tempo. A poça debaixo de quem morreu (11/12): `PoolGrow` 2,8 s para
+abrir, `PoolLife` 7 s antes de secar, `PoolSize` 2,4 (1 é um tiro no corpo).
 
 Preços da loja e patente mínima: `src/scripts/meta/Catalog.cs`.
 
@@ -760,7 +783,10 @@ primeira proposta (ninguém jogou ainda); no jogo o dano vale × 1,38 (`CombatRu
 | `LONGAS['sks']['ferrolho']` → `"aberto"` | 7,5 cm | O curso do ferrolho no tiro e quanto fica atrás com o pente vazio (a MP-153: o mesmo, e segue aberto até o primeiro cartucho entrar) |
 | `LONGAS['timberwolf']['ferrolho_manual']`, `CicloDoFerrolho`, `FERROLHO_ROLO` | começa aos 0,14 s; alavanca 62°, curso 10,5 cm, a arma tomba 9°; a mão girada 120° em volta da haste | O ciclo da culatra depois do tiro (o giro da mão põe o antebraço vindo de baixo, não por cima da coronha) |
 | `LONGAS['mp153']['lugar']`, `['inclina']`, `['sacar_perto']` | 0,018 / −0,020 / −0,010, o cano 2° para cima em volta da mão de apoio; o saque começa 5,8 cm mais perto (08/12: 3 cm para perto e os 2°, para a mão direita sair da tela; a profundidade era −0,040 e a altura −0,034 até a noite de 07/12: "suba um pouco") | Onde a MP-153 fica parada (era 0,025 / −0,055 / −0,075; Jhon, 07/12: "tá muito para baixo e muito para frente") |
-| `LONGAS['sks']['empunhadura']['rolo']` | −22° | Quanto a mão esquerda da SKS gira em volta da empunhadura vertical: menos, a mão entra no cabo; mais, o ombro esquerdo torce na terceira pessoa (a −35°, 94–151°) |
+| `LONGAS['sks']['empunhadura']['rolo']` | 30° (era −22° até 11/12) | Quanto a mão esquerda da SKS gira em volta da empunhadura vertical, até o antebraço chegar por trás e pela esquerda: a 30° o pulso fica reto (3°) e o ombro esquerdo a 52° na corrida vista de fora; a −22°, 57° e 100°. Os dedos fecham de novo no cabo (`fechar_como_dedo`) |
+| `CORONHA_SOBE` (`animacoes_armas.py`) | sks 10 cm, timberwolf 4 cm | Vista de fora, quanto acima do meio da soleira a coronha encosta no ombro (a arma desce isso no corpo): baixa o punho direito em relação ao ombro, e com ele o pulso (SKS: 50° → 20°) e o cotovelo (67° → 28°) |
+| `TRONCO_DA_EVE`, `TRONCO_PARTE`, `PESO_ANTEBRACO` (`mao_manny_anim.py`) | 19,7 cm; 0,5; 800 | O cotovelo desvia do tronco conforme a roupa: a grossura do tronco mais a da manga de cada personagem (Barut 29,4 cm, Eve Winter 23,4) menos a da Eve, vezes `TRONCO_PARTE`, soma-se aos 19 cm do raio; `PESO_ANTEBRACO`: quanto custa o antebraço por dentro do tronco |
+| `DOBRA_BASE`, `DOBRA_MEIO`, `DOBRA_PONTA`, `LADO_BASE`, `TORCE_BASE` (`juntas_dos_dedos.py`) | −25–95°, 0–110°, −8–85°, 20°, 10° | O que cada junta de dedo faz vista de fora: a do meio e a da ponta só dobram; a base abre e gira pouco |
 | `RECARGA_CANO` (`mao_manny_anim.py`) | 5° | Na recarga cartucho a cartucho vista de fora, o cano não passa disso acima da horizontal |
 | `LONGAS['mp153']['apoio']`, `['fechar']['telha']` | a mão esquerda 12,5 cm à frente de onde fica no AR-15 (eram 6); fecha dedo a dedo na telha desta arma | A mão de apoio no meio da telha, com a palma e os dedos encostados na madeira (08/12: "tem um vão na mão") |
 | `LONGAS['mp153']['coronha']` | centro (0; −2,2; 3,7) cm, eixo (0; −0,96; 0,28), `rolo` −45°, `reta` (0,7; −0,6; 0,3) — a palma por baixo do pescoço —, `afasta` 4 mm; cada dedo de baixo fecha até encostar na malha (o eixo era (0; −0,8; 0,6) até 08/12; `rolo` −35° e `reta` (0,8; 0,4; 0,3) até a noite de 08/12) | A mão direita no pescoço da coronha. O eixo quase em pé e o giro põem o antebraço vindo de baixo: é o que deixa o cotovelo da terceira pessoa a 51–63° do "para baixo" (era 92–104°). `fecha`: o médio, o anelar e o mínimo em punho |
@@ -768,7 +794,7 @@ primeira proposta (ninguém jogou ainda); no jogo o dano vale × 1,38 (`CombatRu
 | `coronhada.GOLPES` (`coronhada.py`, `_de_cima`) | mp153: arma com o cano 52° para cima, −14° de lado, 20° tombada, o punho a (3; 3; 6,5) cm; bate a 12° / 44° / −58° com o punho a (1,2; −5,2; −7) cm; segue 22%; tempos 0,058 / 0,090 / 0,126 / 0,190 / 0,310 s (a primeira versão, de manhã: 42°, 15%, 0,050 / 0,092) | O golpe próprio da MP-153, de cima para baixo, com a telha e o cano, no lugar da coronhada de 90° dos fuzis: a mão direita fica fora da tela o golpe inteiro (08/12; a primeira versão, de lado, ficou feia) |
 | `coronhada.EXTRA` (`coronhada.py`) | timberwolf e sks (10; 0; 3) cm (a mp153 tinha (10; −4; 4) até 08/12) | Quanto o golpe da coronhada vai para a direita, para baixo e para trás nestas armas, para o braço direito não passar a menos de 3,3 cm do olho (o corte da câmera); com isto fica a 7,6–9,1 cm, como nos fuzis de antes |
 | `LONGAS['mp153']['escopeta']` | pose (0; −0,5; 3 cm; 30°, 18°, −105°: a arma deitada de lado, a barriga para a câmera — era 7°, 7°, −36°); `janela` (0; −1; −13,5) cm (era −6,5 até 08/12: a mão atravessava o guarda-mato); `rolo` 90° (a mão de palma para cima, os dedos para a direita), posta pela ponta do polegar atrás do culote (`toque`; `aponta` (−0,4; 0,8; −1): o polegar empurra de baixo e de lado); o cartucho vem deitado na polpa do polegar (`recuo` 1,8 cm da ponta debaixo dele, `polpa` 0,9 cm) com o indicador fechado por cima; `chega` (0; −5; 2,8) cm; `acompanha` 0,70; `guardado` (0; −4,5; 25) cm (dentro da coronha); tempos 0,35 / 0,62 / 0,35 s; `ciclo` 0,17 / 0,26 / 0,50 / 0,66 / 0,88 | A arma tombada para carregar, os três clipes (`recarga_entra`, `recarga_um`, `recarga_sai`) e, no `recarga_um`, as frações em que a mão some, pega o cartucho, chega à janela, deita o cartucho e o polegar acaba de empurrar. Os trancos da arma em cada cartucho estão em `cartuchos()` (`um`: desvira 7° e desce 1 cm quando a mão sai; 0,9 cm para cima quando o bico entra; 1,6 cm para a frente e o cano mergulha 3,6° no empurrão) |
-| `CORONHADA_ARMA`, `COTOVELO_NATURAL_D`, `COTOVELO_NATURAL_E` (`mao_manny_anim.py`) | mp153: tronco gira 30°, inclina 14°, o conjunto avança 5 cm, sobe 2 e vai 4 para a esquerda; sks: sem os 10 cm para a direita; cotovelos naturais a (10; 4; −25) cm do ombro direito e (−4; 10; −26) cm do esquerdo | A terceira pessoa: o corpo na coronhada de uma arma só; e de onde o antebraço deve vir quando a mão de lá não serve de modelo (a direita na alavanca do Timberwolf, a esquerda nos cartuchos da MP-153) |
+| `CORONHADA_ARMA`, `COTOVELO_NATURAL_D`, `COTOVELO_NATURAL_E` (`mao_manny_anim.py`) | mp153: tronco gira 30°, inclina 14°, o conjunto avança 5 cm, sobe 2 e vai 4 para a esquerda; sks: sem os 10 cm para a direita; timberwolf: tronco gira 35° e o conjunto vai 6 cm para a esquerda (o pulso direito de 86° para 58°); cotovelos naturais a (10; 4; −25) cm do ombro direito e (−4; 10; −26) cm do esquerdo | A terceira pessoa: o corpo na coronhada de uma arma só; e de onde o antebraço deve vir quando a mão de lá não serve de modelo (a direita na alavanca do Timberwolf, a esquerda nos cartuchos da MP-153) |
 | `MIRAS` | sks e timberwolf 7,5 cm; mp153 30 cm | A que distância do olho fica a lente de trás (ou, na escopeta, o ponto da fita) na mira |
 | `LONGAS['mp153']['mira_so_de_fora']` → `"mira_so_de_fora"` em `bracos.json` | ligado | Os clipes de mira da MP-153 só valem vistos de fora (`HeldRig`). Na primeira pessoa (`ViewModel.SightsOnlyOutside`) o botão direito é o zoom leve (`AimFov` 62) com a mira circular: com a arma no olho, o braço direito, alto no pescoço da coronha, cruzava a câmera |
 | `COICE_NA_MIRA['sks']` | 0,40 | Quanto do coice do tiro fica na luneta |
@@ -994,9 +1020,10 @@ nova do jogo. Os valores de fábrica estão em `LootTable`
 | Caixas por nível alcançado / ao criar a conta | 1 / 1 | `perLevel`, `signup` |
 | Peso de Cash / XP | 42 / 18 | `weights.cash`, `weights.xp` |
 | Peso de item comum / incomum / raro / épico / lendário | 18 / 14 / 6 / 1,7 / 0,3 | `weights.rarity` |
-| Cash do prêmio (mín–máx, média ~190) | 50–600 | `cash` |
-| XP do prêmio (mín–máx, média ~80) | 25–250 | `xp` |
-| Cash no lugar do item repetido ou sem item, por raridade | 60 / 150 / 400 / 1.000 / 2.500 | `compensation` |
+| Cash do prêmio (mín–máx, média ~190; o mínimo não pode ser menor que 1) | 50–600 | `cash` |
+| XP do prêmio (mín–máx, média ~80; o mínimo não pode ser menor que 1) | 25–250 | `xp` |
+| Cash no lugar do item repetido ou sem item, por raridade (cada um pelo menos 1) | 60 / 150 / 400 / 1.000 / 2.500 | `compensation` |
+| O menor prêmio que uma caixa paga (nenhuma paga zero) | 1 | `LootRules.MinAmount` |
 | Prazo do item por raridade, em dias (0 = para sempre) | 3 / 3 / 7 / 15 / 0 | `days` |
 | Garantia: épico / lendário a cada N caixas (0 desliga) | 40 / 200 | `pity` |
 | Itens do sorteio | automático: o que a loja vende de arma, granada, melhoria de lobo, personagem e foto | `items` (`null`, ou a lista) |
@@ -1009,6 +1036,17 @@ do `caixa_tremer.wav` — mudou um, mude o outro), a queda 0,4 s
 (`FallTime`), o tranco da abertura 0,07 s (`HitStop`). O prêmio aparece
 0,50 s depois da explosão (0,72 s no lendário): é quando cai o acorde do
 som da raridade (`LootboxOverlay.OnBurst`).
+
+A cara do palco (11/12), em `src/scripts/ui/loot/LootStage.World.cs`: a
+matéria de cada peça da caixa — cor, metal, aspereza, verniz, escovado e
+relevo — em `PaintOf`; a luz principal em `KeyEnergy` (13) e a do fundo em
+`WashEnergy` (2,4); a névoa em `VolumetricFogDensity` (0,005); o desfoque
+do fundo a partir de 8,5 m (`DofBlurFarDistance`). O nome da raridade no
+alto da tela é a vinheta do veredito (`VerdictBanner`) com letra de 112 px
+e 1 px entre as letras (`LootboxOverlay.Slam`). As fotos de loja da caixa e
+das chaves da Segunda primária saem do Blender com a mesma matéria e o
+mesmo estúdio (`src/tools/caixa/acabamento.py`: verniz, escovado, luzes e
+exposição: −0,7 na caixa, −0,2 nas chaves).
 
 ## 11. Ruído e som
 
@@ -1115,7 +1153,11 @@ não aparece). Morto, o rabo do lobo encosta num plano no chão (o
 
 **Arma na tela** (`src/scripts/ui/ViewModel.cs`): `Kick` 0,055 m e
 `KickPitch` 3,2° (o coice: para trás e o cano para cima), `FlashLife`
-0,05 s, `BobAmount` 0,011 m e `BobSide` 0,007 m (balanço do passo, no
+0,05 s (a estrela do clarão; desde 11/12 `FlashSize` 0,2 m, `FlashHeat` 2,4
+— quanto passa do branco da tela — e a luz do disparo, que cai em curva:
+`FlashLightEnergy` 3,6, `FlashLightRange` 9 m, `FlashLightLife` 0,09 s; a
+cápsula fica `CasingLife` 2,4 s e quica no chão, até `MaxCasings` 18),
+`BobAmount` 0,011 m e `BobSide` 0,007 m (balanço do passo, no
 ritmo da passada), `SwayAmount` 0,55 / `SwayMax` 3,5° / `SwayReturn` 9
 (atraso ao olhar), `LandDip` 0,006 m por m/s de queda. Onde a arma fica
 na tela: as âncoras no começo do arquivo (`RifleAnchor`...). Onde cada
@@ -1198,6 +1240,12 @@ comando com renascimento, ponto mirado e alvo travado).
 | `WaterFeature` | `Shallow` / `Deep` / `Murk` / `Liveliness` | verde-claro / azul / 1,2 m (poço 0,45) / 1 (poço 0,35) | A cor rasa e a funda, com quantos metros de água o fundo some, e o quanto a água se mexe |
 | `WaterFeature` | `Sound` / `SoundRange` / `SoundDb` | `fonte` / 24 m / −2 dB | O som em laço da água (`src/assets/audio/fonte.wav`, feito por `src/tools/sons/fonte.py`); o poço é mudo |
 | `Social` | `InviteSeconds` | 60 s | Quanto um convite para sala fica na tela |
+| `ResultScreen` | `VerdictAlone` / `VerdictOut` / `VerdictTimeScale` | 4 s / 0,25 s / 0,3 | Veredito: quanto fica sozinho, quanto leva para apagar, e a velocidade da partida atrás dele |
+| `VerdictBanner.Look` | `FontSize` / `CenterY` | 156 px / 0,46 | Veredito (11/12): o tamanho da letra e a altura do centro (a linha do feixe), em fração da tela |
+| `VerdictBanner` | `RingRadius` / `Tracking` / `BelowGap` | 0,30 da altura / 1 px / 92 px | O raio do anel, o espaço entre as letras (o padrão de todo texto grande da peça, a raridade da caixa inclusive; eram 8 px) e a distância do feixe ao placar |
+| `VerdictBanner.Look` (o do veredito: `Look.Verdict`) | `Sound` / `SoundDb` / `Lead` / `Sustain` / `Shake` | `veredito` / −9 dB / 0,19 s / 1,2 s / 5 px | O som da vinheta e o volume dele; quanto ela carrega antes do clarão; quanto o feixe, o anel e os raios seguram no máximo antes de baixar; e o tranco do texto. Os tempos saem do arquivo de som: estala em 0,21 s, bate em 0,33 e 0,39 s, enche em 0,6 s, segura até 1,7 s e some até 3,8 s |
+| `VerdictBanner` | `BeamIn` / `TitleAt` / `TitleOpen` / `BelowAt` / `ShineAt` / `ShineTime` | 0,14 / 0,16 / 0,30 / 0,62 / 0,95 / 0,6 s | Os tempos da vinheta, contados do clarão: o feixe chegar às bordas, o texto começar a acender e abrir até as pontas, o placar entrar, e o reflexo (quando e quanto dura) |
+| `VerdictBanner.Look.Of` | cores | ouro `f7c453`, vermelho `ff5a5e`, aço `e3e9f2` | A tinta do texto de vitória, derrota e empate (a luz, o miolo quente e os raios de cada um estão ao lado) |
 
 ## 13. Diagnóstico (desligar para versão final)
 

@@ -10,8 +10,18 @@
 // — a ordem das tabelas abaixo é a de CLASSES, lá.
 //
 // Para regular: `intensidade` (0 = o mapa liso, só a paleta; 1 = o padrão) no material, ou as tabelas aqui embaixo.
+//
+// **O caminho de fotografia** (`foto` > 0 no material do kit; a Cidade, dez/2026): o relevo, a aspereza e a oclusão de
+// cada material vêm de texturas de fotografia (Poly Haven, CC0; tools/mapas/foto_texturas.py monta as camadas), e a
+// cor delas entra **dividida pela média** — o tijolo é de verdade, mas da cor que o kit pintou a parede, e só com
+// `foto_cor` da força (o jogo é desenhado, não fotografado: Jhon, "cuidado para não ficar muito realista"). Junto
+// dele: a paleta menos crua (`cor_saturacao`, `cor_min`, `cor_max`), a sujeira ao pé das paredes (`sujeira`) e o
+// vidro com fundo — atrás de cada janela um cômodo falso, com profundidade (`vidro_fundo`). Com tudo em zero (o
+// padrão) o material é o de antes: o Deserto e a Estação não mudam.
 shader_type spatial;
 render_mode cull_disabled;
+
+#include "res://src/assets/mapas/detalhe/foto_medias.gdshaderinc"
 
 uniform sampler2D paleta : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray detalhe_n : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -33,6 +43,32 @@ uniform bool ver_classes = false;
 // padrão) nos outros mapas: nada muda neles.
 uniform sampler2D luz : source_color, hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform float luz_forca = 0.0;
+
+group_uniforms fotografia;
+uniform sampler2DArray foto_c : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray foto_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray foto_a : filter_linear_mipmap_anisotropic, repeat_enable;
+/** Quanto do material de fotografia entra (0 = o desenhado, de antes; 1 = inteiro). */
+uniform float foto : hint_range(0.0, 1.0) = 0.0;
+/** Quanto a variação de cor da fotografia aparece (o relevo e a aspereza entram inteiros). Baixo: pintado; alto: foto. */
+uniform float foto_cor : hint_range(0.0, 1.5) = 0.6;
+/** Amacia a cor da fotografia (lê uma versão menor dela): tira o grão miúdo, fica a forma. */
+uniform float foto_macia : hint_range(1.0, 6.0) = 2.0;
+group_uniforms paleta_do_kit;
+/** A saturação da cor da paleta (1 = a do kit). */
+uniform float cor_saturacao : hint_range(0.0, 1.5) = 1.0;
+/** O preto e o branco da paleta: nenhuma tinta fica mais escura que `cor_min` nem mais clara que `cor_max`. */
+uniform float cor_min : hint_range(0.0, 0.3) = 0.0;
+uniform float cor_max : hint_range(0.5, 1.0) = 1.0;
+group_uniforms acabamento;
+/** A sujeira ao pé das paredes (o primeiro metro e meio acima de `chao_y`). */
+uniform float sujeira : hint_range(0.0, 1.5) = 0.0;
+uniform float chao_y = 0.0;
+/** A folhagem macia: o claro em cima e o escuro embaixo da copa, e a luz que atravessa a folha (0 = a de antes). */
+uniform float folhagem : hint_range(0.0, 1.0) = 0.0;
+/** O vidro com fundo: atrás da janela, um cômodo falso com profundidade (0 = o vidro liso de antes). */
+uniform float vidro_fundo : hint_range(0.0, 1.0) = 0.0;
+group_uniforms;
 
 const int N = 27;
 const float CAMADA_TELHA = 17.0;
@@ -105,12 +141,48 @@ const vec2 T3[N] = {
 	vec2(0.8, 1.0), vec2(0.6, 1.0), vec2(0.5, 0.5)
 };
 
+// o caminho de fotografia: camada (-1 = fica o desenhado), metros por repetição, quanto a cor vai para a da foto, relevo
+const vec4 F1[N] = {
+	vec4(-1.0, 1.0, 0.0, 0.0),   //  0 liso
+	vec4(0.0, 3.0, 0.55, 1.0),   //  1 asfalto
+	vec4(1.0, 3.0, 0.3, 1.0),    //  2 piso (a calçada de placas)
+	vec4(2.0, 3.5, 0.2, 0.8),    //  3 concreto
+	vec4(3.0, 3.0, 0.0, 0.9),    //  4 reboco
+	vec4(5.0, 1.5, 0.3, 1.0),    //  5 tijolo
+	vec4(6.0, 2.2, 0.0, 0.5),    //  6 metal pintado
+	vec4(-1.0, 1.0, 0.0, 0.0),   //  7 metal cru
+	vec4(-1.0, 1.0, 0.0, 0.0),   //  8 vidro
+	vec4(7.0, 1.8, 0.2, 1.0),    //  9 madeira
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 10 folhagem
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 11 areia
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 12 rocha
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 13 tecido
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 14 plástico
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 15 adobe
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 16 terra
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 17 louça
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 18 papel
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 19 borracha
+	vec4(10.0, 3.0, 0.3, 0.8),   // 20 telhado (o plano: manta; o inclinado usa a ardósia, CAMADA_ARDOSIA)
+	vec4(0.0, 3.0, 0.0, 1.0),    // 21 faixa pintada (o grão do asfalto por baixo da tinta)
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 22 lataria
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 23 água
+	vec4(13.0, 2.5, 0.3, 1.0),   // 24 calçamento
+	vec4(-1.0, 1.0, 0.0, 0.0),   // 25 brita
+	vec4(11.0, 1.4, 0.5, 1.2)    // 26 tronco
+};
+const float CAMADA_ARDOSIA = 9.0;
+const int VIDRO = 8;
+const int FOLHAGEM = 10;
+
 varying flat int material_da_face;
+varying flat float de_predio;
 varying vec3 pos_mundo;
 varying vec3 normal_mundo;
 
 void vertex() {
 	material_da_face = int(COLOR.r * 255.0 + 0.5);
+	de_predio = COLOR.g;
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	normal_mundo = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
@@ -149,10 +221,57 @@ void fragment() {
 	vec2 ty = dFdy(uv_telha);
 	bool telha = c == TELHADO && n.y > 0.2 && n.y < 0.97;
 
-	vec3 p = pos_mundo / t1.y;
+	vec4 f1 = F1[c];
+	bool de_foto = foto > 0.0 && f1.x >= 0.0;
+	vec3 fc = vec3(0.5);       // a cor da foto sobre a média (0,5 = a média)
+	vec3 fa = vec3(1.0, 0.8, 0.0);   // oclusão, aspereza, metal da foto
+	float camada_foto = f1.x;
+	vec3 p = pos_mundo / (de_foto ? f1.y : t1.y);
 	vec3 dx = dFdx(p);
 	vec3 dy = dFdy(p);
-	if (telha) {
+	if (de_foto && telha) {
+		camada_foto = CAMADA_ARDOSIA;
+		vec2 u = uv_telha * 1.8 / 2.4;
+		vec2 ux = tx * 0.75;
+		vec2 uy = ty * 0.75;
+		vec3 tn = textureGrad(foto_n, vec3(u, camada_foto), ux, uy).rgb;
+		vec3 sobe = normalize(cross(ao_longo, n));
+		if (sobe.y < 0.0) {
+			sobe = -sobe;
+		}
+		desvio = (tn.r * 2.0 - 1.0) * ao_longo + (tn.g * 2.0 - 1.0) * sobe;
+		fc = textureGrad(foto_c, vec3(u, camada_foto), ux * foto_macia, uy * foto_macia).rgb;
+		fa = textureGrad(foto_a, vec3(u, camada_foto), ux, uy).rgb;
+		f1 = vec4(camada_foto, 2.4, 0.35, 1.0);
+	} else if (de_foto) {
+		fc = vec3(0.0);
+		fa = vec3(0.0);
+		if (w.x > 0.01) {
+			vec3 q = vec3(p.z, -p.y, camada_foto);
+			vec2 gx = vec2(dx.z, -dx.y);
+			vec2 gy = vec2(dy.z, -dy.y);
+			vec3 tn = textureGrad(foto_n, q, gx, gy).rgb;
+			desvio += w.x * vec3(0.0, tn.g * 2.0 - 1.0, tn.r * 2.0 - 1.0);
+			fc += w.x * textureGrad(foto_c, q, gx * foto_macia, gy * foto_macia).rgb;
+			fa += w.x * textureGrad(foto_a, q, gx, gy).rgb;
+		}
+		if (w.y > 0.01) {
+			vec3 q = vec3(p.x, p.z, camada_foto);
+			vec3 tn = textureGrad(foto_n, q, dx.xz, dy.xz).rgb;
+			desvio += w.y * vec3(tn.r * 2.0 - 1.0, 0.0, -(tn.g * 2.0 - 1.0));
+			fc += w.y * textureGrad(foto_c, q, dx.xz * foto_macia, dy.xz * foto_macia).rgb;
+			fa += w.y * textureGrad(foto_a, q, dx.xz, dy.xz).rgb;
+		}
+		if (w.z > 0.01) {
+			vec3 q = vec3(p.x, -p.y, camada_foto);
+			vec2 gx = vec2(dx.x, -dx.y);
+			vec2 gy = vec2(dy.x, -dy.y);
+			vec3 tn = textureGrad(foto_n, q, gx, gy).rgb;
+			desvio += w.z * vec3(tn.r * 2.0 - 1.0, tn.g * 2.0 - 1.0, 0.0);
+			fc += w.z * textureGrad(foto_c, q, gx * foto_macia, gy * foto_macia).rgb;
+			fa += w.z * textureGrad(foto_a, q, gx, gy).rgb;
+		}
+	} else if (telha) {
 		vec3 tn = textureGrad(detalhe_n, vec3(uv_telha, CAMADA_TELHA), tx, ty).rgb;
 		vec3 sobe = normalize(cross(ao_longo, n));
 		if (sobe.y < 0.0) {
@@ -202,19 +321,51 @@ void fragment() {
 	float mancha = texture(macro, uv_mancha / 17.0).r * 0.6 + texture(macro, uv_mancha / 5.3 + 0.37).g * 0.4 - 0.5;
 	mancha *= t3.x * manchas * intensidade;
 
+	// a paleta menos crua: menos saturada, sem preto nem branco puros (com os valores padrão, a do kit)
+	float cinza_da_base = dot(base, vec3(0.2126, 0.7152, 0.0722));
+	base = mix(vec3(cor_min), vec3(cor_max), mix(vec3(cinza_da_base), base, cor_saturacao));
+
 	float claro = (m.r - 0.5) * 2.0 * t1.w * intensidade;
-	vec3 cor = base * (1.0 + claro * 0.6) * (1.0 + mancha * 0.22);
-	// a tinta do material puxa o tom (multiplica em volta do neutro)
-	cor *= mix(vec3(1.0), cor_mat * 2.0, clamp(t3.y * tinta * intensidade, 0.0, 2.0));
-	// a fresta e o poro escurecem um pouco
-	cor *= mix(1.0, oclusao, 0.45 * quanto);
+	vec3 cor;
+	float aspereza;
+	if (de_foto) {
+		// a cor do kit, um pouco puxada para a do material de verdade (na mesma claridade), vezes a variação da foto
+		vec3 media = FOTO_MEDIA[int(camada_foto)];
+		vec3 alvo = media * (dot(base, vec3(0.2126, 0.7152, 0.0722)) / max(dot(media, vec3(0.2126, 0.7152, 0.0722)), 1e-3));
+		vec3 variacao = pow(max(fc * 2.0, vec3(0.0)), vec3(2.2));
+		cor = mix(base, alvo, f1.z * foto) * mix(vec3(1.0), variacao, foto_cor * foto) * (1.0 + mancha * 0.3);
+		oclusao = fa.r;
+		aspereza = clamp(fa.g + mancha * 0.1, 0.05, 1.0);
+		t1.z = f1.w;
+	} else {
+		cor = base * (1.0 + claro * 0.6) * (1.0 + mancha * 0.22);
+		// a tinta do material puxa o tom (multiplica em volta do neutro)
+		cor *= mix(vec3(1.0), cor_mat * 2.0, clamp(t3.y * tinta * intensidade, 0.0, 2.0));
+		// a fresta e o poro escurecem um pouco
+		cor *= mix(1.0, oclusao, 0.45 * quanto);
+		aspereza = clamp(mix(t2.x, t2.y, m.g) + mancha * 0.12, 0.02, 1.0);
+	}
+
+	// a copa: clara em cima, onde o céu chega, escura embaixo e por dentro
+	if (c == FOLHAGEM && folhagem > 0.0) {
+		cor *= mix(1.0, mix(0.62, 1.18, smoothstep(-0.7, 0.85, n.y)), folhagem);
+	}
+
+	// a sujeira ao pé da parede: o respingo da chuva e a poeira da rua escurecem e tiram o brilho do primeiro metro
+	if (sujeira > 0.0 && w.y < 0.5) {
+		float altura = pos_mundo.y - chao_y;
+		float borda = texture(macro, uv_mancha / 7.0 + 0.11).g + texture(macro, uv_mancha / 2.1).r * 0.5;
+		float pe = smoothstep(0.55 + borda * 1.1, 0.0, altura) * step(-0.5, altura) * sujeira;
+		cor *= mix(vec3(1.0), vec3(0.62, 0.57, 0.52), clamp(pe, 0.0, 1.0));
+		aspereza = mix(aspereza, 1.0, clamp(pe, 0.0, 1.0) * 0.5);
+	}
 
 	if (ver_classes) {
 		ALBEDO = cor_da_classe(c);
 		ROUGHNESS = 1.0;
 	} else {
 		ALBEDO = cor;
-		ROUGHNESS = mix(0.9, clamp(mix(t2.x, t2.y, m.g) + mancha * 0.12, 0.02, 1.0), quanto);
+		ROUGHNESS = mix(0.9, aspereza, quanto);
 		METALLIC = t2.z * quanto;
 		SPECULAR = mix(0.5, t2.w, quanto);
 		AO = mix(1.0, oclusao, 0.8 * quanto);
@@ -225,6 +376,52 @@ void fragment() {
 			vec3 acesa = texture(luz, UV).rgb;
 			EMISSION = acesa * luz_forca;
 			ALBEDO = mix(ALBEDO, acesa, clamp(max(acesa.r, max(acesa.g, acesa.b)), 0.0, 1.0) * 0.6);
+		}
+		if (c == FOLHAGEM && folhagem > 0.0) {
+			BACKLIGHT = cor * vec3(1.3, 1.5, 0.5) * 0.55 * folhagem;
+		}
+		if (c == VIDRO && vidro_fundo > 0.0 && de_predio < 0.5) {
+			// o vidro que não é janela de prédio (o do carro, do poste): escuro, liso, só reflete
+			ALBEDO = mix(ALBEDO, mix(base, vec3(0.03, 0.035, 0.045), 0.8), vidro_fundo);
+			ROUGHNESS = mix(ROUGHNESS, 0.08, vidro_fundo);
+			SPECULAR = mix(SPECULAR, 0.9, vidro_fundo);
+		}
+		if (c == VIDRO && vidro_fundo > 0.0 && de_predio >= 0.5 && abs(n.y) < 0.5) {
+			// o cômodo atrás da janela: um raio do olho entra pela vidraça e bate no fundo, no teto, no piso ou na parede
+			// de uma sala de 3,4 × 3 × 4,5 m, repetida ao longo da fachada e de andar em andar
+			vec3 olhar = normalize(pos_mundo - CAMERA_POSITION_WORLD);
+			vec3 ao_lado = normalize(cross(vec3(0.0, 1.0, 0.0), n));
+			vec3 sala = vec3(3.4, 3.0, 4.5);
+			vec2 na_fachada = vec2(dot(pos_mundo, ao_lado) / sala.x, (pos_mundo.y - chao_y) / sala.y);
+			vec2 qual = floor(na_fachada);
+			vec3 de = vec3(fract(na_fachada), 0.0);
+			vec3 para = vec3(dot(olhar, ao_lado) / sala.x, olhar.y / sala.y, max(dot(olhar, -n), 1e-3) / sala.z);
+			vec3 ate = (vec3(step(0.0, para.x), step(0.0, para.y), 1.0) - de) / (abs(para) + 1e-5) * sign(para + 1e-6);
+			float passo = min(ate.x, min(ate.y, ate.z));
+			vec3 bate = de + para * passo;
+			float sorte = fract(sin(dot(qual, vec2(12.9898, 78.233))) * 43758.5453);
+			float outra = fract(sorte * 7.31 + 0.17);
+			vec3 tinta_da_sala = mix(vec3(0.62, 0.55, 0.46), vec3(0.42, 0.50, 0.56), sorte);
+			vec3 dentro;
+			if (passo == ate.z) {
+				dentro = tinta_da_sala * 0.75;
+				// um móvel escuro encostado no fundo e um quadro
+				dentro *= 1.0 - 0.55 * step(bate.y, 0.34 + outra * 0.2) * step(abs(bate.x - 0.3 - outra * 0.4), 0.22);
+			} else if (passo == ate.y) {
+				dentro = para.y > 0.0 ? vec3(0.78, 0.76, 0.72) : vec3(0.30, 0.22, 0.16);
+			} else {
+				dentro = tinta_da_sala * 0.6;
+			}
+			dentro *= mix(1.0, 0.3, bate.z);          // a luz da janela morre para o fundo
+			float acesa_sala = step(0.93, outra);      // uma em cada quinze está de luz acesa
+			vec3 brilho_sala = dentro * (0.10 + acesa_sala * 0.9) * mix(vec3(1.0), vec3(1.0, 0.78, 0.5), acesa_sala);
+			// a cortina: em parte das janelas, um pano claro fecha um lado (recebe o sol como pano, sem fundo)
+			float pano = step(sorte, 0.14) * step(de.x, 0.2 + outra * 0.25);
+			ALBEDO = mix(base, mix(vec3(0.015), vec3(0.42, 0.40, 0.37) * (0.85 + 0.15 * sin(de.x * 90.0)), pano), vidro_fundo);
+			EMISSION += brilho_sala * (1.0 - pano) * vidro_fundo;
+			ROUGHNESS = mix(ROUGHNESS, mix(0.07, 0.85, pano), vidro_fundo);
+			SPECULAR = mix(SPECULAR, mix(0.9, 0.4, pano), vidro_fundo);
+			NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 		}
 	}
 }

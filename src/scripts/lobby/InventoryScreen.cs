@@ -124,9 +124,10 @@ public partial class InventoryScreen : LobbyScreen
 		digit.AddThemeFontOverride("font", UiFonts.Bold);
 		chip.AddChild(digit);
 		row.AddChild(chip);
-		Label label = UiKit.Text(text, null, UiTokens.TextPrimary);
+		Label label = UiKit.Truncated(text, null, UiTokens.TextPrimary);
 		label.AddThemeFontOverride("font", UiFonts.SemiBold);
 		row.AddChild(label);
+		row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		return row;
 	}
 
@@ -176,7 +177,7 @@ public partial class InventoryScreen : LobbyScreen
 			{
 				ToggleMode = true,
 				ButtonPressed = active,
-				CustomMinimumSize = new Vector2(96, 54),
+				CustomMinimumSize = new Vector2(88, 54),
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 				ThemeTypeVariation = active ? "" : "TertiaryButton",
 				FocusMode = FocusModeEnum.All,
@@ -251,9 +252,13 @@ public partial class InventoryScreen : LobbyScreen
 		column.AddChild(LockedRow("Granada 2", "Luz e fumaça: em breve"));
 		if (!second)
 		{
+			// O aviso quebra linha: numa linha só, com o nome do conjunto dentro,
+			// era mais largo que o painel e empurrava a grade e o detalhe para
+			// fora da tela (11/12).
 			HBoxContainer hint = UiKit.Row(UiTokens.S2);
-			hint.AddChild(UiKit.Caption(Loc.F("Duas primárias em {0}: Segunda primária, na loja", current.Name)));
-			hint.AddChild(UiKit.Spacer());
+			Label about = UiKit.Wrapped(UiKit.Caption(Loc.F("Duas primárias em {0}: Segunda primária, na loja", current.Name)));
+			about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+			hint.AddChild(about);
 			hint.AddChild(UiKit.Button("Ver na loja", ButtonKind.Tertiary, () => Shell.GoShop(Catalog.SecondPrimaryId(current.Index))));
 			column.AddChild(hint);
 		}
@@ -273,7 +278,7 @@ public partial class InventoryScreen : LobbyScreen
 		bool valid = current.Validate(out string error);
 		HBoxContainer status = UiKit.Row(UiTokens.S2);
 		status.AddChild(Icon.Make(valid ? IconKind.Check : IconKind.Warning, 14, valid ? UiTokens.Success : UiTokens.Danger));
-		status.AddChild(UiKit.Text(valid ? "Pronto para usar na partida" : error, "Caption", valid ? UiTokens.Success : UiTokens.Danger));
+		status.AddChild(UiKit.Wrapped(UiKit.Text(valid ? "Pronto para usar na partida" : error, "Caption", valid ? UiTokens.Success : UiTokens.Danger)));
 		column.AddChild(status);
 	}
 
@@ -366,7 +371,7 @@ public partial class InventoryScreen : LobbyScreen
 		text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 		text.MouseFilter = MouseFilterEnum.Ignore;
-		text.AddChild(UiKit.Caption(slot));
+		text.AddChild(UiKit.Caption(slot, truncated: true));
 		Label name = UiKit.Truncated(item?.Name ?? emptyName, null, item == null ? UiTokens.TextDisabled : UiTokens.TextPrimary);
 		name.AddThemeFontOverride("font", UiFonts.SemiBold);
 		text.AddChild(name);
@@ -516,7 +521,8 @@ public partial class InventoryScreen : LobbyScreen
 		bool usable = ItemInfo.Usable(item);
 		bool expired = Profile.IsExpired(item.Id);
 
-		Button equip = UiKit.Button(EquipLabel(item), ButtonKind.Primary, () => Equip(item));
+		// O texto leva o nome do conjunto: corta em vez de alargar o painel.
+		Button equip = UiKit.Fitted(UiKit.Button(EquipLabel(item), ButtonKind.Primary, () => Equip(item)));
 		equip.Disabled = !usable || IsEquippedHere(item) || item.Kind == ItemKind.Service && !Profile.Owns(item.Id);
 		column.AddChild(equip);
 

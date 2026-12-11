@@ -251,9 +251,7 @@ public partial class RoomScreen : LobbyScreen
 		title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		string where = _online ? Loc.F("Sala #{0} · online", S.Number) : Loc.T("Treinamento · offline");
 		title.AddChild(Deco.Kicker(where));
-		Label name = Deco.Big(S.Title, 44);
-		name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-		name.ClipText = true;
+		Label name = Deco.Big(S.Title, 44, truncated: true);
 		title.AddChild(name);
 		row.AddChild(title);
 

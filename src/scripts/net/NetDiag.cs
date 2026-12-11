@@ -109,6 +109,30 @@ public static class NetDiag
 		for (int i = 0; i < mine.Count - (Keep - 1); i++) DirAccess.RemoveAbsolute($"user://logs/{mine[i]}");
 	}
 
+	/// <summary>
+	/// O nome do que é sólido no mapa no ponto (na altura do peito de um
+	/// corpo cujo centro é <paramref name="center"/>), ou nulo se está livre.
+	/// Gente, áreas e os limites invisíveis do mapa não contam.
+	/// </summary>
+	public static string Inside(Node3D from, Vector3 center)
+	{
+		if (from == null || !from.IsInsideTree()) return null;
+		var query = new PhysicsPointQueryParameters3D
+		{
+			Position = center + Vector3.Up * 0.3f,
+			CollideWithAreas = false,
+			CollideWithBodies = true
+		};
+		foreach (var hit in from.GetWorld3D().DirectSpaceState.IntersectPoint(query, 4))
+		{
+			if (hit["collider"].Obj is not StaticBody3D body) continue;
+			string name = body.Name;
+			if (name.StartsWith("Limite") || name.StartsWith("Barreira")) continue;
+			return name;
+		}
+		return null;
+	}
+
 	public static string V(Vector3 v) => $"({v.X:0.00}, {v.Y:0.00}, {v.Z:0.00})";
 	public static string V(System.Numerics.Vector3 v) => $"({v.X:0.00}, {v.Y:0.00}, {v.Z:0.00})";
 }

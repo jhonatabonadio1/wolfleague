@@ -148,8 +148,12 @@ public sealed class ServerHealthTest : RegressionTest
 			BinaryWriter shot = NetWire.Begin(NetWire.Attack, out MemoryStream shotStream);
 			shot.Write((byte)Slot.Primary); shot.Write(0f); shot.Write(0f);
 			Receive(PeerShooter, shotStream.ToArray());
-			await Steps(b, SightRules.EveryTicks + 2);
-			b.Check(Placed(link, PeerHidden, Shooter), "o atirador atirou: ouve-se, e o escondido passa a receber o lugar dele");
+			// Já no estado seguinte (10/12), sem esperar a próxima conta da visão.
+			await Steps(b, NetRates.SnapshotEvery);
+			b.Check(Placed(link, PeerHidden, Shooter), "o atirador atirou: ouve-se, e o escondido passa a receber o lugar dele já no estado seguinte");
+			byte[] relayed = link.Sent.LastOrDefault(s => s.Peer == PeerHidden && s.Packet[0] == NetWire.Attack).Packet;
+			b.Check(relayed != null && relayed.Length == 1 + 8 + 1 + 4 + 4 + 1 + 8 + 12,
+				$"o aviso do tiro chega ao escondido com o lugar do atirador ({relayed?.Length ?? 0} bytes)");
 			await Steps(b, SightRules.HoldTicks + SightRules.LoudTicks + 12);
 			b.Check(!Placed(link, PeerHidden, Shooter), "passado o som, deixa de receber");
 			RegressionBench.Note($"linha de visão: {_match.SightRays} raios em {_tick} passos ({_match.SightRays / (double)_tick:0.0} por passo, 3 jogadores); estados sem o lugar: {_match.HiddenStates}");

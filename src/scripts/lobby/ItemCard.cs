@@ -151,7 +151,9 @@ public partial class ItemCard : PanelContainer
 		name.AddThemeFontOverride("font", UiFonts.SemiBold);
 		name.AddThemeFontSizeOverride("font_size", 17);
 		left.AddChild(name);
-		left.AddChild(UiKit.Text(Item.Type, "Caption"));
+		// O tipo corta como o nome: "Fuzil de precisão" numa língua mais
+		// comprida alargava o cartão, e com ele a grade inteira.
+		left.AddChild(UiKit.Truncated(Item.Type, "Caption"));
 		info.AddChild(left);
 
 		VBoxContainer right = UiKit.Column(0);

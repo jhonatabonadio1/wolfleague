@@ -280,7 +280,7 @@ public partial class HomeScreen : LobbyScreen
 		date.AddThemeFontSizeOverride("font_size", 12);
 		head.AddChild(date);
 		column.AddChild(head);
-		Label title = UiKit.Text(Loc.T(story.Title), "Subtitle");
+		Label title = UiKit.Truncated(Loc.T(story.Title), "Subtitle");
 		title.AddThemeFontOverride("font", UiFonts.DisplaySemi);
 		title.AddThemeFontSizeOverride("font_size", 24);
 		column.AddChild(title);

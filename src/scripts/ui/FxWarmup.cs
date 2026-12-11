@@ -67,6 +67,8 @@ public partial class FxWarmup : Node3D
 		Explosion.Spawn(this, spot + up, 2f);
 		ShockBlast.Spawn(this, spot + up, 2f);
 		BulletTracer.Spawn(this, spot - right * 3f + up, spot + right * 3f + up, Colors.White);
+		// O impacto da bala (faíscas, poeira, lascas, brilho e as luzes dele).
+		ImpactFx.Warm(this, spot + up * 0.5f);
 
 		// O corpo e o lobo de cada personagem (o modelo, os materiais, a crosta de
 		// gelo por cima de um deles), carregados num fio à parte: a tela de

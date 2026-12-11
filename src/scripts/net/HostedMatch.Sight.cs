@@ -57,6 +57,11 @@ public sealed partial class HostedMatch
 		if (!_bodies.TryGetValue(receiver, out ServerBody body) || !body.Placed) return true;
 		if (!theirs.IsBot && (!_bodies.TryGetValue(target, out ServerBody them) || !them.Alive)) return true;
 
+		// Quem atacou se ouve de longe, já neste passo (10/12): o estado do mundo
+		// que sai junto do aviso do tiro já traz o lugar dele — sem esperar a
+		// próxima conta da visão (até 6 passos), em que o tiro saía de onde o
+		// atacante tinha sido visto pela última vez.
+		if (SightRules.Fresh(_loudAt.GetValueOrDefault(target), _tick, SightRules.LoudTicks)) return true;
 		if (body.Alive) return SightRules.Fresh(_knownAt.GetValueOrDefault((receiver, target)), _tick);
 
 		// Morto, assiste os aliados: sabe o que algum deles sabe (sem aliado vivo, tudo).

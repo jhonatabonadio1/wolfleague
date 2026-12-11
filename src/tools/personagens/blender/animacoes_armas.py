@@ -145,6 +145,15 @@ POSTURA = {
     },
 }
 
+# Onde a coronha encosta no ombro, acima do ponto achado na malha (m, no "para cima" da arma; o ponto achado é o meio dos
+# 2 cm mais de trás da arma, o meio da soleira). A SKS tem a coronha caída: o meio da soleira fica 5,7 cm abaixo do punho
+# da arma (no AR-15, 1,1 cm acima) e a soleira tem 13 cm de altura. Com o meio dela no bolso do ombro o punho direito
+# ficava quase na altura do ombro (6 cm abaixo dele; no AR-15, 16), o pulso dobrado 50° e o cotovelo aberto 67° do "para
+# baixo" (Jhon, 11/12: "braço torto"). Quem empunha uma coronha caída encosta a parte de cima dela: 10 cm acima do meio
+# (o talão fica 3 cm abaixo do bolso), o pulso vai a 20° e o cotovelo a 28° parado, 35° e 42° mirando — os do AR-15 (9–18°
+# e 24–30°). O Timberwolf, 4 cm: de 41° e 53° para 16° e 20°.
+CORONHA_SOBE = {'sks': 0.10, 'timberwolf': 0.04}
+
 # A postura de uma arma só, por cima da do tipo dela (só as chaves que mudam). Variáveis de ambiente para procurar:
 # POSTURA_<ARMA>_<ESTADO>_<CHAVE>=valores (ex.: POSTURA_MP153_QUADRIL_CORONHA=0.0,0.0,-0.08).
 POSTURA_ARMA = {}
@@ -841,6 +850,12 @@ class Conjunto:
         atras = [(p, osso) for t, p, osso in ts if t < fim + 0.02]
         osso = max(set(x for _, x in atras), key=lambda x: sum(1 for _, y in atras if y == x))
         centro = sum((p for p, x in atras if x == osso), Vector()) / sum(1 for _, x in atras if x == osso)
+        # (a coronha caída encosta no ombro pela parte de cima da soleira, não pelo meio — CORONHA_SOBE)
+        if os.environ.get('MEDIR_CORONHA'):
+            alt = sorted((p - o).dot(cima) for t, p, _ in ts if t < fim + 0.02)
+            print(f'CORONHA {self.chave}: o ponto achado a {(centro - o).dot(cima) * 100:+.1f} cm do osso da arma no "para cima" dela e {(centro - o).dot(frente) * 100:+.1f} cm no "para a frente"; '
+                  f'os pontos dos 2 cm de trás vão de {alt[0] * 100:+.1f} a {alt[-1] * 100:+.1f} cm ({len(alt)} pontos, {len(atras)} no total, osso {osso})', flush=True)
+        centro = centro + cima * float(os.environ.get('CORONHA_SOBE', CORONHA_SOBE.get(self.chave, 0.0))) * self.escala
         self.coronha_osso = osso
         self.coronha_local = self.m(osso).inverted() @ centro
 
@@ -1396,6 +1411,13 @@ class Braco:
         self.torcao_livre = 0.0
         # quanto custa (por grau) o cotovelo longe do lado preferido (pref)
         self.peso_cotovelo = 0.08
+        # a que distância do eixo do tronco (do meio dele ao pescoço) o cotovelo começa a custar (m): o tronco mais a
+        # manga. 0,19 serve à Eve; quem veste casaco grosso leva mais (mao_manny_anim.py, ``tronco_do_personagem``)
+        self.raio_tronco = 0.19
+        # quanto custa (por metro) o antebraço por dentro do tronco: dois pontos dele, a 35% e a 65% do cotovelo ao
+        # pulso, a menos que o raio do tronco menos 4 cm (o antebraço é mais fino que o cotovelo dobrado) do eixo.
+        # 0 = não conta (o animacoes_armas.py); o mao_manny_anim.py liga
+        self.peso_antebraco = 0.0
 
     def torcao_do_ombro(self, M, Yu, H):
         """O quanto (graus) o braço de cima, com o eixo Yu e a dobra do cotovelo
@@ -1484,8 +1506,15 @@ class Braco:
             eixo_t = (topo_tronco - meio_tronco)
             tt = max(0.0, min(1.0, (E - meio_tronco).dot(eixo_t) / eixo_t.length_squared))
             perto = (E - (meio_tronco + eixo_t * tt)).length
-            if perto < 0.19:
-                custo += (0.19 - perto) * 1500
+            if perto < self.raio_tronco:
+                custo += (self.raio_tronco - perto) * 1500
+            if self.peso_antebraco:
+                for fr in (0.35, 0.65):
+                    P = E + (W - E) * fr
+                    tp = max(0.0, min(1.0, (P - meio_tronco).dot(eixo_t) / eixo_t.length_squared))
+                    dp = (P - (meio_tronco + eixo_t * tp)).length
+                    if dp < self.raio_tronco - 0.04:
+                        custo += (self.raio_tronco - 0.04 - dp) * self.peso_antebraco
             # muito para trás das costas
             if E.y > S.y + 0.12:
                 custo += (E.y - S.y - 0.12) * 500

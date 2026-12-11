@@ -31,6 +31,7 @@ import bpy  # noqa: E402
 from mathutils import Matrix, Quaternion, Vector  # noqa: E402
 
 import animacoes_armas as aa  # noqa: E402
+import juntas_dos_dedos as jd  # noqa: E402
 import mao_manny as mm  # noqa: E402
 import mao_manny_tpose as mt  # noqa: E402
 import poses_armas as pa  # noqa: E402
@@ -55,7 +56,10 @@ CORONHADA_CORPO = {
 CORONHADA_ARMA = {'mp153': dict(gira=30.0, inclina=14.0, avanca=0.05, sobe=0.02, lado=-0.04),
                   # a SKS: na primeira pessoa o golpe dela já vai 10 cm para a direita (``coronhada.py``, ``EXTRA``), e com os
                   # 10 daqui por cima o punho direito dobrava 86° e o cotovelo ia a 114°; sem eles, 64° e 74°
-                  'sks': dict(gira=20.0, inclina=9.0, avanca=0.0, sobe=0.0, lado=0.0)}
+                  'sks': dict(gira=20.0, inclina=9.0, avanca=0.0, sobe=0.0, lado=0.0),
+                  # o Timberwolf: o tronco gira mais com o golpe e o conjunto vai 6 cm para a esquerda — o punho direito
+                  # dobrava 86° (e 46° de lado) no golpe; assim, 65°
+                  'timberwolf': dict(gira=35.0, inclina=9.0, avanca=0.0, sobe=0.0, lado=-0.06)}
 # A força do golpe no tempo (s): recua um instante (negativo), chega, passa um pouco e volta sem parar.
 CORONHADA_FORCA = ((0.0, 0.0), (0.035, -0.22), (0.085, 1.0), (0.130, 1.08), (0.200, 0.62), (0.320, 0.0), (0.400, 0.0))
 
@@ -263,6 +267,17 @@ RECARGA_CANO = float(os.environ.get('RECARGA_CANO', 5.0))
 # mira, o antebraço na frente do rosto (Jhon, 08/12, com as capturas). Girada 45°, ela abraça o pescoço por baixo e o
 # antebraço desce: cotovelo de 59–66° para 14–22° do "para baixo" parado, de 59–66° para 21–48° mirando.
 DIREITA_FORA_DA_TELA = ('mp153',)
+# O personagem que é outro com outra roupa (o mesmo esqueleto e a mesma mão): o corpo de antes dos ossos do Manny é o
+# do personagem de base; a roupa (o casaco da Eve Winter) entra pelo `humano.glb` dele, de onde saem o bolso do ombro
+# (onde a coronha encosta) e a grossura do tronco e da manga (de onde o cotovelo tem de desviar).
+VESTE = {'eve_winter': 'eve'}
+# A grossura do tronco mais a da manga da Eve (m; ``tronco_do_personagem``), para a qual os 19 cm do cotovelo
+# (``Braco.raio_tronco``) foram acertados: quem tem mais que isso leva a diferença a mais.
+TRONCO_DA_EVE = float(os.environ.get('TRONCO_DA_EVE', 0.197))
+# (quanto dessa diferença o cotovelo desvia: 1 = toda)
+TRONCO_PARTE = float(os.environ.get('TRONCO_PARTE', 0.5))
+# Quanto custa (por metro) o antebraço por dentro do tronco na escolha do cotovelo (``Braco.peso_antebraco``).
+PESO_ANTEBRACO = float(os.environ.get('PESO_ANTEBRACO', 800.0))
 MAO_GIRA = {}
 # O fuzil de ferrolho (o Timberwolf): na primeira pessoa a mão direita pega a bola da alavanca girada 120° em volta da
 # haste, para o antebraço de lá (o ombro de lá fica acima da câmera) vir de baixo. No corpo, com o ombro atrás da
@@ -394,7 +409,7 @@ class Copia:
     def __init__(self, personagem, arma):
         self.personagem, self.arma = personagem, arma
         self.glb = os.environ.get('HUMANO_GLB') or os.path.join(RAIZ, 'assets/personagens', personagem, 'humano.glb')
-        self.original = os.path.join(mm.COPIAS, f'humano_{personagem}_antes_manny.glb')
+        self.original = os.path.join(mm.COPIAS, f'humano_{VESTE.get(personagem, personagem)}_antes_manny.glb')
 
     def preparar(self):
         self.novo, self.nomes = dados_do_glb_novo(self.glb)
@@ -427,12 +442,15 @@ class Copia:
             d_['ombro_d'] = (OMBRO_MIRA_PISTOLA, d_['ombro_d'][1])
             d_['ombro_e'] = (OMBRO_MIRA_PISTOLA, d_['ombro_e'][1])
             aa.POSTURA['pistola']['mira'] = d_
+        tronco_ = self.tronco_do_personagem()
         self.plano = aa.Plano(self.corpo, self.rig, self.arma)
         self.ger = mm.Gerador(self.corpo, self.rig, self.plano, self.Qe, {}, None)
         for br in self.ger.braco.values():
             br.peso_torcao = PESO_TORCAO
             br.torcao_livre = TORCAO_LIVRE
             br.peso_cotovelo = PESO_COTOVELO
+            br.raio_tronco = 0.19 + tronco_
+            br.peso_antebraco = PESO_ANTEBRACO
         # os eixos dos ossos daqui e de lá: iguais, a menos da rotação global do alinhamento
         # (cada osso daqui = uma rotação só (a mesma em todos) vezes o de lá)
         fp = {b.name: (self.rig.arm.matrix_world @ b.matrix_local).to_3x3().normalized() for b in self.rig.arm.data.bones}
@@ -476,6 +494,59 @@ class Copia:
         m = self.novo[pai]['acerto'].inverted() @ desvio @ delta.to_matrix().to_4x4() @ d['acerto']
         q = m.to_quaternion().normalized()
         return -q if q.w < 0 else q
+
+    def delta_do_jogo(self, nome, q):
+        """O contrário de ``quatérnio_do_jogo``: a rotação local do osso do Blender (o delta em relação ao
+        repouso) que dá a rotação local ``q`` no espaço do nó do glTF."""
+        d = self.novo[nome]
+        pai = d['pai']
+        desvio = self.novo[pai]['ml'].inverted() @ d['ml']
+        m = desvio.to_3x3().inverted() @ self.novo[pai]['acerto'].to_3x3() @ q.to_matrix() @ d['acerto'].to_3x3().inverted()
+        return m.to_quaternion().normalized()
+
+    def endireitar_dedos(self, clipe, k, deltas, trans, s):
+        """As juntas dos dedos da mão ``s`` como as de um dedo, no quadro (``juntas_dos_dedos.py``; Jhon, 11/12: "tem
+        muito dedo torto"): a cópia osso por osso traz da primeira pessoa juntas do meio e da ponta dobradas de lado e
+        torcidas, que lá a câmera não vê. Cada dedo fica onde o de lá está (as juntas e a ponta, por mínimos quadrados)
+        com as juntas que um dedo tem. Devolve (quanto o dedo que mais saiu do lugar saiu, m; o nome dele).
+        DEDOS_DE_LA=1 deixa a cópia crua (para comparar)."""
+        if os.environ.get('DEDOS_DE_LA'):
+            return 0.0, ''
+        if not hasattr(self, '_repouso_jd'):
+            self._repouso_jd = jd.repouso_do_glb(self.glb)
+            self._dedos_antes = {}
+        rep = self._repouso_jd
+        antes = self._dedos_antes.setdefault((clipe, s), {})
+        if k == 0:
+            antes.clear()
+
+        def q(nm):
+            x = self.quatérnio_do_jogo(nm, deltas[nm])
+            return (x.x, x.y, x.z, x.w)
+
+        def p(nm):
+            return jd.np.array(self.posicao_do_jogo(nm, deltas[nm], trans[nm]))
+
+        def por(nm, x):
+            deltas[nm] = self.delta_do_jogo(nm, Quaternion((x[3], x[0], x[1], x[2])))
+        pior = (0.0, '')
+        for d in jd.DEDOS:
+            n1, n2, n3 = (f'{d}_0{i}_{s}' for i in (1, 2, 3))
+            q1, q2, q3, erro, x = jd.endireitar_dedo(q(n1), q(n2), q(n3), p(n2), p(n3), rep[f'{d}_04_{s}'][1], jd.partes(rep[n1][0])[2], antes.get(d))
+            antes[d] = x
+            por(n1, q1)
+            por(n2, q2)
+            por(n3, q3)
+            if erro > pior[0]:
+                pior = (erro, f'{d}_{s}')
+        n2, n3 = f'thumb_02_{s}', f'thumb_03_{s}'
+        q2, q3, erro, x = jd.endireitar_polegar(q(n2), q(n3), p(n3), rep[f'thumb_04_{s}'][1], jd.partes(rep[n2][0])[2], antes.get('thumb'))
+        antes['thumb'] = x
+        por(n2, q2)
+        por(n3, q3)
+        if erro > pior[0]:
+            pior = (erro, f'thumb_{s}')
+        return pior
 
     def rolar_braco(self, M, locais, br, lado):
         """O braço de cima gira em volta do próprio eixo (ROLO_BRACO graus; o esquerdo ao
@@ -1423,6 +1494,35 @@ class Copia:
             local = Matrix.LocRotScale(a.translation.lerp(b.translation, w), a.to_quaternion().slerp(b.to_quaternion(), w), None)
         return q['col'] @ local @ q['col'].inverted()
 
+    def dedos_na_arma(self):
+        """Quanto a pele de cada mão (os dedos e a palma do glb novo, já posado) entra na arma (m), e em que osso: o
+        que se vê de fora como "mão por dentro da arma". A distância é a do ponto à face mais perto da peça, com o
+        sinal da normal dela (``Conjunto.distancia``): em peça fina ou aberta o sinal engana, e por isso só conta o
+        que entra menos de 2 cm (mais que isso é o outro lado da peça)."""
+        dg = bpy.context.evaluated_depsgraph_get()
+        self.rig.congelar()
+        out = {}
+        for o in self._novo_malhas:
+            g = {x.index: x.name for x in o.vertex_groups}
+            donos = {}
+            for v in o.data.vertices:
+                if v.groups:
+                    n_ = g[max(v.groups, key=lambda x: x.weight).group]
+                    if n_.endswith(('_r', '_l')) and n_.split('_')[0] in mt.TODOS:
+                        donos[v.index] = n_
+            if not donos:
+                continue
+            em = o.evaluated_get(dg).to_mesh()
+            for i, n_ in donos.items():
+                r_ = self.rig.distancia(o.matrix_world @ em.vertices[i].co, teto=0.03)
+                d_ = r_[0] if isinstance(r_, tuple) else r_
+                if d_ is not None and -0.02 < d_ < 0:
+                    s_ = n_[-1]
+                    if -d_ > out.get(s_, (0.0, ''))[0]:
+                        out[s_] = (-d_, n_)
+            o.evaluated_get(dg).to_mesh_clear()
+        return out
+
     def arma_no_corpo(self):
         """Quanto a arma entra no corpo (m) — tronco, quadril e pernas do glb novo já posado —, e em
         que peça. A mão que segura fica de fora (ela é medida contra a arma em outro lugar)."""
@@ -1505,8 +1605,8 @@ class Copia:
             out[lado + '_onde'] = onde
         return out
 
-    def posar_novo(self, locais, deltas, trans):
-        """Põe o glb novo (importado uma vez) na pose do quadro."""
+    def importar_novo(self):
+        """O glb do jogo (o corpo que se vê), importado uma vez; o de antes, que só serve de esqueleto, some das fotos."""
         if not hasattr(self, '_novo_arm'):
             antes = set(bpy.data.objects)
             bpy.ops.import_scene.gltf(filepath=self.glb)
@@ -1514,6 +1614,72 @@ class Copia:
             self._novo_malhas = [o for o in bpy.data.objects if o.type == 'MESH' and o.parent == self._novo_arm]
             for o in self.corpo.malhas:
                 o.hide_render = True
+
+    def tronco_do_personagem(self):
+        """Quanto o tronco mais a manga deste personagem são mais grossos que os da Eve (m), medidos no glb do jogo em
+        repouso — e, de passagem, o bolso do ombro na roupa de quem veste outra (``VESTE``).
+
+        O cotovelo é escolhido com o tronco como um cilindro de 19 cm em volta do eixo dele (``Braco.raio_tronco``),
+        o da Eve de colete. Com a jaqueta do Barut ou o casaco da Eve Winter, o cotovelo e a manga ficavam por dentro
+        da roupa (Jhon, 11/12: "braço passando por dentro do corpo"). A grossura do tronco: a distância ao eixo (do
+        Spine1 ao pescoço) da pele do tronco, da cintura ao peito, pelos lados e por trás (o percentil 85); a da
+        manga: a distância da pele do braço de cima ao osso, na metade de baixo dele (a mediana)."""
+        self.importar_novo()
+        bpy.context.view_layer.update()
+        arm = self._novo_arm
+        mw = arm.matrix_world
+        osso = lambda n_: mw @ arm.data.bones[next(b.name for b in arm.data.bones if b.name.endswith(n_))].head_local
+        base, topo = osso('Spine1'), osso('Neck')
+        eixo = (topo - base).normalized()
+        z0, z1 = osso('Spine').z, osso('Spine2').z + 0.06
+        tronco, manga = [], []
+        cot = {l_: (osso(l_ + 'Arm'), osso(l_ + 'ForeArm')) for l_ in ('Right', 'Left')}
+        for o in self._novo_malhas:
+            g = {x.index: x.name for x in o.vertex_groups}
+            for v in o.data.vertices:
+                if not v.groups:
+                    continue
+                n_ = g[max(v.groups, key=lambda x: x.weight).group]
+                p_ = o.matrix_world @ v.co
+                if any(n_.endswith(x) for x in ('Spine', 'Spine1', 'Spine2')) and z0 <= p_.z <= z1:
+                    r_ = p_ - base
+                    r_ = r_ - eixo * r_.dot(eixo)
+                    # (pela frente o peito não é por onde o cotovelo passa: só os lados e as costas)
+                    if abs(r_.dot(pa.DIREITA)) > r_.dot(pa.FRENTE):
+                        tronco.append(r_.length)
+                for l_, (a_, b_) in cot.items():
+                    if n_.endswith(l_ + 'Arm'):
+                        e_ = (b_ - a_)
+                        t_ = (p_ - a_).dot(e_) / e_.length_squared
+                        if 0.5 <= t_ <= 0.95:
+                            manga.append(((p_ - a_) - e_ * t_).length)
+        tronco.sort()
+        manga.sort()
+        T = tronco[int(len(tronco) * 0.85)] if tronco else 0.0
+        A = manga[len(manga) // 2] if manga else 0.0
+        extra = max(0.0, T + A - TRONCO_DA_EVE) * TRONCO_PARTE if TRONCO_DA_EVE > 0 else 0.0
+        print(f'TRONCO {self.personagem}: o tronco a {T * 100:.1f} cm do eixo, a manga a {A * 100:.1f} cm do osso; soma {(T + A) * 100:.1f} cm (a Eve: {TRONCO_DA_EVE * 100:.1f}); o cotovelo desvia {extra * 100:.1f} cm a mais', flush=True)
+        if self.personagem in VESTE:
+            # o bolso do ombro na roupa: o mesmo raio do corpo de base (``Corpo._medir_rosto``), na malha de fora
+            corpo = self.corpo
+            junta = corpo.arm.data.bones[corpo.n('RightArm')].head_local
+            alvo = Vector((junta.x * aa.BOLSO[0], -1.0, junta.z + aa.BOLSO[1]))
+            dg = bpy.context.evaluated_depsgraph_get()
+            melhor = None
+            for o in self._novo_malhas:
+                mi = o.matrix_world.inverted()
+                ok, loc, _, _ = o.ray_cast(mi @ alvo, (mi.to_3x3() @ Vector((0, 1, 0))).normalized(), depsgraph=dg)
+                if ok and (melhor is None or (o.matrix_world @ loc).y < melhor.y):
+                    melhor = o.matrix_world @ loc
+            if melhor is not None and melhor.y < corpo.bolso_repouso.y:
+                print(f'TRONCO {self.personagem}: o bolso do ombro {(corpo.bolso_repouso.y - melhor.y) * 100:.1f} cm mais à frente (a roupa)', flush=True)
+                corpo.bolso_repouso = melhor
+                corpo.bolso_local = corpo.arm.data.bones[corpo.n('RightShoulder')].matrix_local.inverted() @ melhor
+        return extra
+
+    def posar_novo(self, locais, deltas, trans):
+        """Põe o glb novo (importado uma vez) na pose do quadro."""
+        self.importar_novo()
         for pb in self._novo_arm.pose.bones:
             pb.rotation_mode = 'QUATERNION'
             if pb.name in deltas:
@@ -1583,9 +1749,21 @@ class Copia:
                 o.hide_render = False
             for o in getattr(self, '_novo_malhas', []):
                 o.hide_render = True
-        for vista, de in vistas:
+        if os.environ.get('FOTOS_CADA_MAO'):
+            # de perto, uma mão de cada vez: por fora (as costas da mão), pela frente, por baixo e por dentro (do
+            # lado da outra mão) — para conferir dedo por dedo
+            vistas = []
+            for lado_, s_, fora_ in (('Right', 'd', pa.DIREITA), ('Left', 'e', -pa.DIREITA)):
+                pulso_ = M[self.corpo.n(lado_ + 'Hand')].translation
+                alvo_ = pulso_ + (M[self.corpo.n(lado_ + 'HandMiddle1')].translation - pulso_) * 1.3
+                vistas += [(f'mao_{s_}_fora', alvo_ + fora_ * 0.5 + pa.CIMA * 0.12 + pa.FRENTE * 0.08, alvo_),
+                           (f'mao_{s_}_frente', alvo_ + pa.FRENTE * 0.5 + fora_ * 0.2 + pa.CIMA * 0.08, alvo_),
+                           (f'mao_{s_}_baixo', alvo_ - pa.CIMA * 0.45 + fora_ * 0.22 + pa.FRENTE * 0.12, alvo_),
+                           (f'mao_{s_}_dentro', alvo_ - fora_ * 0.5 + pa.FRENTE * 0.18 + pa.CIMA * 0.1, alvo_)]
+            fov = 62
+        for vista, de, *alvo in vistas:
             arq = os.path.join(saida, f'_{nome}_{k:03d}_{vista}.png')
-            pa.foto(arq, de, c, fov)
+            pa.foto(arq, de, alvo[0] if alvo else c, fov)
             out.append(arq)
         return out
 
@@ -1642,7 +1820,7 @@ class Copia:
         """O arrasto da mão esquerda para a concha (PISTOLA_CONCHA), no mundo, com o conjunto já
         posto: inteiro com ela no punho da arma (onde está, vista da direita, no começo do parado),
         e sumindo até 5 cm longe dali (o pente, o saque)."""
-        mm_ = float(os.environ.get('PISTOLA_CONCHA', PISTOLA_CONCHA.get(self.personagem, 0.0)))
+        mm_ = float(os.environ.get('PISTOLA_CONCHA', PISTOLA_CONCHA.get(VESTE.get(self.personagem, self.personagem), 0.0)))
         if mm_ <= 0.0:
             return Vector()
         # a esquerda vista da mão direita (que segura a arma): na mira de lá o conjunto anda em
@@ -1658,7 +1836,7 @@ class Copia:
         if cima.dot(pa.CIMA) < 0:
             cima = -cima
         rec = os.environ.get('PISTOLA_RECUO')
-        b, l, c = tuple(float(x) for x in rec.split(',')) if rec else PISTOLA_RECUO.get(self.personagem, (0.0, 0.0, 0.0))
+        b, l, c = tuple(float(x) for x in rec.split(',')) if rec else PISTOLA_RECUO.get(VESTE.get(self.personagem, self.personagem), (0.0, 0.0, 0.0))
         return (lat * (mm_ + l) - f * b + cima * c) / 1000.0 * w
 
     def curva_do_recuo(self, passos=range(0, 61, 4)):
@@ -1900,6 +2078,7 @@ class Copia:
         out.pino = [round(LANCE_PINO_SAI, 4), round(LANCE_PINO_SAI + LANCE_LARGA, 4)] if (tipo == 'granada' and nome == 'armar') else None
         pior_falta = 0.0
         pior_ponta = 0.0
+        pior_dedo = (0.0, '', 0)
         pior_torcao = 0.0
         torcao_lado = {}
         cotovelo_lado = {}
@@ -1916,7 +2095,7 @@ class Copia:
                 pref = (q.get('cotovelo_d') or des['cotovelo_d']) if lado == 'Right' else (q.get('cotovelo_e') or des['cotovelo_e'])
                 if tipo in ('fuzil', 'pistola'):
                     pref = COTOVELO_BAIXO
-                    fora = os.environ.get('COTOVELO_D_MIRA', COTOVELO_D_MIRA.get(self.personagem))
+                    fora = os.environ.get('COTOVELO_D_MIRA', COTOVELO_D_MIRA.get(VESTE.get(self.personagem, self.personagem)))
                     if tipo == 'fuzil' and lado == 'Right' and fora and q.get('w_mira', 0.0) > 0.0:
                         alvo_ = tuple(float(x) for x in fora.split(','))
                         pref = tuple(a + (b - a) * q['w_mira'] for a, b in zip(COTOVELO_BAIXO, alvo_))
@@ -2030,6 +2209,17 @@ class Copia:
                         q['col'] = (Matrix.Translation(pulso) @ rot.to_4x4()) @ (Matrix.Translation(pulso) @ antes_.to_4x4()).inverted() @ q['col']
                         rig.colocar(q['col'])
                 r = br.resolver(M, locais, pulso, rot, pref, corpo.mao[lado], cotovelo_max_z=alto, peso_tempo=peso_t, alvo=alvo_p)
+                if os.environ.get('MEDIR_IDEAL') and nome in os.environ['MEDIR_IDEAL'].split(',') and k == 0:
+                    # onde o cotovelo teria de estar para o punho ficar reto (o pulso menos o antebraço na linha da
+                    # mão), e a que distância do ombro isso fica: igual ao braço de cima, o punho reto é possível
+                    S_ = M[br.up].translation
+                    A_ = (rot @ corpo.mao[lado]['dedos']).normalized()
+                    Ei_ = pulso - A_ * br.b
+                    v_ = Ei_ - S_
+                    print(f'IDEAL {nome} {lado}: cotovelo de punho reto a {v_.length * 100:.1f} cm do ombro (o braço de cima tem {br.a * 100:.1f}); '
+                          f'do ombro: direita {v_.dot(pa.DIREITA) * 100:+.1f} frente {v_.dot(pa.FRENTE) * 100:+.1f} cima {v_.dot(pa.CIMA) * 100:+.1f} cm; '
+                          f'a mão aponta (direita, frente, cima) {A_.dot(pa.DIREITA):+.2f} {A_.dot(pa.FRENTE):+.2f} {A_.dot(pa.CIMA):+.2f}; '
+                          f'pulso do ombro {(pulso - S_).dot(pa.DIREITA) * 100:+.1f} {(pulso - S_).dot(pa.FRENTE) * 100:+.1f} {(pulso - S_).dot(pa.CIMA) * 100:+.1f}', flush=True)
                 if os.environ.get('MEDIR_PUNHO') and nome in os.environ['MEDIR_PUNHO'].split(',') and (k in (0, n // 2, n - 1) or os.environ.get('MEDIR_PUNHO_TODOS')):
                     cano_ = self.cano()
                     print(f'PUNHO {nome} q{k} {lado}: de lá {fp["dobra"]:.0f}°/{fp["lado"]:.0f}°, aqui {r["dobra"]:.0f}°/{r["lado"]:.0f}° '
@@ -2113,6 +2303,9 @@ class Copia:
                 # na recarga a esquerda segura o pente: os dedos dela ficam os de lá
                 if tipo == 'pistola' and PISTOLA_DEDOS_JUNTOS and (lado == 'Right' or not nome.startswith('recarga')):
                     juntar_dedos(deltas, s)
+                e_, o_ = self.endireitar_dedos(nome, k, deltas, trans, s)
+                if e_ > pior_dedo[0]:
+                    pior_dedo = (e_, o_, k)
             # o osso de torção do braço de cima (torcao_braco.py): o giro contrário ao do braço em
             # volta de si, para a pele perto do ombro só balançar (Jhon: "braço da granada torcendo")
             torcoes = {}
@@ -2165,6 +2358,11 @@ class Copia:
                 print(f'PINO q{k}: a ponta do indicador a {min((ponta - p_).length for p_ in pts_) * 1000:.0f} mm da argola '
                       f'({(ponta - meio_).length * 1000:.0f} mm do meio dela); a de lá a {min((ponta_fp - p_).length for p_ in pts_) * 1000:.0f} mm '
                       f'({(ponta_fp - meio_).length * 1000:.0f} mm do meio); daqui à de lá {(ponta - ponta_fp).length * 1000:.0f} mm', flush=True)
+            if os.environ.get('MEDIR_DEDOS_ARMA') and nome in os.environ['MEDIR_DEDOS_ARMA'].split(',') and k % int(os.environ.get('MEDIR_PASSO', 3)) == 0:
+                self.posar_novo(locais, deltas, trans)
+                rig.colocar(q['col'])
+                da_ = self.dedos_na_arma()
+                print(f'DEDOS_ARMA {nome} q{k}: D {da_.get("r", (0, ""))[0] * 1000:.1f} mm ({da_.get("r", (0, ""))[1]}) E {da_.get("l", (0, ""))[0] * 1000:.1f} mm ({da_.get("l", (0, ""))[1]})', flush=True)
             if os.environ.get('MEDIR_CORPO') and nome in os.environ['MEDIR_CORPO'].split(','):
                 self.posar_novo(locais, deltas, trans)
                 rig.colocar(q['col'])
@@ -2200,7 +2398,7 @@ class Copia:
                     pior_ponta = max(pior_ponta, e_)
         if os.environ.get('DEPURAR'):
             print('OSSOS', nome, {k_: round(v_ * 1000, 1) for k_, v_ in sorted(por_osso.items(), key=lambda x: -x[1])[:10]})
-        print(f'CLIPE {nome:12s} {out.quadros:3d} q: mão a {pior_falta * 1000:.1f} mm do lugar; junta de dedo daqui contra a de lá: até {pior_ponta * 1000:.1f} mm; ombro torcido até {pior_torcao:.0f}° (direito {torcao_lado.get("Right", 0):.0f}°, esquerdo {torcao_lado.get("Left", 0):.0f}°); cotovelo longe do para baixo até D {cotovelo_lado.get("Right", 0):.0f}° E {cotovelo_lado.get("Left", 0):.0f}°; punho torto a mais que o de lá até D {punho_lado.get("Right", 0):.0f}° E {punho_lado.get("Left", 0):.0f}°', flush=True)
+        print(f'CLIPE {nome:12s} {out.quadros:3d} q: mão a {pior_falta * 1000:.1f} mm do lugar; junta de dedo daqui contra a de lá: até {pior_ponta * 1000:.1f} mm (endireitado, o dedo sai até {pior_dedo[0] * 1000:.1f} mm do de lá: {pior_dedo[1]} q{pior_dedo[2]}); ombro torcido até {pior_torcao:.0f}° (direito {torcao_lado.get("Right", 0):.0f}°, esquerdo {torcao_lado.get("Left", 0):.0f}°); cotovelo longe do para baixo até D {cotovelo_lado.get("Right", 0):.0f}° E {cotovelo_lado.get("Left", 0):.0f}°; punho torto a mais que o de lá até D {punho_lado.get("Right", 0):.0f}° E {punho_lado.get("Left", 0):.0f}°', flush=True)
         return out
 
 def juntar_dedos(deltas, s):

@@ -143,7 +143,9 @@ pula e só então aperta W, ou ricocheteia entre paredes.
 |---|---|---|
 | Gruda a partir de | 0,45 acima do chão | `WallGrabHeight` |
 | Fica na altura em que grudou | sim, sem limite de tempo | `WallRunMaxTime` 0 |
-| Face mínima para contornar a quina | 0,25 | `WallWrapMinFace` |
+| Parede mínima para grudar | 2,0 de comprimento, 1,5 de altura (11/12) | `WallMinFaceLength`, `WallMinFaceHeight` |
+| A corrida vira, no máximo | 10° do rumo em que começou (11/12; era 30°) | `WallMaxTurn` |
+| Face mínima para acompanhar uma aresta | 0,25 | `WallWrapMinFace` |
 | O salto da parede sobe | 1,02 × o que entrou | `WallJumpClimb` |
 | Procura parede até | 0,75 do centro | `WallCheckDistance` |
 

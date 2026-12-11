@@ -67,7 +67,8 @@ public partial class ProfileScreen : LobbyScreen
 		};
 		column.AddChild(badge);
 
-		Label name = UiKit.Text(Profile.PlayerName, "Display");
+		// Corta: em letra grande, um nome de 16 letras largas é mais largo que o painel.
+		Label name = UiKit.Truncated(Profile.PlayerName, "Display");
 		name.HorizontalAlignment = HorizontalAlignment.Center;
 		column.AddChild(name);
 
@@ -284,9 +285,10 @@ public partial class ProfileScreen : LobbyScreen
 		}
 
 		VBoxContainer text = UiKit.Column(0);
+		text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-		text.AddChild(UiKit.Caption(label));
-		text.AddChild(UiKit.Text(item?.Name ?? "Ainda nenhuma", "Subtitle", item == null ? UiTokens.TextDisabled : UiTokens.TextPrimary));
+		text.AddChild(UiKit.Caption(label, truncated: true));
+		text.AddChild(UiKit.Truncated(item?.Name ?? "Ainda nenhuma", "Subtitle", item == null ? UiTokens.TextDisabled : UiTokens.TextPrimary));
 		row.AddChild(text);
 		return tile;
 	}

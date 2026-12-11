@@ -1,8 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://src/assets/textures/pbr/asfalto_cor.jpg" id="t_asfalto_cor"]
-[ext_resource type="Texture2D" path="res://src/assets/textures/pbr/asfalto_normal.jpg" id="t_asfalto_normal"]
-[ext_resource type="Texture2D" path="res://src/assets/textures/pbr/asfalto_arm.jpg" id="t_asfalto_arm"]
 [ext_resource type="Shader" path="res://src/assets/mapas/ceus/ceu_nuvens.gdshader" id="s_ceu"]
 [ext_resource type="Texture2D" path="res://src/assets/mapas/ceus/nuvens_ruido.png" id="t_nuvens"]
 [ext_resource type="Texture2D" path="res://src/assets/mapas/fundos/cidade.png" id="f_cidade"]
@@ -10,22 +7,24 @@
 [ext_resource type="Script" path="res://src/scripts/core/SpawnPoints.cs" id="s_spawns"]
 [ext_resource type="Script" path="res://src/scripts/core/PatrolRoutes.cs" id="s_routes"]
 [ext_resource type="Script" path="res://src/scripts/core/NavBaker.cs" id="s_nav"]
+[ext_resource type="Shader" path="res://src/assets/mapas/detalhe/rua.gdshader" id="s_rua"]
+[ext_resource type="Texture2D" path="res://src/assets/mapas/detalhe/macro.png" id="t_macro"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_c.jpg" id="t_foto_c"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_n.jpg" id="t_foto_n"]
+[ext_resource type="CompressedTexture2DArray" path="res://src/assets/mapas/detalhe/foto_a.jpg" id="t_foto_a"]
 
-[sub_resource type="StandardMaterial3D" id="M_chao"]
-albedo_color = Color(0.78, 0.78, 0.8, 1)
-albedo_texture = ExtResource("t_asfalto_cor")
-roughness_texture = ExtResource("t_asfalto_arm")
-roughness_texture_channel = 1
-ao_enabled = true
-ao_light_affect = 0.25
-ao_texture = ExtResource("t_asfalto_arm")
-normal_enabled = true
-normal_scale = 1
-normal_texture = ExtResource("t_asfalto_normal")
-uv1_scale = Vector3(0.3125, 0.3125, 0.3125)
-uv1_triplanar = true
-uv1_world_triplanar = true
-roughness = 1
+[sub_resource type="ShaderMaterial" id="M_chao"]
+shader = ExtResource("s_rua")
+shader_parameter/macro = ExtResource("t_macro")
+shader_parameter/foto_c = ExtResource("t_foto_c")
+shader_parameter/foto_n = ExtResource("t_foto_n")
+shader_parameter/foto_a = ExtResource("t_foto_a")
+shader_parameter/cor = Color(0.31, 0.295, 0.285, 1)
+shader_parameter/pocas = 0.22
+shader_parameter/manchas = 1.0
+shader_parameter/foto_cor = 0.5
+shader_parameter/faixa_de = Vector2(-30, 6)
+shader_parameter/faixa_ate = Vector2(24, 6)
 
 [sub_resource type="StandardMaterial3D" id="M_kit_colisao"]
 albedo_color = Color(0.5, 0.5, 0.5, 1)
@@ -617,7 +616,7 @@ albedo_color = Color(0.499, 0.475, 0.458, 1)
 size = Vector3(1.28, 0.71, 1.27)
 
 [sub_resource type="StandardMaterial3D" id="KC9"]
-albedo_color = Color(0.369, 0.291, 0.241, 1)
+albedo_color = Color(0.369, 0.292, 0.241, 1)
 
 [sub_resource type="BoxMesh" id="KM10"]
 size = Vector3(7.25, 3.81, 8.82)
@@ -692,13 +691,13 @@ albedo_color = Color(0.56, 0.536, 0.512, 1)
 size = Vector3(1.96, 1.17, 3.26)
 
 [sub_resource type="StandardMaterial3D" id="KC20"]
-albedo_color = Color(0.466, 0.421, 0.394, 1)
+albedo_color = Color(0.468, 0.422, 0.395, 1)
 
 [sub_resource type="BoxMesh" id="KM24"]
 size = Vector3(1.96, 1.14, 3.26)
 
 [sub_resource type="StandardMaterial3D" id="KC21"]
-albedo_color = Color(0.486, 0.375, 0.342, 1)
+albedo_color = Color(0.488, 0.377, 0.344, 1)
 
 [sub_resource type="BoxMesh" id="KM25"]
 size = Vector3(1.96, 1.38, 3.28)
@@ -707,16 +706,16 @@ size = Vector3(1.96, 1.38, 3.28)
 albedo_color = Color(0.399, 0.36, 0.327, 1)
 
 [sub_resource type="StandardMaterial3D" id="KC23"]
-albedo_color = Color(0.621, 0.475, 0.334, 1)
+albedo_color = Color(0.621, 0.478, 0.341, 1)
 
 [sub_resource type="BoxMesh" id="KM26"]
 size = Vector3(1.98, 1.39, 3.3)
 
 [sub_resource type="StandardMaterial3D" id="KC24"]
-albedo_color = Color(0.438, 0.404, 0.385, 1)
+albedo_color = Color(0.437, 0.403, 0.385, 1)
 
 [sub_resource type="StandardMaterial3D" id="KC25"]
-albedo_color = Color(0.45, 0.423, 0.353, 1)
+albedo_color = Color(0.449, 0.423, 0.353, 1)
 
 [sub_resource type="BoxMesh" id="KM27"]
 size = Vector3(0.4, 0.75, 3)
@@ -767,7 +766,7 @@ albedo_color = Color(0.51, 0.406, 0.323, 1)
 size = Vector3(1.62, 1.06, 1.41)
 
 [sub_resource type="StandardMaterial3D" id="KC31"]
-albedo_color = Color(0.344, 0.269, 0.212, 1)
+albedo_color = Color(0.346, 0.27, 0.213, 1)
 
 [sub_resource type="BoxMesh" id="KM38"]
 size = Vector3(1.64, 1.08, 1.02)
@@ -779,33 +778,33 @@ albedo_color = Color(0.256, 0.268, 0.245, 1)
 transparency = 1
 shading_mode = 0
 cull_mode = 2
-albedo_color = Color(1, 1, 1, 1)
+albedo_color = Color(0.86, 0.87, 0.9, 1)
 albedo_texture = ExtResource("f_cidade")
 uv1_scale = Vector3(2, 1, 1)
 disable_receive_shadows = true
 
 [sub_resource type="QuadMesh" id="FundoQuad0"]
 material = SubResource("FundoMat0")
-size = Vector2(468, 130)
+size = Vector2(468, 100)
 
 [sub_resource type="ShaderMaterial" id="CeuMat"]
 shader = ExtResource("s_ceu")
 shader_parameter/ruido = ExtResource("t_nuvens")
 shader_parameter/energia = 1
-shader_parameter/topo = Color(0.04, 0.17, 0.6, 1)
-shader_parameter/horizonte = Color(0.56, 0.74, 0.95, 1)
-shader_parameter/chao = Color(0.4, 0.42, 0.45, 1)
-shader_parameter/curva = 0.55
-shader_parameter/clarao = 0.4
-shader_parameter/cobertura = 0.46
-shader_parameter/maciez = 0.2
-shader_parameter/densidade = 1.7
-shader_parameter/escala = 0.1
+shader_parameter/topo = Color(0.07, 0.22, 0.58, 1)
+shader_parameter/horizonte = Color(0.8, 0.83, 0.88, 1)
+shader_parameter/chao = Color(0.45, 0.43, 0.42, 1)
+shader_parameter/curva = 0.5
+shader_parameter/clarao = 0.65
+shader_parameter/cobertura = 0.42
+shader_parameter/maciez = 0.24
+shader_parameter/densidade = 1.5
+shader_parameter/escala = 0.085
 shader_parameter/espessura = 0.11
-shader_parameter/vento = Vector2(0.006, 0.0025)
-shader_parameter/nuvem_luz = Color(1, 0.98, 0.95, 1)
-shader_parameter/nuvem_sombra = Color(0.5, 0.58, 0.74, 1)
-shader_parameter/contra_luz = 1.3
+shader_parameter/vento = Vector2(0.005, 0.002)
+shader_parameter/nuvem_luz = Color(1, 0.95, 0.86, 1)
+shader_parameter/nuvem_sombra = Color(0.58, 0.6, 0.74, 1)
+shader_parameter/contra_luz = 1.5
 
 [sub_resource type="Sky" id="Ceu"]
 sky_material = SubResource("CeuMat")
@@ -817,11 +816,11 @@ background_mode = 2
 sky = SubResource("Ceu")
 ambient_light_source = 3
 ambient_light_sky_contribution = 0.25
-ambient_light_color = Color(0.74, 0.8, 1, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.9, 0.85, 0.9, 1)
+ambient_light_energy = 0.9
 reflected_light_source = 2
 tonemap_mode = 3
-tonemap_exposure = 0.92
+tonemap_exposure = 0.96
 ssao_enabled = true
 ssao_intensity = 2.4
 glow_enabled = true
@@ -832,18 +831,24 @@ ssao_radius = 1.6
 ssao_power = 1.5
 ssao_light_affect = 0.35
 glow_hdr_threshold = 1
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_read_sky_light = true
+sdfgi_bounce_feedback = 0.9
+sdfgi_min_cell_size = 0.3
+sdfgi_energy = 3.6
 ssil_enabled = true
-ssil_intensity = 1
+ssil_intensity = 0.8
 ssil_radius = 4.0
 fog_enabled = true
-fog_light_color = Color(0.74, 0.84, 1, 1)
-fog_density = 0.0018
+fog_light_color = Color(0.97, 0.9, 0.8, 1)
+fog_density = 0.0012
 fog_sky_affect = 0
-fog_aerial_perspective = 0.55
-fog_sun_scatter = 0.25
+fog_aerial_perspective = 0.5
+fog_sun_scatter = 0.15
 adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.2
+adjustment_contrast = 1.04
+adjustment_saturation = 1.12
 
 [node name="Cidade" type="Node3D"]
 
@@ -851,9 +856,9 @@ adjustment_saturation = 1.2
 environment = SubResource("Env")
 
 [node name="Sol" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.788, -0.412, 0.4575, 0, 0.7431, 0.6691, -0.6157, -0.5273, 0.5856, 0, 40, 0)
-light_color = Color(1, 0.9, 0.72, 1)
-light_energy = 2.8
+transform = Transform3D(-0.8829, 0.3018, -0.3596, 0, 0.766, 0.6428, 0.4695, 0.5675, -0.6764, 0, 40, 0)
+light_color = Color(1, 0.87, 0.68, 1)
+light_energy = 3.2
 shadow_enabled = true
 shadow_blur = 1.2
 directional_shadow_max_distance = 150
@@ -861,9 +866,9 @@ light_angular_distance = 0.8
 directional_shadow_blend_splits = true
 
 [node name="Preenchimento" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.788, 0.379, 0.4851, 0, 0.788, -0.6157, -0.6157, 0.4851, 0.621, 0, 40, 0)
-light_color = Color(1, 0.86, 0.68, 1)
-light_energy = 0.6
+transform = Transform3D(-0.8829, -0.289, -0.3699, 0, 0.788, -0.6157, 0.4695, -0.5436, -0.6958, 0, 40, 0)
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.3
 light_specular = 0.2
 shadow_enabled = false
 sky_mode = 1
@@ -4981,22 +4986,22 @@ visible = false
 [node name="Fundo0" type="Node3D" parent="."]
 
 [node name="Painel0" type="MeshInstance3D" parent="Fundo0"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 59, -234)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 44, -234)
 mesh = SubResource("FundoQuad0")
 cast_shadow = 0
 
 [node name="Painel1" type="MeshInstance3D" parent="Fundo0"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 234, 59, 0)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 234, 44, 0)
 mesh = SubResource("FundoQuad0")
 cast_shadow = 0
 
 [node name="Painel2" type="MeshInstance3D" parent="Fundo0"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 59, 234)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 44, 234)
 mesh = SubResource("FundoQuad0")
 cast_shadow = 0
 
 [node name="Painel3" type="MeshInstance3D" parent="Fundo0"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -234, 59, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -234, 44, 0)
 mesh = SubResource("FundoQuad0")
 cast_shadow = 0
 
@@ -5055,28 +5060,28 @@ script = ExtResource("s_spawns")
 Team = 1
 
 [node name="p1" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 1.2, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 1.2, 6)
 
 [node name="p2" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 1.2, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 1.2, 6)
 
 [node name="p3" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 1.2, -9.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 1.2, 4.4)
 
 [node name="p4" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 1.2, -6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 1.2, 7.6)
 
 [node name="p5" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.4, 1.2, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 1.2, 4.4)
 
 [node name="p6" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 1.2, -9.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 1.2, 7.6)
 
 [node name="p7" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 1.2, -6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 1.2, 4.4)
 
 [node name="p8" type="Marker3D" parent="SpawnA"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.4, 1.2, -9.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 1.2, 7.6)
 
 [node name="SpawnB" type="Node3D" parent="."]
 script = ExtResource("s_spawns")
@@ -5112,138 +5117,135 @@ script = ExtResource("s_routes")
 [node name="avenida" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.4, 0.5, 5.4)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 0.5, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.9, 0.5, 5.6)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.9, 0.5, 6.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0.5, 7.4)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.9, 0.5, 5.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 0.5, 11.1)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0.5, 8.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.1, 0.5, 6.9)
 
 [node name="p7" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1, 0.5, 10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.5, 4.4)
 
 [node name="p8" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 0.5, 5.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.5, 4.1)
 
 [node name="p9" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.5, 3.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 0.5, 6.1)
 
 [node name="p10" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0.5, 4.6)
 
 [node name="p11" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.5, 6.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.9, 0.5, 3.9)
 
 [node name="p12" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 0.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.9, 0.5, 6.1)
 
 [node name="p13" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.9, 0.5, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.9, 0.5, 6.1)
 
 [node name="p14" type="Marker3D" parent="PatrolRoutes/avenida"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.9, 0.5, 6.1)
-
-[node name="p15" type="Marker3D" parent="PatrolRoutes/avenida"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1, 0.5, 6.1)
 
 [node name="norte" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 8.9)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 0.5, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.1, 0.5, 11.4)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 0.5, 8.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 11.6)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0.5, 10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.5, 11.1)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.5, 5.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.5, 5.6)
 
 [node name="p7" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.5, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.5, 0.6)
 
 [node name="p8" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.5, -4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -4.4)
 
 [node name="p9" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -7.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.5, -7.4)
 
 [node name="p10" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 0.5, -11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.5, -11.4)
 
 [node name="p11" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -18.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.5, -18.1)
 
 [node name="p12" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.5, -25.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0.5, -25.1)
 
 [node name="p13" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.5, -28.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.5, -28.6)
 
 [node name="p14" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.5, -30.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.5, -29.9)
 
 [node name="p15" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.5, -31.1)
 
 [node name="p16" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 0.5, -31.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0.5, -31.6)
 
 [node name="p17" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.6, 0.5, -30.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -30.6)
 
 [node name="p18" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 0.5, -31.4)
 
 [node name="p19" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0.5, -31.4)
 
 [node name="p20" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.5, -31.6)
 
 [node name="p21" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.5, -29.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -29.6)
 
 [node name="p22" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.5, -27.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.5, -27.9)
 
 [node name="p23" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.5, -22.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 0.5, -23.1)
 
 [node name="p24" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0.5, -17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 0.5, -18.1)
 
 [node name="p25" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0.5, -12.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.9, 0.5, -12.6)
 
 [node name="p26" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.5, -6.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.5, -7.1)
 
 [node name="p27" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.6, 0.5, -0.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.1, 0.5, -0.9)
 
 [node name="p28" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.9, 0.5, 3.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.4, 0.5, 3.9)
 
 [node name="p29" type="Marker3D" parent="PatrolRoutes/norte"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0.5, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.1, 0.5, 3.6)
 
 [node name="p30" type="Marker3D" parent="PatrolRoutes/norte"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.1, 0.5, 4.4)
@@ -5254,117 +5256,111 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1, 0.5, 6.1)
 [node name="sul" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.4, 0.5, 5.4)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 0.5, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0.5, 10.6)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 16.6)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.5, 11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.9, 0.5, 20.9)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 18.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.4, 0.5, 20.4)
 
 [node name="p7" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 21.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 15.1)
 
 [node name="p8" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.5, 19.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.9, 0.5, 11.4)
 
 [node name="p9" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 12.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 0.5, 11.4)
 
 [node name="p10" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.6, 0.5, 11.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, 0.5, 14.1)
 
 [node name="p11" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0.5, 11.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6, 0.5, 20.1)
 
 [node name="p12" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 15.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 0.5, 20.1)
 
 [node name="p13" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.9, 0.5, 21.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.5, 23.9)
 
 [node name="p14" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9, 0.5, 20.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0.5, 27.9)
 
 [node name="p15" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.5, 25.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.5, 34.6)
 
 [node name="p16" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 29.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.5, 34.9)
 
 [node name="p17" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0.5, 34.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 33.9)
 
 [node name="p18" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.5, 34.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.5, 27.4)
 
 [node name="p19" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 31.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.5, 22.6)
 
 [node name="p20" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.5, 26.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.9, 0.5, 18.1)
 
 [node name="p21" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.5, 21.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0.5, 14.6)
 
 [node name="p22" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0.5, 17.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.5, 14.1)
 
 [node name="p23" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 0.5, 14.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.5, 8.6)
 
 [node name="p24" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.5, 13.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 3.9)
 
 [node name="p25" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.5, 7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1, 0.5, 4.6)
 
 [node name="p26" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.5, 3.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0.5, 5.9)
 
 [node name="p27" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.1, 0.5, 4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 0.5, 4.6)
 
 [node name="p28" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 0.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.4, 0.5, 3.4)
 
 [node name="p29" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.9, 0.5, 4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, 0.5, 3.9)
 
 [node name="p30" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, 0.5, 3.4)
-
-[node name="p31" type="Marker3D" parent="PatrolRoutes/sul"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.9, 0.5, 4.6)
-
-[node name="p32" type="Marker3D" parent="PatrolRoutes/sul"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1, 0.5, 6.1)
 
 [node name="estacionamento" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/estacionamento"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/estacionamento"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.6, 0.5, -3.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 8.9)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/estacionamento"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 0.5, 2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.1, 0.5, 11.4)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/estacionamento"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1, 0.5, 8.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 11.6)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/estacionamento"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0.5, 11.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.5, 11.1)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/estacionamento"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 0.5, 6.1)
@@ -5411,177 +5407,171 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1, 0.5, 6.1)
 [node name="patio" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.4, 0.5, 5.4)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 0.5, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0.5, 10.6)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 16.6)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.4, 0.5, 11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.9, 0.5, 23.1)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.6, 0.5, 18.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.1, 0.5, 26.6)
 
 [node name="p7" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.9, 0.5, 24.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.6, 0.5, 32.4)
 
 [node name="p8" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.6, 0.5, 28.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 0.5, 35.6)
 
 [node name="p9" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.9, 0.5, 34.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0.5, 35.6)
 
 [node name="p10" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.4, 0.5, 35.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9, 0.5, 35.9)
 
 [node name="p11" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 0.5, 35.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.5, 34.9)
 
 [node name="p12" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.5, 34.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 28.4)
 
 [node name="p13" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, 33.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.5, 23.9)
 
 [node name="p14" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.5, 27.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0.5, 19.1)
 
 [node name="p15" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.5, 21.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.1, 0.5, 17.1)
 
 [node name="p16" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0.5, 18.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.4, 0.5, 11.9)
 
 [node name="p17" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0.5, 15.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, 0.5, 9.4)
 
 [node name="p18" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0.5, 11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 0.5, 8.6)
 
 [node name="p19" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0.5, 8.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.1, 0.5, 5.6)
 
 [node name="p20" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0.5, 8.4)
-
-[node name="p21" type="Marker3D" parent="PatrolRoutes/patio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.4, 0.5, 5.9)
-
-[node name="p22" type="Marker3D" parent="PatrolRoutes/patio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.9, 0.5, 6.1)
 
 [node name="volta" type="Node3D" parent="PatrolRoutes"]
 
 [node name="p1" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.9, 0.5, -7.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.9, 0.5, 6.1)
 
 [node name="p2" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -2.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.1, 0.5, 8.9)
 
 [node name="p3" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.1, 0.5, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.1, 0.5, 11.4)
 
 [node name="p4" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.9, 0.5, 8.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.6, 0.5, 11.6)
 
 [node name="p5" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0.5, 10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0.5, 11.1)
 
 [node name="p6" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0.5, 5.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 0.5, 5.6)
 
 [node name="p7" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.5, 0.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0.5, 0.6)
 
 [node name="p8" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.5, -4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0.5, -4.4)
 
 [node name="p9" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -7.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.5, -7.4)
 
 [node name="p10" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.1, 0.5, -11.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 0.5, -11.4)
 
 [node name="p11" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -18.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.5, -18.1)
 
 [node name="p12" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.5, -25.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.1, 0.5, -25.1)
 
 [node name="p13" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.5, -28.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.5, -28.6)
 
 [node name="p14" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.5, -30.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.5, -29.9)
 
 [node name="p15" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.5, -31.1)
 
 [node name="p16" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 0.5, -31.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0.5, -31.6)
 
 [node name="p17" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.6, 0.5, -30.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0.5, -30.6)
 
 [node name="p18" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.4, 0.5, -31.4)
 
 [node name="p19" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0.5, -31.4)
 
 [node name="p20" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 0.5, -31.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0.5, -31.6)
 
 [node name="p21" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.5, -29.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -29.6)
 
 [node name="p22" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0.5, -27.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.5, -27.9)
 
 [node name="p23" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -21.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.5, -22.1)
 
 [node name="p24" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.5, -14.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0.5, -15.1)
 
 [node name="p25" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.6, 0.5, -8.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 0.5, -8.9)
 
 [node name="p26" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0.5, -8.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.5, -8.9)
 
 [node name="p27" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -12.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, -11.6)
 
 [node name="p28" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0.5, -11.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.5, -12.1)
 
 [node name="p29" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.5, -5.4)
 
 [node name="p30" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.5, 1.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.5, 1.4)
 
 [node name="p31" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.5, 5.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.5, 6.1)
 
 [node name="p32" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0.5, 4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 0.5, 4.9)
 
 [node name="p33" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1, 0.5, 4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1, 0.5, 4.9)
 
 [node name="p34" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.6, 0.5, 3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6, 0.5, 3.4)
 
 [node name="p35" type="Marker3D" parent="PatrolRoutes/volta"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 0.5, 4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.6, 0.5, 4.1)
 
 [node name="p36" type="Marker3D" parent="PatrolRoutes/volta"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.1, 0.5, 6.1)

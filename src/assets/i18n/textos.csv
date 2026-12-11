@@ -1266,6 +1266,7 @@ Poly Haven (polyhaven.com),,Poly Haven (polyhaven.com),Poly Haven (polyhaven.com
 PostgreSQL Global Development Group,,PostgreSQL Global Development Group,PostgreSQL Global Development Group,scripts/meta/Credits.cs
 PostgreSQL License,,PostgreSQL License,PostgreSQL License,scripts/meta/Credits.cs
 Quique da granada e vento da faca,,Grenade bounce and knife swish,Rebote de la granada y silbido del cuchillo,scripts/meta/Credits.cs
+Estrondo do fim da partida,,End-of-match boom,Estruendo del fin de la partida,scripts/meta/Credits.cs
 raimeiyonke (Sketchfab),,raimeiyonke (Sketchfab),raimeiyonke (Sketchfab),scripts/meta/Credits.cs
 Raios do especial,,Special's lightning,Rayos del especial,scripts/meta/Credits.cs
 Rugido do lobo e faca,,Wolf roar and knife,Rugido del lobo y cuchillo,scripts/meta/Credits.cs
@@ -1662,6 +1663,8 @@ Garantia: um lendário a cada {0} caixas.,,Guarantee: a legendary every {0} crat
 Garantia: um épico a cada {0} caixas e um lendário a cada {1}.,,Guarantee: an epic every {0} crates and a legendary every {1}.,Garantía: un épico cada {0} cajas y un legendario cada {1}.,scripts/ui/loot/LootboxOverlay.cs
 Garantia: um épico a cada {0} caixas.,,Guarantee: an epic every {0} crates.,Garantía: un épico cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
 Nenhum item desta raridade para o seu nível: virou Cash.,,No item of this rarity for your level: it became Cash.,Ningún objeto de esta rareza para tu nivel: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
+Item novo,,New item,Objeto nuevo,scripts/meta/Loot.cs
+"Já está na sua conta. Atualize o jogo para ver e usar.",,"It's already in your account. Update the game to see and use it.","Ya está en tu cuenta. Actualiza el juego para verlo y usarlo.",scripts/ui/loot/LootboxOverlay.cs
 Não foi possível abrir a caixa.,,Could not open the crate.,No se pudo abrir la caja.,scripts/ui/loot/LootboxOverlay.cs
 Pode sair,,Possible prizes,Puede salir,scripts/ui/loot/LootboxOverlay.cs
 Sem caixas,,No crates,Sin cajas,scripts/ui/loot/LootboxOverlay.cs

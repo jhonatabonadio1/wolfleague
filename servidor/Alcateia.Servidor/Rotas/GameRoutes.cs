@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Alcateia.Aplicacao.Jogo;
@@ -93,7 +94,7 @@ public static class GameRoutes
 			LootReceipt receipt = await s.Loot.Open(account.Id, Api.Text(body, "requestId"), Api.Text(body, "box"));
 			await Api.Send(ctx, new JsonObject
 			{
-				["prize"] = ToJson(receipt.Prize), ["boxes"] = receipt.BoxesLeft,
+				["prize"] = Named(ToJson(receipt.Prize), s.GameData.Current.Items), ["boxes"] = receipt.BoxesLeft,
 				["balance"] = new JsonObject { ["presas"] = receipt.Presas, ["xp"] = receipt.Xp, ["rank"] = RankRule.RankFor(receipt.Xp) }
 			});
 		});
@@ -146,6 +147,20 @@ public static class GameRoutes
 		["kind"] = p.Kind, ["rarity"] = p.Rarity, ["itemId"] = p.ItemId, ["days"] = p.Days, ["amount"] = p.Amount,
 		["duplicate"] = p.Duplicate, ["pity"] = p.Pity, ["expiresAt"] = Api.Date(p.ExpiresAt)
 	};
+
+	/// <summary>Põe no prêmio o nome e o tipo do item, como o catálogo do
+	/// servidor os tem: um jogo que ainda não conhece o item (versão antiga,
+	/// item criado no painel) mostra o que saiu em vez de inventar um prêmio
+	/// (11/12: mostrava "+0 Cash").</summary>
+	public static JsonObject Named(JsonObject prize, IReadOnlyDictionary<string, CatalogEntry> items)
+	{
+		if (prize["itemId"]?.GetValue<string>() is string id && items.TryGetValue(id, out CatalogEntry item))
+		{
+			prize["itemName"] = item.Name;
+			prize["itemType"] = item.Type;
+		}
+		return prize;
+	}
 
 	public static JsonObject ToJson(OwnedItem item) => new()
 	{

@@ -24,6 +24,9 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "caixa"))
+import acabamento  # noqa: E402  (a matéria e o estúdio das fotos de loja, os da caixa)
+
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 FOTOS = RAIZ / "src/assets/ui/armas"
 FONTE = RAIZ / "src/assets/fonts/BarlowCondensed-Bold.ttf"
@@ -69,12 +72,14 @@ def material(nome, cor_, metal, aspereza, emissao=None, forca=0.0):
 
 def materiais(conj):
 	c = CONJUNTOS[conj]
+	acabar = acabamento.acabar
 	m = {
-		"casco": material("casco", cor(c["casco"]), 0.6, 0.38),
-		"painel": material("painel", cor(c["painel"]), 0.3, 0.62),
-		"aco": material("aco", cor("8a95a4"), 1.0, 0.3),
-		"latao": material("latao", cor("d9a441"), 1.0, 0.24),
-		"escuro": material("escuro", cor("07090d"), 0.3, 0.55),
+		# A mesma matéria da caixa (11/12): tinta metálica com verniz, ferragem escovada.
+		"casco": acabar(material("casco", cor(c["casco"]), 0.65, 0.36), verniz=0.8, relevo=0.05),
+		"painel": acabar(material("painel", cor(c["painel"]), 0.3, 0.58), verniz=0.2, relevo=0.1),
+		"aco": acabar(material("aco", cor("8a95a4"), 1.0, 0.3), escovado=True, relevo=0.1),
+		"latao": acabar(material("latao", cor("d8a546"), 1.0, 0.24), escovado=True, relevo=0.09),
+		"escuro": acabar(material("escuro", cor("07090d"), 0.3, 0.55), relevo=0.12),
 		# Forte o bastante para acender, fraco o bastante para não estourar em branco.
 		# A base escura deixa a cor vir da emissão: com a base clara, a luz do estúdio a desbotava.
 		"luz": material("luz", tuple(x * 0.3 for x in cor(c["luz"])), 0.0, 0.4, cor(c["luz"]), 1.8),
@@ -216,35 +221,9 @@ def chave(conj, m):
 # ---------------------------------------------------------------- foto
 
 def estudio(transparente):
-	cena = bpy.context.scene
-	cena.render.engine = "CYCLES"
-	cena.cycles.samples = 128
-	cena.cycles.use_denoising = True
-	cena.render.film_transparent = transparente
-	transformadas = [i.identifier for i in type(cena.view_settings).bl_rna.properties["view_transform"].enum_items]
-	if "Filmic" in transformadas:
-		cena.view_settings.view_transform = "Filmic"
-	mundo = bpy.data.worlds.new("estudio")
-	mundo.use_nodes = True
-	fundo = next(n for n in mundo.node_tree.nodes if n.type == "BACKGROUND")
-	fundo.inputs[0].default_value = (0.02, 0.03, 0.06, 1)
-	fundo.inputs[1].default_value = 1.0
-	cena.world = mundo
-
-	def luz(nome, pos, energia, cor_, tamanho):
-		dado = bpy.data.lights.new(nome, "AREA")
-		dado.energy = energia
-		dado.color = cor_
-		dado.size = tamanho
-		o = bpy.data.objects.new(nome, dado)
-		cena.collection.objects.link(o)
-		o.location = pos
-		o.rotation_euler = (Vector((0, 0, 0.32)) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
-
-	# As luzes da caixa: as fotos da loja ficam com a mesma luz.
-	luz("principal", (-1.8, -2.6, 2.6), 420, (1.0, 0.95, 0.88), 2.0)
-	luz("recorte", (2.4, 1.8, 2.0), 520, (0.55, 0.7, 1.0), 1.2)
-	luz("preenchimento", (2.2, -2.2, 0.6), 90, (0.8, 0.85, 1.0), 2.5)
+	"""O estúdio comum das fotos de loja (tools/caixa/acabamento.py): as fotos
+	da loja ficam com a mesma luz da caixa."""
+	acabamento.estudio(transparente, alvo=(0, 0, 0.32), exposicao=-0.2)
 
 
 def fotografar(caminho, pos, alvo, lente):
