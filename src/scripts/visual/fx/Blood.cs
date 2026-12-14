@@ -104,6 +104,8 @@ public static class Blood
 	public static void Spray(Node world, Vector3 at, Vector3 direction, float size = 1f, CollisionObject3D ignore = null)
 	{
 		if (!Enabled || world == null || !world.IsInsideTree() || _bursts >= MaxBursts) return;
+		// No servidor de partida ninguém vê o sangue.
+		if (world.GetViewport() is MatchWorld) return;
 
 		direction = direction.LengthSquared() < 0.0001f ? Vector3.Up : direction.Normalized();
 		EnsureMaterials();

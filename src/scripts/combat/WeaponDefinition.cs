@@ -180,6 +180,15 @@ public partial class WeaponDefinition : Resource
 	/// centro. Esta subida leva a linha de mira ao eixo do olho. Fuzil: 0.</summary>
 	[Export(PropertyHint.Range, "0,0.03,0.0005")] public float AimLift = 0f;
 
+	/// <summary>
+	/// Arma d'água (a pistola d'água, 11/12; Jhon: "arminha de água deve atirar aguinha, mas dá dano considerável; não faz
+	/// barulho"): o tiro é um jato, não uma bala. Sem estampido (não entra no <c>NoiseBus</c>: os bots não ouvem; o esguicho
+	/// toca só de perto, como a facada), sem cápsula, sem clarão nem fumaça no cano, sem furo na parede: o traçante é o
+	/// jato, azulado, e o que bate no mapa é um respingo. O dano, a queda e a dispersão são os de sempre.
+	/// </summary>
+	[ExportGroup("Água")]
+	[Export] public bool Water;
+
 	[ExportGroup("Estrelas (0 a 5, alto é melhor)")]
 	[Export] public float StarDamage;
 	[Export] public float StarPenetration;

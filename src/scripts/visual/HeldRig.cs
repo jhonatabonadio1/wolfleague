@@ -27,6 +27,7 @@ public partial class HeldRig : Node3D
 	}
 
 	public Skeleton3D Skeleton { get; private set; }
+
 	public AnimationPlayer Player { get; private set; }
 	public string Playing { get; private set; } = "";
 

@@ -24,17 +24,19 @@ public static class TeamIntel
 		public ulong Frame;
 	}
 
-	private static readonly Dictionary<(int Team, ulong Enemy), Sighting> Seen = new();
-	private static readonly List<(int, ulong)> Stale = new();
+	private static readonly Dictionary<(int Team, ulong Enemy, ulong Scope), Sighting> Seen = new();
+	private static readonly List<(int, ulong, ulong)> Stale = new();
 
 	private static ulong FreshFrames => (ulong)(Fresh * Engine.PhysicsTicksPerSecond);
 
 	/// <summary>Um bot do <paramref name="team"/> percebeu um inimigo em
 	/// <paramref name="position"/>. <paramref name="enemy"/> nulo é tiro
 	/// de origem desconhecida: só o lugar.</summary>
-	public static void Report(int team, Node enemy, Vector3 position)
+	/// <param name="scope">A partida de quem conta (<see cref="Arena.ScopeOf"/>;
+	/// 0 no jogo): no servidor, um time não sabe o que o de outra partida viu.</param>
+	public static void Report(int team, Node enemy, Vector3 position, ulong scope = 0)
 	{
-		Seen[(team, enemy?.GetInstanceId() ?? 0)] = new Sighting
+		Seen[(team, enemy?.GetInstanceId() ?? 0, scope)] = new Sighting
 		{
 			Position = position,
 			Frame = Engine.GetPhysicsFrames()
@@ -43,7 +45,7 @@ public static class TeamIntel
 
 	/// <summary>O avistamento fresco mais perto de <paramref name="from"/>,
 	/// até <paramref name="range"/> metros.</summary>
-	public static bool Nearest(int team, Vector3 from, float range, out Vector3 position)
+	public static bool Nearest(int team, Vector3 from, float range, out Vector3 position, ulong scope = 0)
 	{
 		position = Vector3.Zero;
 		ulong now = Engine.GetPhysicsFrames();
@@ -62,7 +64,7 @@ public static class TeamIntel
 				continue;
 			}
 
-			if (key.Team != team) continue;
+			if (key.Team != team || key.Scope != scope) continue;
 
 			float distance = from.DistanceTo(sighting.Position);
 			if (distance >= best) continue;

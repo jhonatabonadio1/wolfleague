@@ -204,6 +204,9 @@ public partial class Weapon : Node3D
 		// fora do passo do corpo — o salto do servidor saía diferente do que o
 		// jogo previu, e a correção puxava o lobo para trás (Jhon, 25/11).
 		if (_body is Player { Driven: true }) return;
+		// O bot do servidor de partida, idem: a partida dá o passo dele e o da
+		// arma juntos, no passo dela (Bot.HostedStep).
+		if (_body is Bot { Hosted: true }) return;
 		Tick(delta);
 	}
 
@@ -266,6 +269,7 @@ public partial class Weapon : Node3D
 		TickIce(delta);
 		TickButt(delta);
 		TickStab(delta);
+		TickSwing(delta);
 		TickThrow((float)delta);
 
 		if (_pending.Count > 0)
@@ -500,7 +504,8 @@ public partial class Weapon : Node3D
 		Vector3 from = _body.GlobalPosition + Vector3.Up * 1.1f;
 		var spread = new Vector3(_rng.Range(-1f, 1f), 0, _rng.Range(-1f, 1f));
 		Vector3 velocity = _body.Velocity * 0.4f + spread + Vector3.Up * 1.2f;
-		WeaponPickup.Spawn(_body, def, ammo, reserve, from, velocity);
+		if (DropSink != null) DropSink(def, ammo, reserve, from, velocity);
+		else WeaponPickup.Spawn(_body, def, ammo, reserve, from, velocity);
 		EmitSignal(SignalName.Dropped, def.Id);
 	}
 

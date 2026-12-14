@@ -51,6 +51,9 @@ public sealed class MainViewModel : Observable
 	public FriendsLink FriendsLink { get; } = new();
 	public SelfUpdate SelfUpdate { get; } = new();
 
+	/// <summary>As notícias que o painel publica (as da tela inicial do jogo), para a aba Novidades.</summary>
+	public NewsFeed News { get; }
+
 	/// <summary>Os jogos da biblioteca (<see cref="Games.All"/>), um serviço e uma página cada.</summary>
 	public System.Collections.ObjectModel.ObservableCollection<LibraryItem> Library { get; } = new();
 
@@ -82,10 +85,12 @@ public sealed class MainViewModel : Observable
 		Settings = settings ?? Settings.Load();
 		Tr.Set(Settings.Language);
 		Login = new LoginViewModel(this);
+		News = new NewsFeed(Api);
 		foreach (GameEntry entry in Games.All)
 		{
 			var service = new GameService(Settings, Api, entry);
-			var game = new GameViewModel(this, service);
+			// As notícias são as do servidor, que hoje é o do WolfLeague: todo jogo da biblioteca as mostra.
+			var game = new GameViewModel(this, service, News);
 			var item = new LibraryItem { Game = game };
 			item.Select = new Command(() => Open(item));
 			Library.Add(item);
@@ -223,6 +228,7 @@ public sealed class MainViewModel : Observable
 		foreach (LibraryItem item in Library)
 			if (item.Game.Service != first) _ = item.Game.Service.Refresh();
 		_ = first.Refresh().ContinueWith(_ => SelfUpdate.Check(first.Downloads), TaskScheduler.FromCurrentSynchronizationContext());
+		_ = News.Refresh();
 		if (Settings.AutoLogin && Settings.Accounts.Count > 0)
 			await Login.EnterSaved(Settings.Accounts[0], quiet: true);
 	}
@@ -233,6 +239,7 @@ public sealed class MainViewModel : Observable
 		if (PreviewOnly) return;
 		foreach (LibraryItem item in Library) await item.Game.Service.Refresh();
 		await SelfUpdate.Check(Library[0].Game.Service.Downloads);
+		await News.Refresh();
 	}
 
 	/// <summary>Entrou (pela senha ou por um acesso salvo).</summary>

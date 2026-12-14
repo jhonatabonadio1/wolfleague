@@ -19,14 +19,21 @@ export function setOnSignedOut(handler: () => void) {
 	onSignedOut = handler;
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/**
+ * Um pedido ao servidor. `body` é JSON; `raw`, um arquivo cru (uma imagem:
+ * o servidor confere o conteúdo, não o tipo que o navegador diz).
+ */
+async function request<T>(method: string, path: string, body?: unknown, raw?: Blob): Promise<T> {
 	let response: Response;
 	try {
 		response = await fetch(`/admin/v1${path}`, {
 			method,
 			credentials: "same-origin",
-			headers: method === "GET" ? undefined : { "Content-Type": "application/json", "X-Painel": "1" },
-			body: method === "GET" ? undefined : JSON.stringify(body ?? {}),
+			headers:
+				method === "GET"
+					? undefined
+					: { "Content-Type": raw ? raw.type || "application/octet-stream" : "application/json", "X-Painel": "1" },
+			body: method === "GET" ? undefined : (raw ?? JSON.stringify(body ?? {})),
 		});
 	} catch {
 		throw new ApiError(0, "sem_conexao", "Sem resposta do servidor. Confira se ele está de pé.");
@@ -53,6 +60,8 @@ export const api = {
 	post: <T = { ok: true }>(path: string, body?: unknown) => request<T>("POST", path, body),
 	put: <T = { ok: true }>(path: string, body?: unknown) => request<T>("PUT", path, body),
 	delete: <T = { ok: true }>(path: string) => request<T>("DELETE", path),
+	/** Um arquivo cru no corpo (uma imagem para as notícias). */
+	upload: <T>(path: string, file: Blob) => request<T>("POST", path, undefined, file),
 };
 
 export function messageOf(error: unknown) {

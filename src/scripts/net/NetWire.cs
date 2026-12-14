@@ -161,6 +161,11 @@ public static class NetWire
 	/// <summary>O modo da partida, no <c>Welcome</c>.</summary>
 	public const byte ModeRelay = 0, ModeAuthoritative = 1;
 
+	// O último byte do Welcome autoritativo (11/12), marcas do que a partida
+	// faz: 1 = o servidor roda os bots (decisão 0022) — nenhum jogo é dono de
+	// bot; todos chegam como boneco, pelo State com a hora do servidor.
+	public const byte WelcomeServerBots = 1;
+
 	/// <summary>Estados por segundo que cada jogo manda. Era 20: com 30 o
 	/// boneco dos outros anda menos atrasado (Jhon, 21/11: "sinto um leve
 	/// delay no que eu faço para o que o player recebe").</summary>

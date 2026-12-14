@@ -5,7 +5,7 @@ using System.Collections.Generic;
 /// Campo de teste das habilidades do lobo (descartável; Jhon, 08/12: "crie uma
 /// cena com ultimate infinita e inimigos parados sem atirar para eu testar
 /// essas habilidades" e "coloque um seletor de personagem para eu mudar entre
-/// Eve Winter, Barut e Eve"). Abra <c>scenes/debug/vitrine_gelo.tscn</c> e rode
+/// Eve Winter, Barut e Eve"; e o Barut Darkness, de fogo, na F7, 11/12). Abra <c>scenes/debug/vitrine_gelo.tscn</c> e rode
 /// (F6), ou <c>godot --path . res://src/scenes/debug/vitrine_gelo.tscn</c>.
 ///
 /// É o campo de treino sem os bots, os bonecos e as paredes, com um chão
@@ -41,6 +41,8 @@ public partial class VitrineGelo : Node3D
 		("Eve Winter", "res://src/assets/personagens/eve_winter/personagem.tres"),
 		("Eve", "res://src/assets/personagens/eve/personagem.tres"),
 		("Barut", "res://src/assets/personagens/barut/personagem.tres"),
+		// O lobo de fogo (11/12), na F7: o F4 a F6 já eram de outra coisa.
+		("Barut Darkness", "res://src/assets/personagens/barut_darkness/personagem.tres"),
 	};
 
 	/// <summary>Quem o jogador é, e a forma dos inimigos: ficam de uma
@@ -240,13 +242,15 @@ public partial class VitrineGelo : Node3D
 	public override void _Process(double delta)
 	{
 		int key = Input.IsPhysicalKeyPressed(Key.F1) ? 0 : Input.IsPhysicalKeyPressed(Key.F2) ? 1 : Input.IsPhysicalKeyPressed(Key.F3) ? 2
-			: Input.IsPhysicalKeyPressed(Key.F4) ? 3 : Input.IsPhysicalKeyPressed(Key.F5) ? 4 : Input.IsPhysicalKeyPressed(Key.F6) ? 5 : -1;
+			: Input.IsPhysicalKeyPressed(Key.F4) ? 3 : Input.IsPhysicalKeyPressed(Key.F5) ? 4 : Input.IsPhysicalKeyPressed(Key.F6) ? 5
+			: Input.IsPhysicalKeyPressed(Key.F7) ? 6 : -1;
 		if (key >= 0 && key != _key)
 		{
-			if (key <= 2 && key != _who)
+			int who = key <= 2 ? key : key == 6 ? 3 : -1;
+			if (who >= 0 && who != _who)
 			{
 				// Outro personagem: a cena recomeça com ele.
-				_who = key;
+				_who = who;
 				GetTree().ReloadCurrentScene();
 				return;
 			}
@@ -278,15 +282,15 @@ public partial class VitrineGelo : Node3D
 		box.SetContentMarginAll(12f);
 		panel.AddThemeStyleboxOverride("panel", box);
 		var lines = new List<string> { "TESTE DAS HABILIDADES DO LOBO", "" };
-		for (int k = 0; k < Cast.Length; k++) lines.Add($"{(k == _who ? "▶" : "   ")} F{k + 1}  {Cast[k].Title}");
+		for (int k = 0; k < Cast.Length; k++) lines.Add($"{(k == _who ? "▶" : "   ")} F{(k < 3 ? k + 1 : 7)}  {Cast[k].Title}");
 		lines.AddRange(new[]
 		{
 			"",
 			"Q   ultimate (sem fim)",
-			"R segurado   uivo: escudo e bola de gelo",
+			"R segurado   uivo: escudo e a bola (de gelo ou de fogo)",
 			"Botão direito segurado   mira; soltar lança",
 			"B   próxima arma (Shift+B volta): conjuntos e armas livres, só aparecem de humano",
-			"F4   bola carregada sem uivar (Eve Winter)",
+			"F4   bola carregada sem uivar (Eve Winter, Barut Darkness)",
 			"F5   inimigos humanos / lobos",
 			$"F6   ver o gelo e o escudo como os de um inimigo: {(IceFx.TestAsFoe ? "LIGADO" : "desligado")}",
 		});

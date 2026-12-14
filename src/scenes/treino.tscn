@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://ygsj71u1r7j3" path="res://src/scripts/ui/LoadoutMenu.cs" id="6_loadout"]
 [ext_resource type="Script" uid="uid://cicw4mkcy8ut" path="res://src/scripts/core/NavBaker.cs" id="11_nav"]
 [ext_resource type="Script" uid="uid://bsusfwiuoh8tk" path="res://src/scripts/visual/WorldAudio.cs" id="20_world_audio"]
+[ext_resource type="Script" path="res://src/scripts/ui/TrainingArsenal.cs" id="21_arsenal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_main"]
 
@@ -123,3 +124,7 @@ script = ExtResource("3_hud")
 
 [node name="WorldAudio" type="Node" parent="." unique_id=388822528]
 script = ExtResource("20_world_audio")
+
+[node name="ArsenalLivre" type="CanvasLayer" parent="."]
+layer = 11
+script = ExtResource("21_arsenal")

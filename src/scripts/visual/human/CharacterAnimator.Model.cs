@@ -152,6 +152,9 @@ public partial class CharacterAnimator
 						MatchHips(animation, modelHips / clipHips);
 				}
 
+				// O andar de lado com o quadril menos virado, mais perto do tronco.
+				if (clip.StartsWith("strafe")) TurnHips(animation, body, _model, StrafeHipsTurn);
+
 				// Locomoção precisa repetir; golpe e morte, não.
 				if (clip == "crouch_walk" && CrouchWalkTrim > 0
 					&& animation.Length > CrouchWalkTrim)
@@ -186,6 +189,12 @@ public partial class CharacterAnimator
 		if (fitted && _modelPath != null) FittedLibraries[_modelPath] = library;
 		return count;
 	}
+
+	/// <summary>Quanto o quadril dos clipes de andar de lado gira de volta para a
+	/// frente, em graus, com os pés onde estavam (<see cref="AnimationKit.TurnHips"/>).
+	/// O clipe traz o quadril 58° virado; o tronco fica na pose da arma, a 24°, e
+	/// o parado a 40°. Com 26° o de lado fica a uns 32°.</summary>
+	[Export] public float StrafeHipsTurn = 26f;
 
 	/// <summary>Quanto a cabeça de um corpo de outro rig sobe nos clipes, em
 	/// graus (metade no pescoço, metade na cabeça).</summary>

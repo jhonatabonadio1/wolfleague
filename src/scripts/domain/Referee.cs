@@ -190,6 +190,27 @@ public sealed class Referee
 		return any;
 	}
 
+	/// <summary>O "dono" dos bots que o servidor de partida roda (decisão
+	/// 0022): nenhuma conta. Ninguém fala por eles (<see cref="Speaks"/>), não
+	/// saem nem trocam de dono quando um jogador sai.</summary>
+	public const long ServerOwner = long.MinValue;
+
+	/// <summary>
+	/// Os bots desta partida passam a ser do servidor de partida, que os roda
+	/// (decisão 0022): ficam na partida do começo ao fim, sem depender de
+	/// jogador nenhum estar ligado. Vale também para o bot que entrar depois
+	/// (<see cref="AddSeat"/>): chame de novo.
+	/// </summary>
+	public void HostBots()
+	{
+		foreach (Seat seat in _seats.Values)
+		{
+			if (!seat.IsBot) continue;
+			seat.Owner = ServerOwner;
+			seat.Connected = seat.EverConnected = true;
+		}
+	}
+
 	/// <summary>Os bots que a máquina desta conta move.</summary>
 	public IEnumerable<Seat> BotsOf(long owner) => _seats.Values.Where(s => s.IsBot && s.Owner == owner);
 

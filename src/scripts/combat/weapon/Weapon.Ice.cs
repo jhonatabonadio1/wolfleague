@@ -3,7 +3,9 @@ using System.Collections.Generic;
 
 /// <summary>
 /// O poder de gelo do lobo (a Eve Winter; pedido do Jhon, 07/12), no lugar do
-/// salto e com um tiro no botão direito. Os números e as regras são do
+/// salto e com um tiro no botão direito. **O poder de fogo (o Barut Darkness, 11/12) é este mesmo gesto**:
+/// a mira, a bola, o aviso e o anel daqui valem para os dois (<see cref="ElementPower"/>); o que a bola e o
+/// chão fazem em quem pegam — queimar em vez de congelar — está em Weapon.Fire.cs. Os números e as regras são do
 /// domínio (<see cref="IceRules"/>); aqui é o gesto.
 ///
 /// - **Bola de gelo**: o uivo completo dá uma (<see cref="GrantIceShot"/>).
@@ -29,13 +31,23 @@ using System.Collections.Generic;
 public partial class Weapon
 {
 	/// <summary>No corpo do servidor de partida, que não tem o personagem: o
-	/// que o jogo contou (Loadout). Nulo em todo outro corpo.</summary>
-	public bool? IcePowerOverride { get; set; }
+	/// poder que o jogo contou (Loadout: "gelo", "fogo" ou vazio). Nulo em todo outro corpo.</summary>
+	public string PowerOverride { get; set; }
 
-	/// <summary>Este lobo tem o poder de gelo (o personagem diz:
-	/// <c>CharacterSkin.WolfPower</c>).</summary>
-	public bool IcePower => IcePowerOverride
-		?? ((_body is Player player ? player.Character : (_body as Bot)?.Character)?.WolfPower == IceRules.PowerId);
+	/// <summary>O poder do lobo deste corpo (o personagem diz: <c>CharacterSkin.WolfPower</c>).</summary>
+	public string WolfPower => PowerOverride
+		?? (_body is Player player ? player.Character : (_body as Bot)?.Character)?.WolfPower ?? "";
+
+	/// <summary>Este lobo tem o poder de gelo (a Eve Winter).</summary>
+	public bool IcePower => WolfPower == IceRules.PowerId;
+
+	/// <summary>Este lobo tem o poder de fogo (o Barut Darkness, 11/12): o mesmo gesto do gelo — a bola no
+	/// botão direito, uma por uivo, e o chão de fogo no Q —, mas queima em vez de congelar (Weapon.Fire.cs).</summary>
+	public bool FirePower => WolfPower == FireRules.PowerId;
+
+	/// <summary>Este lobo tem um dos poderes de bola e área (gelo ou fogo): tudo o que é gesto — a mira, a
+	/// bola, o aviso, o anel — vale igual para os dois; o que muda é o que pega em quem foi atingido.</summary>
+	public bool ElementPower => IcePower || FirePower;
 
 	/// <summary>O corpo do servidor: segue o jogo, não decide nada do gelo.</summary>
 	private bool IceFollows => _body is Player { Driven: true };
@@ -51,7 +63,7 @@ public partial class Weapon
 	private bool _iceAimWanted;
 
 	/// <summary>Mirando a bola: botão direito segurado, no chão, com uma bola guardada.</summary>
-	public bool IceAiming => _iceAimWanted && IcePower && IceShotReady
+	public bool IceAiming => _iceAimWanted && ElementPower && IceShotReady
 		&& _form.IsWolf && !_health.IsDead && !IceCasting && !_iceAirWait && _iceSlamLeft <= 0 && !_diving && !_flying && !_charging && _body.IsOnFloor();
 
 	/// <summary>O meio das duas palmas na mira, no mundo (quem desenha o lobo
@@ -79,7 +91,7 @@ public partial class Weapon
 	/// ela guardada não soma.</summary>
 	public void GrantIceShot()
 	{
-		if (!IcePower || IceShotReady) return;
+		if (!ElementPower || IceShotReady) return;
 		// No corpo do servidor o uivo pode acabar um instante depois de o
 		// disparo dele já ter chegado: essa bola já foi.
 		if (IceFollows && _iceSpentAgo < 0.6) return;
@@ -160,7 +172,7 @@ public partial class Weapon
 	{
 		bool aimed = _iceAimHeld > 0.05;
 		_iceAimHeld = 0;
-		if (IceFollows || _iceThrowing || !aimed || !IcePower || !IceShotReady) return false;
+		if (IceFollows || _iceThrowing || !aimed || !ElementPower || !IceShotReady) return false;
 		if (!_form.IsWolf || _health.IsDead || IceCasting || _diving || _flying || _charging || !_body.IsOnFloor()) return false;
 
 		_iceThrowing = true;
@@ -232,8 +244,9 @@ public partial class Weapon
 		from += forward * Mathf.Max((_body.GlobalPosition - from).Dot(forward), 0f);
 		Vector3 far = from + forward * IceRules.BallRange;
 
+		// (o aliado na frente não é alvo: a mira passa por ele e vai ao que está atrás)
 		var query = PhysicsRayQueryParameters3D.Create(from, far);
-		query.Exclude = new Godot.Collections.Array<Rid> { _body.GetRid() };
+		query.Exclude = IceAllies();
 		var hit = _body.GetWorld3D().DirectSpaceState.IntersectRay(query);
 		Vector3 seen = hit.Count > 0 ? (Vector3)hit["position"] : far;
 
@@ -259,7 +272,7 @@ public partial class Weapon
 	private Vector3 IceLane(Vector3 start, Vector3 seen, Vector3 forward, out bool clear)
 	{
 		Vector3 reach = seen - start;
-		Vector3 heading = reach.Length() > 0.6f ? reach.Normalized() : forward;
+		Vector3 heading = TowardSight(reach.Length() > 0.6f ? reach.Normalized() : forward, forward);
 		Vector3 end = start + heading * IceRules.BallRange;
 		var path = PhysicsRayQueryParameters3D.Create(start, end);
 		path.Exclude = IceBodies();
@@ -267,8 +280,28 @@ public partial class Weapon
 		if (blocked.Count == 0) { clear = true; return end; }
 		Vector3 stop = (Vector3)blocked["position"];
 		// Parou na própria coisa mirada (a parede para onde se apontou) ou depois do alvo: vale.
-		clear = start.DistanceTo(stop) >= reach.Length() - 0.5f;
+		// (medido no rumo da bola: com o rumo limitado ela não passa pelo ponto mirado, passa ao lado dele)
+		clear = start.DistanceTo(stop) >= reach.Dot(heading) - 0.5f;
 		return stop;
+	}
+
+	/// <summary>O quanto o rumo da bola pode sair do rumo da câmera (graus). A câmera da mira fica 0,85 m à
+	/// direita do lobo e a bola sai das mãos, no meio dele: para chegar ao ponto que a câmera vê, ela tem
+	/// de virar para a direita — nada a 15 m (3°), mas 22° com o ponto a 3 m e de lado ou para trás com ele
+	/// a 1 m (o chão perto, uma parede ao lado, alguém encostado). Jhon, 12/12: "às vezes miro em um local e
+	/// ele entorta para o lado, indo para direção contrária que mirei". Com o limite, de perto a bola vai
+	/// para onde a câmera aponta e passa a menos de um passo do ponto mirado (ela estoura num raio de
+	/// 5,5 m: de perto não é a pontaria que conta); a partir de uns 6 m, chega nele exato.</summary>
+	[Export] public float IceAimMaxTurn = 10f;
+
+	/// <summary>O rumo pedido, sem sair mais que <see cref="IceAimMaxTurn"/> do rumo da câmera.</summary>
+	private Vector3 TowardSight(Vector3 heading, Vector3 forward)
+	{
+		float limit = Mathf.DegToRad(IceAimMaxTurn);
+		if (heading.AngleTo(forward) <= limit) return heading;
+		Vector3 axis = forward.Cross(heading);
+		// (o ponto mirado está exatamente atrás das mãos: não há lado para onde virar)
+		return axis.LengthSquared() < 1e-8f ? forward : forward.Rotated(axis.Normalized(), limit);
 	}
 
 	/// <summary>O cenário corta a linha de <paramref name="a"/> a <paramref name="b"/>.</summary>
@@ -287,6 +320,17 @@ public partial class Weapon
 		foreach (string group in Groups.Fighters)
 			foreach (Node node in GetTree().GetNodesInGroup(group))
 				if (node is CollisionObject3D body && body != _body) bodies.Add(body.GetRid());
+		return bodies;
+	}
+
+	/// <summary>O próprio corpo e os dos aliados (para o raio da mira, que passa por eles).</summary>
+	private Godot.Collections.Array<Rid> IceAllies()
+	{
+		var bodies = new Godot.Collections.Array<Rid> { _body.GetRid() };
+		foreach (string group in Groups.Fighters)
+			foreach (Node node in GetTree().GetNodesInGroup(group))
+				if (node is CollisionObject3D body && body != _body && body.GetNodeOrNull<Health>("Health") is Health health && health.Team == _health.Team)
+					bodies.Add(body.GetRid());
 		return bodies;
 	}
 
@@ -406,6 +450,26 @@ public partial class Weapon
 	/// acertar, deve ter aquele barulho de tiro acertado também").</summary>
 	public event System.Action IceHit;
 
+	/// <summary>O quadro de física do último <see cref="IceHit"/>: vários pegos no mesmo instante (a bola
+	/// estourando em três, as parcelas de fogo de três que queimam juntos) dão um retorno só, não três sons
+	/// empilhados.</summary>
+	private ulong _powerHitFrame = ulong.MaxValue;
+
+	/// <summary>
+	/// O poder de quem joga nesta máquina pegou alguém: o som de acerto e o X na mira (<see cref="IceHit"/>),
+	/// uma vez por quadro. É também o retorno de cada parcela da queima da bola de fogo e do chão de fogo
+	/// (Jhon, 12/12: "quando lançar a bola de fogo, devo ficar ouvindo o barulho de dano até acabar e os sinais
+	/// ao redor da mira"), offline (<see cref="FireDamage"/>) e online, quando o servidor avisa que a parcela
+	/// saiu (NetMatch, <c>Hurt</c>).
+	/// </summary>
+	public void PowerHit()
+	{
+		ulong frame = Engine.GetPhysicsFrames();
+		if (frame == _powerHitFrame) return;
+		_powerHitFrame = frame;
+		IceHit?.Invoke();
+	}
+
 	/// <summary>Quanto do aviso já passou, de 0 a 1.</summary>
 	public float IceCastProgress => IceCasting ? Mathf.Clamp(1f - (float)(_iceCastLeft / _iceCastTotal), 0.01f, 1f) : 0f;
 
@@ -413,7 +477,7 @@ public partial class Weapon
 	/// aviso da área, em volta de onde o lobo está. No chão.</summary>
 	public bool TryIceArea()
 	{
-		if (IceFollows || !IcePower || IceCasting || _iceAirWait) return false;
+		if (IceFollows || !ElementPower || IceCasting || _iceAirWait) return false;
 		if (_charging || _diving || _flying) return false;
 		if (!_form.IsWolf || !_form.CanAttack || !PounceReady) return false;
 
@@ -445,7 +509,7 @@ public partial class Weapon
 		_iceCastTotal = fromAir ? IceRules.AreaLandWindup : IceRules.AreaWindup;
 		_iceCastLeft = _iceCastTotal;
 		_iceCenter = _body.GlobalPosition + Vector3.Up * ((_body as Player)?.FeetOffset ?? -0.875f);
-		_iceWall = IceWall.Raise(_body.GetParent(), _iceCenter, _iceCastTotal, IceRules.AreaSeconds);
+		_iceWall = FirePower ? null : IceWall.Raise(_body.GetParent(), _iceCenter, _iceCastTotal, IceRules.AreaSeconds);
 		IceAreaStarted?.Invoke(_iceCenter, fromAir);
 	}
 
@@ -464,7 +528,7 @@ public partial class Weapon
 		_iceCastLeft = _iceCastTotal;
 		// A barreira sobe neste jogo também (o servidor, o jogo dos outros),
 		// no centro que quem lançou mandou: a mesma parede em todo lugar.
-		_iceWall = IceWall.Raise(_body.GetParent(), center, _iceCastTotal, IceRules.AreaSeconds);
+		_iceWall = FirePower ? null : IceWall.Raise(_body.GetParent(), center, _iceCastTotal, IceRules.AreaSeconds);
 	}
 
 	private IceWall _iceWall;
@@ -494,7 +558,7 @@ public partial class Weapon
 		bool thrown = _iceThrowing || _iceRemoteThrow > 0 || (_iceFireHold > 0 && !IceAiming);
 		IceThrust = thrown ? Mathf.MoveToward(IceThrust, 1f, (float)delta / ThrowTime)
 			: IceAimBlend <= 0f || IceAiming || RemoteIceAim ? Mathf.MoveToward(IceThrust, 0f, (float)delta / 0.2f) : IceThrust;
-		bool posed = IceAiming || _iceFireHold > 0 || (RemoteIceAim && IcePower);
+		bool posed = IceAiming || _iceFireHold > 0 || (RemoteIceAim && ElementPower);
 		IceAimBlend = Mathf.MoveToward(IceAimBlend, posed ? 1f : 0f, (float)delta / (posed ? 0.12f : 0.2f));
 		if (IceAiming) _iceAimHeld += delta;
 		else if (_iceAimWanted || IceAimBlend <= 0f) _iceAimHeld = 0;
@@ -523,11 +587,15 @@ public partial class Weapon
 			}
 			if (touched.Count > 0)
 			{
-				IceHit?.Invoke();
-				foreach (Node3D victim in touched) IceChill.Apply(victim, true, IceRules.AreaSeconds, _health.Team);
+				PowerHit();
+				if (FirePower) FireTouched(touched);
+				else foreach (Node3D victim in touched) IceChill.Apply(victim, true, IceRules.AreaSeconds, _health.Team);
 				IceTouched?.Invoke(_iceCenter, touched);
 			}
+			// O chão de fogo arde em quem fica dentro (Weapon.Fire.cs).
+			if (FirePower) BurnInside(delta);
 		}
+		TickFire(delta);
 
 		// A ultimate no ar: segura a carga no alto até pousar, e então o aviso começa.
 		if (_iceAirWait)
@@ -632,8 +700,9 @@ public partial class Weapon
 		}
 
 		float seconds = frozen ? IceRules.AreaSeconds : IceRules.BallSeconds;
-		if (victims.Count > 0) IceHit?.Invoke();
-		foreach (Node3D victim in victims) IceChill.Apply(victim, frozen, seconds, _health.Team);
+		if (victims.Count > 0) PowerHit();
+		if (FirePower) FireLanded(frozen, point, victims);
+		else foreach (Node3D victim in victims) IceChill.Apply(victim, frozen, seconds, _health.Team);
 		if (frozen && IceRules.AreaWall)
 		{
 			// A barreira sobe agora: quem já foi pego não é pego de novo por ela.

@@ -208,7 +208,7 @@ public partial class ShopScreen : LobbyScreen
 		}
 		column.AddChild(head);
 
-		GridContainer grid = UiKit.ScrollGrid(column, 3);
+		GridContainer grid = UiKit.ScrollGrid(column, 3, ItemCard.MinWidth);
 		foreach (CatalogItem item in items)
 			grid.AddChild(ItemCard.Make(item, CardMode.Shop, item.Id == _selectedId, Select));
 

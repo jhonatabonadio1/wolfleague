@@ -66,20 +66,26 @@ def abrir(id_, no_arma='fuzil', na_mao=None, osso=None, antes=None):
     return E, AR
 
 
-def material_texturas(E, pasta, nome):
-    """O material da faca do jogo: a cor, o metal e o relevo dela (os .jpg de ``dados/``), embutidos."""
+def material_texturas(E, texturas, nome):
+    """O material de um modelo de artista com texturas próprias, embutidas no .glb: a faca do jogo (``texturas`` é a pasta
+    ``dados/``, com knifeColor/knifeMetallic/knifeNormal.jpg) ou o machado (``{papel: caminho}`` com ``cor``, ``orm`` e
+    ``normal``, de ``reais._texturas_machado``)."""
     j = E.j
-    def textura(arquivo):
-        dados = open(os.path.join(pasta, arquivo + '.jpg'), 'rb').read()
+    if isinstance(texturas, dict): arquivos = dict(texturas)
+    else: arquivos = dict(cor=os.path.join(texturas, 'knifeColor.jpg'), orm=os.path.join(texturas, 'knifeMetallic.jpg'), normal=os.path.join(texturas, 'knifeNormal.jpg'))
+    def textura(papel):
+        caminho = arquivos[papel]; dados = open(caminho, 'rb').read()
         while len(E.g.bin) % 4: E.g.bin.append(0)
         off = len(E.g.bin); E.g.bin += dados
         j['bufferViews'].append({'buffer': 0, 'byteOffset': off, 'byteLength': len(dados)})
-        j.setdefault('images', []).append({'bufferView': len(j['bufferViews']) - 1, 'mimeType': 'image/jpeg', 'name': arquivo})
+        j.setdefault('images', []).append({'bufferView': len(j['bufferViews']) - 1, 'mimeType': 'image/png' if caminho.endswith('.png') else 'image/jpeg',
+                                           'name': os.path.splitext(os.path.basename(caminho))[0]})
         j.setdefault('samplers', []).append({'magFilter': 9729, 'minFilter': 9987})
         j.setdefault('textures', []).append({'sampler': len(j['samplers']) - 1, 'source': len(j['images']) - 1})
         return len(j['textures']) - 1
-    j['materials'].append({'name': nome, 'doubleSided': True, 'normalTexture': {'index': textura('knifeNormal')},
-                           'pbrMetallicRoughness': {'baseColorTexture': {'index': textura('knifeColor')}, 'metallicRoughnessTexture': {'index': textura('knifeMetallic')}, 'roughnessFactor': 0.55}})
+    orm = textura('orm')
+    j['materials'].append({'name': nome, 'doubleSided': True, 'normalTexture': {'index': textura('normal')}, 'occlusionTexture': {'index': orm},
+                           'pbrMetallicRoughness': {'baseColorTexture': {'index': textura('cor')}, 'metallicRoughnessTexture': {'index': orm}, 'roughnessFactor': 0.55 if not isinstance(texturas, dict) else 1.0}})
     return len(j['materials']) - 1
 
 
@@ -175,7 +181,7 @@ def posar(E, q, base):
     falta = max(falta, E.prender(pose, q['G'], q.get('pega', {}), corpo))
     for lado, alvo in q.get('livre', {}).items():
         falta = max(falta, E.braco(pose, lado, alvo, corpo)); E.por_local(pose, f'ik_hand_{lado}', E.mundo(pose, E.mao[lado]))
-    for lado in q.get('braco', ()): antebraco_pela_mao(E, pose, lado)
+    for lado in q.get('braco', ()): antebraco_pela_mao(E, pose, lado, maximo=q.get('braco_max', 18.0))      # ``braco_max``: até quanto o pulso dobra (graus)
     for lado, f in q.get('antebraco', {}).items():                     # o antebraço na direção dada (no osso da arma): o da P9
         antebraco_pela_mao(E, pose, lado, direcao=rot(E.arma_de(pose)) @ np.asarray(f, float))
     for lado in q.get('pulso', ()):                                       # o pulso não quebra: a mão cede, e a arma vai com ela
@@ -187,6 +193,9 @@ def posar(E, q, base):
             for l2, alvo in q.get('livre', {}).items(): E.braco(pose, l2, alvo, base); E.por_local(pose, f'ik_hand_{l2}', E.mundo(pose, E.mao[l2]))
     for osso, D in q.get('pecas', {}).items():
         i = E.N(osso); m = D @ trs(*base[i]); pose[i] = (m[:3, 3], matq(rot(m)))
+    if q.get('torcao', getattr(E, 'torcer', False)):                     # (o conjunto que pede: ``E.torcer``)
+        for lado in 'rl': cotovelo_dobradica(E, pose, lado)
+        torcer_antebracos(E, pose, q.get('torcao_fixa', getattr(E, 'torcao_fixa', None)))
     pose[cam] = (np.array(q.get('cam', (0.0, 0.0, 0.0)), float), base[cam][1])
     return pose, falta
 
@@ -273,6 +282,128 @@ def antebraco_pela_mao(E, pose, lado, maximo=18.0, direcao=None):
     pai = E.mundo(pose, E.c.parent[cl]); pose[cl] = (pose[cl][0] + rot(pai).T @ (S2 - S), pose[cl][1])
     Wc = E.mundo(pose, cl); Ru = arco(C - S, C2 - S2) @ rot(Wu); Rl = arco(H - C, H - C2) @ rot(Wl)
     pose[ua] = (pose[ua][0], matq(rot(Wc).T @ Ru)); pose[la] = (pose[la][0], matq(Ru.T @ Rl)); pose[hd] = (pose[hd][0], matq(Rl.T @ rot(Wh)))
+
+
+# Os ossos de torção do antebraço (``lowerarm_twist_01`` perto do pulso, ``_02`` no meio): quanto do giro da mão em volta
+# do antebraço cada um leva. A pele do antebraço é quase toda deles (o ``lowerarm`` só pesa perto do cotovelo); nos clipes do
+# animador do AR-15 eles seguem a mão — o de perto do pulso inteiro, o do meio metade (medido na recarga: 1,08 e 0,54 na
+# direita, 0,98 e 0,49 na esquerda). Os clipes feitos aqui giravam a mão e deixavam os dois onde estavam no parado do
+# AR-15: a pele do pulso torcia entre a mão e a manga, estrangulada (Jhon, 12/12: "pulsos tortos em todas as animações";
+# "pulso torto, cuidado", na mão da bomba da pistola d'água).
+TORCAO = (('lowerarm_twist_01', 1.0), ('lowerarm_twist_02', 0.5))
+# O giro da mão em volta do antebraço (graus, em relação à pose de costura, com o cotovelo como dobradiça) vai, nos clipes do
+# animador do AR-15, de −160 (a esquerda debaixo do guarda-mão, a palma para cima) a −7 (a esquerda pegando o carregador); a
+# direita fica entre −76 e −20. O rig é espelhado: o mesmo número é o mesmo gesto nos dois braços. O meio da faixa decide
+# para que lado da volta o giro conta (``torcer_antebracos``): −300 e +60 são a mesma mão, mas não o mesmo antebraço.
+TORCAO_MEIO = -82.0
+
+
+def _repouso_local(E, osso, pai):
+    """O giro de ``osso`` em relação a ``pai`` na pose de costura da malha dos braços (3×3)."""
+    cache = E.__dict__.setdefault('_repouso_local', {})
+    if (osso, pai) not in cache:
+        no = [n for n in E.j['nodes'] if 'mesh' in n and 'skin' in n and E.N(osso) in E.j['skins'][n['skin']]['joints']][0]
+        pele = E.j['skins'][no['skin']]; ibm = E.g.acc(pele['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1).astype(float)
+        def R(n): m = np.linalg.inv(ibm[pele['joints'].index(E.N(n))])[:3, :3]; return m / np.linalg.norm(m, axis=0, keepdims=True)
+        cache[(osso, pai)] = R(pai).T @ R(osso)
+    return cache[(osso, pai)]
+
+
+def _torcao(R):
+    """Quanto R gira em volta do eixo x (graus), tirada a dobra: o osso aponta em x, e isto é o giro dele em volta de si."""
+    q = matq(R); q = q if q[3] >= 0 else -q
+    return float(np.degrees(2.0 * np.arctan2(q[0], q[3])))
+
+
+def cotovelo_dobradica(E, pose, lado):
+    """O cotovelo só dobra, como o do animador: nos clipes do AR-15 o antebraço gira em relação ao braço só em volta do eixo
+    z dos dois (o desvio é 0,00 no parado e no saque; a torção no cotovelo, no máximo 2,6° na recarga), e o z aponta sempre
+    contra n = braço × antebraço (z·n = −1,00 nos dois braços, em todos os quadros). A cinemática inversa (``E.braco``,
+    ``antebraco_pela_mao``) leva cada osso pelo arco mais curto e deixava o braço e o antebraço girados em volta deles
+    mesmos, cada um de um jeito (na faca e no machado, z·n ia de −1 a +1): o cotovelo torcia ou dobrava para trás dentro da
+    pele, e a mão ficava girada até 150° em relação ao antebraço. Aqui os dois giram em volta de si até o z cair em −n; as
+    posições não mudam, e a mão fica como estava — o giro que sobra nela é o do antebraço (``torcer_antebracos``)."""
+    cl, ua, la, hd = (E.N(f'{o}_{lado}') for o in ('clavicle', 'upperarm', 'lowerarm', 'hand'))
+    Wc, Wu, Wl, Wh = (E.mundo(pose, i) for i in (cl, ua, la, hd))
+    n = np.cross(Wl[:3, 3] - Wu[:3, 3], Wh[:3, 3] - Wl[:3, 3]); tam = np.linalg.norm(n)
+    if tam < 1e-3 * np.linalg.norm(Wl[:3, 3] - Wu[:3, 3]) * np.linalg.norm(Wh[:3, 3] - Wl[:3, 3]): return     # o braço esticado: não há plano
+    def unit(R): return R / np.linalg.norm(R, axis=0, keepdims=True)
+    Ru, Rl, Rh = unit(rot(Wu)), unit(rot(Wl)), unit(rot(Wh)); z = -n / tam
+    def com_z(R):                                                        # R girada em volta do próprio x (o osso) até o z cair em ``z``
+        x = R[:, 0]; zz = z - np.dot(z, x) * x; zz /= np.linalg.norm(zz); return np.c_[x, np.cross(zz, x), zz]
+    Ru2, Rl2 = com_z(Ru), com_z(Rl)
+    pose[ua] = (pose[ua][0], matq(unit(rot(Wc)).T @ Ru2)); pose[la] = (pose[la][0], matq(Ru2.T @ Rl2)); pose[hd] = (pose[hd][0], matq(Rl2.T @ Rh))
+
+
+def eixos_da_mao(E, lado, pose=None):
+    """Os eixos do pulso no espaço local da mão: ``x`` (o osso), ``n`` (para onde a palma olha, perpendicular ao osso) e
+    ``a`` = x × n; e o sinal que leva o desvio para o lado do polegar. A palma é o lado para onde os dedos fecham (a ponta
+    do médio em ``pose``, que precisa ter a mão fechada: o parado de qualquer arma)."""
+    cache = E.__dict__.setdefault('_eixos_da_mao', {})
+    if lado not in cache:
+        Hi = np.linalg.inv(E.mundo(pose, E.N(f'hand_{lado}')))
+        def loc(n): return (Hi @ E.mundo(pose, E.N(n)))[:3, 3]
+        def unit(v): return v / np.linalg.norm(v)
+        x = np.array([1.0, 0.0, 0.0]); dedos = unit(loc(f'middle_01_{lado}'))
+        at = loc(f'index_01_{lado}') - loc(f'pinky_01_{lado}'); at = unit(at - np.dot(at, dedos) * dedos)
+        n = unit(np.cross(dedos, at)); n = n if np.dot(loc(f'middle_03_{lado}') - loc(f'middle_01_{lado}'), n) > 0 else -n
+        n = unit(n - np.dot(n, x) * x); a = np.cross(x, n)
+        cache[lado] = (np.c_[x, n, a], 1.0 if np.dot(at, a) > 0 else -1.0, float(np.sign(np.dot(dedos, -x))))
+    return cache[lado]
+
+
+def pulso_anatomico(E, pose, lado):
+    """O antebraço e o pulso de uma pose, como um corpo os move (com o cotovelo já como dobradiça): o giro do antebraço em
+    volta dele (pronação e supinação; graus, ``TORCAO_MEIO`` ± 180: −160 é a palma para cima, 0 para baixo), e a dobra do
+    pulso, que tem dois eixos: a flexão (+: a palma vai para o antebraço; −: o dorso) e o desvio (+: para o lado do
+    polegar; −: do mindinho). Nessa ordem (o giro, depois o desvio, depois a flexão), como em ``mao_pelo_pulso``."""
+    M, s_a, s_x = eixos_da_mao(E, lado, pose)
+    Lh = _repouso_local(E, f'hand_{lado}', f'lowerarm_{lado}'); D = Lh.T @ qmat(pose[E.N(f'hand_{lado}')][1])
+    B = M.T @ D @ M
+    delta = np.degrees(np.arcsin(np.clip(B[0, 2], -1.0, 1.0))); phi = np.degrees(np.arctan2(-B[0, 1], B[0, 0])); tau = np.degrees(np.arctan2(-B[1, 2], B[2, 2]))
+    tau = TORCAO_MEIO + (tau - TORCAO_MEIO + 180.0) % 360.0 - 180.0
+    return float(tau), float(-phi * s_x), float(delta * s_a * s_x)
+
+
+def giro_do_antebraco(E, pose, lado):
+    """Quanto a mão está girada em volta do antebraço (graus, ``TORCAO_MEIO`` ± 180; ``pulso_anatomico``)."""
+    return pulso_anatomico(E, pose, lado)[0]
+
+
+def mao_pelo_pulso(E, corpo, lado, pulso, giro, flexao=0.0, desvio=0.0):
+    """A mão pelo braço (12/12; Jhon: "pulsos tortos em todas as animações"): o pulso em ``pulso`` (olho, m), o cotovelo
+    pela cinemática inversa a partir de ``corpo`` (``E.braco``: para o lado em que ele está lá, ``com_cotovelo``), o
+    antebraço girado ``giro`` e o pulso dobrado ``flexao`` e ``desvio`` (``pulso_anatomico``). Devolve a mão (4×4 da raiz).
+    Feita assim, a mão nunca pede ao pulso o que um pulso não faz: quem anda é o braço."""
+    P = dict(corpo); alvo = np.eye(4); alvo[:3, 3] = (E.O2R @ np.append(np.asarray(pulso, float), 1.0))[:3]
+    E.braco(P, lado, alvo, corpo); cotovelo_dobradica(E, P, lado)
+    M, s_a, s_x = eixos_da_mao(E, lado, corpo)
+    def R(eixo, g): return rot(trs(np.zeros(3), eixo_angulo(eixo, g)))
+    B = R((1.0, 0.0, 0.0), giro) @ R((0.0, 1.0, 0.0), desvio * s_a * s_x) @ R((0.0, 0.0, 1.0), -flexao * s_x)
+    Lh = _repouso_local(E, f'hand_{lado}', f'lowerarm_{lado}'); Rl = rot(E.mundo(P, E.N(f'lowerarm_{lado}'))); Rl = Rl / np.linalg.norm(Rl, axis=0, keepdims=True)
+    H = np.eye(4); H[:3, :3] = Rl @ Lh @ (M @ B @ M.T); H[:3, 3] = E.mundo(P, E.N(f'hand_{lado}'))[:3, 3]
+    return H
+
+
+def com_cotovelo(E, corpo, lado, direcao):
+    """``corpo`` com o braço de ``lado`` girado no ombro até o cotovelo apontar para ``direcao`` (olho): é o lado para onde
+    a cinemática inversa dobra o cotovelo (``E.braco`` usa o do corpo). A direção deve cruzar a linha do ombro ao pulso:
+    paralela a ela, o cotovelo não tem lado e pula de um para o outro entre um quadro e o seguinte."""
+    c = dict(corpo); cl, ua, la = (E.N(f'{o}_{lado}') for o in ('clavicle', 'upperarm', 'lowerarm'))
+    Wc, Wu = E.mundo(c, cl), E.mundo(c, ua); S, Cc = Wu[:3, 3], E.mundo(c, la)[:3, 3]
+    d = E.O2R[:3, :3] @ np.asarray(direcao, float); d = d / np.linalg.norm(d) * np.linalg.norm(Cc - S)
+    Rc = rot(Wc); Rc = Rc / np.linalg.norm(Rc, axis=0, keepdims=True)
+    c[ua] = (c[ua][0], matq(Rc.T @ (arco(Cc - S, d) @ rot(Wu)))); return c
+
+
+def torcer_antebracos(E, pose, fixa=None):
+    """Os ossos de torção dos dois antebraços seguem o giro da mão (``TORCAO``), ou ficam no giro dado em ``fixa``
+    ({lado: graus}): é o que um clipe da referência pede quando leva a mão aonde um antebraço não vai (``pistola``)."""
+    for lado in 'rl':
+        a = fixa[lado] if fixa and lado in fixa else giro_do_antebraco(E, pose, lado)
+        for osso, k in TORCAO:
+            j = E.N(f'{osso}_{lado}'); L = _repouso_local(E, f'{osso}_{lado}', f'lowerarm_{lado}')
+            pose[j] = (pose[j][0], matq(L @ qmat(eixo_angulo((1.0, 0.0, 0.0), k * a))))
 
 
 def por_ombro(E, pose, lado, x, y, z):
@@ -1297,11 +1428,24 @@ PISTOLAS = dict(
     # (aberto desde o último tiro) solto no fim.
     ucp=dict(lugar=(0.075, -0.066, -0.300), maos_de='deagle', eixo=(0.0, -0.9659, 0.2588), curso=0.110, meio=(0.0, -0.066, 0.047), topo=(0.0, -0.0137, 0.0365),
              pega=(0.0, -0.086, 0.054), tiro=dict(dur=0.22, forca=0.38, cam=0.11), recarga=(1.8, 2.15), aberto=True),
+    # A pistola d'água (11/12): o punho está onde está o da Desert Eagle (``reais.ARMAS``), então as mãos da P9 fecham nele
+    # (``maos_de``). O "carregador" é o tanque, em cima e atrás (``eixo``, ``meio``, ``curso``, ``topo`` e ``pega`` ficam para a
+    # ficha da recarga da P9, que ela não usa). A recarga é a bomba, um jato por bombada, como a escopeta cartucho a cartucho
+    # (``bombeada``: ``recarga_bomba``; 12/12, 4ª rodada). O tiro quase não tem coice (é água: 12% do da referência, 0,22 s)
+    # e não mexe na alça da bomba (``bomba`` 0: até a 4ª rodada ela ia 5 cm para trás a cada esguicho, para dentro do corpo,
+    # e agora bombear é recarregar). Bem mais baixa e mais à direita na tela que a UCP, um tiro de quadril: com o punho onde
+    # fica o da UCP o tanque (12,5 cm acima do punho, a 20–45 cm do olho) tapava o centro da tela; com o punho 14,5 cm abaixo
+    # do olho ele passa 1 cm abaixo da linha do olho. Os clipes de mira só valem vistos de fora (``mira_so_de_fora``):
+    # mirando pelo alto do tanque, ele ficava a 20 cm do olho e tapava a tela. ``torcao``: os ossos de torção dos antebraços
+    # seguem as mãos (``torcer_antebracos``).
+    agua=dict(lugar=(0.09, -0.145, -0.32), maos_de='deagle', eixo=(0.0, 0.1495, -0.9888), curso=0.28, meio=(0.0, 0.0865, -0.040), topo=(0.0, 0.125, -0.040),
+              pega=(0.0, 0.062, -0.040), tiro=dict(dur=0.22, forca=0.12, cam=0.04), bomba=0.0, mira_so_de_fora=True, bombeada=True, torcao=True),
 )
 
 
 def pistola(id_, mov, ficha=None):
-    S = PISTOLAS[id_]; E, AR = abrir(id_); M = Maos(AR)
+    S = dict(PISTOLAS[id_], id=id_); E, AR = abrir(id_); M = Maos(AR)
+    E.torcer = bool(S.get('torcao'))
     L = reais.arma(id_); LUGAR = S['lugar']; Gp = arma_no_olho(E, *LUGAR, pitch=0.0, yaw=5.0, roll=2.0)
     # A pegada é a da P9 (Jhon, 23/11: "joguei a P9 para você ter ideia de como fazer a mão segurando"): as duas mãos
     # altas no punho, os pulsos dobrados e os antebraços vindo de baixo, a esquerda na frente da direita. A direita vai
@@ -1323,6 +1467,13 @@ def pistola(id_, mov, ficha=None):
     # os antebraços vêm de baixo, dobrados no pulso, como os da P9 (alinhados com a mão, ficavam deitados para trás)
     pose = dict(pega={'r': punho, 'l': apoio}, antebraco={l: P9.antebraco('idle', 0.0, l) for l in 'rl'})
     feitos = comuns(E, mov, Gp, pose, base, dict(parado=2.0, andar=0.72, guardar=0.3), dict(parado=1.4, andar=1.9), cam=0.7)
+    # Com a torção (a pistola d'água), o sacar, a inspeção e a coronhada da referência levam a mão esquerda aonde um
+    # antebraço não vai (na inspeção, o giro de −212 a +67 e o desvio a 89°; na coronhada ela solta e desce torta, fora da
+    # tela): seguindo a mão, o antebraço virava de uma vez (117° num quadro). Nesses três a torção fica a do parado — como
+    # nas outras pistolas, que não torcem — e a emenda com o parado não pula.
+    fixa = None
+    if E.torcer:
+        P0, _ = posar(E, dict(G=Gp, **pose), base); fixa = {lado: giro_do_antebraco(E, P0, lado) for lado in 'rl'}
 
     # ---- o que vem da referência da Glock (``RefPistola``): o tiro, a corrida, o inspecionar (o saque e as recargas vêm da P9, embaixo)
     ref = RefPistola(AR, punho)
@@ -1358,7 +1509,7 @@ def pistola(id_, mov, ficha=None):
         feitos[nome] = construir(E, nome, dur, q, base)
     # o tiro da referência: o cano sobe 28°, mais que o dobro do de antes (Jhon, 19/11: "o tiro do revólver precisa dar mais coice")
     # (19/11, depois de jogar: "pistola pode mexer bem menos quando atira" — o coice inteiro da referência subia o cano 28°; fica 40% dele)
-    da_ref('Shot', 'tiro', S['tiro']['dur'], forca=S['tiro']['forca'], cam=S['tiro']['cam'])
+    da_ref('Shot', 'tiro', S['tiro']['dur'], forca=S['tiro']['forca'], cam=S['tiro']['cam'], ferrolho=S.get('bomba', 1.0))
 
     # ---- o carregador nas recargas (Jhon, 19/11: "ficou estranha na saída do cartucho", "cartuchos em posição estranha e
     # incorreta"): ele sai e entra **reto, pelo eixo do punho** (o poço do carregador, medido na malha: 8° de inclinação);
@@ -1425,7 +1576,7 @@ def pistola(id_, mov, ficha=None):
             return out
         feitos[nome] = construir(E, nome, dur, q, base)
     # o saque: a pistola sobe do coldre (embaixo, à direita) e a mão esquerda vem encontrá-la
-    da_p9('draw', 'sacar', 0.36, P9.duracao('draw'), cam=0.08)
+    E.torcao_fixa = fixa; da_p9('draw', 'sacar', 0.36, P9.duracao('draw'), cam=0.08); E.torcao_fixa = None
     # a recarga com bala na câmara (1,67 s, a P9 tem 2,67): a esquerda desce ao pé do carregador, puxa-o para fora da
     # tela, volta com ele (o "novo") e empurra até assentar
     T = instantes('reload'); print(f"  {id_}: na P9 — {', '.join(f'{a} {b:.2f} s' for a, b in T.items())}")
@@ -1451,7 +1602,10 @@ def pistola(id_, mov, ficha=None):
     RECARGA_PERTO_P9 = tuple(float(x) for x in os.environ.get('RECARGA_PERTO_P9', '-0.018,0.04,0.02').split(','))
     RECARGA_GIRO_P9 = tuple(float(x) for x in os.environ.get('RECARGA_GIRO_P9', '0,20,-25').split(','))
     dur_t, dur_v = S.get('recarga', (ref.duracao('Reloat_t'), ref.duracao('Reloat_f')))
-    da_p9('reload', 'recarga', dur_t, 0.0, carregador=tatica_p9(dur_t), cam=0.15, ergue=ergue_p9(dur_t), forca=RECARGA_FORCA, gira=gira_p9(dur_t))
+    if S.get('bombeada'):
+        # a pistola d'água (12/12, 4ª rodada): a recarga é a bomba, um jato por bombada (``recarga_bomba``)
+        feitos.update(recarga_bomba(E, M, Gp, punho, apoio, dedos_l, pose['antebraco'], base)); dur_v = None
+    else: da_p9('reload', 'recarga', dur_t, 0.0, carregador=tatica_p9(dur_t), cam=0.15, ergue=ergue_p9(dur_t), forca=RECARGA_FORCA, gira=gira_p9(dur_t))
     # a recarga vazia (2,17 s): o carregador velho cai sozinho, a mão desce, volta com o novo e empurra; o ferrolho, que
     # estava travado atrás, solta no fim (o da referência da Glock, que solta aos 1,8 s)
     def vazia_p9(dur):
@@ -1470,15 +1624,18 @@ def pistola(id_, mov, ficha=None):
             w = suave((t - troca) / 0.05) * (1 - suave((tp - T['assenta']) / max(T['volta'] - T['assenta'], 1e-3)))
             return Dm, novo, w
         return c
-    kf = ref.duracao('Reloat_f') / dur_v                                 # o ferrolho solta no mesmo ponto do gesto, no tempo desta arma
-    da_p9('reload', 'recarga_vazia', dur_v, 0.0, carregador=vazia_p9(dur_v), ferrolho=lambda t: ref.peca('Reloat_f', 'Slide', t * kf), cam=0.15, ergue=ergue_p9(dur_v), forca=RECARGA_FORCA, gira=gira_p9(dur_v))
+    if dur_v is not None:
+        kf = ref.duracao('Reloat_f') / dur_v                             # o ferrolho solta no mesmo ponto do gesto, no tempo desta arma
+        da_p9('reload', 'recarga_vazia', dur_v, 0.0, carregador=vazia_p9(dur_v), ferrolho=lambda t: ref.peca('Reloat_f', 'Slide', t * kf), cam=0.15, ergue=ergue_p9(dur_v), forca=RECARGA_FORCA, gira=gira_p9(dur_v))
     # O andar é **o do AR-15**, igual ao da M4A4: mesmo passo (0,8 s), mesma força, mesma câmera (Jhon, 19/11: "ao andar
     # não precisa mexer muito para os lados, faça igual à animação da AR-15"). O da referência da pistola, mesmo a um
     # terço, levava a arma 15 mm de um lado ao outro e a girava 6°; o do AR-15 são 5 mm e meio grau.
     ka = mov.duracao('andar') / 0.8
     feitos['andar'] = construir(E, 'andar', 0.8, lambda t: dict(G=camadas(mov, Gp, 'andar', t, ka, 1.0), cam=mov.camera('andar', t * ka), **pose), base)
     da_ref('Run', 'correr', ref.duracao('Run'), cam=0.12)
+    E.torcao_fixa = fixa
     da_ref('Inspect', 'inspecionar', ref.duracao('Inspect'), forca=0.7, cam=0.08, carregador=True, solta=lambda t, d=ref.duracao('Inspect'): suave(t / 0.25) * (1 - suave((t - (d - 0.35)) / 0.35)))
+    E.torcao_fixa = None
     feitos['parado_mira'] = construir(E, 'parado_mira', 2.0, lambda t: dict(G=camadas(mov, Gp, 'parado', t, mov.duracao('parado') / 2.0, 0.25), **pose), base)
     feitos['andar_mira'] = construir(E, 'andar_mira', 0.72, lambda t: dict(G=camadas(mov, Gp, 'andar', t, mov.duracao('andar') / 0.72, 0.3), **pose), base)
     # ---- a coronhada (0,40 s; pedido do Jhon, 19/11): só a mão da arma. Recolhe um instante, vira a pistola de lado e bate
@@ -1491,7 +1648,7 @@ def pistola(id_, mov, ficha=None):
         v = bate(t); G = arma_no_olho(E, LUGAR[0] + v[0], LUGAR[1] + v[1], LUGAR[2] + v[2], pitch=v[3], yaw=5.0 + v[4], roll=2.0 + v[5])
         return dict(G=G, pega={'r': punho}, livre={'l': entre(G @ apoio, embaixo, larga(t))}, pulso=('r',),
                     cam=(0.8 * mola(t - 0.09, 5, 0.5), -1.8 * mola(t - 0.085, 4.5, 0.55), -0.9 * mola(t - 0.085, 4.5, 0.55)))
-    feitos['coronhada'] = construir(E, 'coronhada', 0.40, coronhada, base)
+    E.torcao_fixa = fixa; feitos['coronhada'] = construir(E, 'coronhada', 0.40, coronhada, base); E.torcao_fixa = None
     for nome, falta in feitos.items(): print(f"  {id_}.{nome}: {E.duracao(nome):.2f} s, alcance que faltou {falta * 10:.1f} mm")
     entrada = dict(chave=id_, armas=[id_], arquivo=f'res://src/assets/armas/fp/{id_}.glb', ajuste=[0.0, 0.0, 0.0], fiel=True, fov=63.09, sacar=True,
                    animacoes=clipes_da_ficha(E, feitos), cano=boca(E, L['cano']))
@@ -1499,8 +1656,111 @@ def pistola(id_, mov, ficha=None):
         # O ferrolho fica aberto depois do último tiro (``ViewModel``: a ficha diz quanto, em metros) — o mesmo tanto em
         # que a recarga vazia começa, para a emenda não pular.
         entrada['aberto'] = round(float(np.linalg.norm(ref.peca('Reloat_f', 'Slide', 0.0)[:3, 3])), 4)
+    if S.get('mira_so_de_fora'): entrada['mira_so_de_fora'] = True               # a primeira pessoa não usa os clipes de mira (``ViewModel.HasSights``)
     fechar(E, ficha, entrada)
     return E.path
+
+
+# ---------------------------------------------------------------- a recarga da pistola d'água
+# A recarga é a bomba (Jhon, 12/12, 4ª rodada: "a animação de recarga da pistola será agora a bombeada, sem precisar tirar
+# o recipiente. cada bombeada, 1 tiro, mesma ideia da escopeta"; "corrija o posicionamento da mão na alavanca de bombear
+# corretamente, perfeitamente"; "pulso torto, cuidado"). Cartucho a cartucho, como a MP-153 (``ShellByShell`` no
+# ``agua.tres``; o ``ViewModel`` toca os clipes): ``recarga_entra`` leva a esquerda do apoio à alça e a arma ao gesto de
+# bombear, ``recarga_um`` é uma bombada (um jato a mais; repete enquanto a recarga dura) e ``recarga_sai`` volta. Os tempos
+# são os do ``agua.tres``: ``ShellEnter`` = ``entra``, ``ShellTime`` = a soma de ``tempos``.
+#
+# A alça é a barra canelada embaixo do cano (um "8" em corte: em cima a luva, em volta do cano; embaixo a caixa da haste).
+# A mão fecha nela como a esquerda do AR-15 no guarda-mão, que é a pegada de telha aprovada: a barra deitada na palma, os
+# quatro dedos subindo pelo lado direito, o polegar ao longo do esquerdo — levada com o meio do guarda-mão para o meio da
+# barra, girada ``rolo`` em volta dela e assentada dedo a dedo (``pegada.pegar``, como a telha da MP-153; sonda de 12/12: a
+# palma a 0,5 mm, as pontas dos dedos a 0,6–1,0 mm, nada entra na barra). Até a 4ª rodada a mão fechava de pé, de lado, na
+# ponta da peça. Parada, a alça fica recolhida, encostada no corpo da arma; bombear é levá-la **para a frente** (puxa
+# água) e trazê-la de volta até bater (pressuriza) — até a 4ª rodada a bombada a puxava para trás, para dentro do corpo.
+# Ida e volta lineares, com as pontas macias (``linear_macio``), e a arma sente as batidas no fim do curso. O ombro
+# esquerdo vem para a frente e desce enquanto bombeia (o tronco gira): com o do parado o braço ia esticado e o cotovelo
+# ficava na altura da mão; assim o cotovelo fica 4–10 cm abaixo do pulso e o pulso dobra 12–20°.
+GUARDA_MAO_AR15 = (-0.004, 0.030, -0.200)       # o meio do guarda-mão do AR-15 em volta da mão esquerda dele (arma, m; medido na malha)
+BOMBA = dict(
+    meio=(0.0, -0.006, -0.110), rolo=15.0,      # o meio da caixa da alça (arma, m) e o giro da mão em volta da barra (graus)
+    barra=(-0.168, -0.052),                     # o trecho da alça em z (arma, m) em que os dedos fecham, sem a tampa da frente e a haste
+    # a arma enquanto bombeia (olho, m; graus): sobe um nada, vem para perto e tomba para a direita (a alça à vista); o ombro
+    # esquerdo (olho, m) e para onde o braço aponta, a partir dele, para o cotovelo dobrar para baixo
+    gesto=(-0.01, 0.03, 0.05), giro=(4.0, -4.0, -10.0), ombro=(-0.20, -0.12, 0.06), cotovelo=(0.05, -0.40, -0.10),
+    # quanto a alça vai para a frente (m), e os trechos de uma bombada (s): segura, vai, bate na frente, volta, bate atrás
+    curso=0.07, tempos=(0.03, 0.14, 0.03, 0.14, 0.04),
+    entra=0.30, sai=0.30,                       # (s) do apoio à alça e de volta
+    cam=(-0.8, 0.0, -0.4))                      # a câmera enquanto bombeia (pitch, yaw, roll; graus)
+
+
+def linear_macio(u, ponta=0.15):
+    """0..1 em velocidade constante, acelerando e freando só nas pontas (``ponta`` de cada lado): o vaivém de uma bomba."""
+    u = min(max(float(u), 0.0), 1.0)
+    if u < ponta: return 0.5 * u * u / ponta / (1 - ponta)
+    if u > 1 - ponta: return 1 - 0.5 * (1 - u) ** 2 / ponta / (1 - ponta)
+    return (u - ponta / 2) / (1 - ponta)
+
+
+def recarga_bomba(E, M, Gp, punho, apoio, dedos_l, antebraco, base):
+    """A recarga da pistola d'água (veja ``BOMBA``): os clipes ``recarga_entra``, ``recarga_um`` e ``recarga_sai``.
+    Devolve {nome: o alcance que faltou}."""
+    import pegada
+    K = BOMBA; AR = M.AR; meio = np.array(K['meio'])
+    # a mão: a esquerda do AR-15 no guarda-mão, com o meio dele no meio da barra, girada em volta dela; os dedos fecham na barra
+    H0 = da_arma(em_torno(meio, giro(roll=K['rolo']))) @ na_arma(*(meio - np.array(GUARDA_MAO_AR15))) @ AR.mao_na_arma(AR.parado, 'l')
+    dedos_ar = AR.dedos_de(AR.parado, 'l')
+    tri = np.vstack([m['pos'] for _, no, m in reais.arma('agua')['pecas'] if no == 'Ferrolho']); pts = pegada.amostrar(tri, 0.002)
+    barra = pegada.Solido(pts[(pts[:, 2] > K['barra'][0]) & (pts[:, 2] < K['barra'][1])])
+    def arma_em(w, s=0.0, bate=0.0):
+        """A arma: ``w`` do parado ao gesto de bombear; com a alça ``s`` na frente ela vai um nada junto (e abaixa o bico) e
+        ``bate`` a leva para trás (m): a alça batendo no fim do curso."""
+        d = np.array(K['gesto']) * w + np.array([0.0, -0.002 * s, -0.004 * s + bate]); g = np.array(K['giro']) * w + np.array([-1.0 * s, 0.0, 0.0])
+        return rigida(E.O2R @ mover(*d) @ E.R2O) @ Gp @ da_arma(em_torno(MEIO_DO_PUNHO, giro(*g)))
+    G_b = arma_em(1.0)
+    prova = dict(base); AR.por_dedos(prova, dedos_ar); AR.prender(prova, G_b, {'r': punho, 'l': H0}, base)
+    onde, d_bomba, med = pegada.pegar(AR, prova, 'l', barra, np.eye(4), dedos_ar, M.fechada('l', 1.0), reta=(0.0, -1.0, 0.0), pele=pegada.Pele(), junto=True, macio=0.002)
+    H_b = na_arma(*(-onde[:3, 3])) @ H0
+    print(f"  agua: a mão esquerda na alça da bomba — a pele a {med['mm']} mm dela (negativo = atravessa)")
+    d_aberta = M.aberta('l')
+    # o corpo: o ombro esquerdo vai para a frente e desce, e o braço aponta para baixo dali (é para lá que o cotovelo dobra)
+    ombro0 = (E.R2O @ E.mundo(base, E.N('upperarm_l')))[:3, 3]
+    def corpo_em(w):
+        c = dict(base); o = ombro0 + (np.array(K['ombro']) - ombro0) * w; por_ombro(E, c, 'l', *o)
+        E.braco(c, 'l', no_olho(E, *(o + np.array(K['cotovelo']))), c); return c
+    def por_baixo(G): return G @ na_arma(-0.03, -0.06, 0.04) @ H_b                  # o caminho da mão passa por baixo da alça, à esquerda
+    def curva(A, B, C_, u): return entre(entre(A, B, u), entre(B, C_, u), u)
+    cam_b = np.array(K['cam'])
+    def quadro(G, L, dd, w, s=0.0, cam=None):
+        Dp = da_arma(mover(0.0, 0.0, -K['curso'] * s))
+        return dict(G=G, pega={'r': punho}, livre={'l': L}, dedos={'l': dd}, antebraco={'r': antebraco['r']}, braco=('l',), braco_max=30.0,
+                    pecas={'Bolt': Dp}, cam=tuple(cam_b * w if cam is None else cam), corpo=corpo_em(w))
+    feitos = {}
+    # entra: a arma vai ao gesto; a mão larga o apoio, abre, passa por baixo e fecha na alça
+    def entra(t):
+        w = suave(t / (K['entra'] - 0.04)); u = suave((t - 0.02) / (K['entra'] - 0.05)); G = arma_em(w)
+        dd = misturar_dedos(dedos_l, d_aberta, suave(u / 0.5)) if u < 0.5 else misturar_dedos(d_aberta, d_bomba, suave((u - 0.5) / 0.5))
+        return quadro(G, curva(G @ apoio, por_baixo(G), G @ H_b, u), dd, w)
+    feitos['recarga_entra'] = construir(E, 'recarga_entra', K['entra'], entra, base)
+    # uma bombada: segura, leva a alça para a frente, bate, traz de volta, bate; a arma sente as duas batidas
+    T = np.cumsum((0.0,) + tuple(K['tempos']))
+    def bombada(t):
+        if t < T[1]: s = 0.0
+        elif t < T[2]: s = linear_macio((t - T[1]) / (T[2] - T[1]))
+        elif t < T[3]: s = 1.0
+        elif t < T[4]: s = 1.0 - linear_macio((t - T[3]) / (T[4] - T[3]))
+        else: s = 0.0
+        frente = np.sin(np.pi * min(max((t - T[2]) / (T[3] - T[2]), 0.0), 1.0)); atras = np.sin(np.pi * min(max((t - T[4]) / (T[5] - T[4]), 0.0), 1.0))
+        G = arma_em(1.0, s, bate=-0.003 * frente + 0.005 * atras); Dp = da_arma(mover(0.0, 0.0, -K['curso'] * s))
+        cam = cam_b + np.array([-0.4 * s - 0.25 * frente + 0.45 * atras, 0.0, 0.15 * atras])
+        return quadro(G, G @ Dp @ H_b, d_bomba, 1.0, s, cam)
+    feitos['recarga_um'] = construir(E, 'recarga_um', float(T[-1]), bombada, base)
+    # sai: o contrário da entrada
+    def sai(t):
+        w = 1.0 - suave((t - 0.02) / (K['sai'] - 0.04)); u = suave(t / (K['sai'] - 0.05)); G = arma_em(w)
+        dd = misturar_dedos(d_bomba, d_aberta, suave(u / 0.5)) if u < 0.5 else misturar_dedos(d_aberta, dedos_l, suave((u - 0.5) / 0.5))
+        return quadro(G, curva(G @ H_b, por_baixo(G), G @ apoio, u), dd, w)
+    feitos['recarga_sai'] = construir(E, 'recarga_sai', K['sai'], sai, base)
+    print(f"  agua: a bombeada — entra {K['entra']:.2f} s, cada bombada {T[-1]:.2f} s (ShellEnter e ShellTime do agua.tres), sai {K['sai']:.2f} s")
+    return feitos
 
 
 # ---------------------------------------------------------------- a faca
@@ -1515,7 +1775,204 @@ def no_punho(eixo_y, eixo_z, de, para):
     return M
 
 
-def faca(mov, ficha=None):
+def faca(mov, ficha=None): return lamina('faca', mov, ficha)
+
+
+# ---------------------------------------------------------------- o machado
+# O machado (12/12; Jhon, 11/12: "encaixar ele direito, animação dele é uma machadada, não recarrega, ele tá muito grande";
+# "encaixes perfeitos, animações fluidas e naturais"; 12/12: "suba um pouco o machado na primeira pessoa, o ataque deve ser
+# atacando de trás para frente na diagonal apenas", "o ataque secundário ele vai pegar o machado com as duas mãos e bater
+# com força, porém é um ataque mais lento"). Até 11/12 era a faca com outra malha. É uma machadinha (``reais.MACHADO``: 44 cm,
+# o punho no fim do cabo), presa ao punho como a faca: o cabo dentro do punho fechado, a cabeça saindo pelo alto dele.
+#
+# **O braço manda** (12/12, rodada 4; Jhon: "pulsos tortos em todas as animações"). Até aqui cada chave dava a arma no olho
+# e o braço se ajeitava a ela (``antebraco_pela_mao``): a mão ia aonde o gesto pedia e o pulso pagava — dobrava até 70°, e o
+# antebraço girava até 150° além do que um antebraço gira (medido com ``pulso_anatomico``: na forte, −202° e −236°, quando
+# o natural vai de −160 a 0). Agora cada chave dá o braço — o pulso direito no olho (m), o giro do antebraço e a dobra do
+# pulso em dois eixos (``mao_pelo_pulso``) — e para onde o cotovelo aponta (``com_cotovelo``); a mão sai do braço e o
+# machado vai nela. As chaves foram achadas por uma sonda que procura, para cada instante do golpe, a cabeça do machado
+# onde ela deve passar com o fio para a frente do golpe, com o braço dentro do que o do animador do AR-15 faz (o giro de
+# −160 a −12; a flexão de −16 a +38; o desvio de −29 a +38) e perto da chave anterior (o mesmo jeito de dobrar); entre as
+# chaves, ``Curva`` passa pelos números do braço, não pelos da arma — um quadro do meio também é um braço possível.
+#
+# - parado: o braço da faca (Jhon: "o braço deve ficar na posição com cotovelo para baixo, machado para cima. posição do
+#   braço na mesma da faca"): o pulso onde a faca o põe, o cotovelo para baixo e para fora, e a mão girada 55° em volta do
+#   antebraço em relação à da faca — o cabo de pé, a cabeça à direita da cruz, no alto (era a machadinha deitada para a
+#   esquerda, com o cotovelo para cima e para fora). A esquerda em guarda, embaixo à esquerda.
+# - golpe (0,60 s, dentro dos 0,8 s entre dois golpes; o dano em 0,07 s, ``Arsenal.KnifeStats``; Jhon, 13/12: "a resposta dos
+#   ataques do machado devem ser mais rapidas" — era 0,085 s, e 0,12 até a 4ª rodada de 12/12): de trás para a frente na
+#   diagonal — a arma sai pelo alto, à direita (0,035), desce (0,052) e a cabeça cruza a mira com o fio para baixo e para a
+#   esquerda (0,07); segue até sair por baixo e volta subindo pela direita. A esquerda abre caminho embaixo.
+# - estocada (botão direito; 0,90 s, o dano em 0,32 s; era 0,98 e 0,44 até 13/12, e 1,20 e 0,55 antes — "acelere um pouco o
+#   movimento secundario"): a machadada de duas mãos — a esquerda fecha no cabo acima da direita, as duas sobem pelo meio
+#   até o alto da tela, seguram um instante e descem pelo meio. Os cotovelos para fora e para baixo, um de cada lado (Jhon:
+#   "cotovelos ficaram muito juntos, afaste mais um pouco"; antes o esquerdo vinha até o meio da tela).
+#   Em 13/12 só os tempos mudaram (as poses são as da 4ª rodada, aprovadas): a armada e a descida mais curtas.
+# - sacar (0,33 s): sobe de baixo, à direita; inspecionar (1,3 s): o pulso dobra para um lado e para o outro — a face da
+#   lâmina de frente para o olho, depois o fio.
+#   Não tem recarga (o espaço da faca não tem).
+MACHADO_PARADO = ((0.2071, -0.1738, -0.3485, -60.1, -5.0, -26.4), (0.61, -0.77, -0.18))     # (pulso x, y, z no olho (m); giro, flexão, desvio (graus)), para onde o cotovelo aponta
+MACHADO_GUARDA = ((-0.222, -0.222, -0.269, -60.0, 7.0, -20.0), (-0.30, -0.95, 0.0))         # a esquerda em guarda (o desvio era 34°, quase o máximo: o punho torcido para o mindinho)
+MACHADO_CONTATO = 0.07                                           # s: a cabeça na mira, na machadada (= KnifeStats.HitDelay)
+MACHADO_CONTATO_FORTE = 0.32                                     # s: na forte (= Weapon.KnifeStabHitDelay × KnifeStats.StabDelay)
+MACHADO_GOLPE_DUR, MACHADO_FORTE_DUR = 0.60, 0.90                # s (o jogo ocupa a arma 0,8 s na machadada e 1,6 s na forte: KnifeStats.Cooldown)
+# As chaves: (t, braço, polo do cotovelo). O braço da machadada (a direita):
+MACHADO_GOLPE = (
+    (0.000, MACHADO_PARADO[0], MACHADO_PARADO[1]),
+    (0.035, (0.432, 0.072, -0.158, -60.7, -8.0, -19.1), (0.75, 0.60, -0.25)),        # armada: a arma sai pelo alto, à direita; o cotovelo sobe
+    (0.052, (0.347, 0.007, -0.325, -87.9, 12.3, -28.1), (0.90, 0.35, -0.20)),        # descendo: a cabeça entra pelo alto
+    (MACHADO_CONTATO, (0.164, -0.258, -0.410, -85.8, 15.5, -29.9), (0.85, -0.45, -0.25)),   # o contato: a cabeça na mira, o fio para baixo e para a esquerda
+    (0.095, (0.106, -0.435, -0.332, -75.1, 12.3, -30.5), (0.70, -0.70, -0.15)),      # segue, saindo por baixo
+    (0.135, (0.172, -0.538, -0.212, -62.8, 1.2, -30.5), (0.60, -0.80, -0.10)),
+    (0.180, (0.187, -0.517, -0.229, -58.6, -1.5, -28.5), (0.60, -0.80, -0.10)),      # a sobra
+    (0.270, (0.276, -0.443, -0.220, -57.3, -1.2, -24.1), (0.60, -0.78, -0.15)),      # volta subindo pela direita
+    (MACHADO_GOLPE_DUR, MACHADO_PARADO[0], MACHADO_PARADO[1]))
+# a esquerda abre caminho: sobe um nada na armada (o tronco gira), desce e vai para fora enquanto a cabeça passa embaixo
+MACHADO_GOLPE_ESQ = (
+    (0.000, MACHADO_GUARDA[0], MACHADO_GUARDA[1]),
+    (0.035, (-0.19, -0.19, -0.30, -55.0, 3.0, -22.0), MACHADO_GUARDA[1]),
+    (0.090, (-0.29, -0.29, -0.22, -68.0, 20.0, -22.0), MACHADO_GUARDA[1]),
+    (0.220, (-0.26, -0.26, -0.24, -60.0, 15.0, -22.0), MACHADO_GUARDA[1]),
+    (MACHADO_GOLPE_DUR, MACHADO_GUARDA[0], MACHADO_GUARDA[1]))
+# os ombros (olho, m, em relação ao descanso): o direito sobe e recua na armada e mergulha para a frente no golpe; o esquerdo
+# faz o contrário, pouco
+MACHADO_GOLPE_OMBROS = (((0.00, (0.0, 0.0, 0.0)), (0.035, (0.01, 0.02, 0.03)), (0.09, (-0.02, -0.04, -0.06)), (0.17, (-0.015, -0.03, -0.045)), (0.50, (0.0, 0.0, 0.0))),
+                        ((0.00, (0.0, 0.0, 0.0)), (0.035, (-0.01, 0.0, -0.02)), (0.09, (0.01, -0.01, 0.02)), (0.40, (0.0, 0.0, 0.0))))
+# A forte, de duas mãos: o braço direito (a esquerda vai no cabo, ``MACHADO_CABO``), e os dois ombros. O cotovelo direito
+# para fora e para baixo, o esquerdo no espelho (``polo_esq``).
+POLO_FORTE = (0.55, -0.83, 0.0)                 # o cotovelo direito para fora e para baixo; o esquerdo no espelho (``MACHADO_CABO['polo_esq']``)
+MACHADO_FORTE = (
+    (0.000, MACHADO_PARADO[0], MACHADO_PARADO[1]),
+    (0.100, (0.072, -0.225, -0.344, -56.3, -26.5, -23.1), POLO_FORTE),      # a esquerda fechou no cabo, acima da direita; a arma de pé no meio
+    (0.175, (0.062, 0.067, -0.318, -58.5, -25.7, -21.2), POLO_FORTE),       # subindo pelo meio: os punhos no alto da tela, o cabo saindo por cima
+    (0.220, (0.064, 0.039, -0.279, -49.2, -25.2, -12.8), POLO_FORTE),       # lá em cima, a cabeça para trás; os antebraços num "Λ", a mira livre
+    (0.270, (0.061, 0.050, -0.275, -44.0, -25.1, -5.8), POLO_FORTE),        # segura, armando mais um nada
+    (0.300, (0.063, 0.070, -0.358, -51.4, -24.2, -7.6), POLO_FORTE),        # a descida: a cabeça passa por cima das mãos
+    (MACHADO_CONTATO_FORTE, (0.072, -0.290, -0.398, -58.3, -25.7, -30.2), POLO_FORTE),    # o contato: a cabeça na mira, o fio para baixo
+    (0.355, (0.099, -0.483, -0.338, -65.0, -25.9, -31.9), POLO_FORTE),      # segue e sai por baixo
+    (0.420, (0.107, -0.573, -0.271, -75.8, -25.9, -32.7), POLO_FORTE),
+    (0.500, (0.106, -0.548, -0.281, -72.1, -26.6, -32.1), POLO_FORTE),
+    (0.600, (0.154, -0.460, -0.277, -59.8, -26.2, -30.8), POLO_FORTE),      # a esquerda solta; a direita volta subindo
+    (MACHADO_FORTE_DUR, MACHADO_PARADO[0], MACHADO_PARADO[1]))
+# os dois ombros (olho, m): sobem com a arma lá em cima e mergulham no contato (um golpe de cima para baixo com o corpo inteiro)
+MACHADO_FORTE_OMBROS = ((0.00, (0.0, 0.0, 0.0)), (0.10, (0.0, 0.0, 0.0)), (0.175, (0.0, 0.03, 0.0)), (0.22, (0.0, 0.04, 0.0)), (0.27, (0.0, 0.045, 0.01)),
+                        (0.30, (0.0, 0.01, -0.01)), (MACHADO_CONTATO_FORTE, (0.0, -0.03, -0.03)), (0.355, (0.0, -0.03, -0.03)), (0.42, (0.0, -0.02, -0.02)),
+                        (0.50, (0.0, -0.02, -0.02)), (0.60, (0.0, -0.01, -0.01)), (MACHADO_FORTE_DUR, (0.0, 0.0, 0.0)))
+# A esquerda no cabo: quando fecha nele e quando solta (s); quanto acima da direita (m, ao longo do cabo: as duas mãos
+# encostadas, como num bastão); o giro dela em volta do cabo (graus: com 40°, os dois pulsos ficam no que um pulso faz em
+# todo o golpe — com 0°, a esquerda chegava a 46° de desvio); quanto o ombro esquerdo vem para a direita, para cima e para
+# a frente (olho, m) com as duas mãos no cabo (era 6 cm para a direita: trazia o cotovelo esquerdo para o meio da tela) e
+# para onde o cotovelo esquerdo aponta.
+MACHADO_CABO = dict(pega=0.10, solta=0.60, acima=0.085, rolo=40.0, ombro=(0.0, 0.02, -0.03), polo_esq=(-POLO_FORTE[0], POLO_FORTE[1], POLO_FORTE[2]))
+MACHADO_SACAR = (
+    (0.00, (0.379, -0.515, -0.074, -51.8, -5.3, 2.4), (0.60, -0.78, -0.15)),        # embaixo, à direita, fora da tela
+    (0.20, (0.243, -0.316, -0.315, -57.8, -6.2, -19.4), (0.60, -0.78, -0.15)),      # subindo, a cabeça já na tela
+    (0.33, MACHADO_PARADO[0], MACHADO_PARADO[1]))
+MACHADO_SACAR_ESQ = ((0.00, (-0.26, -0.48, -0.20, -60.0, 7.0, -20.0), MACHADO_GUARDA[1]), (0.33, MACHADO_GUARDA[0], MACHADO_GUARDA[1]))
+# inspecionar: o pulso dobra para um lado e para o outro (a flexão gira o machado em volta do cabo, de pé): primeiro a face
+# da lâmina de frente para o olho, no meio da tela; depois o fio, apontando para longe
+MACHADO_OLHAR = (
+    (0.00, MACHADO_PARADO[0], MACHADO_PARADO[1]),
+    (0.30, (0.110, -0.230, -0.400, -55.0, 34.0, -18.0), MACHADO_PARADO[1]),
+    (0.55, (0.115, -0.225, -0.395, -53.0, 32.0, -19.0), MACHADO_PARADO[1]),
+    (0.80, (0.150, -0.200, -0.400, -72.0, -28.0, -14.0), MACHADO_PARADO[1]),
+    (1.00, (0.160, -0.190, -0.380, -70.0, -24.0, -18.0), MACHADO_PARADO[1]),
+    (1.30, MACHADO_PARADO[0], MACHADO_PARADO[1]))
+
+
+def machado(mov, ficha=None):
+    """O machado: a pegada da faca, os gestos dele pelo braço (veja ``MACHADO_*``)."""
+    id_ = 'machado'
+    # o cabo dentro do punho fechado, ao longo do eixo do punho (a pegada da faca: ``lamina``); preso ao osso Bolt, parado nele
+    FRENTE = np.array([0.0, -0.287, -0.958])
+    na_mao = no_punho(FRENTE, -SOBE, (0.0, 0.0, -0.052), (0.0, -0.025, 0.038)) @ giro(roll=180)
+    E, AR = abrir(id_, 'faca', na_mao=na_mao, osso='Bolt')
+    E.torcer = True                                                       # o cotovelo só dobra e o antebraço gira com a mão (``posar``)
+    M = Maos(AR); base = dict(AR.parado)
+    # os dois ombros abaixo e atrás da câmera (o esquerdo também: o do rig fica em cima dela)
+    OMBRO_D, OMBRO_E = np.array((0.22, -0.26, 0.06)), np.array((-0.22, -0.26, 0.06))
+    por_ombro(E, base, 'r', *OMBRO_D); por_ombro(E, base, 'l', *OMBRO_E)
+    dedos_r = M.fechada('r', 1.0); dedos_l = M.fechada('l', 0.55, indicador=0.45)
+    AR.por_dedos(base, dedos_r); AR.por_dedos(base, dedos_l)
+    for lado in 'rl': eixos_da_mao(E, lado, base)                        # a palma de cada mão, lida com os dedos fechados
+    K = MACHADO_CABO
+    H_cabo = mao_no_bastao(M, 'l', MEIO_DO_PUNHO + SOBE * K['acima'], -SOBE, rolo=K['rolo'])
+    dedos_cabo = M.fechada('l', 1.0); Pi = np.linalg.inv(M.punho)
+    CABECA = np.array([0.0, -0.025, 0.038]) + SOBE * reais.MACHADO['pega_abaixo']        # o olho da cabeça, no espaço da arma
+    def corpo_com(dd=(0.0, 0.0, 0.0), de=(0.0, 0.0, 0.0), polo_d=MACHADO_PARADO[1], polo_e=MACHADO_GUARDA[1]):
+        """A pose de base com os ombros deslocados (olho, m) e os cotovelos apontando para os polos."""
+        c = dict(base); por_ombro(E, c, 'r', *(OMBRO_D + np.asarray(dd))); por_ombro(E, c, 'l', *(OMBRO_E + np.asarray(de)))
+        return com_cotovelo(E, com_cotovelo(E, c, 'r', polo_d), 'l', polo_e)
+    def braco(chaves):
+        """As chaves (t, braço, polo) -> t -> (braço, polo), passando por elas sem parar (``Curva``)."""
+        cb = Curva(*[(t, tuple(b)) for t, b, _ in chaves]); cp = Curva(*[(t, tuple(p)) for t, _, p in chaves])
+        def f(t): p = cp(t); return cb(t), p / np.linalg.norm(p)
+        return f
+    def arma(corpo, b): return mao_pelo_pulso(E, corpo, 'r', b[:3], *b[3:]) @ Pi
+    def esquerda(corpo, b): return mao_pelo_pulso(E, corpo, 'l', b[:3], *b[3:])
+    def quadro(G, L, corpo, cam=(0.0, 0.0, 0.0), dedos_esq=None):
+        # sem ``braco``: o braço já vem certo da chave (``antebraco_pela_mao`` só o tiraria do lugar)
+        return dict(G=G, pega={'r': M.punho}, livre={'l': L}, dedos={'r': dedos_r, 'l': dedos_l if dedos_esq is None else dedos_esq}, cam=tuple(cam), corpo=corpo)
+    def cabeca(G): return (E.R2O @ G @ ARMA @ np.append(CABECA, 1.0))[:3]
+    corpo0 = corpo_com(); G0 = arma(corpo0, MACHADO_PARADO[0]); L0 = esquerda(corpo0, MACHADO_GUARDA[0])
+    feitos = {}
+    # parado e andar: a pose parada com a respiração e o passo do AR-15 (no espaço da arma), nas duas mãos juntas
+    def laco(nome, dur, forca, cam):
+        k = mov.duracao(nome) / dur
+        def q(t):
+            D = G0 @ mov.arma(nome, t * k, forca) @ np.linalg.inv(G0)
+            return quadro(D @ G0, D @ L0, corpo0, mov.camera(nome, t * k, cam))
+        feitos[nome] = construir(E, nome, dur, q, base)
+    laco('parado', 2.3, 1.1, 0.6); laco('andar', 0.72, 2.0, 0.6)
+    def gesto(nome, dur, direita, esquerda_, cam, ombros=None):
+        cd, ce = braco(direita), braco(esquerda_); od, oe = (Curva(*c) for c in ombros) if ombros else (lambda t: (0.0, 0.0, 0.0),) * 2
+        def q(t):
+            bd, pd = cd(t); be, pe = ce(t); corpo = corpo_com(od(t), oe(t), pd, pe)
+            return quadro(arma(corpo, bd), esquerda(corpo, be), corpo, cam(t))
+        feitos[nome] = construir(E, nome, dur, q, base)
+        for t, _, _ in direita:
+            bd, pd = cd(t); print(f"  {id_}.{nome} {t:.3f} s: a cabeça em {tuple(round(float(v), 3) for v in cabeca(arma(corpo_com(polo_d=pd), bd)))} (olho, m)")
+    # a machadada: a câmera encolhe um nada na armada (o corpo se arma) e leva um tranco no contato, para baixo e para o
+    # lado do golpe; os ombros vão com o golpe
+    def cam_golpe(t):
+        arma_ = suave(t / 0.03) * (1 - suave((t - 0.035) / 0.03)); k = mola(t - MACHADO_CONTATO, 5.0, 0.45)
+        return (1.0 * arma_ - 2.2 * k, 1.4 * k, 1.1 * k - 0.6 * arma_)
+    gesto('golpe', MACHADO_GOLPE_DUR, MACHADO_GOLPE, MACHADO_GOLPE_ESQ, cam_golpe, MACHADO_GOLPE_OMBROS)
+    # a forte, de duas mãos: a esquerda vai da guarda ao cabo, fica nele e volta; o ombro esquerdo vem junto; a câmera sobe
+    # na armada, treme um nada segurando a arma lá em cima e leva o tranco maior no contato
+    cd = braco(MACHADO_FORTE); co = Curva(*MACHADO_FORTE_OMBROS); fim_solta = MACHADO_FORTE_DUR - 0.12
+    def forte(t):
+        if t < K['pega']: u = suave(t / K['pega'])
+        elif t < K['solta']: u = 1.0
+        else: u = 1.0 - suave((t - K['solta']) / (fim_solta - K['solta']))
+        bd, pd = cd(t); pe = np.asarray(MACHADO_GUARDA[1]) * (1 - u) + np.asarray(K['polo_esq']) * u; o = np.asarray(co(t))
+        corpo = corpo_com(o, o + np.asarray(K['ombro']) * u, pd, pe / np.linalg.norm(pe))
+        G = arma(corpo, bd); no_cabo = G @ H_cabo; guarda = esquerda(corpo, MACHADO_GUARDA[0])
+        L = no_cabo if u >= 1.0 else (guarda if u <= 0.0 else entre(guarda, no_cabo, u))
+        sobe = suave((t - 0.13) / 0.14) * (1 - suave((t - 0.275) / 0.04)); treme = 0.3 * np.sin(2 * np.pi * 18 * t) * (0.255 <= t <= 0.285)
+        k = mola(t - MACHADO_CONTATO_FORTE, 4.5, 0.45)
+        cam = (2.0 * sobe + treme - 2.0 * k, 0.5 * k, 0.6 * k - 0.3 * sobe)
+        return quadro(G, L, corpo, cam, misturar_dedos(dedos_l, dedos_cabo, u))
+    feitos['estocada'] = construir(E, 'estocada', MACHADO_FORTE_DUR, forte, base)
+    for t, _, _ in MACHADO_FORTE:
+        bd, pd = cd(t); print(f"  {id_}.estocada {t:.3f} s: a cabeça em {tuple(round(float(v), 3) for v in cabeca(arma(corpo_com(polo_d=pd), bd)))} (olho, m)")
+    ks = mov.duracao('sacar') / 0.33
+    gesto('sacar', 0.33, MACHADO_SACAR, MACHADO_SACAR_ESQ, lambda t: mov.camera('sacar', t * ks, 0.6))
+    gesto('inspecionar', 1.30, MACHADO_OLHAR, ((0.0, MACHADO_GUARDA[0], MACHADO_GUARDA[1]), (1.30, MACHADO_GUARDA[0], MACHADO_GUARDA[1])), lambda t: (0.0, 0.0, 0.0))
+    for nome, falta in feitos.items(): print(f"  {id_}.{nome}: {E.duracao(nome):.2f} s, alcance que faltou {falta * 10:.1f} mm")
+    anim = clipes_da_ficha(E, feitos)
+    anim['golpe']['contato'] = MACHADO_CONTATO
+    anim['estocada']['contato'] = MACHADO_CONTATO_FORTE
+    anim['estocada']['cabo'] = [K['pega'], K['solta']]        # a terceira pessoa põe a esquerda no cabo neste trecho (mao_manny_anim)
+    # o "cano" da ficha é a cabeça do machado na pose parada (olho, m): é por ele que a terceira pessoa sabe para onde o cabo
+    # aponta (``eixos_arma``) e põe a cabeça para cima na guarda
+    entrada = dict(chave=id_, armas=[id_], arquivo=f'res://src/assets/armas/fp/{id_}.glb', ajuste=[0.0, 0.0, 0.0], fiel=True, fov=63.09, animacoes=anim,
+                   cano=[round(float(v), 4) for v in cabeca(G0)])
+    fechar(E, ficha, entrada)
+    return E.path
+
+
+def lamina(id_, mov, ficha=None):
     """
     A faca: todo o movimento da animação de faca que o Jhon trouxe ("knife animated", DJMaesen; 19/11: "pode colocar
     as outras animações da faca como referência, todos os movimentos"). ``dados/faca_movimento.npz`` guarda, quadro a
@@ -1531,7 +1988,6 @@ def faca(mov, ficha=None):
     golpe2 (o corte de lado, 62–82), inspecionar (o giro da faca, 83–121) e sacar (126–136). Os golpes tocam 1,6 vez
     mais rápido ("o ataque de faca deve ser animação rápida"). O andar é o parado com o passo da referência do AR-15.
     """
-    id_ = 'faca'
     # a lâmina sai do punho fechado; a faca presa ao osso Bolt (filho do Grip), que a deixa andar na mão
     FRENTE = np.array([0.0, -0.287, -0.958])
     na_mao = no_punho(FRENTE, -SOBE, (0.0, 0.0, -0.052), (0.0, -0.025, 0.038)) @ giro(roll=180)
@@ -1888,7 +2344,8 @@ def choque(mov, ficha=None):
     return E.path
 
 
-CURTAS = dict(deagle=lambda mov, ficha=None: pistola('deagle', mov, ficha), ucp=lambda mov, ficha=None: pistola('ucp', mov, ficha), faca=faca, choque=choque)
+CURTAS = dict(deagle=lambda mov, ficha=None: pistola('deagle', mov, ficha), ucp=lambda mov, ficha=None: pistola('ucp', mov, ficha), faca=faca, choque=choque,
+              agua=lambda mov, ficha=None: pistola('agua', mov, ficha), machado=machado)
 
 
 # ---------------------------------------------------------------- a mira e a coronhada
@@ -1905,15 +2362,16 @@ CURTAS = dict(deagle=lambda mov, ficha=None: pistola('deagle', mov, ficha), ucp=
 # fita no eixo do olho o braço direito cruzava a câmera (via-se a manga por dentro; mais longe do olho, pior). Na
 # primeira pessoa o botão direito dela é o zoom leve com a mira circular do jogo, como nas escopetas do Counter-Strike;
 # o corpo visto pelos outros leva a arma ao ombro com estes clipes.
-MIRAS = dict(m4a4=0.14, ak74=0.28, scar=0.07, svd=0.075, deagle=0.118, ucp=0.118, sks=0.075, timberwolf=0.075, mp153=0.30)
+MIRAS = dict(m4a4=0.14, ak74=0.28, scar=0.07, svd=0.075, deagle=0.118, ucp=0.118, sks=0.075, timberwolf=0.075, mp153=0.30,
+             agua=0.20)      # (só vistos de fora: ``mira_so_de_fora``)
 # quanto a linha de mira fica abaixo do centro da tela (m, na mira de trás): a pistola mira mais baixa e mais perto
 # (Jhon, 19/11: "na mira da pistola, desça ela mais e aproxima mais")
-BAIXO = dict(deagle=0.011, ucp=0.011)
+BAIXO = dict(deagle=0.011, ucp=0.011, agua=0.011)
 # quanto do coice do tiro fica na mira (o padrão de ``mira.py`` é 0,55): a M4A4 atira mirada quase sem sair do lugar
 # (Jhon, 19/11: "precisão da M4A1 mirada precisa ser mais estável")
 # A UCP mirada coiceia um pouco mais que a Desert Eagle (28% de um tiro de 38%, contra 25% de 40%): o mais do recuo
 # dela (28/11) vale também na mira.
-COICE_NA_MIRA = dict(m4a4=0.26, deagle=0.25, ucp=0.28, sks=0.40)
+COICE_NA_MIRA = dict(m4a4=0.26, deagle=0.25, ucp=0.28, sks=0.40, agua=0.10)
 
 
 def mirar(id_, ficha=None):

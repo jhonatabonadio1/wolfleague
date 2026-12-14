@@ -19,6 +19,10 @@ public struct ClaimedHit
 	public uint Seq;
 	public double ViewTick;
 
+	/// <summary>Um acerto que o jogo de quem bateu não viu acontecer (a parcela da queima do fogo, que é o
+	/// servidor quem solta): o aviso de dano (<c>Hurt</c>) diz a ele, para o som e o X na mira.</summary>
+	public bool Unseen;
+
 	/// <summary>A arma, sem as marcas do feed ("ak74#costas" → "ak74").</summary>
 	public string WeaponId
 	{

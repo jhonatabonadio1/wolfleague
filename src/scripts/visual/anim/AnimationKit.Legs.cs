@@ -141,6 +141,63 @@ public static partial class AnimationKit
 		}
 	}
 
+	/// <summary>
+	/// Gira o quadril de um clipe em volta da vertical (graus; positivo leva o
+	/// lado direito para a frente), com os tornozelos onde estavam: as pernas
+	/// dobram de novo até cada pé pousar no mesmo ponto, e o joelho passa a
+	/// apontar para onde o quadril novo olha. É para o andar de lado: o clipe
+	/// vem com o corpo inteiro de lado para o caminho (o quadril 58° virado), e
+	/// no jogo o tronco fica na pose da arma, quase de frente — com o quadril
+	/// 34° mais virado que o peito, os dois joelhos iam para o mesmo lado e o
+	/// corpo parecia inclinado (Jhon, 11/12: "andando de lado ficam meio
+	/// inclinados para o lado... parece que está em itálico").
+	/// </summary>
+	public static void TurnHips(Animation animation, Skeleton3D body, Node bodyRoot, float degrees)
+	{
+		if (body == null || Mathf.IsZeroApprox(degrees)) return;
+		const string hips = "mixamorig_Hips";
+		var tracks = new BoneTracks(animation);
+		if (body.FindBone(hips) < 0 || !tracks.Rotation.TryGetValue(hips, out int th)) return;
+		Transform3D fb = ChainTo(body, bodyRoot);
+
+		// Onde cada tornozelo pousa antes do giro, chave a chave.
+		var legs = new List<(int Thigh, int Shin, int Foot, int Tt, int Ts, int Tf, Vector3[] Goals)>();
+		foreach (string side in new[] { "Left", "Right" })
+		{
+			string thigh = $"mixamorig_{side}UpLeg", shin = $"mixamorig_{side}Leg", foot = $"mixamorig_{side}Foot";
+			int bt = body.FindBone(thigh), bs = body.FindBone(shin), bf = body.FindBone(foot);
+			if (bt < 0 || bs < 0 || bf < 0 || body.GetBoneParent(bs) != bt || body.GetBoneParent(bf) != bs) continue;
+			if (!tracks.Rotation.TryGetValue(thigh, out int tt) || !tracks.Rotation.TryGetValue(shin, out int ts)
+				|| !tracks.Rotation.TryGetValue(foot, out int tf)) continue;
+			int keys = animation.TrackGetKeyCount(tt);
+			if (animation.TrackGetKeyCount(ts) != keys || animation.TrackGetKeyCount(tf) != keys) continue;
+			var goals = new Vector3[keys];
+			for (int key = 0; key < keys; key++)
+				goals[key] = PoseAt(animation, tracks, body, bf, animation.TrackGetKeyTime(tt, key)).Origin;
+			legs.Add((bt, bs, bf, tt, ts, tf, goals));
+		}
+
+		// O quadril é filho da raiz do esqueleto: a trilha dele já está no espaço do esqueleto.
+		Vector3 up = (fb.Basis.Orthonormalized().Inverse() * Vector3.Up).Normalized();
+		var turn = new Quaternion(up, Mathf.DegToRad(degrees));
+		for (int key = 0; key < animation.TrackGetKeyCount(th); key++)
+			animation.TrackSetKeyValue(th, key, (turn * (Quaternion)animation.TrackGetKeyValue(th, key)).Normalized());
+
+		foreach (var (bt, bs, bf, tt, ts, tf, goals) in legs)
+		{
+			int parent = body.GetBoneParent(bt);
+			var turned = new (Quaternion, Quaternion, Quaternion)?[goals.Length];
+			for (int key = 0; key < goals.Length; key++)
+			{
+				double time = animation.TrackGetKeyTime(tt, key);
+				turned[key] = Bend(PoseAt(animation, tracks, body, bt, time), PoseAt(animation, tracks, body, bs, time),
+					PoseAt(animation, tracks, body, bf, time), goals[key],
+					parent < 0 ? Quaternion.Identity : PoseAt(animation, tracks, body, parent, time).Basis.Orthonormalized().GetRotationQuaternion());
+			}
+			WriteLeg(animation, tt, ts, tf, turned);
+		}
+	}
+
 	/// <summary>Escreve as rotações da coxa, da canela e do pé chave a chave, cada uma do mesmo lado da
 	/// anterior (sem a volta inteira na interpolação).</summary>
 	private static void WriteLeg(Animation animation, int tt, int ts, int tf, (Quaternion, Quaternion, Quaternion)?[] turned)

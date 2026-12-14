@@ -34,7 +34,7 @@ public partial class Weapon
 	{
 		if (target == null || target.IsDead || target.IsProtected) return false;
 		if (_health != null && target.Team == _health.Team && target != _health
-			&& !RoomConfig.Rules.FriendlyFire) return false;
+			&& !Arena.FriendlyFire(_body)) return false;
 		return true;
 	}
 
@@ -56,6 +56,8 @@ public partial class Weapon
 	private void Bleed(Health target, Vector3 at, Vector3 direction, float size)
 	{
 		if (!Bleeds(target)) return;
+		// No servidor de partida não há som nem sangue.
+		if (_body.GetViewport() is MatchWorld) return;
 
 		ulong now = Time.GetTicksMsec();
 		// Quem deu o golpe já ouve o marcador de acerto (CombatantAudio), a
@@ -91,8 +93,19 @@ public partial class Weapon
 	public void ConfirmHit(float amount, bool headshot = false)
 	{
 		if (Puppet || amount <= 0) return;
+		Confirmed(amount, headshot);
+	}
+
+	/// <summary>Este golpe é de poder (a queima do fogo, <see cref="FireDamage"/>): o retorno é o do poder —
+	/// o marcador e o X, sem o som da garrada nem o sangue, que o lobo de fogo não cortou ninguém.</summary>
+	private bool _powerDamage;
+
+	/// <summary>O retorno de um golpe que valeu, para quem bateu.</summary>
+	private void Confirmed(float amount, bool headshot)
+	{
 		EmitSignal(SignalName.DamageDealt, amount);
-		EmitSignal(SignalName.HitConfirmed, headshot);
+		if (_powerDamage) PowerHit();
+		else EmitSignal(SignalName.HitConfirmed, headshot);
 		_form.OnDamageDealt(amount);
 	}
 
@@ -106,7 +119,18 @@ public partial class Weapon
 		// confundir aliado com inimigo já acontece demais pela silhueta.
 		// A sala pode ligar.
 		if (_health != null && target.Team == _health.Team && target != _health
-			&& !RoomConfig.Rules.FriendlyFire) return;
+			&& !Arena.FriendlyFire(_body)) return;
+
+		// No servidor de partida (o bot que ele roda, decisão 0022): o golpe
+		// vai para a partida, que aplica o dano, avisa os jogos e decide o
+		// abate. Aqui só fica o retorno de quem acertou.
+		if (Arbiter != null)
+		{
+			if (target.IsDead) return;
+			if (!Arbiter(target, new RemoteHit(amount, from, headshot, CauseOf(headshot), KillWeapon(target), _body))) return;
+			Confirmed(amount, headshot);
+			return;
+		}
 
 		// Online: o corpo de outro jogador não leva dano aqui. O acerto
 		// vai para a máquina dele; o abate, se houver, volta pelo servidor.
@@ -118,9 +142,7 @@ public partial class Weapon
 			target.SendHit(amount, from, headshot, CauseOf(headshot), KillWeapon(target), _body);
 			// O que se vê não espera a rede: a barra desce e o alvo reage já.
 			target.PredictHit(amount, from, headshot);
-			EmitSignal(SignalName.DamageDealt, amount);
-			EmitSignal(SignalName.HitConfirmed, headshot);
-			_form.OnDamageDealt(amount);
+			Confirmed(amount, headshot);
 			return;
 		}
 
@@ -134,9 +156,7 @@ public partial class Weapon
 		target.TakeDamage(amount, 0, from, headshot);
 		net?.EndLocalHit();
 
-		EmitSignal(SignalName.DamageDealt, amount);
-		EmitSignal(SignalName.HitConfirmed, headshot);
-		_form.OnDamageDealt(amount);
+		Confirmed(amount, headshot);
 
 		if (!wasAlive || !target.IsDead) return;
 
@@ -242,22 +262,18 @@ public partial class Weapon
 	private List<Target> Targets()
 	{
 		_targets.Clear();
-		SceneTree tree = _body.GetTree();
-		foreach (string group in Groups.Fighters)
+		foreach (Node node in Arena.Fighters(_body))
 		{
-			foreach (Node node in tree.GetNodesInGroup(group))
-			{
-				if (node == _body || node is not Node3D body) continue;
-				if (body.GetNodeOrNull<Health>("Health") is not Health health || health.IsDead) continue;
-				// O aliado também não segura o tiro.
-				if (PassesThrough(health)) continue;
-				if (!BodyHitbox.TryGet(body, _parts)) continue;
-				System.Numerics.Vector3 center = N(body.GlobalPosition);
-				float reach = 0f;
-				foreach (BodyHitbox.Part part in _parts)
-					reach = Mathf.Max(reach, System.Numerics.Vector3.Distance(center, part.Shape.Center) + part.Shape.Reach);
-				_targets.Add(new Target(body, health, _parts.ToArray(), center, reach));
-			}
+			if (node == _body || node is not Node3D body) continue;
+			if (body.GetNodeOrNull<Health>("Health") is not Health health || health.IsDead) continue;
+			// O aliado também não segura o tiro.
+			if (PassesThrough(health)) continue;
+			if (!BodyHitbox.TryGet(body, _parts)) continue;
+			System.Numerics.Vector3 center = N(body.GlobalPosition);
+			float reach = 0f;
+			foreach (BodyHitbox.Part part in _parts)
+				reach = Mathf.Max(reach, System.Numerics.Vector3.Distance(center, part.Shape.Center) + part.Shape.Reach);
+			_targets.Add(new Target(body, health, _parts.ToArray(), center, reach));
 		}
 
 		return _targets;

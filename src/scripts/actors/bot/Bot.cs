@@ -134,8 +134,12 @@ public partial class Bot : CharacterBody3D
 		_gravity = (float)ProjectSettings.GetSetting("physics/3d/default_gravity");
 		_spawn = GlobalPosition;
 
-		AddToGroup(Groups.Bots);
-		Difficulty.Apply(this);
+		// No servidor de partida o bot não entra nos grupos do jogo (várias
+		// partidas na mesma árvore): quem luta com ele está no mundo dele.
+		if (Hosted) BecomeHosted();
+		else AddToGroup(Groups.Bots);
+		if (Level is BotLevel level) Difficulty.Preset(level).ApplyTo(this);
+		else Difficulty.Apply(this);
 
 		// Personalidade: cada bot nasce mais ou menos curioso.
 		Curiosity = Mathf.Clamp(
@@ -171,7 +175,7 @@ public partial class Bot : CharacterBody3D
 
 		// Desenho alisado entre os passos da física (VisualSmoothing): o
 		// bot e o boneco da rede tremiam numa tela mais rápida que ela.
-		AddChild(new VisualSmoothing { Name = "VisualSmoothing" });
+		if (!Hosted) AddChild(new VisualSmoothing { Name = "VisualSmoothing" });
 	}
 
 	public override void _ExitTree()
@@ -183,8 +187,39 @@ public partial class Bot : CharacterBody3D
 	/// <summary>Segundos sem alvo (para o "Enemy Spotted!" do rádio).</summary>
 	private double _radioQuiet = 10;
 
+	/// <summary>Quanto os bots que o servidor de partida roda já gastaram
+	/// pensando e andando, em segundos (todos, de todas as partidas): entra no
+	/// relatório do servidor (quanto do passo é dos bots).</summary>
+	public static double HostedSeconds { get; private set; }
+
 	public override void _PhysicsProcess(double delta)
 	{
+		// No servidor de partida quem dá o passo é a partida (HostedStep).
+		if (!Hosted) Think(delta);
+	}
+
+	/// <summary>
+	/// O passo do bot que o servidor de partida roda, dado pela partida no
+	/// passo dela (HostedMatch.StepBots), e não pela física do Godot: o bot
+	/// anda no mesmo relógio dos corpos dos jogadores e do estado que sai para
+	/// os jogos — o servidor que engasga e paga três passos num quadro paga os
+	/// três do bot também, e o estado de cada passo leva onde o bot ficou nele.
+	/// A arma dá o passo dela em seguida, como no jogo (lá ela é filha do corpo).
+	/// </summary>
+	public void HostedStep(double delta)
+	{
+		if (!Hosted || !CanProcess()) return;
+		long started = System.Diagnostics.Stopwatch.GetTimestamp();
+		Think(delta);
+		_weapon.Tick(delta);
+		HostedSeconds += System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds;
+	}
+
+	/// <summary>Um passo do bot: o boneco segue a rede; o bot de verdade
+	/// percebe, decide e age.</summary>
+	private void Think(double delta)
+	{
+		_step++;
 		// Aliado não é parede (TeamCollision), também para o boneco da rede.
 		TeamCollision.Keep(this, _health, ref _collisionTeam);
 		if (Remote)
@@ -200,11 +235,11 @@ public partial class Bot : CharacterBody3D
 			return;
 		}
 
-		if (!Match.IsLive)
+		if (!Arena.IsLive(this))
 		{
 			// Fim de partida: o golpe ou o salto em curso termina (a animação
 			// não para no meio); depois, parado.
-			if (Match.IsOver && _moves.Step(delta, _gravity)) return;
+			if (Arena.IsOver(this) && _moves.Step(delta, _gravity)) return;
 			BodyMotion.Hold(this, delta, _gravity);
 			return;
 		}
@@ -492,7 +527,7 @@ public partial class Bot : CharacterBody3D
 		_corpse.Revive();
 		if (Remote) return;
 
-		GlobalPosition = SpawnPoints.Pick(this, _spawn);
+		GlobalPosition = Home ?? SpawnPoints.Pick(this, _spawn);
 		Velocity = Vector3.Zero;
 
 		// Vida nova, humor novo: quem morreu de lobo pode voltar de arma.

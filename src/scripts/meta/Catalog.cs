@@ -162,6 +162,15 @@ public static class Catalog
 		new() { Id = Arsenal.KnifeId, Name = "Faca", Type = "Corpo a corpo", Kind = ItemKind.Weapon,
 			Rarity = 0, Starter = true,
 			Description = "Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição." },
+		// As cômicas de 11/12 (Jhon: "implemente essa pistola (arminha d'água) e maxado no jogo, como itens compráveis"): a
+		// pistola d'água, uma secundária que esguicha água sem barulho e com dano de verdade (docs/ARSENAL.md, "Pistola
+		// d'Água"), e o machado, uma versão da faca mais lenta e mais forte. Raras e de comprar com Cash, como a Desert Eagle.
+		new() { Id = "agua", Name = "Pistola d'Água", Type = "Pistola", Kind = ItemKind.Weapon,
+			Rarity = 2, MinRank = 2, Prices = new[] { 150, 750, 2200, 5000, 12000 }, Hot = true,
+			Description = "Rara. Uma Super Soaker: esguicha água sem barulho nenhum, mas cada jato machuca de verdade — quatro no corpo, dois na cabeça. Dez jatos por tanque; recarrega bombeando, um jato por bombada. De longe, só molha." },
+		new() { Id = Arsenal.AxeId, Name = "Machado", Type = "Corpo a corpo", Kind = ItemKind.Weapon,
+			Rarity = 2, MinRank = 2, Prices = new[] { 180, 900, 2700, 6000, 14000 },
+			Description = "Raro. No lugar da faca: dois golpes derrubam um humano, mas cada um leva o dobro do tempo, e errar custa caro. Um palmo a mais de alcance; pelas costas, mata." },
 		// O AR-15 um degrau acima (18/11): mesmo fuzil, mesmas animações, um pouco
 		// mais forte em tudo. Pele roxa com flames (tools/armas/blender/ar15_ultimate.py).
 		new() { Id = "ar15_ultimate", Name = "AR-15 Ultimate", Type = "Fuzil de assalto", Kind = ItemKind.Weapon,

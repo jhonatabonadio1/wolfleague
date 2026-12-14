@@ -10,6 +10,33 @@
 	(visão geral, novidades), e no pé o botão que é a próxima coisa a fazer,
 	o menu de opções do jogo e a linha de como ele está.
 	-->
+	<UserControl.Styles>
+		<!-- um cartão de notícia: sem cara de botão; com link, o fio ouro ao passar o mouse; sem link, igual, só não clica -->
+		<Style Selector="Button.card">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderThickness" Value="0" />
+			<Setter Property="Padding" Value="0" />
+			<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+			<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		</Style>
+		<Style Selector="Button.card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="BorderBrush" Value="Transparent" />
+		</Style>
+		<Style Selector="Button.card:pointerover Border">
+			<Setter Property="BorderBrush" Value="{StaticResource Gold}" />
+		</Style>
+		<Style Selector="Button.card:disabled">
+			<Setter Property="Opacity" Value="1" />
+			<Setter Property="Cursor" Value="Arrow" />
+		</Style>
+		<Style Selector="Button.card:disabled /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="Transparent" />
+			<Setter Property="Foreground" Value="{StaticResource Ink}" />
+			<Setter Property="BorderBrush" Value="Transparent" />
+		</Style>
+	</UserControl.Styles>
+
 	<Grid RowDefinitions="*,Auto">
 		<Panel Grid.Row="0" ClipToBounds="True">
 			<Image Source="{Binding Art}" Stretch="UniformToFill" />
@@ -40,12 +67,88 @@
 				</Border.Background>
 			</Border>
 
-			<!-- as novidades por cima da arte -->
+			<!-- as novidades por cima da arte: as notícias do painel (as da tela inicial do jogo) e as notas da versão -->
 			<Border IsVisible="{Binding IsNews}" Background="#E609090B" Margin="0,110,0,0">
 				<ScrollViewer VerticalScrollBarVisibility="Auto">
-					<StackPanel Margin="36,26,36,30" Spacing="16" MaxWidth="720" HorizontalAlignment="Left">
-						<TextBlock Classes="title" Text="{Binding NotesTitle}" TextWrapping="Wrap" />
-						<TextBlock Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="24" Foreground="{StaticResource Ink2}" />
+					<StackPanel Margin="36,26,36,30" Spacing="26" HorizontalAlignment="Left">
+
+						<StackPanel Spacing="14" IsVisible="{Binding HasNews}">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<Path Classes="diamond" />
+								<TextBlock Classes="label" Text="{c:T game.news_title}" Foreground="{StaticResource Ink}" />
+							</StackPanel>
+
+							<!-- os banners: a foto à esquerda, o texto e o botão do link à direita -->
+							<ItemsControl ItemsSource="{Binding Banners}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Spacing="10" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="vm:NewsCard">
+										<Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1" MaxWidth="900" HorizontalAlignment="Left">
+											<Grid ColumnDefinitions="300,*">
+												<Border Grid.Column="0" Height="170" ClipToBounds="True" Background="{StaticResource Surface2}">
+													<Image Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" />
+												</Border>
+												<StackPanel Grid.Column="1" Margin="22,16,22,16" Spacing="8" VerticalAlignment="Center">
+													<Border Background="{StaticResource Gold}" Padding="7,1" HorizontalAlignment="Left" IsVisible="{Binding HasTag}">
+														<TextBlock Text="{Binding Tag}" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="12" LetterSpacing="2" Foreground="{StaticResource GoldInk}" />
+													</Border>
+													<TextBlock Text="{Binding Title}" FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="26" LetterSpacing="0.5" TextWrapping="Wrap" />
+													<TextBlock Text="{Binding Body}" Classes="muted" TextWrapping="Wrap" LineHeight="21" MaxLines="3" TextTrimming="CharacterEllipsis" />
+													<Button Content="{Binding Cta}" Command="{Binding Open}" IsVisible="{Binding HasLink}" ToolTip.Tip="{Binding LinkTip}"
+													        HorizontalAlignment="Left" Padding="14,5" FontSize="14" Margin="0,4,0,0" />
+												</StackPanel>
+											</Grid>
+										</Border>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+
+							<!-- as notícias curtas: cartões lado a lado; com link, o cartão inteiro abre -->
+							<ItemsControl ItemsSource="{Binding Stories}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<WrapPanel Orientation="Horizontal" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="vm:NewsCard">
+										<Button Classes="card" Command="{Binding Open}" IsEnabled="{Binding HasLink}" ToolTip.Tip="{Binding LinkTip}" Width="300" Margin="0,0,12,12">
+											<Border Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+												<StackPanel>
+													<Border Height="150" ClipToBounds="True" Background="{StaticResource Surface2}">
+														<Image Source="{Binding Picture}" Stretch="UniformToFill" IsVisible="{Binding HasPicture}" />
+													</Border>
+													<StackPanel Margin="16,12,16,14" Spacing="6">
+														<StackPanel Orientation="Horizontal" Spacing="10">
+															<Border Background="{StaticResource Surface2}" BorderBrush="{StaticResource Line2}" BorderThickness="1" Padding="6,0" IsVisible="{Binding HasTag}">
+																<TextBlock Text="{Binding Tag}" FontFamily="{StaticResource Display}" FontWeight="SemiBold" FontSize="11" LetterSpacing="1.5" Foreground="{StaticResource Ink2}" />
+															</Border>
+															<TextBlock Text="{Binding Date}" FontSize="12" Foreground="{StaticResource Ink3}" VerticalAlignment="Center" IsVisible="{Binding HasDate}" />
+														</StackPanel>
+														<TextBlock Text="{Binding Title}" FontFamily="{StaticResource Display}" FontWeight="SemiBold" FontSize="20" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Ink}" />
+														<TextBlock Text="{Binding Body}" FontSize="13.5" Foreground="{StaticResource Ink2}" TextWrapping="Wrap" LineHeight="19" MaxLines="3" TextTrimming="CharacterEllipsis" />
+													</StackPanel>
+												</StackPanel>
+											</Border>
+										</Button>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+						</StackPanel>
+
+						<!-- as notas da versão (do manifesto) -->
+						<StackPanel Spacing="12" MaxWidth="720" HorizontalAlignment="Left">
+							<StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasNews}">
+								<Path Classes="diamond" />
+								<TextBlock Classes="label" Text="{c:T game.notes_label}" Foreground="{StaticResource Ink}" />
+							</StackPanel>
+							<TextBlock Classes="title" Text="{Binding NotesTitle}" TextWrapping="Wrap" />
+							<TextBlock Text="{Binding Notes}" TextWrapping="Wrap" LineHeight="24" Foreground="{StaticResource Ink2}" />
+						</StackPanel>
 					</StackPanel>
 				</ScrollViewer>
 			</Border>

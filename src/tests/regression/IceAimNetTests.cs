@@ -21,13 +21,13 @@ public sealed class IceAimOnlineTest : WallNetTest
 		Player p = b.Player;
 		Weapon w = b.Weapon;
 		b.Form.WolfTimeLimit = 0f;
-		w.IcePowerOverride = true;
+		w.PowerOverride = IceRules.PowerId;
 		await b.Place(p.GlobalPosition, p.RotationDegrees.Y, settle: 0.5);
 
 		MatchWorld world = await StartServer(b);
 		var server = new ServerBody(1, 0, world.SpawnBody("Servidor", Teams.Blue));
 		server.ApplyLoadout(Profile.OwnedWolfUpgrades());
-		server.Weapon.IcePowerOverride = true;
+		server.Weapon.PowerOverride = IceRules.PowerId;
 
 		Player.NetQuantize = true;
 		var up = new FakeLink();

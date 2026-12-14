@@ -106,7 +106,7 @@ public sealed partial class HostedMatch
 		_bodies.TryGetValue(account, out ServerBody body) && body.Placed ? body.Body.GlobalPosition : null;
 
 	/// <summary>Corpos simulados agora.</summary>
-	public int Bodies => _bodyList.Count;
+	public int Bodies => _bodyList.Count + _botList.Count;
 
 	/// <summary>Acabou e o placar já ficou na tela o bastante: pode fechar.</summary>
 	public bool Finished => _reported && _linger <= 0;
@@ -122,17 +122,24 @@ public sealed partial class HostedMatch
 	private double _clock, _linger;
 	private bool _reported;
 
-	public HostedMatch(string key, Referee referee, IMatchLink link, MatchWorld world = null)
+	/// <param name="hostBots">O servidor roda os bots da sala no mundo da
+	/// partida (decisão 0022; só vale com <paramref name="world"/>).</param>
+	public HostedMatch(string key, Referee referee, IMatchLink link, MatchWorld world = null, bool hostBots = false)
 	{
 		Key = key;
 		Referee = referee;
 		_link = link;
 		World = world;
+		HostsBots = hostBots && world != null;
 		if (world != null)
 		{
 			_hits = new HitCheck(world, BodyRids);
-			_botBodies = new BotProxies(world);
+			// A cápsula do bot que o dono move; o bot do servidor tem o corpo dele.
+			if (!HostsBots) _botBodies = new BotProxies(world);
 		}
+		// Os bots são do servidor desde já: ninguém fala por eles, nem antes
+		// de o mundo estar montado.
+		if (HostsBots) referee.HostBots();
 
 		// O número de cada corpo no estado do mundo: o lugar na escalação.
 		byte index = 0;
@@ -157,16 +164,26 @@ public sealed partial class HostedMatch
 		referee.RequireLoaded = true;
 
 		string map = settings["map"]?.GetValue<string>() ?? Maps.All[0].Id;
+		int bots = seats.Count(s => s.Item4 != 0);
+		// Os bots são do servidor (decisão 0022), a não ser que o servidor mande
+		// deixá-los com o dono da sala, como antes (ALCATEIA_BOTS=dono).
+		bool hostBots = authoritative && BotsOnServer;
 		var match = new HostedMatch(assignment["matchKey"].GetValue<string>(), referee, link,
-			authoritative ? new MatchWorld(map) : null);
+			authoritative ? new MatchWorld(map) { WithBots = hostBots } : null, hostBots);
 		int play = settings["play"]?.GetValue<int>() ?? 0;
 		if (System.Enum.IsDefined(typeof(PlayMode), play)) match.Play = (PlayMode)play;
+		int weapons = settings["weapons"]?.GetValue<int>() ?? 0, difficulty = settings["difficulty"]?.GetValue<int>() ?? (int)BotLevel.Medium;
+		if (System.Enum.IsDefined(typeof(WeaponRule), weapons)) match.Weapons = (WeaponRule)weapons;
+		if (System.Enum.IsDefined(typeof(BotLevel), difficulty)) match.BotDifficulty = (BotLevel)difficulty;
 		match.NoteOwned(assignment);
-		int bots = seats.Count(s => s.Item4 != 0);
 		GD.Print($"Match {match.Key}: {seats.Count - bots} player(s) and {bots} bot(s), map {map}, first to {referee.ScoreToWin} points" +
-			(authoritative ? ", authoritative." : "."));
+			(authoritative ? $", authoritative{(bots > 0 ? hostBots ? ", bots on the server" : ", bots on the host's machine" : "")}." : "."));
 		return match;
 	}
+
+	/// <summary>O servidor de partida roda os bots (decisão 0022). Desligado
+	/// com <c>ALCATEIA_BOTS=dono</c>: voltam para a máquina do dono da sala.</summary>
+	public static bool BotsOnServer => OS.GetEnvironment("ALCATEIA_BOTS").Trim().ToLowerInvariant() is not ("dono" or "owner");
 
 	public bool Has(long peer) => _accountOf.ContainsKey(peer);
 
@@ -194,6 +211,7 @@ public sealed partial class HostedMatch
 		}
 
 		ExpireLoose();
+		if (Authoritative) TickFire(delta);
 
 		RefPhase before = Referee.Phase;
 		Referee.Tick(delta);
@@ -561,6 +579,7 @@ public sealed partial class HostedMatch
 		bool catchingUp = behind || frame == _lastStepFrame;
 		_lastStepFrame = frame;
 		_botBodies?.Step(delta);
+		if (HostsBots) StepBots(tick, delta);
 		// A forma que a sala deixa cada time ter agora (muda na metade, nos modos que trocam).
 		FormLimit blue = LimitFor(Referee.Blue), orange = LimitFor(Referee.Orange);
 		foreach (ServerBody body in _bodyList)
@@ -579,6 +598,7 @@ public sealed partial class HostedMatch
 		// A parede que a conferência do tiro procura é a do mapa: o bot no
 		// caminho não é parede.
 		foreach (Rid rid in _botBodies?.Rids() ?? System.Linq.Enumerable.Empty<Rid>()) yield return rid;
+		foreach (HostedBot bot in _botList) yield return bot.Body.GetRid();
 	}
 
 	/// <summary>O estado de um bot, como o dono mandou (NetState): onde
@@ -686,6 +706,8 @@ public sealed partial class HostedMatch
 				w.Write(_indexOf[s.Id]);
 				w.Write(s.Id);
 			}
+			// O que esta partida faz além do de sempre (o jogo antigo para de ler antes).
+			w.Write((byte)(HostsBots ? NetWire.WelcomeServerBots : 0));
 		}
 		return stream.ToArray();
 	}
@@ -766,6 +788,7 @@ public sealed partial class HostedMatch
 			case NetWire.BotState:
 			case NetWire.BotAttack:
 				long speaker = r.ReadInt64();
+				if (HostsBots) { RefuseOutdated(peer, account); break; }
 				if (!Referee.Speaks(account, speaker)) break;
 				// Onde o bot está: é contra isso que se confere o acerto nele, e é
 				// onde a cápsula dele fica no mundo daqui.
@@ -994,7 +1017,7 @@ public sealed partial class HostedMatch
 			if (!_bodies.TryGetValue(hit.Shooter, out ServerBody shooter)) return;
 			ServerBody.ShotPose shot = shooter.ShotAt(hit.Seq);
 			double first, last;
-			if (target.IsBot)
+			if (target.IsBot && !_bots.ContainsKey(hit.Target))
 			{
 				first = last = tick;
 			}
@@ -1025,7 +1048,8 @@ public sealed partial class HostedMatch
 			shooterSeat.AimHits = aimer.Aim.Hits;
 			shooterSeat.AimSnaps = aimer.Aim.Snaps;
 		}
-		if (target.IsBot) SendHitToOwner(hit, target, amount, headshot);
+		if (_bots.TryGetValue(hit.Target, out HostedBot hosted)) HitBot(hit, hosted, amount, headshot);
+		else if (target.IsBot) SendHitToOwner(hit, target, amount, headshot);
 		else ApplyHit(hit, victim, amount, headshot);
 	}
 
@@ -1063,6 +1087,19 @@ public sealed partial class HostedMatch
 	/// história), ou o bot onde o dono disse por último.</summary>
 	private HitCheck.PoseAt PoseOf(long target, bool bot)
 	{
+		// O bot que o servidor roda tem história, como o corpo de um jogador:
+		// o tiro é conferido contra onde ele estava quando o jogo o via.
+		if (_bots.TryGetValue(target, out HostedBot hosted))
+			return (double tick, out Vector3 center, out float height) =>
+			{
+				center = default;
+				height = StandingHeight;
+				if (!hosted.History.Sample(tick, out PoseSample pose)) return false;
+				center = pose.Position.ToGodot();
+				height = pose.Height;
+				return true;
+			};
+
 		if (bot)
 			return (double _, out Vector3 center, out float height) =>
 			{
@@ -1107,9 +1144,7 @@ public sealed partial class HostedMatch
 		float dealt = before - (h.Hp + h.Shield);
 		if (dealt <= 0) return;
 
-		KillCause cause = hit.Cause == KillCause.Headshot && !headshot ? KillCause.Gun
-			: hit.Cause == KillCause.Gun && headshot ? KillCause.Headshot
-			: hit.Cause;
+		KillCause cause = CauseOf(hit, headshot);
 
 		if (_peerOf.TryGetValue(hit.Target, out long peer))
 		{
@@ -1126,20 +1161,8 @@ public sealed partial class HostedMatch
 		}
 
 		// E a todos os outros, na hora (27/11): a barra de vida e a queda do
-		// alvo não esperam a notícia de vida da vítima dar a volta.
-		BinaryWriter hurt = NetWire.Begin(NetWire.Hurt, out MemoryStream hurtStream);
-		hurt.Write(hit.Target);
-		hurt.Write(hit.Shooter);
-		hurt.Write(dealt);
-		hurt.Write(h.Hp);
-		hurt.Write(h.Shield);
-		hurt.Write(h.IsDead);
-		hurt.Write(hit.From);
-		Broadcast(hurtStream.ToArray(), reliable: true, except: _peerOf.GetValueOrDefault(hit.Target));
-
-		if (!h.IsDead) return;
-		if (Referee.Death(hit.Target, hit.Shooter, headshot, Referee.RecentHitters(hit.Target), killerWasWolf: cause == KillCause.Wolf) is RefKill kill)
-			Announce(kill, (byte)cause, hit.Weapon ?? "");
+		// alvo não esperam a notícia de vida da vítima dar a volta. Se caiu, o abate.
+		TellHurt(hit, h, dealt, headshot, except: _peerOf.GetValueOrDefault(hit.Target));
 	}
 
 	/// <summary>O acerto valeu num bot: segue para a máquina do dono, que o move.</summary>
@@ -1186,8 +1209,13 @@ public sealed partial class HostedMatch
 		// O abate e as assistências enchem a carga do especial dos corpos daqui
 		// também (o jogo enche a dele quando recebe este aviso).
 		if (kill.Killer != kill.Victim && _bodies.TryGetValue(kill.Killer, out ServerBody killer)) killer.Scored(true, cause == (byte)KillCause.Wolf);
+		else if (kill.Killer != kill.Victim) BotScored(kill.Killer, true, cause == (byte)KillCause.Wolf);
 		foreach (long id in kill.Assisters)
-			if (id != kill.Killer && _bodies.TryGetValue(id, out ServerBody helper)) helper.Scored(false);
+		{
+			if (id == kill.Killer) continue;
+			if (_bodies.TryGetValue(id, out ServerBody helper)) helper.Scored(false);
+			else BotScored(id, false);
+		}
 
 		BinaryWriter w = NetWire.Begin(NetWire.Kill, out MemoryStream stream);
 		w.Write(kill.Killer);
@@ -1303,7 +1331,7 @@ public sealed partial class HostedMatch
 			Broadcast(NetWire.Relay(packet, account), except: peer);
 			return;
 		}
-		if (!_bodies.TryGetValue(account, out ServerBody caster) || !caster.IcePower) return;
+		if (!_bodies.TryGetValue(account, out ServerBody caster) || !caster.ElementPower) return;
 		// O corte do aviso chega de quem acabou de morrer: passa. O resto é de lobo vivo.
 		bool cut = packet.Length > 1 && packet[1] == NetWire.IceCancelled;
 		if (!cut && (!caster.Alive || !caster.Form.IsWolf)) return;
@@ -1382,9 +1410,18 @@ public sealed partial class HostedMatch
 					if (!reached) continue;
 
 					taken.Add(id);
+					// O fogo não deixa lento: o dano dele é daqui (HostedMatch.Fire.cs, logo abaixo).
+					if (caster.FirePower) continue;
 					victim?.Chill(frozen, seconds);
+					// O bot que o servidor roda fica lento ou parado aqui mesmo.
+					if (_bots.TryGetValue(id, out HostedBot iced)) iced.Body.ApplyChill(frozen, seconds);
 				}
 				if (taken.Count == 0) break;
+				if (caster.FirePower)
+				{
+					if (touch) FireTouch(account, taken);
+					else FireLand(account, frozen, point, taken);
+				}
 
 				BinaryWriter w = NetWire.Begin(NetWire.Ice, out MemoryStream stream);
 				w.Write(account);

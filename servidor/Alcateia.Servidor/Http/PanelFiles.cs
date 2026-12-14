@@ -29,7 +29,8 @@ public static class PanelFiles
 	public static void UsePanelFiles(this WebApplication app, Config config) => app.Use(async (ctx, next) =>
 	{
 		string path = ctx.Request.Path.Value ?? "/";
-		bool api = path.StartsWith("/admin/", StringComparison.Ordinal) || path == "/metrics" || path == "/health";
+		// /v1/ também passa: o painel mostra as imagens das notícias por /v1/imagens/ e /v1/capas/, da própria origem.
+		bool api = path.StartsWith("/admin/", StringComparison.Ordinal) || path.StartsWith("/v1/", StringComparison.Ordinal) || path == "/metrics" || path == "/health";
 		if (!Shield.OnAdminPort(ctx) || api || !HttpMethods.IsGet(ctx.Request.Method))
 		{
 			await next();

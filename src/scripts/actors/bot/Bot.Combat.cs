@@ -211,9 +211,15 @@ public partial class Bot
 			0);
 	}
 
+	/// <summary>O bot não ataca: nem tiro, nem granada, nem garra ou bote — só anda, mira,
+	/// se esconde e foge. Quem liga é o campo de treino (Jhon, 12/12: "deixe os bots sem
+	/// atirar": lá eles servem de alvo para testar arma e animação; <c>DifficultyMenu</c>).
+	/// Na partida fica desligado.</summary>
+	public bool HoldFire { get; set; }
+
 	private void Engage(float distance)
 	{
-		if (!_form.CanAttack) return;
+		if (HoldFire || !_form.CanAttack) return;
 
 		// Recarregando ou recuando não se atira. É o cérebro que
 		// decide, e a ação em curso é a decisão. Indo para a parede, sim:

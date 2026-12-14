@@ -7,9 +7,15 @@ raridade do prêmio (LootStage.cs). Desenho próprio, de propósito longe das
 caixas de outros jogos: facetado, escuro, com o ouro do menu.
 
     /Applications/Blender.app/Contents/MacOS/Blender -b -P src/tools/caixa/caixa.py
-    ... -- --previa /caminho/previa.png      (só a foto de conferência, sem gravar nada no jogo)
+    ... -- --previa /caminho/previa.png      (a foto num arquivo de fora, e ela sobre um fundo escuro em previa.png.previa.png; nada gravado no jogo)
     ... -- --brinde                          (só a foto da caixa de brinde: a mesma caixa, em vinho)
     ... -- --so-foto                         (só a foto da caixa: o modelo do jogo fica como está)
+
+A foto é de vitrine (Jhon, 11/12: "a thumb está escura e sem impacto, sem
+'nossa, eu quero'"): a tampa entreaberta com a luz dourada saindo, a tinta
+mais viva que a do palco (num cartão pequeno e escuro o azul-noite sumia),
+o ouro polido, e por cima da foto o brilho, os raios e as estrelinhas
+(acabamento.acender). No jogo a caixa continua fechada e azul-noite.
 
 Grava:
     src/assets/ui/caixa/caixa.glb     dois objetos: Corpo e Tampa (a origem da Tampa é a dobradiça)
@@ -45,6 +51,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 PREVIA = ARGS[ARGS.index("--previa") + 1] if "--previa" in ARGS else None
 BRINDE = "--brinde" in ARGS
 SO_FOTO = "--so-foto" in ARGS
+GRANDE = 2 if "--grande" in ARGS else 1   # com --previa: a foto no dobro do tamanho, para olhar a matéria de perto
 FOTO_BRINDE = RAIZ / "src/assets/ui/armas/caixa_brinde.png"
 
 
@@ -157,23 +164,32 @@ def cor(hexa):
 	return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
 
 
+# A foto de vitrine: quanto a tampa abre (graus) e a cor da luz que sai.
+ABERTURA = 24
+OURO = "ffb02e"
+
+
 def materiais():
 	# A caixa de brinde é a mesma, em vinho: reconhece-se de longe que é outra.
-	# As cores e a matéria são as do palco da abertura (LootStage.World.cs,
-	# PaintOf): tinta metálica funda com verniz, aço e latão escovados (11/12).
-	casco, painel, tampa_ = ("6a1a2b", "2a0a13", "86223a") if BRINDE else ("1c3368", "101a30", "20408a")
+	# A matéria é a do palco da abertura (LootStage.World.cs, PaintOf): tinta
+	# metálica com verniz, aço e latão escovados. As cores são mais vivas que
+	# as de lá: a foto vai pequena, sobre um cartão escuro.
+	casco, painel, tampa_ = ("b01230", "7a1024", "d81e45") if BRINDE else ("2350c4", "1c3f9c", "2b62e0")
 	aco_nu = cor("a4adb7")
-	acabar = acabamento.acabar
+	# A matéria é fotografia (texturas.py, ambientCG, CC0): tinta riscada, aço
+	# escovado, ouro com marca de dedo, preto de pintura eletrostática.
+	foto = acabamento.texturizar
 	return {
-		"casco": acabar(material("casco", cor(casco), 0.6, 0.38, gasto=aco_nu), verniz=0.75, relevo=0.05),     # o azul-noite do corpo
-		"painel": acabar(material("painel", cor(painel), 0.25, 0.62, gasto=aco_nu), verniz=0.1, relevo=0.08),  # o rebaixo dos painéis
-		"tampa": acabar(material("tampa", cor(tampa_), 0.68, 0.34, gasto=aco_nu), verniz=0.85, relevo=0.045),
-		"aco": acabar(material("aco", cor("8792a0"), 1.0, 0.3, gasto=cor("d2d8de")), escovado=True, relevo=0.1),    # cintas, cantoneiras, pés
-		"latao": acabar(material("latao", cor("d8a546"), 1.0, 0.26, gasto=cor("f6d98f")), escovado=True, relevo=0.09),  # o ouro do menu
-		"escuro": acabar(material("escuro", cor("111723"), 0.3, 0.56, gasto=cor("5a626d")), relevo=0.12),  # as placas atrás do lobo
+		"casco": foto(material("casco", cor(casco), 0.6, 0.38, gasto=aco_nu), "tinta", 0.8, verniz=0.75, lascas=0.4, relevo=0.12, nu=aco_nu),     # o corpo
+		"painel": foto(material("painel", cor(painel), 0.25, 0.6, gasto=aco_nu), "tinta", 1.1, verniz=0.1, lascas=0.3, relevo=0.12, nu=aco_nu),   # o rebaixo dos painéis
+		"tampa": foto(material("tampa", cor(tampa_), 0.68, 0.34, gasto=aco_nu), "tinta", 0.8, verniz=0.85, lascas=0.4, relevo=0.12, nu=aco_nu),
+		"aco": foto(material("aco", cor("a9b4c3"), 1.0, 0.3, gasto=cor("e2e7ec")), "aco", 1.1, relevo=0.1, aspereza=0.9),    # cintas, cantoneiras, pés
+		"latao": foto(material("latao", cor("ffc04d"), 1.0, 0.2, gasto=cor("ffe6a3")), "ouro", 1.2, relevo=0.08, aspereza=2.0),  # o ouro do menu
+		"escuro": foto(material("escuro", cor("111723"), 0.3, 0.56, gasto=cor("5a626d")), "preto", 2.2, relevo=0.3),  # as placas atrás do lobo
 		# Fortes o bastante para acender, fracas o bastante para não estourar em branco: é ouro, não bege.
-		"luz": material("luz", tuple(x * 0.3 for x in cor("ffb02e")), 0.0, 0.4, cor("ff9d12"), 1.7),
-		"nucleo": material("nucleo", cor("ffd98a"), 0.0, 0.4, cor("ffd98a"), 6.0),
+		"luz": material("luz", tuple(x * 0.3 for x in cor(OURO)), 0.0, 0.4, cor("ffa41c"), 3.0),
+		# Ouro vivo, não branco: forte demais e a revelação o lava.
+		"nucleo": material("nucleo", cor("ffb02e"), 0.0, 0.4, cor("ffa826"), 4.5),
 	}
 
 
@@ -446,8 +462,8 @@ def lobos():
 	figura = nos.new("ShaderNodeTexImage")
 	figura.image = imagem
 	p.inputs["Base Color"].default_value = (0, 0, 0, 1)
-	p.inputs["Emission Color"].default_value = (*cor("ff9d12"), 1)
-	p.inputs["Emission Strength"].default_value = 2.1
+	p.inputs["Emission Color"].default_value = (*cor("ffa41c"), 1)
+	p.inputs["Emission Strength"].default_value = 6.5
 	fios.new(figura.outputs["Alpha"], p.inputs["Alpha"])
 
 	def plano(nome, lado, centro, giro):
@@ -466,8 +482,30 @@ def lobos():
 # ---------------------------------------------------------------- foto
 
 def estudio(transparente):
-	"""O estúdio comum das fotos de loja (acabamento.py)."""
-	acabamento.estudio(transparente, alvo=(0, 0, 0.35), fundo=(0.03, 0.04, 0.07))
+	"""O estúdio comum das fotos de loja (acabamento.py), mais as luzes da
+	vitrine da caixa: a de dentro, dourada, que banha a tampa por baixo e a
+	borda da frente, e dois recortes fortes que desenham o contorno contra o
+	cartão escuro."""
+	cena = acabamento.estudio(transparente, alvo=(0, 0, 0.35), fundo=(0.03, 0.04, 0.07), exposicao=-0.5)
+
+	def luz(nome, tipo, pos, energia, cor_, tamanho, alvo=None):
+		dado = bpy.data.lights.new(nome, tipo)
+		dado.energy = energia
+		dado.color = cor_
+		if tipo == "AREA":
+			dado.size = tamanho
+		else:
+			dado.shadow_soft_size = tamanho
+		o = bpy.data.objects.new(nome, dado)
+		cena.collection.objects.link(o)
+		o.location = pos
+		if alvo:
+			o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+
+	ouro = cor(OURO)
+	luz("dentro", "POINT", (0, -0.12, TOPO + 0.12), 70, ouro, 0.2)
+	luz("contorno_esquerdo", "AREA", (-2.6, 0.6, 1.9), 420, (0.6, 0.78, 1.0), 1.0, (0, 0, 0.5))
+	luz("contorno_de_cima", "AREA", (0.6, 1.6, 2.9), 160, (0.75, 0.85, 1.0), 1.4, (0, 0, 0.6))
 
 
 def camera(pos, alvo, lente, orto=None):
@@ -527,18 +565,25 @@ def main():
 		bpy.ops.export_scene.gltf(**opcoes)
 		print("caixa:", GLB, sum(len(o.data.polygons) for o in (c, t)), "faces")
 
-	if "--aberta" in ARGS:
-		t.rotation_euler = (math.radians(-62), 0, 0)
-	lobos()
+	# A vitrine: a tampa entreaberta (o lobo do medalhão vai com ela) e a luz saindo.
+	_, lobo_cima = lobos()
+	bpy.context.view_layer.update()
+	lobo_cima.parent = t
+	lobo_cima.matrix_parent_inverse = t.matrix_world.inverted()
+	t.rotation_euler = (math.radians(-ABERTURA), 0, 0)
 
-	estudio(transparente=not PREVIA)
-	if PREVIA:
-		fotografar(PREVIA, 1280, 800, (1.9, -2.5, 1.55), (0, 0, 0.36), 50)
-	else:
-		FOTO.parent.mkdir(parents=True, exist_ok=True)
-		foto = FOTO_BRINDE if BRINDE else FOTO
-		fotografar(foto, 768, 384, (1.75, -2.75, 1.45), (0, 0, 0.40), 44)
-		print("foto:", foto)
+	estudio(transparente=True)
+	destino = pathlib.Path(PREVIA) if PREVIA else (FOTO_BRINDE if BRINDE else FOTO)
+	destino.parent.mkdir(parents=True, exist_ok=True)
+	bruta = pathlib.Path(bpy.app.tempdir) / "caixa_bruta.png"
+	fotografar(bruta, 2 * 768, 2 * 384, (1.75, -3.0, 1.22), (0, 0, 0.57), 38.5)
+
+	# Por cima da foto: o brilho, os raios e as estrelinhas, a partir da boca da caixa.
+	from bpy_extras.object_utils import world_to_camera_view
+	boca = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, Vector((0, -F / 4, TOPO + 0.1)))
+	acabamento.acender(bruta, destino, (boca.x, boca.y), tuple(int(OURO[i:i + 2], 16) / 255 for i in (0, 2, 4)),
+		768 * GRANDE, 384 * GRANDE, brilho=1.3, estrelas=14, fundo=(0.045, 0.05, 0.08) if PREVIA else None)
+	print("foto:", destino)
 
 
 main()

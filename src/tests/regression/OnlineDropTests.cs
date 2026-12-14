@@ -139,9 +139,12 @@ public abstract class OnlineDropTest : OnlineGameTest
 				$"{mode}: no servidor o meu corpo carrega o AK pego do chão (não volta à arma padrão nem conta contra mim)");
 		}
 
-		// ---- 4. O bot desta máquina morre: a arma dele chega ao outro.
-		Bot bot = b.GetTree().GetNodesInGroup("bot").OfType<Bot>().FirstOrDefault(x => !x.Remote && x.NetId == BotId);
-		b.Check(bot != null, $"{mode}: o bot desta máquina está na partida");
+		// ---- 4. O bot morre: a arma dele chega ao outro. No repasse o bot é
+		// desta máquina, que solta e avisa; na autoritativa ele roda no servidor
+		// (decisão 0022, desde 11/12), e é o servidor que põe a arma no chão de todos.
+		Bot hosted = Server.Match.BotOf(BotId);
+		Bot bot = hosted ?? b.GetTree().GetNodesInGroup("bot").OfType<Bot>().FirstOrDefault(x => !x.Remote && x.NetId == BotId);
+		b.Check(bot != null && (hosted != null) == Authoritative, $"{mode}: o bot está na partida ({(hosted != null ? "no servidor" : "nesta máquina")})");
 		if (bot != null)
 		{
 			var botForm = bot.GetNode<FormController>("FormController");
@@ -152,7 +155,12 @@ public abstract class OnlineDropTest : OnlineGameTest
 			bot.GetNode<Health>("Health").TakeDamage(99999f, 0, default, false, ignoreProtection: true);
 			bool botDrop = await b.Until(() => Drops(ToOther).Count(d => d.Owner == BotId) > beforeBot, 3);
 			b.Check(botDrop && Drops(ToOther).Last(d => d.Owner == BotId).Weapon == botWeapon,
-				$"{mode}: a arma do bot que morreu aqui chega ao outro ({botWeapon})");
+				$"{mode}: a arma do bot que morreu chega ao outro ({botWeapon})");
+			if (hosted != null)
+			{
+				bool here = await b.Until(() => WeaponPickup.OnGround.Any(w => GodotObject.IsInstanceValid(w) && w.NetId >= HostedMatch.ServerDropBase && w.Definition?.Id == botWeapon), 3);
+				b.Check(here, $"{mode}: e aparece no chão deste jogo, com o número do servidor");
+			}
 		}
 
 		// ---- 5. O boneco do outro morre aqui: não fica cópia só desta tela.

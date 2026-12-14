@@ -141,7 +141,7 @@ public partial class Weapon
 	{
 		float time = PassiveFillTime;
 		if (SpecialCharge >= 1f || time <= 0f || !WolfInPlay) return;
-		if (_health.IsDead || !Match.IsLive) return;
+		if (_health.IsDead || !Arena.IsLive(_body)) return;
 		AddSpecial((float)(delta / time));
 	}
 

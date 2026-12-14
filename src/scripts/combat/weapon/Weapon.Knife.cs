@@ -9,6 +9,11 @@ using System.Collections.Generic;
 /// quem é pego pelas costas (<see cref="CombatRules.KnifeStab"/>). A
 /// estocada é o começo do "inspecionar" do conjunto (a mão sobe, crava
 /// para a frente e volta); a tecla F, que tocava o inspecionar, saiu.
+///
+/// O machado (12/12) usa os mesmos dois golpes com os tempos dele
+/// (<see cref="Arsenal.KnifeStats"/>): a machadada pega um instante depois
+/// do clique (a cabeça tem de descer: <see cref="TickSwing"/>), e a de duas
+/// mãos, no botão direito, demora mais que a estocada.
 /// </summary>
 public partial class Weapon
 {
@@ -27,6 +32,10 @@ public partial class Weapon
 	/// guardado e sai quando o golpe acaba (<see cref="TryAttack"/>).</summary>
 	[Export] public float KnifeCooldown = 0.40f;
 
+	/// <summary>O tempo entre golpes da faca na mão: o comum vezes o da
+	/// versão (o machado, o dobro).</summary>
+	public float MeleeCooldown => KnifeCooldown * Arsenal.KnifeStats(MeleeId).Cooldown;
+
 	/// <summary>A estocada (botão direito): o dano de frente, quanto vale
 	/// pelas costas, o cone das costas (graus entre o golpe e a frente do
 	/// alvo), quando o dano sai (a lâmina chega à frente no quadro 6 do
@@ -42,21 +51,25 @@ public partial class Weapon
 	/// <summary>A estocada começou (a mão anima, o som sai).</summary>
 	[Signal] public delegate void StabbedEventHandler();
 
-	private double _stabHitIn = -1;
+	private double _stabHitIn = -1, _swingHitIn = -1;
 
 	/// <summary>No meio da estocada: o dano ainda vai sair.</summary>
 	public bool IsStabbing => _stabHitIn >= 0;
+
+	/// <summary>A machadada ainda está descendo: o dano vai sair em <see cref="Arsenal.KnifeStats"/>.HitDelay.</summary>
+	public bool IsSwinging => _swingHitIn >= 0;
 
 	/// <summary>Botão direito com a faca: a estocada, se a faca está livre.</summary>
 	public bool TryStab()
 	{
 		if (_form == null || _form.IsWolf || !_form.CanAttack || _health.IsDead) return false;
-		if (HumanSlot != Slot.Knife || _cooldown > 0 || _stabHitIn >= 0 || !Match.IsLive) return false;
+		if (HumanSlot != Slot.Knife || _cooldown > 0 || _stabHitIn >= 0 || !Arena.IsLive(_body)) return false;
 
 		var knife = Arsenal.KnifeStats(MeleeId);
 		_cooldown = KnifeStabCooldown * knife.Cooldown;
 		_attackQueue = 0;
-		_stabHitIn = KnifeStabHitDelay;
+		_swingHitIn = -1;
+		_stabHitIn = KnifeStabHitDelay * knife.StabDelay;
 		EmitSignal(SignalName.Stabbed);
 		return true;
 	}
@@ -128,6 +141,30 @@ public partial class Weapon
 		_cooldown = KnifeCooldown * knife.Cooldown;
 		EmitSignal(SignalName.Fired);
 
+		// O machado: a cabeça leva um instante para chegar (o clipe da mão desce nesse
+		// tempo); o dano sai quando ela chega (TickSwing). A faca pega no clique.
+		if (knife.HitDelay > 0f)
+		{
+			_swingHitIn = knife.HitDelay;
+			return;
+		}
+		KnifeHit();
+	}
+
+	private void TickSwing(double delta)
+	{
+		if (_swingHitIn < 0) return;
+		_swingHitIn -= delta;
+		if (_swingHitIn > 0) return;
+		_swingHitIn = -1;
+		if (_health.IsDead || _form.IsWolf || HumanSlot != Slot.Knife) return;
+		KnifeHit();
+	}
+
+	/// <summary>O golpe rápido pegando: o raio da faca, o sangue e o dano.</summary>
+	private void KnifeHit()
+	{
+		var knife = Arsenal.KnifeStats(MeleeId);
 		Vector3 from = _head.GlobalPosition;
 		Vector3 to = from - _head.GlobalTransform.Basis.Z * (KnifeRange * knife.Range);
 

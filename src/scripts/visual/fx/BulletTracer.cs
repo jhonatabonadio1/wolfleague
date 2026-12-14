@@ -61,6 +61,20 @@ public partial class BulletTracer : Node3D
 		return tracer;
 	}
 
+	/// <summary>O jato da pistola d'água (11/12): o mesmo risco, mais lento, mais grosso e sem o
+	/// clarão do cano, numa cor de água; o rastro mais largo e mais breve é a água caindo.</summary>
+	public static BulletTracer SpawnWater(Node parent, Vector3 from, Vector3 to)
+	{
+		var tracer = new BulletTracer
+		{
+			Speed = 60f, StreakLength = 1.6f, CoreWidth = 0.035f, GlowWidth = 0.09f,
+			TrailLife = 0.35f, TrailWidth = 0.05f, TrailStrength = 0.55f, TrailWisp = 0.06f, FlashSize = 0f
+		};
+		tracer.Setup(from, to, new Color(0.55f, 0.8f, 1f, 0.9f));
+		parent.AddChild(tracer);
+		return tracer;
+	}
+
 	private void Setup(Vector3 from, Vector3 to, Color tint)
 	{
 		_from = from;

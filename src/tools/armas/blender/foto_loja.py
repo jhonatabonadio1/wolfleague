@@ -91,7 +91,7 @@ def material(d):
 
 def pose(id_):
     """A do ``WeaponPhotos.Pose``: a faca com a face da lâmina para a câmera e a ponta subindo; a granada com a argola na frente."""
-    if id_.startswith('faca'): return Matrix.Rotation(math.radians(-35), 4, 'X')
+    if id_.startswith(('faca', 'machado')): return Matrix.Rotation(math.radians(-35), 4, 'X')      # (o machado fica de pé como a faca)
     if id_.startswith('choque'): return Matrix.Rotation(math.radians(120), 4, 'Z')
     return Matrix.Identity(4)
 

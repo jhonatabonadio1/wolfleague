@@ -73,7 +73,7 @@ public partial class Weapon
 	public bool TryButt()
 	{
 		if (_form == null || _form.IsWolf || !_form.CanAttack || _health.IsDead) return false;
-		if (Held == null || _cooldown > 0 || _buttLeft > 0 || !Match.IsLive) return false;
+		if (Held == null || _cooldown > 0 || _buttLeft > 0 || !Arena.IsLive(_body)) return false;
 
 		if (IsReloading) CancelReload();
 		_cooldown = ButtCooldown;

@@ -245,7 +245,7 @@ public partial class Weapon
 			if (entry["collider"].Obj is not Node collider) continue;
 			Health target = collider.GetNodeOrNull<Health>("Health");
 			if (target == null || target.IsDead) continue;
-			if (target.Team == _health.Team && !RoomConfig.Rules.FriendlyFire) continue;
+			if (target.Team == _health.Team && !Arena.FriendlyFire(_body)) continue;
 			return true;
 		}
 

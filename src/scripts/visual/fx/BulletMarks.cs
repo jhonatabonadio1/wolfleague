@@ -52,6 +52,8 @@ public static class BulletMarks
 	public static void Add(Node world, Vector3 point, Vector3 normal, Node collider, Kind kind = Kind.Bullet)
 	{
 		if (world is not Node3D world3D || !world3D.IsInsideTree()) return;
+		// No servidor de partida ninguém vê a marca.
+		if (world3D.GetViewport() is MatchWorld) return;
 		// Corpo de gente não leva marca (o sangue é dele), nem a parede invisível do limite.
 		if (collider is CharacterBody3D) return;
 		if (collider is StaticBody3D body)

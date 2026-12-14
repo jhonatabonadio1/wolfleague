@@ -19,6 +19,7 @@ servirem: **`docs/PERSONAGENS.md`**.
 | `eve/` | Eve | azul (Vanguarda) | ×1 (200) | `eve/humano.glb` | `eve/lobo_azul.glb` |
 | `barut/` | Barut | laranja (Sindicato) | ×1 (200) | `barut/humano.glb` | `barut/lobo_vermelho.glb` |
 | `eve_winter/` | Eve Winter | azul (Vanguarda) | ×1 (200) | `eve_winter/humano.glb` | `eve_winter/lobo_gelo.glb` (o lobo do time repintado: pelo azul, sem peitoral, braços de gelo) |
+| `barut_darkness/` | Barut Darkness | laranja (Sindicato) | ×1 (200) | `barut_darkness/humano.glb` (o motoqueiro do Meshy no esqueleto do Barut, com as luvas dele) | `barut_darkness/lobo_fogo.glb` (o lobo de lava do Meshy no esqueleto do lobo da Eve Winter, com o rabo dela em carvão: braços de lava, tatuagens vermelhas no peito, `lobo_fogo_lobo_tatuagem.jpg`; poder de fogo) |
 
 **`_comum/`: o que todos dividem** (24/11; era `assets/characters/`). Não é
 personagem (não tem `personagem.tres`, o jogo não a lista):

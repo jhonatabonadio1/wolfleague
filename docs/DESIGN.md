@@ -510,7 +510,49 @@ da sala proíbe o lobo.
 
 Desenhado em 2D a partir das posições, não por câmera ortogonal. Um
 minimapa é um diagrama, não uma foto: câmera de cima desenharia chão,
-sombra e iluminação, e nada disso ajuda a ler posição.
+sombra e iluminação, e nada disso ajuda a ler posição. Código:
+`src/scripts/ui/minimap/` (uma parte por assunto); a vitrine
+`src/scenes/debug/vitrine_minimapa.tscn` fotografa cada estado dele sem
+jogar (`--mapa=`, `--fotos=`).
+
+**A planta tática (11/12; pedido do Jhon: "profissional e com
+características únicas, um mapa que todo mundo sabe de qual jogo é",
+com Valorant e League of Legends de referência).** O que faz o quadrado
+ser deste jogo:
+
+- **Planta neutra com altura.** As peças saem em três tons de ardósia
+  — o do seu andar, mais claro o que está bem acima de você (telhado,
+  passarela), mais escuro o que está abaixo — com um fio da cor do
+  material (22%), o bastante para o contêiner vermelho continuar
+  vermelho. Era um mosaico na cor de cada material, em que o ponto do
+  inimigo sumia (relato do Jhon, 18/11). Fundo azul-noite, grade fraca
+  de 5 m amarrada ao mundo, escala no pé.
+- **Moldura do HUD.** Facetada como toda placa do jogo (cantos de cima à
+  esquerda e de baixo à direita cortados), com os dois cantos inteiros em
+  ouro — a marca — e uma sombra fina pela beirada. **De lobo, a moldura
+  fica laranja**: o HUD troca de forma, e o mapa vai junto.
+- **As duas áreas de nascimento**, tingidas na cor do time e com o nome
+  dele (SINDICATO em cima, VANGUARDA embaixo para o azul): a do inimigo
+  forte, a nossa um sopro.
+- **A gramática dos corpos.** Você é a seta branca; aliado é um disco
+  azul; inimigo é um **losango** vermelho — forma diferente, não só cor,
+  para quem não distingue as cores. Lobo, de qualquer lado, leva o aro
+  laranja do lobo. Quem está acima de você aparece maior.
+- **Cones de visão** (o que o Valorant tem): o seu grande (70°, 11 m), o
+  dos aliados menor (6 m) — é assim que se vê de relance que a lateral
+  está sem ninguém olhando.
+- **O rastro.** Inimigo que o time perdeu de vista vira um losango vazio
+  com "?" **no último lugar em que foi visto** — não o segue (seguir
+  seria ver através da parede) — por 3 s, e esmaece.
+- **Som no mapa** (o que só este jogo tem): o uivo aparece como onda
+  laranja no mapa de todo mundo que estaria no raio em que ele é ouvido
+  (45 m; entregar a posição é o preço dele), e a explosão como onda
+  branca. Em volta de você, um anel pontilhado mostra até onde o seu
+  passo é ouvido (`BodyNoiseProfile`): cresce correndo, cresce de lobo e
+  some agachado — o mapa ensina por que agachar existe.
+- **Quem caiu deixa um X** onde caiu, na cor do lado dele, por 7 s
+  (inimigo só se alguém o via). O rádio continua pulsando no ponto de
+  quem falou.
 
 **Fixo e cheio** (decisão do Jhon, 17/11): o norte do mapa para cima,
 a seta do jogador gira, e o mapa ocupa o quadrado inteiro. A janela tem
@@ -520,9 +562,9 @@ fica vazio. Antes ele girava com o jogador no centro, e no canto de
 nascer três quartos do quadrado eram fundo. `Minimap.Rotate` volta ao
 jeito antigo.
 
-**Só mostra quem está dentro do alcance.** Saber onde está todo mundo
-o tempo todo destruiria a razão de existir do agachar, do andar
-devagar e da audição dos bots.
+**Só mostra quem está dentro do alcance, e inimigo só à vista de um
+aliado.** Saber onde está todo mundo o tempo todo destruiria a razão
+de existir do agachar, do andar devagar e da audição dos bots.
 
 ### Menus e o cursor
 
@@ -1455,9 +1497,10 @@ do corpo, este fala da partida, e some inteiro numa cena sem partida.
   vez e reaproveitadas: recriá-las quatro vezes por segundo derrubava o
   jogo ao fechar.
 - **Fim** (`ResultScreen.cs`), em três tempos: o veredito sozinho por
-  4 s, por cima da partida em câmera lenta — uma vinheta
-  (`VerdictBanner.cs`, 11/12: feixe de luz, anel com raios e o texto
-  acendendo, em ouro, vermelho ou aço); o placar com o MVP no topo; a recompensa animada — linhas de
+  5,5 s, por cima da partida em câmera lenta e sem fundo escuro — uma
+  vinheta (`VerdictBanner.cs`, 11/12: primeiro o feixe de luz, o anel com
+  raios e o estrondo, e um segundo depois o texto acendendo com a fala, em
+  ouro, vermelho ou aço); o placar com o MVP no topo; a recompensa animada — linhas de
   ganho uma a uma, barra de patente enchendo, Presas contando, missões
   concluídas e o aviso de promoção. Rodapé: **Jogar de novo**
   (primário, já sob o cursor), Voltar à sala, Sair para o lobby.
@@ -1661,6 +1704,59 @@ o Jhon trouxe (veja `docs/PACOTES.md`). A primeira leva do documento
 guiava continua: poucas armas bastam para saber se humano contra lobo
 funciona, e cada arma a mais bagunça o balanceamento se entrar antes da
 hora.
+
+### A pistola d'água e o machado (11/12)
+
+Dois itens cômicos, à venda (Jhon: "implemente essa pistola (arminha d'água)
+e maxado no jogo, como itens compráveis"; "arminha de água deve atirar
+aguinha, mas dá dano considerável. não faz barulho. e recarrega igual
+arminha de água. é cômica"). O que foi decidido, e por quê:
+
+- **A pistola d'água é uma secundária de verdade**, com dano de pistola (4
+  jatos no corpo, entre a Desert Eagle e a UCP), e o eixo de troca dela é
+  silêncio por alcance: não faz barulho nenhum — não entra no `NoiseBus`, os
+  bots não a ouvem, o esguicho toca só de perto como a facada — e em troca a
+  água cai longe (dano cheio só até 8 m, um quarto a 18, o jato para a 30).
+  Sem isso ela seria uma UCP com outra cara. O que entrega a posição é o jato
+  azulado, visível, e o respingo (`WeaponDefinition.Water`).
+- **Cômica no corpo, não nos números**: recarrega como arminha de água —
+  **bombeando, um jato por bombada**, a ideia da escopeta (Jhon, 12/12, de
+  noite: "a animação de recarga da pistola será agora a bombeada, sem precisar
+  tirar o recipiente. cada bombeada, 1 tiro, mesma ideia da escopeta"): a
+  esquerda fecha na alça embaixo do cano e a leva para a frente e de volta;
+  cada ida e volta põe um jato, o tiro interrompe e o que entrou fica. Como na
+  MP-153, recarregar de pouco em pouco é escolha: dois jatos rápidos antes de
+  virar a esquina valem mais que o tanque cheio tarde demais. Ela fica baixa na
+  tela (tiro de quadril) e não se leva ao olho (o tanque taparia a tela).
+  Plástico de brinquedo na textura. (Até 12/12 de tarde a recarga trocava o
+  tanque — a concha na ponta, o novo vindo do bolso e derramando no chão, três
+  bombadas; até 11/12 era a da P9 com o tanque no lugar do pente: a mão ia 28 cm
+  à frente e, vista de fora, o braço não alcançava.)
+- **O machado é uma versão da faca no espaço dela** (a regra do espaço de corpo
+  a corpo não muda), mas com os gestos dele (12/12; Jhon: "animação dele é uma
+  machadada", "a machadada é com 1 mão só"): uma machadinha de 44 cm, a
+  machadada de uma mão — uma só, de trás para a frente na diagonal, com
+  antecipação, o pulso chicoteando e a sobra no fim (12/12: "na diagonal
+  apenas"; "mais movimentação do pulso... está muito engessado... mais
+  violenta") — e a forte no botão direito, **de duas mãos e mais lenta, pelo
+  meio** (12/12: "pegar o machado com as duas mãos e bater com força, porém é
+  um ataque mais lento"; "vem do meio, no centro inferior"; pega em 0,32 s,
+  0,90 s de gesto — é o preço da força; de noite: "acelere um pouco", eram 0,55
+  e 1,2, e em 13/12 eram 0,44 e 0,98; a esquerda larga a guarda e fecha no cabo). Parado, o braço é o da
+  faca — o cotovelo para baixo, o machado de pé (12/12, de noite) —, e os gestos
+  são dados pelo braço, dentro do que um braço faz, para o pulso nunca torcer
+  ("pulsos tortos em todas as animações"). O eixo de troca é tempo
+  por dano — dois golpes derrubam (106 cada) em vez de três, mas cada golpe
+  leva o dobro (0,8 s) e **pega 0,07 s depois do clique** (a cabeça tem de
+  descer; a faca pega no clique; era 0,12 — "deve ter uma resposta mais
+  rápida" — e, até 13/12, 0,085 — "a resposta dos ataques do machado devem ser
+  mais rapidas"): o tempo para matar é o mesmo da faca, e errar custa o dobro. Um
+  palmo a mais de alcance. **A resposta fica rápida; a cadência, não**: o pedido
+  de 13/12 encurtou o tempo até o golpe pegar, não o tempo entre golpes — com
+  0,6 s entre eles o machado, que se compra, mataria 16% antes da faca de todo
+  mundo, e isso é vantagem paga (regra 3).
+- **Raros, por Cash, patente 2**, como a Desert Eagle: afetam o combate, então
+  nunca por IPs (a regra do guia).
 
 ### Decisões que divergem do documento, e por quê
 
@@ -2045,6 +2141,53 @@ bom, tirada no próprio jogo por `src/tools/fotos_mapas.gd`. Aparece na
 escolha do mapa, na sala e no carregamento. Sem foto, vale a planta
 vista de cima do gerador.
 
+### O poder de fogo: o lobo do Barut Darkness (11/12)
+
+Pedido do Jhon: o Barut Darkness (lado vermelho) é "igual à Eve Winter", com
+fogo no lugar do gelo — chamas nos braços do lobo, uivo de fogo, bola de fogo,
+e a ultimate é chão de fogo.
+
+**O gesto é o mesmo do gelo, o efeito é outro.** Mirar, a bola (uma por
+uivo), o aviso da ultimate, o círculo e o anel de labaredas na borda são os do
+gelo (`Weapon.Ice.cs`, `IceRules`), escolhidos pelo `WolfPower` do personagem
+(`"fogo"`). Assim os dois poderes têm a mesma leitura para quem joga contra:
+o mesmo aviso no chão quer dizer "saia dali". O que muda é o que acontece em
+quem é pego, e o eixo de troca é um só: **o gelo controla, o fogo mata**.
+
+- **O fogo não deixa lento** ("não deixa lento, mas dá dano enquanto a pessoa
+  queima"). A bola dá 15 e queima mais 48 em 4 s: abre a luta, não a decide.
+- **O chão de fogo mata quem fica**: 50 no golpe e 40 por segundo enquanto
+  arde — 230 no tempo inteiro, mais que um humano. A saída é atravessar as
+  labaredas da borda, que **não seguram** (não há parede de fogo), mas tiram
+  170 de uma vez ("quase morrendo"). A condição onde não serve (regra 2): quem
+  sai logo leva só o golpe e as labaredas, e sai vivo; e a ultimate pede a carga
+  do especial cheia, como a do gelo.
+- **Quem aplica o dano**: offline e na partida de revezamento, a arma do lobo
+  que lançou (`Weapon.Fire.cs`); na partida autoritativa, o servidor
+  (`HostedMatch.Fire.cs`), sobre os mesmos pacotes do gelo, conferindo onde
+  cada um está. O abate é do lobo, com a chama no feed ("no fogo").
+- **Quem lançou ouve a queima**: cada parcela do fogo (a cada 0,25 s) dá o
+  som de acerto e o X na mira de quem lançou, até a queima acabar — o mesmo
+  retorno de um tiro que pega, para saber que o fogo segue trabalhando.
+- **Quem queima aparece queimando**: chamas no corpo e, no próprio jogador,
+  a borda da tela em brasa (`FireFx.Burning`). Por isso o estouro da bola é
+  uma explosão simples (pedido do Jhon, 12/12), sem a casca e o anel do gelo:
+  quem ela pegou se vê pelo fogo no corpo.
+- **O lobo de fogo tem o corpo dos outros lobos** (pedido do Jhon, 12/12: "a
+  única coisa que quero é a proporção de altura, largura, músculos"): é o
+  modelo de lava que ele gerou, posto no esqueleto do lobo da Eve Winter (o
+  mesmo desenho, as peles a 1 cm uma da outra), com o rabo dela em carvão.
+  O fogo dele é sutil —
+  poucas labaredas baixas nos antebraços e nas patas, a lava que acende com a
+  bola guardada e as tatuagens do peito em vermelho —, e os efeitos do gesto
+  (bola, uivo) são os do gelo, em chama.
+- **As chamas são fogo simulado, não desenhado** (pedido do Jhon, 12/12:
+  "precisam ser chamas mais AAA+... parecem umas formas mexendo"): toda chama
+  do poder — braços, bola, rastro, estouro, quem queima, a borda da ultimate —
+  toca uma simulação de gás feita no Blender, guardada em folhas de quadros.
+  Chama desenhada com ruído no shader, por melhor que seja o ruído, lê-se como
+  uma forma que se mexe; a simulada tem o rolar e o desfiar do fogo de verdade.
+
 ## Fora da partida: perfil, patentes, loja e missões
 
 > Na tela, desde 24/11, Presas é **Cash**, Sangue é **IPs** e WP é **KP**.
@@ -2219,6 +2362,37 @@ principalmente ao abrir".
   conjuntos"): a caixa, a de brinde e as quatro chaves da Segunda primária
   saem do Blender com a mesma tinta com verniz, o mesmo metal escovado e um
   estúdio só (`src/tools/caixa/acabamento.py`).
+- **A foto da caixa é de vitrine** (Jhon, 11/12: "a thumb da caixa de
+  surpresa está escura e sem impacto, sem 'nossa, eu quero'"): o azul-noite
+  do palco, pequeno e sobre um cartão escuro, sumia. Na foto a caixa está
+  **entreaberta com a luz dourada saindo** — brilho na boca, raios curtos e
+  estrelinhas —, a tinta é um azul vivo (vinho vivo no brinde) e o ouro é
+  polido. No jogo ela continua fechada e azul-noite: a foto promete o que a
+  abertura entrega. No cartão, a peça alta (a caixa, a chave de conjunto, a
+  foto de perfil) usa a altura toda da vitrine em vez de ficar abaixo das
+  etiquetas. Depois (no mesmo dia: "na thumb, pode ser mais forte o brilho,
+  mais impactante"): uma aura dourada por trás, um risco de luz deitado
+  atravessando a boca e uma estrela grande nela.
+- **A matéria da caixa é fotografia** (Jhon, 11/12: "a textura da caixa não
+  está boa, procure texturas na internet, deixe-a mais realista e
+  profissional"): tinta riscada e lascada, aço escovado, ouro com marca de
+  dedo e preto de pintura eletrostática, do ambientCG (CC0; na tela de
+  créditos). O modelo continua sem mapa de textura: a foto é lida pelos três
+  lados da peça, e a cor dela dividida pela média vira detalhe sobre a cor
+  da caixa — a mesma foto veste a azul e a de vinho. Vale no palco da
+  abertura e na foto de loja.
+- **O lobo da caixa acende quando ela abre** (Jhon, 12/12: "o lobo deve
+  brilhar igual na thumb, ele começa a brilhar ao abrir a caixa"; "o lobo
+  brilha forte, igual na thumbnail da caixa na loja"): com a caixa fechada
+  fica apagado; sobe na carga; e, aberta, fica aceso forte — branco-quente,
+  sem apagar — e **sai luz dele** ("sai uma luz do emblema do lobo, como se
+  ele estivesse aceso"): um halo e raios finos na cor do prêmio em volta, a
+  placa iluminada e um facho que clareia o piso diante da caixa. (Em 11/12 ele
+  pulsava com a caixa parada: "pode ficar brilhando, acendendo e apagando".)
+- **O interior da caixa aberta é escuro e brilhante** (Jhon, 12/12: "tá
+  feio, deixe escuro e brilhante igual na thumbnail"): um poço de paredes
+  escuras com a luz do prêmio no fundo, e a tampa forrada por baixo de um
+  acolchoado escuro e lustroso que essa luz banha.
 - **Nenhuma caixa paga zero, e o jogo nunca inventa um prêmio** (Jhon, 11/12:
   jogadores "relataram ter ganho 0 cash como item raro; isso não pode
   acontecer nunca"). O servidor entregava o item certo; quem errava era a

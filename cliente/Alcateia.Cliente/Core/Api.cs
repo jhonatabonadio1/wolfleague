@@ -67,6 +67,27 @@ public sealed class Api
 	/// <summary>De onde baixar o jogo (<c>downloads</c>).</summary>
 	public Task<Reply> ClientInfo() => Call(HttpMethod.Get, "/v1/client", null);
 
+	/// <summary>Os dados do jogo que moram no servidor (<c>/v1/gamedata</c>, sem
+	/// login): daqui saem as notícias que o painel publica e os mapas com as
+	/// capas (<see cref="NewsFeed"/>).</summary>
+	public Task<Reply> GameData() => Call(HttpMethod.Get, "/v1/gamedata", null);
+
+	/// <summary>Um arquivo do servidor, pelo caminho (uma imagem de notícia,
+	/// <c>/v1/imagens/…</c> ou <c>/v1/capas/…</c>): os bytes, ou nulo se não veio.</summary>
+	public async Task<byte[]> Download(string path)
+	{
+		try
+		{
+			using HttpResponseMessage response = await Http.GetAsync(Url + path);
+			if (!response.IsSuccessStatusCode) return null;
+			return await response.Content.ReadAsByteArrayAsync();
+		}
+		catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException)
+		{
+			return null;
+		}
+	}
+
 	/// <summary>A conta, do perfil que o servidor mandou.</summary>
 	public static Account AccountOf(JsonObject profile, string token) => new(
 		profile?["id"]?.GetValue<long>() ?? 0, profile?["name"]?.GetValue<string>() ?? "", profile?["tag"]?.GetValue<string>() ?? "",

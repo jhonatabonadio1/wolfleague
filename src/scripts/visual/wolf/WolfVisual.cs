@@ -132,7 +132,8 @@ public partial class WolfVisual : Node3D
 		_weapon.WolfMoveCancelled += OnMoveCancelled;
 		_weapon.WolfDiveLanded += OnDiveLanded;
 		_weapon.WolfRecoveryCut += OnRecoveryCut;
-		if (_health != null)
+		// No servidor de partida o lobo não cai (Arena.OnServer).
+		if (_health != null && !Arena.OnServer(this))
 		{
 			_health.Died += _ => OnDied();
 			_health.Respawned += OnRespawned;

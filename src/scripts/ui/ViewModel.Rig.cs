@@ -702,10 +702,13 @@ public partial class ViewModel
 		if (!_rigClips.TryGetValue(name, out Clip clip)) return false;
 
 		_swing++;
-		double lead = clip.Contact > 0 ? Mathf.Min(RigSwingLead, clip.Contact) : 0;
+		// O machado (12/12): a machadada chega no alvo em KnifeStats.HitDelay, e o dano
+		// espera por ela (Weapon.TickSwing); a faca chega em RigSwingLead.
+		float delay = Arsenal.KnifeStats(_weapon.MeleeId).HitDelay;
+		double lead = clip.Contact > 0 ? Mathf.Min(delay > 0f ? delay : RigSwingLead, clip.Contact) : 0;
 		if (lead <= 0)
 		{
-			double seconds = Mathf.Min(clip.Length, _weapon.KnifeCooldown);
+			double seconds = Mathf.Min(clip.Length, _weapon.MeleeCooldown);
 			PlayRig(name, seconds, 0.05);
 			_rigBusy = seconds;
 			_swingTail = null;
@@ -713,7 +716,7 @@ public partial class ViewModel
 		}
 
 		// A armada, corrida; depois a volta.
-		double tail = Mathf.Min(clip.Length - clip.Contact, _weapon.KnifeCooldown - lead);
+		double tail = Mathf.Min(clip.Length - clip.Contact, _weapon.MeleeCooldown - lead);
 		_rigClips["_armada"] = new Clip(clip.Name, clip.From, clip.From + clip.Contact);
 		PlayRig("_armada", lead, 0.03);
 		_rigPlaying = name;

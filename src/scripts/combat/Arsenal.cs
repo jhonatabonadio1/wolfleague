@@ -46,8 +46,9 @@ public static class Arsenal
 		"m4a4_neon", "m4a4_dragao", "ak74_tigre", "ak74_imperial", "scar_artico", "scar_galaxia", "svd_carbono", "svd_tempestade",
 		// As de 27/11 que entraram em 07/12: a SKS (semiautomática de precisão), o Timberwolf (de ferrolho) e a MP-153 (escopeta).
 		"sks", "timberwolf", "mp153" };
-	// (a HK UCP, de 28/11: a segunda pistola do jogo — tools/armas/conjuntos.py, PISTOLAS)
-	public static readonly string[] Secondaries = { "deagle", "deagle_cobra", "deagle_fenix", "ucp" };
+	// (a HK UCP, de 28/11: a segunda pistola do jogo — tools/armas/conjuntos.py, PISTOLAS; a pistola d'água, de 11/12:
+	// cômica, à venda, atira água sem barulho — WeaponDefinition.Water)
+	public static readonly string[] Secondaries = { "deagle", "deagle_cobra", "deagle_fenix", "ucp", "agua" };
 
 	/// <summary>A arma vai para o espaço da secundária? É o que decide em
 	/// que espaço entra uma arma pega do chão.</summary>
@@ -57,20 +58,44 @@ public static class Arsenal
 	/// mão usam para desenhar. As armas de fogo usam o id do .tres.</summary>
 	public const string KnifeId = "faca";
 
-	/// <summary>As facas: a de todo mundo e as versões dela (19/11). A faca
+	/// <summary>O machado (11/12, Jhon: "implemente... maxado no jogo, como itens compráveis"): vai no espaço da faca, com
+	/// o movimento dela (tools/armas/conjuntos.py, <c>lamina</c>) e o modelo do Sketchfab (docs/PACOTES.md). Mais lento e
+	/// mais forte que a faca (<see cref="KnifeStats"/>): um eixo de troca só.</summary>
+	public const string AxeId = "machado";
+
+	/// <summary>As facas: a de todo mundo e as versões dela (19/11), e o machado (11/12). A faca
 	/// não tem .tres — os números dela estão na arma (Weapon.Knife) e cada
 	/// versão os multiplica (<see cref="KnifeStats"/>).</summary>
-	public static readonly string[] Knives = { KnifeId, "faca_damasco", "faca_obsidiana" };
+	public static readonly string[] Knives = { KnifeId, "faca_damasco", "faca_obsidiana", AxeId };
 
 	public static bool IsKnife(string id) => id != null && System.Array.IndexOf(Knives, id) >= 0;
 
+	public static bool IsAxe(string id) => id == AxeId;
+
 	/// <summary>Quanto esta faca muda o dano, o tempo entre golpes e o
-	/// alcance da faca comum (1 = igual).</summary>
-	public static (float Damage, float Cooldown, float Range) KnifeStats(string id) => id switch
+	/// alcance da faca comum (1 = igual); quando o golpe pega, em segundos
+	/// depois do clique (<c>HitDelay</c>; 0 = na hora, como a faca); e quanto
+	/// o golpe forte (botão direito) demora a mais para pegar (<c>StabDelay</c>,
+	/// sobre <see cref="Weapon.KnifeStabHitDelay"/>). O machado: dois golpes
+	/// derrubam um humano (106 cada, contra 85 da faca: 2 em vez de 3), cada
+	/// golpe leva o dobro do da faca (0,8 s: os dois golpes matam no tempo dos
+	/// três da faca — o eixo de troca, docs/ARSENAL.md) e um palmo a mais de
+	/// alcance; a machadada desce em 0,07 s (o dano espera a cabeça chegar,
+	/// <c>conjuntos.MACHADO_CONTATO</c>; era 0,085 até 13/12 — Jhon: "a resposta
+	/// dos ataques do machado devem ser mais rapidas" —, e 0,12 até a 4ª rodada de
+	/// 12/12) e a forte, de duas mãos, em 0,32 s (0,2 × 1,6; era 0,44 até 13/12, e
+	/// 0,55 antes — "acelere um pouco o movimento secundario"; e 0,35, de uma mão,
+	/// até a 2ª rodada — "pegar o machado com as duas mãos e bater com força, porém
+	/// é um ataque mais lento"), e ocupa o machado 1,6 s (0,8 × 2). A resposta
+	/// ficou mais rápida, a cadência não: com 0,6 s entre golpes o machado, que se
+	/// compra, mataria 16% mais rápido que a faca de todo mundo (regra 3). Pelas
+	/// costas mata, como a estocada da faca.</summary>
+	public static (float Damage, float Cooldown, float Range, float HitDelay, float StabDelay) KnifeStats(string id) => id switch
 	{
-		"faca_damasco" => (1.06f, 0.95f, 1f),
-		"faca_obsidiana" => (1.12f, 0.9f, 1.05f),
-		_ => (1f, 1f, 1f)
+		"faca_damasco" => (1.06f, 0.95f, 1f, 0f, 1f),
+		"faca_obsidiana" => (1.12f, 0.9f, 1.05f, 0f, 1f),
+		AxeId => (1.25f, 2f, 1.1f, 0.07f, 1.6f),
+		_ => (1f, 1f, 1f, 0f, 1f)
 	};
 	public const string GrenadeId = "choque";
 

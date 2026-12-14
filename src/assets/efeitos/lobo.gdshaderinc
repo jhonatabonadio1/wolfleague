@@ -33,6 +33,16 @@ uniform float neon_breath = 0.14;
 uniform float neon_dark = 0.3;
 // A cor do brilho do corpo no uivo de gelo (frost_glow).
 uniform vec3 frost_color : source_color = vec3(0.22, 0.58, 1.0);
+// O que brilha sempre, sem apagar com o neon (neon_level): as tatuagens do lobo de fogo (o Barut Darkness;
+// Jhon, 11/12: "as tatuagens do lobo devem brilhar em vermelho"). A lava dos braços dele é neon, e apaga sem
+// a bola de fogo; as tatuagens do peito e dos braços ficam acesas. A textura já vem na cor da luz; preta
+// (nenhuma) em todo outro lobo. Quem a põe é o WolfSkin, quando o modelo traz o arquivo "_tatuagem".
+uniform sampler2D steady_tex : source_color, hint_default_black, filter_linear_mipmap;
+// A força dela: acima de 1 para o glow dos mapas fazer o halo, sem estourar o vermelho em branco.
+uniform float steady_energy = 4.5;
+// Quanto ela pulsa (mais devagar que o neon) e quanto o poder em uso (neon_boost) a acende a mais.
+uniform float steady_pulse = 0.22;
+uniform float steady_boost_gain = 0.8;
 uniform float sway = 0.014;
 uniform float rim = 0.24;
 
@@ -123,6 +133,9 @@ void fragment() {
 	EMISSION = glow * neon_energy * breath * (1.0 + neon_boost_gain * neon_boost) * neon_level;
 	// Apagado, o que era luz vira gelo escuro, sem brilho.
 	ALBEDO *= mix(1.0, mix(neon_dark, 1.0, min(neon_level, 1.0)), smoothstep(0.02, 0.1, lit));
+	// As tatuagens (steady_tex): acesas sempre, pulsando devagar, e mais com o poder em uso.
+	vec3 steady = texture(steady_tex, UV).rgb;
+	EMISSION += steady * steady_energy * (1.0 + steady_pulse * sin(TIME * 1.3)) * (1.0 + steady_boost_gain * neon_boost);
 	// O uivo de gelo: a cor fria sai do corpo todo, mais forte no contorno.
 	if (frost_glow > 0.001) {
 		float contorno = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);

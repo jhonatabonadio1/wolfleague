@@ -13,6 +13,7 @@ src/assets/pacotes/
   polyhaven/texturas/<id>/   cor, normal e AO+aspereza+metal
   polyhaven/modelos/<id>/    glTF com as texturas
   polyhaven/ceus/            HDRI: o céu que ilumina o mapa
+  ambientcg/<id>/            material de fotografia (cor, aspereza, normal, altura): a caixa de recompensa
   reais/                     as armas de 19/11 (os .fbx e o .blend em origem/, um .npz por arma)
   infima/                    os .uasset da recarga do AR-15
   sketchfab/                 os .glb baixados à mão
@@ -105,6 +106,43 @@ lançamento público antes disso. Os sons são feitos dos que o jogo já tinha
 confirmadas**: procuradas no Sketchfab (o autor da UCP e do AR-15, TastyTony, e os nomes dos arquivos) e não achadas.
 Não têm linha nos créditos e não vão num lançamento público até o Jhon dizer de onde vieram.
 
+**12/12: a malha da MP-153 refeita** (Jhon: "muito quadrada e low poly, meio roblox"): o `.npz` dela não sai
+mais do `reais.py` do Blender, e sim de `src/tools/armas/blender/mp153_malha.py`, que lê o `Baikal MP153.fbx`
+como gabarito (as medidas, as juntas das peças, os materiais e os ossos) e modela por cima uma arma nova,
+arredondada (~24 mil triângulos, eram 2,1 mil). Rodar no lugar do `reais.py` e seguir o caminho de sempre:
+
+    blender -b --factory-startup -P src/tools/armas/blender/mp153_malha.py -- "src/assets/pacotes/reais/origem/Baikal MP153.fbx" src/assets/pacotes/reais/mp153.npz
+    python3 src/tools/armas/reais.py mp153
+    SEM_PELES=1 python3 src/tools/armas/conjuntos.py mp153 --ficha src/assets/armas/fp/bracos.json
+    python3 src/tools/armas/peles.py mp153 && python3 src/tools/armas/correr.py src/assets/armas/fp/mp153.glb --ficha src/assets/armas/fp/bracos.json
+
+A geometria é nova, mas as proporções são as do modelo de origem: a pendência da licença dele continua.
+
+### As cômicas de 11/12 (`source.zip` e `axe.glb`)
+
+O Jhon trouxe em 11/12 a **pistola d'água** (`source.zip`, o terceiro com esse
+nome: `Super Soaker 50.fbx`, exportado do Blender 2.80, com os ossos `body`,
+`pump` e `bottle`) e o **machado** (`axe.glb`, do Sketchfab, com as texturas
+embutidas). Mesmo caminho (ids `agua` e `machado`); o `blender/reais.py` agora
+lê `.glb`, guarda o UV e deixa as texturas do modelo ao lado do `.npz`:
+
+    blender -b -P src/tools/armas/blender/reais.py -- src/assets/pacotes/reais/origem src/assets/pacotes/reais agua machado
+    python3 src/tools/armas/reais.py agua machado        # os modelos (a pistola na paleta; o machado com as texturas dele) e armas.json
+    SEM_PELES=1 python3 src/tools/armas/conjuntos.py agua machado --ficha src/assets/armas/fp/bracos.json
+    python3 src/tools/armas/peles.py agua                # o plástico de brinquedo (agua_fabrica)
+    python3 src/tools/armas/correr.py src/assets/armas/fp/agua.glb src/assets/armas/fp/machado.glb --ficha src/assets/armas/fp/bracos.json
+
+(e a terceira pessoa: `mao_manny_anim.py <personagem> agua|machado`; a foto da
+loja: `foto_loja.py -- . agua,machado`.) Os scripts de Python pedem numpy, scipy
+e Pillow (um venv); o `mao_manny_anim.py`, o scipy no Python do Blender.
+
+**O machado está resolvido**: é o [Axe](https://sketchfab.com/3d-models/axe-5038f07f634345f5ac9bfa74fb821c97)
+de **Yury Misiyuk (Tim0)**, **CC BY 4.0**, com as texturas dele (cor, ORM e
+relevo, encolhidas para 1024 px em `src/assets/armas/machado/`). Crédito em
+`Credits.cs`. **A origem e a licença da pistola d'água são do Jhon confirmar**
+(`docs/PENDENCIAS.md`): o arquivo não traz autor. Os sons dos dois são
+sintetizados (`src/tools/sons/agua.py`; `src/assets/audio/CREDITOS.md`).
+
 ## 4. O AR-15 (o fuzil padrão): pacote da InfimaGames
 
 [FPS Tutorial Blender Starter Files](https://infimagames.gumroad.com/l/fps-tutorial-blender-starter-files),
@@ -167,6 +205,7 @@ lobo são do **Mixamo**.
 
 | Do pacote | Onde entrou | Como |
 |---|---|---|
+| 4 materiais do [ambientCG](https://ambientcg.com) (CC0): `PaintedMetal002` (tinta riscada), `Metal009` (aço escovado), `Metal048B` (ouro com marca de dedo), `Metal027` (preto de pintura eletrostática) | `src/assets/ui/caixa/texturas/` (cópias de 512 px: `<nome>_cor`, `_aspereza`, `_normal`) — a caixa de recompensa no palco da abertura (`LootStage`) e na foto de loja (`caixa.py`, que usa o 1K da matéria-prima) | `Blender -b -P src/tools/caixa/texturas.py` baixa o que faltar e refaz as cópias |
 | Texturas do Poly Haven para o material de fotografia (16 camadas; 8 baixadas em 11/12: `asphalt_02`, `painted_plaster_wall`, `damaged_plaster`, `red_brick_03`, `roof_slates_02`, `bark_brown_02`, `concrete_pavement_02`, `brick_wall_10`) | `src/assets/mapas/detalhe/foto_c.jpg`, `foto_n.jpg`, `foto_a.jpg` — a Cidade | `python3 src/tools/mapas/foto_texturas.py --baixar` (CC0) |
 | Texturas do Poly Haven (44 conjuntos copiados) | `src/assets/textures/pbr/`; os mapas de hoje usam areia, asfalto, cascalho e madeira | copiadas pelo `mapas/texturas.py` (saiu em 24/11); hoje, à mão |
 | 1 céu do Poly Haven (dia claro) | `src/assets/mapas/ceus/dia_claro.hdr` — só a prévia do personagem no lobby (`CharacterPreview`); os mapas de dia têm o céu calculado desde 27/11 (`ceu_nuvens.gdshader`, `docs/MAPAS.md`) | copiado; o da Neon (`noite_neon.hdr`) é desenhado (`src/tools/mapas/kits/fundos.py`) |
@@ -178,6 +217,8 @@ lobo são do **Mixamo**.
 | As armas de 19/11 (`reais/`) | `src/assets/armas/<id>/` e `src/assets/armas/fp/<id>.glb`: M4A4, AK-74, SCAR-H, SVD, Desert Eagle, granada de choque, e as peles | `reais.py`, `conjuntos.py`, `peles.py` (seção 3) |
 | O AR-15 da InfimaGames (fuzil, braços e animações do Jhon) | `src/assets/armas/fp/ar15.glb` e `src/assets/armas/ar15/` | o `.glb` é a fonte (seção 4) |
 | A faca (knife animated, DJMaesen) | `src/assets/armas/faca*/` e `fp/faca*.glb` | `reais.py` + `conjuntos.py` |
+| A pistola d'água (Super Soaker 50, `source.zip` de 11/12; origem a confirmar) | `src/assets/armas/agua/` e `fp/agua.glb` | `reais.py` + `conjuntos.py` + `peles.py` (seção 3) |
+| O machado (Axe, Yury Misiyuk, CC BY 4.0; `axe.glb` de 11/12) | `src/assets/armas/machado/` (com as texturas dele) e `fp/machado.glb` | `reais.py` + `conjuntos.py` (seção 3) |
 | P9 Manny FPS Animations — só o movimento | a Desert Eagle na primeira e na terceira pessoa | `blender/p9.py`, `RefP9` |
 | Stylized Sci-Fi Characters | `src/assets/personagens/eve/` e `barut/` (`humano.glb`) | o `.glb` é a fonte (seção 5) |
 

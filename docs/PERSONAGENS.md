@@ -145,6 +145,85 @@ base**: a cópia fica para trás quando o de base é regerado (a Eve Winter
 passou dias com três armas na versão velha, 11/12) e o cotovelo não
 desvia do casaco. Regerou um, regere o outro.
 
+**A manga e a luva na primeira pessoa** são as texturas `maos_cor`,
+`maos_orm` e `maos_relevo` na pasta do personagem, com o `maos.tres`
+(o mesmo `maos.gdshader` das mãos padrão; `ViewModel.DressHands`). As da
+Eve Winter têm a manga de casaco acolchoado pintada por
+`src/tools/armas/maos_winter.py` por cima das texturas da pasta (só a
+manga; a luva, a pele e o bracelete ficam). Mudou a cor do casaco dela,
+mude `COR_NYLON` lá e rode de novo.
+
+## 3b. Personagem do Meshy sem esqueleto (o Barut Darkness, 11/12)
+
+O Meshy entrega o modelo **sem esqueleto, em pose A** e com 1,5 milhão de triângulos. A ferramenta
+`src/tools/personagens/vestir/vestir.py` (no Blender, com scipy) **veste o esqueleto de um personagem do
+jogo** com ele — o esqueleto, o repouso e os nomes ficam os do jogo, e por isso as animações, a arma na
+mão e a cabeça que leva tiro continuam servindo:
+
+1. reduzir (`src/tools/personagens/vestir/reduzir.py`: importa o FBX, reduz para uns 40 mil triângulos,
+   põe os pés no chão e a altura) e passar as texturas para JPEG de 2048 pelo `sips`;
+2. medir as juntas na pose do modelo (ombro, cotovelo, pulso, quadril, joelho, tornozelo) numa foto de
+   frente e de lado com grade de 5 cm;
+3. uma ficha JSON (veja as de 11/12 no CHANGELOG) e `Blender -b --python vestir.py -- ficha.json`: põe o
+   esqueleto de referência na pose do modelo, estica ou encolhe a malha ao longo de cada membro até as
+   juntas medidas caírem nas do esqueleto, copia os pesos das malhas da referência posadas e desfaz a pose
+   pela conta inversa da pele. `manter` guarda malhas da referência no lugar de partes do modelo (as luvas
+   do Barut no lugar das mãos do motoqueiro: os dedos do Meshy vêm curvados e grudados), `aparar` tira o
+   que fura a roupa nova, `tinta` muda a cor delas, `sem_ossos` tira ossos da cópia (o rabo, que o lobo de
+   fogo não tem).
+
+Serve para o humano (referência: o `humano.glb` do personagem de base) e para o lobo (abaixo).
+
+O `vestir.py` também sabe dar à malha nova a grossura de um molde (`moldar`, com `molde`: outro modelo no
+mesmo esqueleto), tratar a mão de um esqueleto sem dedos como cadeia (`pontas_da_malha`) e exige o pulso na
+parte mais fina do braço — o que se aprendeu vestindo o primeiro lobo de fogo (11/12), de outro modelo, que
+saía de braço fino e mão reta ao lado dos outros (Jhon: "os braços estão esquisitos, apertados, não está
+igual aos outros lobos, o andar dele também"; "precisa ser exatamente o mesmo tamanho").
+
+### 3c. Lobo novo do Meshy: a malha dele no esqueleto dos lobos (o lobo de fogo, 12/12)
+
+Um lobo novo tem de ter **a altura, a largura e os músculos dos outros** (pedido do Jhon), porque as
+animações, a câmera e os golpes foram acertados neles. O modelo de lava que o Jhon gerou
+(`Meshy_AI_Molten_Lava_Wolf_Warrior…`) é o mesmo desenho do lobo da Eve Winter — as duas peles ficam a 1 cm
+uma da outra no tronco e nas pernas —, com os braços uns 12° mais baixos, sem rabo e sem esqueleto. O lobo de
+fogo é **a malha desse modelo** no esqueleto do `lobo_gelo.glb` (Jhon, 12/12, depois de ver o lobo da Winter
+só repintado com a textura dele: "não ficou bom, use o modelo que coloquei na raiz, adapte ele para os
+ossos"). Na pasta da ficha (`src/tools/personagens/vestir/barut_darkness/`, com o zip aberto em `rascunho/`):
+
+```
+B=/Applications/Blender.app/Contents/MacOS/Blender        # com scipy no caminho do Python dele (veja o 3b)
+$B -b --factory-startup --python ../reduzir.py -- rascunho/<modelo>.fbx 70000 rascunho/lava70.blend 1.66
+$B -b --factory-startup --python ../vestir.py -- lobo.json          # 45 s; grava rascunho/out/lobo_fogo.glb
+# a sombra assada (opcional, 30 s): numa primeira volta sem "oclusao" na ficha, e de novo com ela
+$B -b --factory-startup --python-expr "import sys, runpy; sys.argv = ['assar_ao.py', 'rascunho/out/lobo_fogo.glb', 'rascunho/ao.png', '48', '2048']; runpy.run_path('../../../lobo/assar_ao.py', run_name='__main__')"
+```
+
+O que a ficha pede ao `vestir.py`, além do que o humano usa:
+
+1. **`ajustar`** em vez de juntas medidas: o modelo é encostado no lobo de base pelo tronco e pelas pernas, e
+   os braços do esqueleto giram, por busca, até a pele do lobo de base cair em cima da do modelo (ele diz o
+   resultado: `ENCOSTADO`, `AJUSTE`). A malha não é esticada: fica com a forma do modelo.
+   `pesos_pela_normal` não deixa o pelo do lado do tronco pegar o peso do braço.
+2. **`rabo`**: o modelo vem sem, e o lobo do jogo tem rabo com ossos e física. Entra o rabo do lobo de base
+   (a peça solta dele, com os mesmos pesos), num canto novo do mapa de textura (`faixa`), pintado a partir da
+   textura do lobo de base na cor do pelo do modelo: carvão, com a ponta vermelha (`ponta`).
+3. **`atlas`**: as texturas saem como o jogo as espera (`lobo_base`, `lobo_normal`, `lobo_orm`,
+   `lobo_emissao`, 2048, JPEG sem metadados — o Godot não abre o JPEG do Blender 5.3 com o perfil de cor
+   dentro). **O que acende** sai da cor, separado pelo lugar no corpo: a lava dos braços vai para a emissão
+   (o neon do lobo, que apaga sem a bola de fogo) e as **tatuagens do peito**, em vermelho, para
+   `lobo_tatuagem.jpg` (Jhon, 11/12: "as tatuagens do lobo devem brilhar em vermelho"), que brilham sempre.
+   A ponta vermelha do pelo não acende.
+4. Instalar: `rascunho/out/lobo_fogo.glb` na pasta do personagem e `lobo_tatuagem.jpg` ao lado dele como
+   `lobo_fogo_lobo_tatuagem.jpg` — a tatuagem não cabe no glTF (ele leva uma emissão só): o `WolfSkin` a acha
+   pelo nome da emissão (`_emissao` → `_tatuagem`) e a põe no `steady_tex` do `lobo.gdshader`. O Godot tira as
+   outras quatro texturas do glb ao importar.
+
+**Confira antes de entregar**: no Blender, o lobo novo e o de base na mesma pose, um em cima do outro (as
+silhuetas têm de coincidir) e com os braços e as pernas dobrados (a malha não pode rasgar nem ficar para
+trás); no jogo, `src/scenes/debug/fotos_lobos.tscn -- --fotos=pasta` põe o lobo de base, o de gelo e o de
+fogo lado a lado, parados, andando, de quatro, agachados, com a bola, mirando e uivando, de costas, de
+frente, de perfil e cada um de perto.
+
 ## 4. O lobo
 
 **Fonte: Meshy**, a partir do mesmo lobo de base (o lobo tático do

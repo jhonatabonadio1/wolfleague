@@ -64,13 +64,21 @@ group_uniforms acabamento;
 /** A sujeira ao pé das paredes (o primeiro metro e meio acima de `chao_y`). */
 uniform float sujeira : hint_range(0.0, 1.5) = 0.0;
 uniform float chao_y = 0.0;
+/** A camada de fotografia do reboco (3 = o pintado, liso; 4 = o gasto, descascando; 17 = tijolo pintado — o Armazém). */
+uniform float reboco_foto = 3.0;
+/** Quanto a variação de tom de painel em painel (as manchas largas) entra a mais no reboco e no concreto: paredes
+ * grandes e iguais ficam cada uma de um tom (o Armazém). */
+uniform float paineis : hint_range(0.0, 2.0) = 0.0;
+/** O chão molhado (o Neon, dez/2026): o asfalto e o piso escurecem e ficam lisos, com poças que espelham os letreiros
+ * (0 = seco, o de antes). */
+uniform float molhado : hint_range(0.0, 1.0) = 0.0;
 /** A folhagem macia: o claro em cima e o escuro embaixo da copa, e a luz que atravessa a folha (0 = a de antes). */
 uniform float folhagem : hint_range(0.0, 1.0) = 0.0;
 /** O vidro com fundo: atrás da janela, um cômodo falso com profundidade (0 = o vidro liso de antes). */
 uniform float vidro_fundo : hint_range(0.0, 1.0) = 0.0;
 group_uniforms;
 
-const int N = 27;
+const int N = 28;
 const float CAMADA_TELHA = 17.0;
 const int TELHADO = 20;
 // camada, metros por repetição, relevo, claro-escuro
@@ -101,7 +109,8 @@ const vec4 T1[N] = {
 	vec4(7.0, 1.5, 0.6, 0.3),    // 23 água parada
 	vec4(15.0, 2.4, 1.0, 1.0),   // 24 calçamento de pedra
 	vec4(18.0, 1.5, 1.0, 1.0),   // 25 brita
-	vec4(16.0, 1.1, 1.2, 1.0)    // 26 tronco (a casca: o rachado da terra, miúdo)
+	vec4(16.0, 1.1, 1.2, 1.0),   // 26 tronco (a casca: o rachado da terra, miúdo)
+	vec4(5.0, 2.4, 0.8, 0.9)     // 27 contêiner (chapa ondulada; a foto é a camada 16)
 };
 // aspereza mínima, aspereza máxima, metal, especular
 const vec4 T2[N] = {
@@ -131,14 +140,15 @@ const vec4 T2[N] = {
 	vec4(0.02, 0.1, 0.0, 1.0),
 	vec4(0.55, 0.9, 0.0, 0.5),
 	vec4(0.85, 1.0, 0.0, 0.45),
-	vec4(0.8, 0.98, 0.0, 0.4)
+	vec4(0.8, 0.98, 0.0, 0.4),
+	vec4(0.32, 0.6, 0.0, 0.55)
 };
 // as manchas largas (quanto o tom varia de metro em metro) e quanto a tinta do material entra
 const vec2 T3[N] = {
 	vec2(0.0, 0.0), vec2(1.0, 0.6), vec2(1.0, 1.0), vec2(1.0, 1.0), vec2(0.9, 1.0), vec2(0.7, 1.0), vec2(0.5, 1.0), vec2(0.5, 1.0),
 	vec2(0.15, 0.0), vec2(0.6, 1.0), vec2(0.8, 1.0), vec2(1.0, 1.0), vec2(1.0, 1.0), vec2(0.5, 0.0), vec2(0.3, 0.0), vec2(1.0, 1.0),
 	vec2(1.0, 1.0), vec2(0.2, 0.0), vec2(0.5, 0.0), vec2(0.3, 0.0), vec2(0.9, 0.5), vec2(0.6, 0.3), vec2(0.25, 0.0), vec2(0.3, 0.0),
-	vec2(0.8, 1.0), vec2(0.6, 1.0), vec2(0.5, 0.5)
+	vec2(0.8, 1.0), vec2(0.6, 1.0), vec2(0.5, 0.5), vec2(0.45, 0.6)
 };
 
 // o caminho de fotografia: camada (-1 = fica o desenhado), metros por repetição, quanto a cor vai para a da foto, relevo
@@ -169,7 +179,8 @@ const vec4 F1[N] = {
 	vec4(-1.0, 1.0, 0.0, 0.0),   // 23 água
 	vec4(13.0, 2.5, 0.3, 1.0),   // 24 calçamento
 	vec4(-1.0, 1.0, 0.0, 0.0),   // 25 brita
-	vec4(11.0, 1.4, 0.5, 1.2)    // 26 tronco
+	vec4(11.0, 1.4, 0.5, 1.2),   // 26 tronco
+	vec4(16.0, 2.6, 0.1, 1.2)    // 27 contêiner
 };
 const float CAMADA_ARDOSIA = 9.0;
 const int VIDRO = 8;
@@ -222,6 +233,9 @@ void fragment() {
 	bool telha = c == TELHADO && n.y > 0.2 && n.y < 0.97;
 
 	vec4 f1 = F1[c];
+	if (c == 4) {
+		f1.x = reboco_foto;
+	}
 	bool de_foto = foto > 0.0 && f1.x >= 0.0;
 	vec3 fc = vec3(0.5);       // a cor da foto sobre a média (0,5 = a média)
 	vec3 fa = vec3(1.0, 0.8, 0.0);   // oclusão, aspereza, metal da foto
@@ -320,6 +334,12 @@ void fragment() {
 	vec2 uv_mancha = mix(uv_parede, uv_chao, step(0.5, w.y));
 	float mancha = texture(macro, uv_mancha / 17.0).r * 0.6 + texture(macro, uv_mancha / 5.3 + 0.37).g * 0.4 - 0.5;
 	mancha *= t3.x * manchas * intensidade;
+	if (paineis > 0.0 && (c == 3 || c == 4) && w.y < 0.5) {
+		// o tom de cada painel: um valor por célula de 4 × 3 m da parede, sem emenda visível (macro, bem largo)
+		vec2 celula = floor(vec2(uv_parede.x / 4.0, uv_parede.y / 3.0));
+		float tom = texture(macro, celula * vec2(0.173, 0.291) + 0.37).b - 0.5;
+		mancha += tom * 0.5 * paineis;
+	}
 
 	// a paleta menos crua: menos saturada, sem preto nem branco puros (com os valores padrão, a do kit)
 	float cinza_da_base = dot(base, vec3(0.2126, 0.7152, 0.0722));
@@ -344,6 +364,15 @@ void fragment() {
 		// a fresta e o poro escurecem um pouco
 		cor *= mix(1.0, oclusao, 0.45 * quanto);
 		aspereza = clamp(mix(t2.x, t2.y, m.g) + mancha * 0.12, 0.02, 1.0);
+	}
+
+	// o chão molhado: só o que é chão de rua (asfalto, piso, faixa, calçamento) e olha para cima
+	if (molhado > 0.0 && n.y > 0.8 && (c == 1 || c == 2 || c == 21 || c == 24)) {
+		float agua = texture(macro, pos_mundo.xz / 15.0 + 0.71).g * 0.65 + texture(macro, pos_mundo.xz / 3.7).r * 0.35;
+		float poca = smoothstep(0.6, 0.63, agua) * molhado;
+		cor *= mix(1.0, 0.72, molhado) * mix(1.0, 0.85, poca);
+		aspereza = mix(mix(aspereza, 0.32, molhado), 0.04, poca);
+		desvio *= 1.0 - poca;
 	}
 
 	// a copa: clara em cima, onde o céu chega, escura embaixo e por dentro

@@ -69,7 +69,7 @@ public partial class Bot
 				if (_beliefAge < SuppressTime && _form.CanAttack && !_weapon.IsReloading)
 				{
 					UpdateBurst(delta);
-					if (_firing) _weapon.TryAttack();
+					if (_firing && !HoldFire) _weapon.TryAttack();
 					MoveTowards(Vector3.Zero, Speed, delta);
 					return;
 				}
@@ -195,13 +195,19 @@ public partial class Bot
 
 	/// <summary>Troca de rota avisando <see cref="PatrolRoutes"/>, que
 	/// usa a lotação para espalhar o time.</summary>
+	/// <summary>As rotas em que este bot está contado (<see cref="PatrolRoutes.TakeRoute"/>).</summary>
+	private PatrolRoutes _routes;
+
 	private void SetRoute(int route)
 	{
 		if (route == _route) return;
 
-		if (_route >= 0) PatrolRoutes.Leave(_route);
+		// As rotas são as da partida deste bot (no servidor, as do mundo dele).
+		PatrolRoutes routes = PatrolRoutes.For(this) ?? _routes;
+		if (_route >= 0) _routes?.LeaveRoute(_route);
 		_route = route;
-		if (_route >= 0) PatrolRoutes.Take(_route);
+		_routes = route >= 0 ? routes : null;
+		if (_route >= 0) _routes?.TakeRoute(_route);
 	}
 
 	private void PickPatrolTarget()
@@ -236,32 +242,33 @@ public partial class Bot
 	/// </summary>
 	private bool PickRouteTarget()
 	{
-		if (PatrolRoutes.RouteCount == 0) return false;
+		PatrolRoutes routes = PatrolRoutes.For(this);
+		if (routes == null || routes.Count == 0) return false;
 
-		if (_route < 0 || _leg < 0 || _leg >= PatrolRoutes.Length(_route))
+		if (_route < 0 || _leg < 0 || _leg >= routes.LengthOf(_route))
 		{
-			SetRoute(PatrolRoutes.Spread(GlobalPosition, _rng));
+			SetRoute(routes.SpreadFrom(GlobalPosition, _rng));
 			if (_route < 0) return false;
 
-			PatrolRoutes.ClosestPoint(_route, GlobalPosition, out _leg);
+			routes.Closest(_route, GlobalPosition, out _leg);
 			_legStep = _rng.Sign();
 
 			// Entrando pela ponta, metade dos sorteios apontava para
 			// fora da rota: o bot pegava um ponto só, a rota acabava
 			// e ele sorteava outra. De longe isso é idêntico a não ter
 			// rota nenhuma — ia parecer que o recurso não existe.
-			if (_leg + _legStep < 0 || _leg + _legStep >= PatrolRoutes.Length(_route))
+			if (_leg + _legStep < 0 || _leg + _legStep >= routes.LengthOf(_route))
 				_legStep = -_legStep;
 		}
 
-		_patrolTarget = PatrolRoutes.Point(_route, _leg);
+		_patrolTarget = routes.PointAt(_route, _leg);
 		_leg += _legStep;
 
 		if (Debug)
 			GD.Print($"{Name}: route {_route} point {_leg - _legStep} -> {_patrolTarget}");
 
 		// Acabou a rota: na próxima vez pega outra.
-		if (_leg < 0 || _leg >= PatrolRoutes.Length(_route))
+		if (_leg < 0 || _leg >= routes.LengthOf(_route))
 			SetRoute(-1);
 
 		_hasPatrolTarget = true;

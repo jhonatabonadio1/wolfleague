@@ -89,7 +89,9 @@ As rotas de jogador pedem `Authorization: Bearer <token>`; as de frota,
 | `GET /v1/matches` | jogador | As últimas partidas da conta |
 | `POST /v1/fleet/heartbeat` `{id, address, port, players, capacity, matches[], progress[]}` | frota | Um servidor de partida bate ponto: quantas partidas aguenta (`capacity`, 1 se faltar) e as chaves das que tem abertas (`matches`). `progress[]` diz onde cada uma está (`key`, `live`, `timeLeft`, `duration`, `blue`, `orange`, `toWin`): é com isso que o saguão fecha a entrada da partida quase acabando. A resposta traz `assignments[]`, as partidas novas para ele (e `assignment`, a primeira, para servidor antigo); em `players[]`, bot tem `accountId` negativo e `owner`. Partida entregue que some de `matches` (fechou sem resultado: ninguém entrou, ou todos saíram) libera o lugar, e a sala volta a esperar. Alguém entrou na partida em curso (`room.enter`): a mesma partida vem de novo, com o lugar novo em `players` (ou o de quem voltou, no time que escolheu agora) e `update: true` (o servidor de partida só abre os lugares; nunca abre partida nova com ela) |
 | `POST /v1/matches` `{matchKey, serverId, scoreBlue, scoreOrange, players[]}` | frota | O resultado. 409 se já foi entregue. Em `players[]`, `killsWolf` (opcional) diz quantos abates foram como lobo e `rejectedHits` (opcional) quantos acertos o servidor de partida recusou (decisão 0016; 15 ou mais viram alerta na ficha) `fire` (opcional) são os segundos em chamas (o rage): vira XP, cortado no máximo que os abates e assistências permitem (`Rage.MaxFireSeconds`); acima disso vira evento de segurança. |
-| `GET /v1/gamedata` | qualquer um | Catálogo, mapas, promoções, desafios e configurações, de uma vez. Com `If-None-Match`, 304 se nada mudou |
+| `GET /v1/gamedata` | qualquer um | Catálogo, mapas (com a capa em `image`), promoções, desafios e configurações, de uma vez. Com `If-None-Match`, 304 se nada mudou |
+| `GET /v1/imagens/{id}` | qualquer um | Uma imagem enviada pelo painel para as notícias (11/12). O nome é o hash do conteúdo: `Cache-Control` de um ano, `immutable`. `imagem_inexistente` |
+| `GET /v1/capas/{arquivo}` | qualquer um | A capa de um mapa (o `image` do mapa no `gamedata`, sem a pasta), o arquivo que o painel já tem; para o cliente de instalação mostrar a notícia com a capa. `capa_inexistente` |
 | `GET /v1/inventory` | jogador | `{presas, sangue, xp, rank, items[]}` (só o que está valendo) |
 | `DELETE /v1/inventory/{id}` | jogador | Descarta um item da conta (`item_inexistente` se ela não tem). O que vem com a conta não está no inventário do servidor: não há o que descartar |
 | `POST /v1/account/name` `{name}` | jogador | Troca o nome: confere se está livre e gasta um uso do item `troca_nome`. `nome_em_uso`, `sem_troca_de_nome` |
@@ -100,7 +102,7 @@ As rotas de jogador pedem `Authorization: Bearer <token>`; as de frota,
 | `POST /v1/shop/buy` `{itemId, duration}` | jogador | Compra: o servidor confere preço, desconto, patente e saldo. `duration` de 0 a 4 (1, 7, 30, 90 dias, para sempre) |
 | `GET /v1/challenges` | jogador | `{challenges[], titles[], dailyResetsAt, weeklyResetsAt}`: os desafios valendo agora (o rodízio do dia e da semana, os permanentes e os de evento), o progresso da conta, os títulos ganhos e quando viram |
 | `POST /v1/challenges/{id}/claim` | jogador | Recebe o prêmio de um desafio completo (uma vez por período) |
-| `/admin/v1/...` | administrador | O painel — só na porta do painel (`docs/PAINEL.md`) |
+| `/admin/v1/...` | administrador | O painel — só na porta do painel (`docs/PAINEL.md`). `POST /admin/v1/images` recebe uma imagem crua no corpo (PNG, JPEG ou WebP, até 2 MB, conferida pelo conteúdo) e devolve `{id, path}`; é o único pedido que passa do teto de 128 kB |
 | `GET /metrics` | Prometheus | Os números, no formato do Prometheus — só na porta do painel |
 
 Erros que o jogo precisa saber mostrar: `conta_banida` (403, a mensagem

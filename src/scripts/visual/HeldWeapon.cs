@@ -91,6 +91,10 @@ public partial class HeldWeapon : Node3D
 			return;
 		}
 
+		// No servidor de partida ninguém vê a arma na mão: ela não é montada
+		// de novo a cada troca, tiro e morte (Arena.OnServer).
+		if (Arena.OnServer(this)) return;
+
 		_weapon.SlotChanged += _ => Rebuild();
 		_weapon.Fired += OnFired;
 		_weapon.Stabbed += OnStabbed;
@@ -321,7 +325,7 @@ public partial class HeldWeapon : Node3D
 	/// <summary>O golpe da faca: a próxima é a outra (estocada, puxada).</summary>
 	private void OnFired()
 	{
-		_rig?.Fired(Arsenal.IsKnife(_id), _weapon.KnifeCooldown, _weapon.Held?.Mode == FireMode.Bolt);
+		_rig?.Fired(Arsenal.IsKnife(_id), _weapon.MeleeCooldown, _weapon.Held?.Mode == FireMode.Bolt);
 		if (!Arsenal.IsKnife(_id)) return;
 		_stab = 0;
 		_stabKind = (_stabKind + 1) % 2;
@@ -1147,6 +1151,16 @@ public partial class HeldWeapon : Node3D
 		rigSkeleton.SetBonePoseRotation(_rigMagBone, local.Basis.Orthonormalized().GetRotationQuaternion());
 	}
 
+	/// <summary>A pose de ligação do pente na pele do conjunto (do espaço da malha para o osso dele).</summary>
+	private Transform3D MagazineBind()
+	{
+		Transform3D bind = Transform3D.Identity;
+		if (_rigMag?.Skin is Skin skin)
+			for (int i = 0; i < skin.GetBindCount(); i++)
+				if (skin.GetBindName(i) == "Magazine" || skin.GetBindBone(i) == _rigMagBone) bind = skin.GetBindPose(i);
+		return bind;
+	}
+
 	/// <summary>Uma cópia do pente cai de onde foi solto e obedece à física até parar no chão
 	/// (Jhon, 23/11: "o pente precisa cair 100% no chão e respeitar a física"): sai com a
 	/// velocidade e o giro dados, a gravidade faz o resto, e a forma que bate é a do próprio
@@ -1158,11 +1172,7 @@ public partial class HeldWeapon : Node3D
 		if (_rigMag.Mesh == null || _rigMag.Skin == null) return;
 		ArrayMesh loose = LooseMagazine();
 		if (loose == null) return;
-		Skin skin = _rigMag.Skin;
-		Transform3D bind = Transform3D.Identity;
-		for (int i = 0; i < skin.GetBindCount(); i++)
-			if (skin.GetBindName(i) == "Magazine" || skin.GetBindBone(i) == _rigMagBone)
-				bind = skin.GetBindPose(i);
+		Transform3D bind = MagazineBind();
 		// A malha solta, sem a pele: o osso vezes a pose de ligação. O corpo rígido fica no
 		// meio do pente (a origem da malha é a do conjunto, longe dele), sem escala; a malha e
 		// a forma de colisão vão juntas, com a escala e o desvio.

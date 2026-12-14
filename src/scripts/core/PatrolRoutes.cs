@@ -25,10 +25,21 @@ public partial class PatrolRoutes : Node3D
 
 	private readonly List<List<Vector3>> _routes = new();
 
-	public static int RouteCount => _instance?._routes.Count ?? 0;
+	/// <summary>As rotas de um mundo do servidor de partida (decisão 0022):
+	/// não são "as rotas do jogo" (<see cref="_instance"/>) — cada partida do
+	/// servidor tem as suas, e quem as enche é o <see cref="MatchWorld"/>
+	/// (<see cref="AddRoute"/>).</summary>
+	public bool Hosted { get; set; }
+
+	/// <summary>As rotas de quem pergunta: as do mundo dele no servidor, as
+	/// do mapa no jogo. Nulo sem nenhuma.</summary>
+	public static PatrolRoutes For(Node asker) => Arena.Of(asker) is MatchWorld world ? world.Routes : _instance;
+
+	public static int RouteCount => _instance?.Count ?? 0;
 
 	public override void _Ready()
 	{
+		if (Hosted) return;
 		_instance = this;
 
 		foreach (Node child in GetChildren())
@@ -51,26 +62,32 @@ public partial class PatrolRoutes : Node3D
 		if (_instance == this) _instance = null;
 	}
 
+	/// <summary>Uma rota a mais nestas rotas (com menos de dois pontos é um
+	/// destino, não um caminho: ignorada).</summary>
+	public void AddRoute(List<Vector3> points)
+	{
+		if (points != null && points.Count >= 2) _routes.Add(points);
+	}
+
 	/// <summary>
 	/// Registra uma rota vinda de fora da cena — do .glb do mapa, por
 	/// exemplo. Rotas com menos de dois pontos são ignoradas: uma
 	/// rota de um ponto é um destino, não um caminho.
 	/// </summary>
-	public static void Register(List<Vector3> points)
-	{
-		if (_instance == null || points == null || points.Count < 2) return;
-
-		_instance._routes.Add(points);
-	}
+	public static void Register(List<Vector3> points) => _instance?.AddRoute(points);
 
 	/// <summary>Quantos pontos tem a rota. Zero se ela não existe.</summary>
-	public static int Length(int route) =>
-		_instance != null && route >= 0 && route < _instance._routes.Count
-			? _instance._routes[route].Count
-			: 0;
+	public static int Length(int route) => _instance?.LengthOf(route) ?? 0;
 
-	public static Vector3 Point(int route, int index) =>
-		_instance._routes[route][index];
+	public static Vector3 Point(int route, int index) => _instance.PointAt(route, index);
+
+	/// <summary>Quantas rotas há aqui.</summary>
+	public int Count => _routes.Count;
+
+	/// <summary>Quantos pontos tem a rota. Zero se ela não existe.</summary>
+	public int LengthOf(int route) => route >= 0 && route < _routes.Count ? _routes[route].Count : 0;
+
+	public Vector3 PointAt(int route, int index) => _routes[route][index];
 
 	/// <summary>
 	/// A rota que começa mais perto de quem pergunta, entre algumas
@@ -91,7 +108,7 @@ public partial class PatrolRoutes : Node3D
 		for (int i = 0; i < samples; i++)
 		{
 			int route = MatchRandom.For("rotas").Index(RouteCount);
-			float distance = ClosestPoint(route, from, out _);
+			float distance = _instance.Closest(route, from, out _);
 
 			if (distance >= bestDistance) continue;
 
@@ -103,7 +120,7 @@ public partial class PatrolRoutes : Node3D
 	}
 
 	/// <summary>Quantos metros vale cada bot que já está numa rota, na
-	/// conta de <see cref="Spread"/>: uma rota ocupada só ganha de uma
+	/// conta de <see cref="SpreadFrom"/>: uma rota ocupada só ganha de uma
 	/// vazia se estiver isto mais perto.</summary>
 	public const float CrowdCost = 18f;
 
@@ -120,20 +137,20 @@ public partial class PatrolRoutes : Node3D
 	/// para a mesma rota — a mais perto é a mesma para os quatro —, e o
 	/// time anda em fila pelo mapa. Aqui cada bot que já está numa rota
 	/// a encarece (<see cref="CrowdCost"/>), então o segundo pega outra.
-	/// Quem escolhe avisa com <see cref="Take"/> e devolve com
-	/// <see cref="Leave"/>.
+	/// Quem escolhe avisa com <see cref="TakeRoute"/> e devolve com
+	/// <see cref="LeaveRoute"/>.
 	/// </summary>
-	public static int Spread(Vector3 from, GameRandom rng)
+	public int SpreadFrom(Vector3 from, GameRandom rng)
 	{
-		if (RouteCount == 0) return -1;
+		if (Count == 0) return -1;
 
 		int best = -1;
 		float bestScore = float.MaxValue;
 
-		for (int route = 0; route < RouteCount; route++)
+		for (int route = 0; route < Count; route++)
 		{
-			float score = ClosestPoint(route, from, out _)
-				+ Load(route) * CrowdCost
+			float score = Closest(route, from, out _)
+				+ LoadOf(route) * CrowdCost
 				+ rng.Range(0f, SpreadJitter);
 
 			if (score >= bestScore) continue;
@@ -145,29 +162,34 @@ public partial class PatrolRoutes : Node3D
 		return best;
 	}
 
+	public static int Spread(Vector3 from, GameRandom rng) => _instance?.SpreadFrom(from, rng) ?? -1;
+
 	/// <summary>Quantos bots estão na rota agora.</summary>
-	public static int Load(int route) =>
-		_instance != null && _instance._load.TryGetValue(route, out int load) ? load : 0;
+	public int LoadOf(int route) => _load.TryGetValue(route, out int load) ? load : 0;
 
-	public static void Take(int route)
+	public static int Load(int route) => _instance?.LoadOf(route) ?? 0;
+
+	public void TakeRoute(int route)
 	{
-		if (_instance == null || route < 0) return;
-		_instance._load[route] = Load(route) + 1;
+		if (route >= 0) _load[route] = LoadOf(route) + 1;
 	}
 
-	public static void Leave(int route)
+	public void LeaveRoute(int route)
 	{
-		if (_instance == null || route < 0) return;
-		_instance._load[route] = Mathf.Max(Load(route) - 1, 0);
+		if (route >= 0) _load[route] = Mathf.Max(LoadOf(route) - 1, 0);
 	}
+
+	public static void Take(int route) => _instance?.TakeRoute(route);
+
+	public static void Leave(int route) => _instance?.LeaveRoute(route);
 
 	/// <summary>Distância até o ponto mais próximo da rota, e qual é.</summary>
-	public static float ClosestPoint(int route, Vector3 from, out int index)
+	public float Closest(int route, Vector3 from, out int index)
 	{
 		index = 0;
 		float best = float.MaxValue;
 
-		List<Vector3> points = _instance._routes[route];
+		List<Vector3> points = _routes[route];
 
 		for (int i = 0; i < points.Count; i++)
 		{
@@ -180,4 +202,6 @@ public partial class PatrolRoutes : Node3D
 
 		return best;
 	}
+
+	public static float ClosestPoint(int route, Vector3 from, out int index) => _instance.Closest(route, from, out index);
 }

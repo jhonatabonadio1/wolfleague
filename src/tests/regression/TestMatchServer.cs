@@ -86,7 +86,10 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 
 	/// <summary>Abre a porta e a partida: <paramref name="authoritative"/>
 	/// com mundo de física (o servidor move os corpos) ou só de repasse.</summary>
-	public void Start(bool authoritative, int scoreToWin = 50, IEnumerable<OnlineMatch.Seat> extra = null, string map = "armazem_estendido")
+	/// <param name="hostBots">O servidor roda os bots da escalação (decisão
+	/// 0022), como em produção; falso, o dono os move (o caminho de antes).</param>
+	public void Start(bool authoritative, int scoreToWin = 50, IEnumerable<OnlineMatch.Seat> extra = null, string map = "armazem_estendido",
+		bool hostBots = true)
 	{
 		Name = "ServidorDeTeste";
 		var seats = new List<(long, string, int, long)> { (MeAccount, "Eu", Referee.Blue, 0L), (OtherAccount, "Outro", Referee.Orange, 0L) };
@@ -95,10 +98,10 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 		var referee = new Referee(seats, scoreToWin, 600, false, countdown: 0);
 		if (authoritative)
 		{
-			World = new MatchWorld(map);
+			World = new MatchWorld(map) { WithBots = hostBots };
 			AddChild(World);
 		}
-		Match = new HostedMatch("teste", referee, this, World);
+		Match = new HostedMatch("teste", referee, this, World, hostBots);
 
 		// A porta sai do número do processo: os testes rodam vários ao mesmo tempo
 		// (testar.sh), e dois tentando a mesma porta deixavam "Couldn't create an
@@ -117,6 +120,27 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 
 		// O segundo jogador já está na partida, sem jogo.
 		Match.Admit(OtherPeer, OtherAccount);
+		_fakePeers[OtherAccount] = OtherPeer;
+		// E os outros jogadores sem jogo, se o teste pôs mais gente na escalação
+		// (lugares de conta positiva, sem dono): cada um com a ligação dele.
+		foreach (var (id, _, _, owner) in seats)
+			if (id > OtherAccount && owner == 0)
+			{
+				_fakePeers[id] = FakePeerBase + id;
+				Match.Admit(FakePeerBase + id, id);
+			}
+	}
+
+	/// <summary>A ligação de cada jogador sem jogo (os pacotes para eles não saem pela rede).</summary>
+	public const long FakePeerBase = 2000;
+	private readonly Dictionary<long, long> _fakePeers = new();
+
+	/// <summary>Um pacote de um jogador sem jogo, como se tivesse chegado pela rede.</summary>
+	public void From(long account, byte[] packet)
+	{
+		using BinaryReader r = NetWire.Open(packet);
+		byte type = r.ReadByte();
+		Match.Receive(_fakePeers[account], type, packet, r);
 	}
 
 	public override void _Process(double delta)
@@ -242,6 +266,7 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 			ToOther.Add((packet[0], packet));
 			return;
 		}
+		if (peer > FakePeerBase && _fakePeers.ContainsValue(peer)) return;
 		ToMe.Add((Time.GetTicksMsec() / 1000.0, packet[0], packet));
 		if (!Shaped) { Transmit(peer, packet, reliable); return; }
 		if (Due(reliable, false) is double due) _delayed.Add((due, peer, packet, reliable, false));
@@ -255,7 +280,7 @@ public partial class TestMatchServer : Node, HostedMatch.IMatchLink
 
 	public void Kick(long peer)
 	{
-		if (peer != OtherPeer) _peer.DisconnectPeer((int)peer);
+		if (peer != OtherPeer && !_fakePeers.ContainsValue(peer)) _peer.DisconnectPeer((int)peer);
 	}
 
 	public void Report(HostedMatch match) { }

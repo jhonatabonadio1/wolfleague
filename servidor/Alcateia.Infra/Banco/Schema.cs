@@ -429,6 +429,22 @@ public static class Schema
 
 		update catalog_items set prices = '[-1, -1, -1, -1, 500]'::jsonb, hot = true, updated_at = now()
 			where id = 'caixa' and prices = '[]'::jsonb;
+		",
+
+		// 12 — as imagens das notícias (Jhon, 11/12: "quero poder fazer upload
+		// da imagem que eu quiser na notícia"). O nome (id) é o começo do
+		// SHA-256 dos bytes, então a mesma imagem duas vezes é uma linha só.
+		// Ficam no banco porque o contêiner não escreve no disco e a máquina
+		// pode ser trocada; são poucas e pequenas (até 2 MB cada).
+		@"
+		create table if not exists images (
+			id text primary key,
+			mime text not null,
+			bytes bytea not null,
+			size int not null,
+			created_by bigint,
+			created_at timestamptz not null default now()
+		);
 		"
 	};
 

@@ -166,11 +166,14 @@ public sealed class ContentService
 	/// (o jogo mostra os primeiros publicados de cada lista).</summary>
 	public const int MaxBanners = 8, MaxStories = 12;
 
-	private static readonly string[] NewsTargets = { "", "jogar", "loja", "inventario", "missoes" };
+	private static readonly string[] NewsTargets = { "", "jogar", "loja", "inventario", "missoes", "link" };
 
 	/// <summary>Uma lista de banners ou de notícias vinda do painel: só os
 	/// campos conhecidos, cada texto no tamanho que cabe na tela do jogo.
-	/// Item sem título não entra.</summary>
+	/// Item sem título não entra. A imagem é o id de um mapa (a capa dele)
+	/// ou o caminho de uma imagem enviada (<see cref="ImageRules.IsPath"/>);
+	/// o link, quando há, é um endereço http(s) que o jogo e o cliente de
+	/// instalação abrem no navegador.</summary>
 	private static JsonArray NewsList(JsonNode node, int max, bool banner)
 	{
 		var clean = new JsonArray();
@@ -183,18 +186,24 @@ public sealed class ContentService
 			string title = Cut(Text(o["title"]).Trim(), 60);
 			if (title.Length == 0) throw new Failure(FailureKind.Invalid, "noticia_sem_titulo", "Toda notícia precisa de título.");
 
+			string image = Text(o["image"]).Trim();
+			if (!ImageRules.IsPath(image)) image = Cut(image, 40);
+
 			var entry = new JsonObject
 			{
 				["category"] = Cut(Text(o["category"]).Trim(), 24),
 				["title"] = title,
 				["body"] = Cut(Text(o["body"]).Trim(), 240),
-				["image"] = Cut(Text(o["image"]).Trim(), 40),
+				["image"] = image,
+				["url"] = ImageRules.Link(Text(o["url"])),
 				["on"] = o["on"] is JsonValue on && on.TryGetValue(out bool published) ? published : true
 			};
 			if (banner)
 			{
 				string go = Text(o["go"]);
-				if (!NewsTargets.Contains(go)) throw new Failure(FailureKind.Invalid, "destino_invalido", "O botão leva a: jogar, loja, inventario, missoes ou a lugar nenhum.");
+				if (!NewsTargets.Contains(go)) throw new Failure(FailureKind.Invalid, "destino_invalido", "O botão leva a: jogar, loja, inventario, missoes, link ou a lugar nenhum.");
+				if (go == "link" && entry["url"].GetValue<string>().Length == 0)
+					throw new Failure(FailureKind.Invalid, "link_vazio", "Banner que abre um link precisa do endereço dele.");
 				entry["cta"] = Cut(Text(o["cta"]).Trim(), 32);
 				entry["go"] = go;
 			}

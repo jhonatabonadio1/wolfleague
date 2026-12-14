@@ -23,12 +23,17 @@ public readonly struct Noise
 	public readonly NoiseKind Kind;
 	public readonly Node Source;
 
+	/// <summary>De que partida é o som (<see cref="Arena.ScopeOf"/>; 0 no
+	/// jogo): no servidor de partida, o bot de uma não ouve o tiro de outra.</summary>
+	public readonly ulong Scope;
+
 	public Noise(Vector3 position, float radius, NoiseKind kind, Node source)
 	{
 		Position = position;
 		Radius = radius;
 		Kind = kind;
 		Source = source;
+		Scope = Arena.ScopeOf(source);
 	}
 }
 

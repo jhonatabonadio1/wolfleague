@@ -33,10 +33,14 @@ public static class SettingKeys
 	/// o Cash que cada coisa rende numa partida e o com que a conta nova começa.</summary>
 	public const string Rewards = "recompensas";
 	/// <summary><c>{ "banners": [], "noticias": [] }</c> — o que a tela inicial do
-	/// jogo anuncia (27/11). Banner: <c>{ category, title, body, image, cta, go, on }</c>;
-	/// notícia: <c>{ category, title, body, image, date, on }</c>. <c>image</c> é o id de
-	/// um mapa (a capa dele); <c>go</c> é para onde o botão leva (jogar, loja,
-	/// inventario, missoes ou vazio). Vazias, o jogo mostra as que vêm nele.</summary>
+	/// jogo (e a aba Novidades do cliente de instalação) anuncia (27/11). Banner:
+	/// <c>{ category, title, body, image, cta, go, url, on }</c>; notícia:
+	/// <c>{ category, title, body, image, date, url, on }</c>. <c>image</c> é o id de
+	/// um mapa (a capa dele) ou o caminho de uma imagem enviada pelo painel
+	/// (<c>/v1/imagens/{id}</c>, 11/12); <c>go</c> é para onde o botão leva (jogar, loja,
+	/// inventario, missoes, link ou vazio); <c>url</c> é o endereço que "link" abre
+	/// no navegador (numa notícia, o que o cartão abre ao clicar; opcional).
+	/// Vazias, o jogo mostra as que vêm nele.</summary>
 	public const string News = "noticias";
 	/// <summary>A caixa de recompensa (28/11): as chances de cada prêmio, as
 	/// faixas de Cash e de XP, a garantia e os itens do sorteio. O formato
@@ -267,7 +271,9 @@ public sealed class GameDataService
 		foreach (GameMap m in d.Maps)
 			maps.Add(new JsonObject
 			{
-				["id"] = m.Id, ["name"] = m.Name, ["enabled"] = m.Enabled, ["modes"] = new JsonArray(m.Modes.Select(x => (JsonNode)x).ToArray())
+				["id"] = m.Id, ["name"] = m.Name, ["enabled"] = m.Enabled, ["modes"] = new JsonArray(m.Modes.Select(x => (JsonNode)x).ToArray()),
+				// A capa (o arquivo em mapas/): o cliente de instalação a pede em /v1/capas/{arquivo} para as notícias.
+				["image"] = m.Image ?? ""
 			});
 
 		var promotions = new JsonArray();

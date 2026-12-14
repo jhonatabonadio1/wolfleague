@@ -81,6 +81,15 @@ public partial class CharacterSkin : Resource
 	/// src/tools/personagens/olhos.py. Modelo novo: meça de novo.</summary>
 	[Export] public Vector3 EyeInHead = new(0f, 0.075f, 0.09f);
 
+	/// <summary>Os dois olhos acesos do lobo (<see cref="EyeGlow"/>), no
+	/// espaço do osso da cabeça do lobo, na unidade do esqueleto (cm), uns 2 cm
+	/// à frente da pele. O padrão é o rosto do lobo de base (Eve, Barut, Eve
+	/// Winter); lobo com outro rosto mede os dele (Jhon, 12/12, o lobo de lava
+	/// do Barut Darkness: "o brilho dos olhos dele está no lugar errado").
+	/// Medido nos vértices da cabeça com a cor do olho na textura.</summary>
+	[Export] public Vector3 WolfLeftEye = new(6.47f, 15.64f, 22.7f);
+	[Export] public Vector3 WolfRightEye = new(-1.03f, 15.58f, 24.43f);
+
 	/// <summary>O tom da voz do humano (o "uh" da coronhada): multiplica a
 	/// altura do som. A voz gravada é masculina (src/tools/sons/coronhada.py);
 	/// na Eve ela sobe (Jhon, 27/11: "o barulho de coronhada da Eve deve ter
@@ -104,6 +113,10 @@ public partial class CharacterSkin : Resource
 	/// <summary>O personagem cujo corpo humano é <paramref name="model"/> (nulo se nenhum).</summary>
 	public static CharacterSkin OfHumanModel(string model) =>
 		string.IsNullOrEmpty(model) ? null : All().Find(s => s.HumanModel == model);
+
+	/// <summary>O personagem cujo lobo é <paramref name="model"/> (nulo se nenhum).</summary>
+	public static CharacterSkin OfWolfModel(string model) =>
+		string.IsNullOrEmpty(model) ? null : All().Find(s => s.WolfModel == model);
 
 	/// <summary>A imagem do cartão na vitrine: thumb.jpg na pasta do
 	/// personagem (16:9). Sem ela, o cartão mostra o desenho genérico.</summary>

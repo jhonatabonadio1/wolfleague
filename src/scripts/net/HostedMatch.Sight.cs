@@ -56,6 +56,8 @@ public sealed partial class HostedMatch
 		// Quem ainda não tem corpo no mundo (entrando) ou o alvo que caiu.
 		if (!_bodies.TryGetValue(receiver, out ServerBody body) || !body.Placed) return true;
 		if (!theirs.IsBot && (!_bodies.TryGetValue(target, out ServerBody them) || !them.Alive)) return true;
+		// O bot do servidor que caiu: o corpo no chão, como o de um jogador.
+		if (_bots.ContainsKey(target) && _botDead.Contains(target)) return true;
 
 		// Quem atacou se ouve de longe, já neste passo (10/12): o estado do mundo
 		// que sai junto do aviso do tiro já traz o lugar dele — sem esperar a
@@ -80,9 +82,11 @@ public sealed partial class HostedMatch
 	{
 		if (!Fog || _hits == null) return;
 
+		// Com os bots no servidor (decisão 0022) ninguém é dono: ninguém recebe tudo.
 		_botOwners.Clear();
-		foreach (Referee.Seat s in Referee.Seats)
-			if (s.IsBot && s.Connected) _botOwners.Add(s.Owner);
+		if (!HostsBots)
+			foreach (Referee.Seat s in Referee.Seats)
+				if (s.IsBot && s.Connected) _botOwners.Add(s.Owner);
 
 		foreach (ServerBody viewer in _bodyList)
 		{
@@ -103,6 +107,15 @@ public sealed partial class HostedMatch
 			foreach (var (bot, pose) in _botPoses)
 			{
 				if (Referee.Find(bot) is not { } botSeat || botSeat.Team == seat.Team || _botDead.Contains(bot)) continue;
+				// O bot do servidor: ouve-se pelo que ele faz, como um jogador.
+				if (_bots.TryGetValue(bot, out HostedBot hosted))
+				{
+					Bot b = hosted.Body;
+					float hear = SightRules.HearingRadius(b.Velocity.Length(), false, b.IsSprinting || hosted.Form.IsWolf, b.Action == BotAction.Howl);
+					if (Perceives(viewer, bot, pose.Position, b.Velocity, StandingHeight, hear, tick))
+						_knownAt[(viewer.Account, bot)] = tick;
+					continue;
+				}
 				// O bot é da máquina do dono: do passo dele o servidor só tem o lugar. Ouve-se como quem corre.
 				if (Perceives(viewer, bot, pose.Position, Vector3.Zero, 1.75f, SightRules.RunRadius, tick))
 					_knownAt[(viewer.Account, bot)] = tick;

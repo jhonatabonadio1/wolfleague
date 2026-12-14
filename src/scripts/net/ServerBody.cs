@@ -427,14 +427,23 @@ public sealed class ServerBody
 	/// jogo contou no Loadout, já conferido pela partida).</summary>
 	public bool IcePower { get; private set; }
 
+	/// <summary>O lobo deste jogador tem o poder de fogo (o Barut Darkness): o mesmo gesto do gelo, e o dano
+	/// dele é aplicado aqui no servidor (HostedMatch.Fire.cs).</summary>
+	public bool FirePower { get; private set; }
+
+	/// <summary>Um dos dois poderes de bola e área.</summary>
+	public bool ElementPower => IcePower || FirePower;
+
 	/// <summary>O personagem em uso (ou nulo, o de sempre): daqui o servidor
 	/// tira só o poder do lobo — com o de gelo, o Q não é o salto, e o corpo
 	/// daqui não pode saltar sozinho.</summary>
 	public void ApplyCharacter(string id)
 	{
 		CatalogItem item = string.IsNullOrEmpty(id) ? null : Catalog.Get(id);
-		IcePower = item is { Kind: ItemKind.Character } && item.Character?.WolfPower == IceRules.PowerId;
-		Weapon.IcePowerOverride = IcePower;
+		string power = item is { Kind: ItemKind.Character } ? item.Character?.WolfPower ?? "" : "";
+		IcePower = power == IceRules.PowerId;
+		FirePower = power == FireRules.PowerId;
+		Weapon.PowerOverride = IcePower || FirePower ? power : "";
 	}
 
 	/// <summary>O corpo no estado do mundo.</summary>

@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 /// <summary>
 /// Vitrine da terceira pessoa (descartável): o campo de treino com uma Eve
@@ -517,7 +518,7 @@ public partial class VitrineEve : Node3D
 			// O tempo para enquanto fotografa (a cena processa mesmo em pausa, então é a escala do
 			// tempo): as vistas todas levam mais que o passo do roteiro, e a foto saía do passo
 			// seguinte.
-			Engine.TimeScale = 0;
+			await Freeze();
 			for (int n = 0; n < 2; n++)
 			{
 				// O alvo vai um palmo à frente do corpo: a arma longa cabe inteira nos perfis.
@@ -527,8 +528,7 @@ public partial class VitrineEve : Node3D
 					("cima", target - look * 0.3f + Vector3.Up * 2.6f) })
 				{
 					_photoCamera.LookAtFromPosition(from, target + (view == "cima" ? Vector3.Up * 0.3f : Vector3.Zero), view == "cima" ? look : Vector3.Up);
-					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+					if (!await NextDraw() || !await NextDraw()) return;
 					GetViewport().GetTexture().GetImage().SavePng($"{_photos}/{name}_{who[n]}_{view}.png");
 				}
 			}
@@ -575,6 +575,8 @@ public partial class VitrineEve : Node3D
 		("ak74", Slot.Primary), ("ar15", Slot.Primary), ("m4a4", Slot.Primary), ("scar", Slot.Primary), ("svd", Slot.Primary),
 		("sks", Slot.Primary), ("timberwolf", Slot.Primary), ("mp153", Slot.Primary),
 		("deagle", Slot.Secondary), ("ucp", Slot.Secondary), ("faca", Slot.Knife), ("granada", Slot.Grenade),
+		// as cômicas de 11/12: a pistola d'água (secundária) e o machado (no espaço da faca, com o conjunto dele)
+		("agua", Slot.Secondary), ("machado", Slot.Knife),
 	};
 
 	/// <summary>O roteiro da revisão de uma arma: os passos (como em <see cref="NewScript"/>) e, de cada passo, os
@@ -591,9 +593,14 @@ public partial class VitrineEve : Node3D
 		{
 			var knife = new List<(string, float, string, float[])> { ("arma", 0.8f, "arma", System.Array.Empty<float>()), ("sacar", 1.2f, "parado", new[] { 0.1f, 0.25f }) };
 			knife.AddRange(common);
-			for (int g = 1; g <= 4; g++) knife.Add(("golpe" + g, 0.8f, "golpe", new[] { 0.36f, 0.45f, 0.56f }));
+			// (o golpe sai 0,3 s depois do começo do passo; o machado, 13/12: a machadada pega em 0,07 s e a forte, de duas
+			// mãos, em 0,32 — as fotos na armada, no contato e na volta; na forte também lá em cima)
+			bool axe = Arsenal.IsAxe(id);
+			float[] chop = axe ? new[] { 0.335f, 0.37f, 0.43f, 0.56f } : new[] { 0.36f, 0.45f, 0.56f };
+			for (int g = 1; g <= 4; g++) knife.Add(("golpe" + g, 0.8f, "golpe", chop));
 			knife.Add(("parado", 0.8f, "parado", System.Array.Empty<float>()));
-			knife.Add(("estocada", 1.2f, "estocada", new[] { 0.38f, 0.5f, 0.65f }));
+			if (axe) knife.Add(("estocada", 1.4f, "estocada", new[] { 0.47f, 0.55f, 0.62f, 0.72f, 0.9f }));
+			else knife.Add(("estocada", 1.2f, "estocada", new[] { 0.38f, 0.5f, 0.65f }));
 			return knife;
 		}
 		if (slot == Slot.Grenade)
@@ -659,6 +666,9 @@ public partial class VitrineEve : Node3D
 				station.Yaw = yaw;
 				station.Steps = steps;
 				station.Label.Visible = false;
+				// Uma versão da faca (o machado): o boneco segura a pedida, não a faca comum (o RemoteUpdate só leva a primária e a secundária).
+				if (ids[i].slot == Slot.Knife && Arsenal.IsKnife(ids[i].id) && ids[i].id != Arsenal.KnifeId)
+					station.Body.GetNode<Weapon>("Weapon").Equip(new LoadoutSet { Primary = "ar15", Secondary = Arsenal.DefaultSecondary, Melee = ids[i].id });
 			}
 		}
 		_photoCamera = new Camera3D { Fov = 38f, Current = true };
@@ -686,7 +696,7 @@ public partial class VitrineEve : Node3D
 		foreach (var (at, weapon, name, low) in shots)
 		{
 			while (_stations[0].Clock < at) await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-			Engine.TimeScale = 0;
+			await Freeze();
 			for (int n = 0; n < who.Length; n++)
 			{
 				Vector3 chest = spots[weapon, n] + Vector3.Up * (low ? 0.8f : 1.05f) + look * 0.22f;
@@ -709,14 +719,49 @@ public partial class VitrineEve : Node3D
 					if (onlyViews.Count > 0 && !onlyViews.Contains(view)) continue;
 					_photoCamera.Fov = fov;
 					_photoCamera.LookAtFromPosition(from, target, Vector3.Up);
-					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-					await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+					if (!await NextDraw() || !await NextDraw()) return;
 					GetViewport().GetTexture().GetImage().SavePng($"{_photos}/{who[n]}_{ids[weapon].id}/{name}_{view}.png");
 				}
 			}
 			Engine.TimeScale = 1;
 		}
 		GetTree().Quit();
+	}
+
+	/// <summary>
+	/// Para o tempo para a foto e espera o corpo parar de verdade: a animação ainda anda um quadro depois de
+	/// <c>Engine.TimeScale = 0</c> (o passo do processo desta iteração já estava calculado), e lendo a mão antes disso
+	/// a câmera de perto mirava onde ela estava, não onde ficou — nos golpes rápidos, meio metro ao lado (12/12).
+	/// </summary>
+	private async Task Freeze()
+	{
+		Engine.TimeScale = 0;
+		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+		await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+	}
+
+	/// <summary>Quanto tempo de relógio (segundos) uma foto espera a tela desenhar um quadro antes de desistir.</summary>
+	[Export] public double DrawTimeout = 60.0;
+
+	/// <summary>
+	/// Espera o próximo quadro desenhado, com prazo. A tela para de desenhar quando o monitor dorme ou a janela some,
+	/// e aí o FramePostDraw nunca vem: em 12/12 uma rodada de fotos ficou nove horas parada, à meia-noite, esperando
+	/// por ele. Passado o prazo, avisa e fecha o jogo com erro, em vez de esperar para sempre. (Conta pelo relógio de
+	/// parede e pelo ProcessFrame, que seguem andando com o tempo do jogo parado nas fotos.)
+	/// </summary>
+	private async Task<bool> NextDraw()
+	{
+		bool drawn = false;
+		void Mark() => drawn = true;
+		RenderingServer.Singleton.FramePostDraw += Mark;
+		ulong start = Time.GetTicksMsec();
+		while (!drawn && Time.GetTicksMsec() - start < (ulong)(DrawTimeout * 1000))
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+		RenderingServer.Singleton.FramePostDraw -= Mark;
+		if (drawn) return true;
+		GD.Print($"Vitrine: a tela não desenhou um quadro em {DrawTimeout:0} s (monitor dormindo? janela escondida?); fotos interrompidas.");
+		GetTree().Quit(1);
+		return false;
 	}
 
 	private double _giveIn = -1;
@@ -775,7 +820,7 @@ public partial class VitrineEve : Node3D
 	private int _gridWho;
 
 	/// <summary>Os personagens da grade, na ordem do F4: (a pasta, o nome na placa).</summary>
-	private static readonly (string folder, string name)[] GridWho = { ("eve", "Eve"), ("barut", "Barut"), ("eve_winter", "Eve Winter") };
+	private static readonly (string folder, string name)[] GridWho = { ("eve", "Eve"), ("barut", "Barut"), ("eve_winter", "Eve Winter"), ("barut_darkness", "Barut Darkness") };
 	private Vector3 _gridOrigin, _gridForward, _gridRight;
 
 	/// <summary>As estações da grade com um personagem só (39 bonecos; os dois de uma vez, 78, pesavam): tira as que
@@ -829,7 +874,7 @@ public partial class VitrineEve : Node3D
 		{
 			_photoCamera.LookAtFromPosition(from, to, Vector3.Up);
 			await ToSignal(GetTree().CreateTimer(wait), SceneTreeTimer.SignalName.Timeout);
-			await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+			if (!await NextDraw()) return;
 			GetViewport().GetTexture().GetImage().SavePng($"{_photos}/{name}.png");
 		}
 		GetTree().Quit();

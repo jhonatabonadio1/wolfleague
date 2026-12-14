@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterSkin" format=3]
+
+[ext_resource type="Script" path="res://src/scripts/forms/CharacterSkin.cs" id="1_pers"]
+
+[resource]
+script = ExtResource("1_pers")
+DisplayName = "Barut Darkness"
+Description = "Do Sindicato. O Barut de jaqueta de couro e capuz, e o lobo de fogo: braços em brasa, uivo que acende uma bola de fogo nas mãos e a ultimate que abre um círculo de chamas no chão."
+Team = 2
+Rarity = 3
+HumanModel = "res://src/assets/personagens/barut_darkness/humano.glb"
+WolfModel = "res://src/assets/personagens/barut_darkness/lobo_fogo.glb"
+EffectColor = Color(1, 0.42, 0.08, 1)
+WolfPower = "fogo"
+HpMultiplier = 1.0
+EyeInHead = Vector3(0, 0.106, 0.1)
+WolfLeftEye = Vector3(4.8, 13.8, 19.7)
+WolfRightEye = Vector3(-3.8, 13.5, 20.1)
+VoiceOf = "barut"

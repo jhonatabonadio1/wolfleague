@@ -13,20 +13,28 @@ using System.Text.Json.Nodes;
 /// Notícias do painel grava a configuração <c>noticias</c> do servidor, que
 /// chega ao jogo com o resto dos dados (<see cref="ServerData.News"/>, em
 /// <c>/v1/gamedata</c>). Cada item tem categoria, título, descrição, imagem
-/// (o id de um mapa: a capa dele) e se está publicado; o banner tem ainda o
-/// texto do botão e para onde ele leva.
+/// e se está publicado; o banner tem ainda o texto do botão e para onde ele
+/// leva. A imagem é o id de um mapa (a capa dele) ou, desde 11/12, um
+/// arquivo enviado pelo painel (<c>/v1/imagens/{id}</c>, baixado por
+/// <see cref="RemoteImages"/>); e um item pode trazer um link (Jhon, 11/12:
+/// "colocar o link que eu quiser"), que o jogo abre no navegador: no banner,
+/// pelo botão (<see cref="Target.Link"/>); na notícia curta, clicando no cartão.
+/// O cliente de instalação mostra as mesmas notícias na aba Novidades.
 ///
 /// Sem nada publicado (ou sem servidor), valem as daqui, para a tela nunca
 /// abrir vazia.
 /// </summary>
 public static class News
 {
-	/// <summary>Para onde o botão de um banner leva.</summary>
-	public enum Target { Play, Shop, Inventory, Missions, None }
+	/// <summary>Para onde o botão de um banner leva. <see cref="Link"/> abre
+	/// o <see cref="Banner.Url"/> no navegador.</summary>
+	public enum Target { Play, Shop, Inventory, Missions, Link, None }
 
-	public sealed record Banner(string Tag, string Title, string Body, string Image, string Cta, Target Go);
+	/// <param name="Url">O endereço que o botão abre quando <paramref name="Go"/> é <see cref="Target.Link"/> (senão, vazio).</param>
+	public sealed record Banner(string Tag, string Title, string Body, string Image, string Cta, Target Go, string Url = "");
 
-	public sealed record Story(string Tag, string Title, string Body, string Image, string Date);
+	/// <param name="Url">Opcional: clicar no cartão abre este endereço no navegador.</param>
+	public sealed record Story(string Tag, string Title, string Body, string Image, string Date, string Url = "");
 
 	private static readonly Banner[] DefaultBanners =
 	{
@@ -70,8 +78,10 @@ public static class News
 					"loja" => Target.Shop,
 					"inventario" => Target.Inventory,
 					"missoes" => Target.Missions,
+					// Link sem endereço não leva a lugar nenhum: o botão nem aparece.
+					"link" when Text(n, "url").Length > 0 => Target.Link,
 					_ => Target.None
-				})).ToArray();
+				}, Text(n, "url"))).ToArray();
 			return published.Length > 0 ? published : DefaultBanners;
 		}
 	}
@@ -83,7 +93,7 @@ public static class News
 		get
 		{
 			Story[] published = Published("noticias").Take(MaxStories).Select(n => new Story(
-				Text(n, "category"), Text(n, "title"), Text(n, "body"), Text(n, "image"), Text(n, "date"))).ToArray();
+				Text(n, "category"), Text(n, "title"), Text(n, "body"), Text(n, "image"), Text(n, "date"), Text(n, "url"))).ToArray();
 			return published.Length > 0 ? published : DefaultStories;
 		}
 	}
@@ -100,8 +110,14 @@ public static class News
 		catch (Exception e) when (e is InvalidOperationException or FormatException) { return ""; }
 	}
 
-	/// <summary>O arquivo da imagem de um item: a capa do mapa com esse id
-	/// (sem id, ou id que não existe mais: a do primeiro mapa).</summary>
+	/// <summary>A imagem de um item é um arquivo enviado pelo painel, que se
+	/// baixa do servidor (<see cref="RemoteImages"/>), e não a capa de um mapa.</summary>
+	public static bool IsRemote(string image) => !string.IsNullOrEmpty(image) && image.StartsWith("/v1/imagens/", StringComparison.Ordinal);
+
+	/// <summary>O arquivo da imagem de um item que mora no jogo: a capa do mapa
+	/// com esse id (sem id, ou id que não existe mais: a do primeiro mapa).
+	/// Para uma imagem enviada (<see cref="IsRemote"/>), nulo: ela não está no
+	/// jogo, quem a mostra pede ao <see cref="RemoteImages"/>.</summary>
 	public static string Picture(string image) =>
-		!string.IsNullOrEmpty(image) && image.StartsWith("res://") ? image : Maps.Get(image).Picture;
+		IsRemote(image) ? null : !string.IsNullOrEmpty(image) && image.StartsWith("res://") ? image : Maps.Get(image).Picture;
 }

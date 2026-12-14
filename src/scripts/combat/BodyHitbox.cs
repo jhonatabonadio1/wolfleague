@@ -56,6 +56,7 @@ public static class BodyHitbox
 	public static bool TryGet(Node3D body, List<Part> into)
 	{
 		into.Clear();
+		if (OnServer(body)) return false;
 		Entry entry = Cache.GetValue(body, _ => new Entry());
 		if (!Find(entry, out Rig rig) && !(Stale(entry) && Rebuild(entry, body) && Find(entry, out rig))) return false;
 
@@ -92,9 +93,18 @@ public static class BodyHitbox
 	/// <summary>O corpo tem modelo à vista agora (leva tiro pelas peças).</summary>
 	public static bool Has(Node3D body)
 	{
+		if (OnServer(body)) return false;
 		Entry entry = Cache.GetValue(body, _ => new Entry());
 		return Find(entry, out _) || (Stale(entry) && Rebuild(entry, body) && Find(entry, out _));
 	}
+
+	/// <summary>
+	/// No servidor de partida nenhum corpo tem modelo à vista: leva tiro na
+	/// cápsula. Sem esta saída, o primeiro tiro de um bot do servidor (decisão
+	/// 0022) ajustava a pele do modelo de cada corpo à toa — 135 ms parado,
+	/// medido — e procurava o modelo de novo a cada segundo, por corpo.
+	/// </summary>
+	private static bool OnServer(Node3D body) => body.IsInsideTree() && body.GetViewport() is MatchWorld;
 
 	private static bool Find(Entry entry, out Rig found)
 	{

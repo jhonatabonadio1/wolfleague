@@ -29,7 +29,8 @@ public partial class LootStage
 		if (_rich)
 		{
 			_columnMat = new FogMaterial { Density = 0f, Albedo = Colors.White, Emission = Colors.Black, EdgeFade = 1.2f };
-			_pivot.AddChild(new FogVolume { Shape = RenderingServer.FogVolumeShape.Cylinder, Size = new Vector3(2.2f, 7f, 2.2f), Position = new Vector3(0f, 4.1f, 0f), Material = _columnMat });
+			// Começa meio metro acima da boca da caixa: rente a ela, a névoa cobria o interior.
+			_pivot.AddChild(new FogVolume { Shape = RenderingServer.FogVolumeShape.Cylinder, Size = new Vector3(2.2f, 6.4f, 2.2f), Position = new Vector3(0f, 4.4f, 0f), Material = _columnMat });
 		}
 
 		// Os raios girando atrás da caixa (e do prêmio).

@@ -192,6 +192,8 @@ public partial class HomeScreen : LobbyScreen
 		Control slide = UiKit.Fill(new Control { MouseFilter = MouseFilterEnum.Ignore });
 
 		Control photo = UiKit.Fill(Deco.Photo(News.Picture(banner.Image), 0.96f, fromLeft: true, drift: 0.07f));
+		// Imagem enviada pelo painel: entra quando chegar do servidor (ou do cache).
+		if (News.IsRemote(banner.Image)) RemoteImages.Into(photo.GetNode<TextureRect>("Imagem"), banner.Image);
 		slide.AddChild(photo);
 		// O chão do banner também escurece: é onde ficam as marcas.
 		Control floor = UiKit.Fill(Deco.Photo(null, 0.7f, fromLeft: false, drift: 0f));
@@ -223,7 +225,7 @@ public partial class HomeScreen : LobbyScreen
 		News.Target target = banner.Go;
 		if (target != News.Target.None && banner.Cta.Length > 0)
 		{
-			CtaButton go = CtaButton.Make(banner.Cta, CtaKind.Paper, () => Follow(target), 50, 20);
+			CtaButton go = CtaButton.Make(banner.Cta, CtaKind.Paper, () => Follow(banner), 50, 20);
 			go.Arrow = true;
 			go.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
 			text.AddChild(go);
@@ -233,14 +235,16 @@ public partial class HomeScreen : LobbyScreen
 		return slide;
 	}
 
-	private void Follow(News.Target target)
+	private void Follow(News.Banner banner)
 	{
-		switch (target)
+		switch (banner.Go)
 		{
 			case News.Target.Play: Shell.GoPlay(); break;
 			case News.Target.Shop: Shell.GoShop(); break;
 			case News.Target.Inventory: Shell.GoInventory(); break;
 			case News.Target.Missions: Shell.GoMissions(); break;
+			// O link do painel abre no navegador do jogador (o servidor só aceita http e https).
+			case News.Target.Link: OS.ShellOpen(banner.Url); break;
 		}
 	}
 
@@ -265,6 +269,18 @@ public partial class HomeScreen : LobbyScreen
 		card.AddChild(photo);
 		TextureRect image = photo.GetNode<TextureRect>("Imagem");
 		image.Modulate = new Color(0.62f, 0.66f, 0.72f);
+		if (News.IsRemote(story.Image)) RemoteImages.Into(image, story.Image);
+
+		// Notícia com link: o cartão inteiro abre o endereço no navegador.
+		if (story.Url.Length > 0)
+		{
+			card.MouseDefaultCursorShape = CursorShape.PointingHand;
+			card.TooltipText = story.Url;
+			card.GuiInput += e =>
+			{
+				if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) OS.ShellOpen(story.Url);
+			};
+		}
 
 		MarginContainer pad = UiKit.Margin(UiTokens.S3);
 		pad.MouseFilter = MouseFilterEnum.Ignore;

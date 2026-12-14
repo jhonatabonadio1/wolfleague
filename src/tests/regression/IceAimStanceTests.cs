@@ -26,7 +26,7 @@ public sealed class IceAimStanceTest : RegressionTest
 		await b.BecomeWolf();
 		Player p = b.Player;
 		Weapon weapon = b.Weapon;
-		weapon.IcePowerOverride = true;
+		weapon.PowerOverride = IceRules.PowerId;
 		weapon.GrantIceShot();
 		b.Check(weapon.IceShotReady, "tem a bola de gelo");
 

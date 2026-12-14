@@ -64,7 +64,8 @@ public partial class ItemDetail : PanelContainer
 		column.AddChild(sub);
 
 		bool character = _item.Character != null;
-		var artFrame = new PanelContainer { CustomMinimumSize = new Vector2(0, character ? 300 : 190) };
+		// (A vitrine da arma tinha 190: com 164 os atributos cabem em 1080 sem rolar.)
+		var artFrame = new PanelContainer { CustomMinimumSize = new Vector2(0, character ? 300 : 164) };
 		artFrame.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(ItemInfo.RarityColor(_item), 0.07f),
 			new Color(ItemInfo.RarityColor(_item), 0.5f), 1, UiTokens.RadiusPanel, 0, 0));
 		if (character)
@@ -74,6 +75,7 @@ public partial class ItemDetail : PanelContainer
 			{
 				HumanModel = _item.Character.HumanModel,
 				WolfModel = _item.Character.WolfModel,
+				WolfPower = _item.Character.WolfPower,
 				SizeFlagsVertical = SizeFlags.ExpandFill
 			};
 			artFrame.AddChild(preview);
@@ -118,9 +120,18 @@ public partial class ItemDetail : PanelContainer
 		Tabs tabs = Tabs.Make(new[] { "Descrição", "Atributos" }, 1, ShowTab);
 		column.AddChild(tabs);
 
+		// O miolo das abas rola: com ele solto, um item de muitos atributos (a
+		// arma, com a comparação) deixava o painel mais alto que a tela em
+		// 1920x1080 e o botão de comprar ou de equipar saía por baixo dela.
+		var scroll = new ScrollContainer
+		{
+			SizeFlagsVertical = SizeFlags.ExpandFill,
+			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
+		};
 		_tabBody = UiKit.Column(UiTokens.S2);
-		_tabBody.SizeFlagsVertical = SizeFlags.ExpandFill;
-		column.AddChild(_tabBody);
+		_tabBody.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		scroll.AddChild(_tabBody);
+		column.AddChild(scroll);
 		ShowTab(1);
 
 		if (actions != null) column.AddChild(actions);
@@ -171,7 +182,7 @@ public partial class ItemDetail : PanelContainer
 
 			if (cmp)
 			{
-				bars.Add(UiKit.Wrapped(UiKit.Text(Loc.F("Comparando com {0}, equipada no mesmo lugar", compare.Name), "Caption")));
+				bars.Add(UiKit.Wrapped(UiKit.Text(Loc.F("Comparando com {0}, equipada no mesmo lugar", compare.Name), "Caption"), 2));
 			}
 
 			return bars;

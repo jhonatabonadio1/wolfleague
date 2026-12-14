@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
@@ -12,25 +13,87 @@ namespace Alcateia.Cliente.ViewModels;
 /// <summary>Qual aba da página do jogo está aberta.</summary>
 public enum GameTab { Overview, News }
 
+/// <summary>Um cartão da aba Novidades: um banner ou uma notícia curta do
+/// painel (<see cref="NewsFeed"/>), com a imagem chegando depois.</summary>
+public sealed class NewsCard : Observable
+{
+	private readonly NewsItem _item;
+	private Bitmap _picture;
+
+	public NewsCard(NewsFeed feed, NewsItem item)
+	{
+		_item = item;
+		Open = new Command(OpenLink, () => HasLink);
+		_ = Fetch(feed);
+	}
+
+	private async Task Fetch(NewsFeed feed)
+	{
+		Bitmap picture = await feed.Picture(_item);
+		if (picture == null) return;
+		_picture = picture;
+		Raise(nameof(Picture));
+		Raise(nameof(HasPicture));
+	}
+
+	public bool IsBanner => _item.IsBanner;
+	public string Tag => _item.Tag;
+	public bool HasTag => _item.Tag.Length > 0;
+	public string Title => _item.Title;
+	public string Body => _item.Body;
+	public string Date => _item.Date;
+	public bool HasDate => _item.Date.Length > 0;
+	public Bitmap Picture => _picture;
+	public bool HasPicture => _picture != null;
+
+	/// <summary>O botão do banner: o texto do painel, ou "abrir" se ele não pôs nenhum.</summary>
+	public string Cta => _item.Cta.Length > 0 ? _item.Cta.ToUpperInvariant() : Tr.T("game.news_open");
+	public bool HasLink => _item.Url.Length > 0;
+	public string LinkTip => HasLink ? Tr.F("game.news_link_tip", _item.Url) : null;
+	public Command Open { get; }
+
+	/// <summary>O link abre no navegador do jogador (o servidor só aceita http e https).</summary>
+	private void OpenLink()
+	{
+		if (!HasLink) return;
+		try
+		{
+			Process.Start(new ProcessStartInfo(_item.Url) { UseShellExecute = true });
+		}
+		catch (Exception e) when (e is System.ComponentModel.Win32Exception or IOException or InvalidOperationException or PlatformNotSupportedException)
+		{
+			// Sem navegador configurado: nada a fazer aqui.
+		}
+	}
+
+	internal void Refresh() => RaiseAll();
+}
+
 /// <summary>
 /// A página de um jogo da biblioteca: a arte e o logo dele, as abas (visão
 /// geral, novidades), um botão grande que é sempre a próxima coisa a fazer
 /// (instalar, atualizar, jogar, continuar), a linha que diz como o jogo
 /// está, a barra do download e o menu de opções do jogo (verificar e
-/// reparar, abrir a pasta, mudar a pasta, desinstalar).
+/// reparar, abrir a pasta, mudar a pasta, desinstalar). Em Novidades, as
+/// notícias que o painel publica (as mesmas da tela inicial do jogo) e as
+/// notas da versão.
 ///
-/// Tudo aqui é texto tirado do <see cref="GameService"/>: quem decide é ele.
+/// Tudo aqui é texto tirado do <see cref="GameService"/> e do
+/// <see cref="NewsFeed"/>: quem decide são eles.
 /// </summary>
 public sealed class GameViewModel : Observable
 {
 	private readonly MainViewModel _main;
 	private readonly GameService _game;
+	private readonly NewsFeed _news;
 
-	public GameViewModel(MainViewModel main, GameService game)
+	public GameViewModel(MainViewModel main, GameService game, NewsFeed news = null)
 	{
 		_main = main;
 		_game = game;
+		_news = news;
 		_game.Changed += OnChanged;
+		if (_news != null) _news.Changed += RebuildNews;
 
 		Primary = new Command(RunPrimary, () => PrimaryEnabled);
 		Pause = new Command(_game.Pause);
@@ -89,7 +152,12 @@ public sealed class GameViewModel : Observable
 	public Command ShowOverview { get; }
 	public Command ShowNews { get; }
 
-	internal void Refresh() => OnChanged();
+	internal void Refresh()
+	{
+		OnChanged();
+		foreach (NewsCard card in Banners) card.Refresh();
+		foreach (NewsCard card in Stories) card.Refresh();
+	}
 
 	private void OnChanged()
 	{
@@ -279,6 +347,23 @@ public sealed class GameViewModel : Observable
 		Tr.T("game.uninstall_body"), Tr.T("game.uninstall"), () => _ = _game.Uninstall(), danger: true);
 
 	// ------------------------------------------------------------------ novidades
+
+	/// <summary>Os banners e as notícias curtas do painel, na ordem dele.</summary>
+	public ObservableCollection<NewsCard> Banners { get; } = new();
+	public ObservableCollection<NewsCard> Stories { get; } = new();
+	public bool HasNews => Banners.Count + Stories.Count > 0;
+
+	private void RebuildNews()
+	{
+		Banners.Clear();
+		Stories.Clear();
+		if (_news != null)
+		{
+			foreach (NewsItem item in _news.Banners) Banners.Add(new NewsCard(_news, item));
+			foreach (NewsItem item in _news.Stories) Stories.Add(new NewsCard(_news, item));
+		}
+		Raise(nameof(HasNews));
+	}
 
 	private Manifest NotesFrom => _game.Latest ?? _game.Installed;
 	public string NotesTitle => NotesFrom == null ? Tr.T("game.tab_news") : Tr.F("game.notes_title", NotesFrom.Version);

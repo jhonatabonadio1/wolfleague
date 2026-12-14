@@ -162,7 +162,7 @@ public partial class Bot
 
 		if (busy) return;
 
-		if (TeamIntel.Nearest(_health.Team, GlobalPosition, IntelRange, out Vector3 where))
+		if (TeamIntel.Nearest(_health.Team, GlobalPosition, IntelRange, out Vector3 where, _scope))
 		{
 			if (_intelQuiet > 4.0) _answers = _rng.Chance(Teamwork);
 			_intelQuiet = 0;

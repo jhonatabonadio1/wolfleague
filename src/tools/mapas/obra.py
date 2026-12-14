@@ -55,6 +55,7 @@ CAIXA = ('Floor_', 'WallCorner', 'WallPart', 'Door_', 'Box_', 'WC_01', 'Pallet_0
 SEM = ('Brick', 'Brush', 'Dye', 'Hammer', 'Sign', 'WallDecor', 'Road', 'House_', 'Light_', 'Pipe',
        'TowerCrane_01_2', 'TowerCrane_02_2', 'WC_01_2')
 LONGE = ('House_01', 'House_02', 'House_03', 'House_04')
+TORRES = False                 # as torres vizinhas da demo (House_01..04), nascendo do mar de nuvens; só desenho, sem colisão
 ANDARES_ABAIXO = 5             # quantas vezes o prédio da demo (50 m) se empilha embaixo da laje: até 250 m, dentro das nuvens
 
 # O mar de nuvens embaixo (``nuvens.gdshader``, o do precipício do Setor Zero), no tom do fim de tarde:
@@ -116,6 +117,8 @@ def desenho(abertas=None):
             if nome == 'House_Main':
                 for k in range(ANDARES_ABAIXO):
                     por(M, p, G, E, t - np.array([0.0, k * p.tam[1], 0.0]), nome, colide=None, planta=False)
+            elif TORRES and nome.startswith(LONGE):
+                por(M, p, G, E, t, nome, colide=None, planta=False)                # (as torres vizinhas da demo, só desenho)
             continue
         if k in abertas: continue
         colide = 'padrao'
@@ -242,8 +245,12 @@ def montar():
     # As Limite… vão assim mesmo, sem colidir: só seguram a câmera do espectador dentro do mapa (MapBounds, 27/11).
     fechar(m, X, Z, altura=TETO, piso=-LAJE, margem=BEIRA[0] - X, paredes=False)
     n = 0
-    # (o centro ao longe, na cor do fim de tarde: o painel não recebe luz, a cor é a dele)
     nuvens(m)
+    # O centro da cidade ao longe (Jhon, 11/12: "coloque um fundo de cidade igual tem no mapa cidade, tô achando ele muito
+    # pelado"): o painel pintado da Cidade, na versão da Obra (``kits/fundos.py: obra`` — torres altas, a base no branco
+    # das nuvens), em volta a 192 m. A base fica 40 m abaixo da laje, dentro do mar de nuvens: as torres nascem dele.
+    # O painel não recebe luz; a cor é a dele (um pouco abaixo do branco, para não estourar contra o céu).
+    m.panorama('obra', X + 170.0, altura=120.0, base=-40.0, cor=(0.90, 0.91, 0.94))
 
     g = Grade(ocupado, (-X, -Z), 0.25, folga=0.5)
     g.livre &= ~np.kron(f, np.ones((2, 2), bool))
@@ -256,7 +263,10 @@ def montar():
     for nome, pts in ROTAS.items(): m.rota(nome, rota(*pts))
 
     # (de dia, o sol alto: era fim de tarde, 62°/24° — Jhon, 27/11)
-    luz_de_jogo(m, 'dia', 62, 48, alcance=110.0, nuvens=True)
+    # (dez/2026, como a Cidade: a manhã dourada, e a sombra feita da luz rebatida do próprio mapa — o concreto no sol
+    # devolve a cor dele para dentro dos cômodos —, no lugar do azul chapado do ambiente)
+    luz_de_jogo(m, 'manha', 62, 44, alcance=110.0, nuvens=True, volta=1.2, luz_energia=0.9, exposicao=0.96, saturacao=1.1, contraste=1.04,
+                sdfgi=dict(rebote=0.9, celula=0.25, energia=3.4), ssil=0.8)
     # (para baixo da laje a névoa adensa: o prédio some na nuvem)
     m.ambiente['neblina'] = dict(m.ambiente['neblina'], altura=-90.0, altura_densidade=0.003)
     lampadas(m, [M], maximo=16)

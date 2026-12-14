@@ -255,7 +255,8 @@ public partial class Weapon
 			armed.ModelId = GrenadeModelId;
 			armed.Cosmetic = Puppet;
 		}
-		_body.GetTree().CurrentScene.AddChild(grenade);
+		// No mundo de quem lança: no servidor de partida, o da partida dele.
+		Arena.Root(_body).AddChild(grenade);
 		_grenadeGravity = grenade.GravityScale;
 
 		Vector3 eye = _camera.GlobalPosition;

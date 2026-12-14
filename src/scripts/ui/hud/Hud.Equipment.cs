@@ -62,7 +62,7 @@ public partial class Hud
 		_weaponArt.ItemId = _weapon.HeldId;
 		_weaponName.Text = current switch
 		{
-			Slot.Knife => "FACA",
+			Slot.Knife => Arsenal.IsAxe(_weapon.MeleeId) ? "MACHADO" : "FACA",
 			Slot.Grenade => "GRANADA DE CHOQUE",
 			_ => Loc.Upper(held?.DisplayName ?? "")
 		};

@@ -107,6 +107,23 @@ public partial class CharacterAnimator
 		return 1f + (speed - walk) / Mathf.Max(run - walk, 0.01f);
 	}
 
+	/// <summary>
+	/// Traz o ponto para dentro do losango da mistura (andar no raio 1, correr
+	/// no 2, de lado nos dois). Fora dele a mistura escorregava para a aresta
+	/// que liga o andar de lado à corrida do Shift: andando na diagonal o corpo
+	/// tocava 68% do passo de lado com 32% da corrida do Shift (que ninguém
+	/// tinha pedido), e as pernas iam as duas para o mesmo lado do quadril,
+	/// com o tronco reto em cima (Jhon, 11/12: "andando de lado e para frente
+	/// fica estranho, parece que está em itálico"; medido, os joelhos 18 cm e os
+	/// pés 10 cm para a direita do quadril, e o quadril caído 6°). Dentro do
+	/// losango a diagonal mistura o passo de lado com a corrida normal.
+	/// </summary>
+	private static Vector2 InsideBlend(Vector2 target)
+	{
+		float reach = Mathf.Abs(target.X) + Mathf.Abs(target.Y);
+		return reach > 2f ? target * (2f / reach) : target;
+	}
+
 	/// <summary>Correndo (Shift): a velocidade em que o clipe de correr
 	/// toca agora (1 = como foi gravado). 0 fora da corrida. A arma na mão
 	/// (<see cref="HeldWeapon"/>) toca o "correr" dela no mesmo passo.</summary>

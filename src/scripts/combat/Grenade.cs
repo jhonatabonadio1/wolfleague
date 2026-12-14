@@ -302,14 +302,13 @@ public partial class Grenade : RigidBody3D
 		// "nunca matei alguém com granada"). A física fica só para o resto
 		// que tem vida (alvo de treino, objeto que quebra).
 		var targets = new List<Node3D>();
-		foreach (string group in Groups.Fighters)
-			foreach (Node node in GetTree().GetNodesInGroup(group))
-				// Boneco de jogador que ainda não chegou (sem camada) não está no mundo.
-				if (node is CharacterBody3D fighter && fighter.IsInsideTree() && fighter.CollisionLayer != 0 && !targets.Contains(fighter))
-					targets.Add(fighter);
+		foreach (Node node in Arena.Fighters(this))
+			// Boneco de jogador que ainda não chegou (sem camada) não está no mundo.
+			if (node is CharacterBody3D fighter && fighter.IsInsideTree() && fighter.CollisionLayer != 0 && !targets.Contains(fighter))
+				targets.Add(fighter);
 		foreach (var hit in GetWorld3D().DirectSpaceState.IntersectShape(query, 64))
 			if (hit["collider"].Obj is Node3D thing && thing != this && !targets.Contains(thing)
-				&& !thing.IsInGroup(Groups.Players) && !thing.IsInGroup(Groups.Bots)
+				&& !Arena.IsFighter(thing)
 				&& thing.GetNodeOrNull<Health>("Health") != null)
 				targets.Add(thing);
 
@@ -328,7 +327,7 @@ public partial class Grenade : RigidBody3D
 			// Aliado passa ileso, dano e atordoamento. Quem lançou não:
 			// granada aos próprios pés tem que custar alguma coisa.
 			if (health != null && Thrower != null && health != Thrower
-				&& health.Team == Thrower.Team && !RoomConfig.Rules.FriendlyFire)
+				&& health.Team == Thrower.Team && !Arena.FriendlyFire(this))
 				continue;
 
 			bool wasAlive = health != null && !health.IsDead;
@@ -338,6 +337,14 @@ public partial class Grenade : RigidBody3D
 			if (Cosmetic)
 			{
 				// Nada de dano: só o atordoamento, logo abaixo.
+			}
+			else if (health != null && health != Thrower && ThrowerWeapon?.Arbiter is { } arbiter)
+			{
+				// A granada do bot que o servidor de partida roda (decisão 0022):
+				// a partida aplica o dano e decide o abate (Weapon.Arbiter).
+				if (!health.IsDead && arbiter(health, new RemoteHit(CenterDamage * falloff, GlobalPosition, false, KillCause.Grenade, KillId, Thrower?.GetParent()))
+					&& enemy)
+					ThrowerWeapon.ConfirmHit(CenterDamage * falloff);
 			}
 			else if (health != null && health.IsRemote)
 			{
@@ -415,9 +422,8 @@ public partial class Grenade : RigidBody3D
 		if (space == null) return true;
 
 		var exclude = new Godot.Collections.Array<Rid> { GetRid() };
-		foreach (string group in Groups.Fighters)
-			foreach (Node node in GetTree().GetNodesInGroup(group))
-				if (node is CollisionObject3D fighter) exclude.Add(fighter.GetRid());
+		foreach (Node node in Arena.Fighters(this))
+			if (node is CollisionObject3D fighter) exclude.Add(fighter.GetRid());
 		if (body is CollisionObject3D own) exclude.Add(own.GetRid());
 
 		float height = body.GetNodeOrNull<CollisionShape3D>("CollisionShape3D")?.Shape is CapsuleShape3D capsule ? capsule.Height : 1.75f;

@@ -174,3 +174,7 @@ chat.close,Close,Fechar,Cerrar
 chat.older,Load older messages,Mensagens anteriores,Mensajes anteriores
 chat.empty,No messages yet. Say hi!,Nenhuma mensagem ainda. Diga oi!,Aún no hay mensajes. ¡Saluda!
 chat.toast,{0}: {1},{0}: {1},{0}: {1}
+game.news_title,NEWS,NOTÍCIAS,NOTICIAS
+game.news_open,OPEN,ABRIR,ABRIR
+game.news_link_tip,Opens in your browser: {0},Abre no navegador: {0},Se abre en el navegador: {0}
+game.notes_label,PATCH NOTES,NOTAS DA VERSÃO,NOTAS DE LA VERSIÓN

@@ -13,6 +13,19 @@ public partial class Weapon
 	/// <summary>Esta arma é de um boneco: encena, não fere.</summary>
 	public bool Puppet { get; set; }
 
+	/// <summary>
+	/// Quem decide o golpe quando esta arma não é a dona da vida do alvo: o
+	/// bot que o servidor de partida roda (decisão 0022) entrega cada acerto à
+	/// partida, que aplica o dano, avisa os jogos e decide o abate. Verdadeiro:
+	/// o golpe valeu. Nulo (o jogo de sempre): a arma aplica.
+	/// </summary>
+	public System.Func<Health, RemoteHit, bool> Arbiter { get; set; }
+
+	/// <summary>Para onde vai a arma que cai na morte, quando não é o chão
+	/// deste jogo: a partida do servidor a põe no chão de todos (arma, pente,
+	/// reserva, de onde e com que velocidade). Nulo: <see cref="WeaponPickup.Spawn"/>.</summary>
+	public System.Action<WeaponDefinition, int, int, Vector3, Vector3> DropSink { get; set; }
+
 	/// <summary>Põe na mão do boneco o que o dono tem na dele.</summary>
 	public void RemoteHold(string primary, string secondary, Slot slot)
 	{

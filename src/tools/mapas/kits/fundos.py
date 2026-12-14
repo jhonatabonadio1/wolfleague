@@ -13,24 +13,29 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 W, H = 4096, 1024
 
 
-def cidade():
+# Os quatro planos da cidade ao longe, de trás para a frente:
+# (a cor da sombra, a cor do lado do sol, a altura — fração do painel —, a largura em px, o desfoque)
+PLANOS_CIDADE = (((166, 182, 208), (188, 198, 216), (0.34, 0.78), (70, 170), 2.2),
+                 ((138, 156, 188), (172, 180, 200), (0.26, 0.62), (80, 190), 1.4),
+                 ((112, 130, 166), (164, 166, 180), (0.18, 0.48), (90, 220), 0.8),
+                 ((90, 104, 140), (158, 150, 156), (0.10, 0.30), (110, 260), 0.0))
+
+
+def cidade(arquivo='cidade', semente=19, bruma=(214, 220, 230), planos=PLANOS_CIDADE, torre=0.10, bruma_de=0.55, geral=(0.42, 0.28, 0.14, 0.0)):
     """A cidade ao longe (refeita em dez/2026; Jhon: "esse fundo da cidade também pode melhorar, tá bem mal feito" — era
     uma fileira de recortes brancos com pontinhos de janela). Agora são quatro planos pintados como o ar pinta: o de
     trás quase da cor do céu, o da frente mais escuro e mais quente; cada prédio com um lado no sol e outro na sombra
     (lê-se o volume), faixas de andar em vez de pontos, coroas diferentes (recuo, agulha, caixa d'água, grua), e a base
-    de todos se desfazendo na bruma. O painel emenda na volta (os prédios da ponta entram dos dois lados)."""
-    rnd = random.Random(19); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    bruma = (214, 220, 230)
-    # (a cor da sombra, a cor do lado do sol, a altura — fração do painel —, a largura em px, o desfoque)
-    planos = (((166, 182, 208), (188, 198, 216), (0.34, 0.78), (70, 170), 2.2),
-              ((138, 156, 188), (172, 180, 200), (0.26, 0.62), (80, 190), 1.4),
-              ((112, 130, 166), (164, 166, 180), (0.18, 0.48), (90, 220), 0.8),
-              ((90, 104, 140), (158, 150, 156), (0.10, 0.30), (110, 260), 0.0))
+    de todos se desfazendo na bruma. O painel emenda na volta (os prédios da ponta entram dos dois lados).
+
+    ``torre``: a fração dos prédios que passam dos outros; ``bruma_de``: de que altura do painel (fração, de cima) para
+    baixo a base se desfaz na bruma; ``geral``: quanto de bruma cada plano inteiro leva, do de trás ao da frente. Com os valores padrão sai o ``cidade.png`` da Cidade; a Obra chama com os dela."""
+    rnd = random.Random(semente); im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for plano, (sombra, sol, alto, largo, borrao) in enumerate(planos):
         cam = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(cam); x = -rnd.randint(0, 80); predios = []
         while x < W:
             w = rnd.randint(*largo); h = int(H * rnd.uniform(*alto))
-            if rnd.random() < 0.10: h = int(h * 1.45)                       # a torre que passa das outras
+            if rnd.random() < torre: h = int(h * 1.45)                       # a torre que passa das outras
             predios.append((x, w, min(h, int(H * 0.94)), rnd.random(), rnd.random())); x += w + rnd.randint(-10, 34)
         for x0, w, h, tipo, sorte in predios:
             for x in (x0, x0 - W, x0 + W):                                   # emenda na volta
@@ -60,13 +65,27 @@ def cidade():
                 elif tipo < 0.78: d.rectangle([x + w * 0.55, topo - 16, x + w * 0.85, topo], fill=sombra + (255,))
         if borrao: cam = cam.filter(ImageFilter.GaussianBlur(borrao))
         # a bruma: a base de cada plano vai para a cor do ar, e o plano inteiro um pouco (mais o de trás)
-        px = cam.load(); geral = (0.42, 0.28, 0.14, 0.0)[plano]
+        px = cam.load(); geral_ = geral[plano]
         import numpy as np
-        a = np.asarray(cam, float); y = np.linspace(0, 1, H)[:, None, None]; sobe = np.clip((y - 0.55) / 0.45, 0, 1) ** 1.6 * 0.75
-        mistura = np.clip(geral + sobe, 0, 1); a[..., :3] = a[..., :3] * (1 - mistura) + np.array(bruma, float) * mistura
+        a = np.asarray(cam, float); y = np.linspace(0, 1, H)[:, None, None]; sobe = np.clip((y - bruma_de) / (1 - bruma_de), 0, 1) ** 1.6 * 0.75
+        mistura = np.clip(geral_ + sobe, 0, 1); a[..., :3] = a[..., :3] * (1 - mistura) + np.array(bruma, float) * mistura
         im = Image.alpha_composite(im, Image.fromarray(a.astype('uint8'), 'RGBA'))
     im.paste((0, 0, 0, 0), (0, H - 6, W, H))          # a última linha não vaza para o alto do painel (a textura repete)
-    im.save(os.path.join(RAIZ, 'assets', 'mapas', 'fundos', 'cidade.png'))
+    im.save(os.path.join(RAIZ, 'assets', 'mapas', 'fundos', f'{arquivo}.png'))
+
+
+def obra():
+    """O centro da cidade visto do alto do prédio da Obra (Jhon, 11/12: "coloque um fundo de cidade igual tem no mapa
+    cidade, tô achando ele muito pelado"): a mesma pintura da Cidade, com os prédios altos — a Obra está a 50 m, entre
+    torres — e a base de cada um se desfazendo mais embaixo, no branco das nuvens (o painel vai até dentro do mar de
+    nuvens do precipício, e as torres parecem nascer dele). Mais torres que passam das outras, prédios mais largos."""
+    # (os planos mais escuros que os da Cidade, e com menos bruma: o painel fica a 192 m, dentro da névoa do mapa, que
+    # já clareia tudo por conta própria — com as cores da Cidade as torres saíam quase brancas contra o céu)
+    planos = (((150, 168, 200), (178, 190, 212), (0.50, 0.92), (90, 220), 2.0),
+              ((116, 136, 176), (160, 170, 194), (0.42, 0.80), (100, 240), 1.2),
+              ((86, 104, 146), (150, 152, 170), (0.34, 0.66), (110, 270), 0.6),
+              ((62, 74, 110), (140, 130, 140), (0.26, 0.52), (130, 320), 0.0))
+    cidade('obra', semente=23, bruma=(222, 226, 234), planos=planos, torre=0.16, bruma_de=0.66, geral=(0.30, 0.16, 0.06, 0.0))
 
 
 def serra():
@@ -222,6 +241,6 @@ def nuvens(lado=512, semente=7):
 if __name__ == '__main__':
     os.makedirs(os.path.join(RAIZ, 'assets', 'mapas', 'fundos'), exist_ok=True)
     os.makedirs(os.path.join(RAIZ, 'assets', 'mapas', 'ceus'), exist_ok=True)
-    quais = sys.argv[1:] or ['cidade', 'serra', 'neon', 'ceu_noite', 'nuvens']
+    quais = sys.argv[1:] or ['cidade', 'obra', 'serra', 'neon', 'ceu_noite', 'nuvens']
     for q in quais: globals()[q]()
     print('fundos:', ', '.join(quais))

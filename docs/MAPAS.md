@@ -289,6 +289,51 @@ O que foi conferido: fotos da altura do jogador em oito pontos e do alto; a coli
 dentro do ruído). **Não conferido**: uma partida jogada, o custo em máquina fraca (a luz rebatida é o que mais pesa) e o
 `TiroDeCimaCidade` (veja `docs/PENDENCIAS.md`).
 
+### A Obra, o Distrito Neon e o Armazém no mesmo acabamento (11/12)
+
+Pedido do Jhon: "mexa nos outros mapas, assim como você fez na Cidade". Deserto e Estação ficam como estão. A planta, a
+colisão, a navegação, as rotas e os pontos de nascer não mudaram em nenhum dos três.
+
+- **Obra** (gerada: `obra.py`): a luz da manhã da Cidade (`'manha'`, sol a 62°/44°) com a luz rebatida (SDFGI 3,4); o
+  material de fotografia ligado no `fps6.tres` (concreto de fôrma, tijolo, madeira, piso), com o branco mais baixo
+  (`cor_max` 0,74): a laje no sol estourava.
+- **Distrito Neon** (a cena é a fonte: mexido no `neon.tscn`): mais claro e menos roxo (exposição 1,05 → 1,22, ambiente
+  1,25 → 1,6 e mais azul, névoa 0,0045 → 0,003, a lua 1,15 → 1,3) e a luz rebatida (SDFGI 1,6), que leva a cor dos
+  letreiros às paredes; no `scifi.tres`, o material de fotografia e o **chão molhado** (`molhado` 0,85, novo no shader):
+  o asfalto e o piso escuros e lisos, com poças que espelham os letreiros. O brilho (glow) não mudou.
+- **Armazém** (a cena é a fonte): o material de fotografia no `armazem_estendido.tres`. A primeira versão (reboco
+  gasto em todas as paredes, chapa com ferrugem nos contêineres) o Jhon reprovou na hora ("muito exagerado e todas
+  iguais... containers também não ficou bom; capriche nos detalhes"). O que ficou: as paredes de **tijolo pintado**
+  (`reboco_foto` 17, a camada `painted_brick`, discreta, `foto_cor` 0,3) com o tom variando **de painel em painel**
+  (`paineis` 1, novo no shader: um tom por célula de 4 × 3 m da parede); os contêineres numa **classe própria**
+  (`conteiner`, 27, `kits/detalhe.py`: o que está dentro da caixa de um `ShippingContainer` do `.json`) com a chapa
+  ondulada de contêiner de verdade (camada 16, `container_side`, 2,6 m, só o relevo — a cor continua a do kit); e o
+  forro como laje de concreto, não reboco. Os mosaicos de fotografia passaram a 5 × 4 camadas (`foto_texturas.py`).
+  A saturação da cena 1,12 → 1,06. A luz (SDFGI, névoa em volume) já era a boa.
+- **As capas** dos três refeitas, esperando a luz rebatida encher (`"quadros": 220` em `FOTOS`).
+
+Conferido: fotos da altura do jogador e de cima; `MapaObra`, `MapaNeon`, `MapaArmazemEstendido`, `TiroDeCimaObra`,
+`EscadaObra`, `EscadaNeon`, `ParedeNoNeon`, `ParedeNoArmazem`, os `Neon…` e o `SomDoMapa` passam. Não jogado, e o custo
+da luz rebatida no Neon (o maior mapa) não foi medido em máquina fraca.
+
+### O centro da cidade em volta da Obra (11/12)
+
+Pedido do Jhon: "no mapa obra, coloque um fundo de cidade igual tem no mapa cidade, tô achando ele muito pelado e sem
+graça". De dentro, a Obra era parede de concreto contra céu vazio: o mar de nuvens fica embaixo da laje e não se vê de
+quem joga. Agora há o painel pintado da Cidade, na versão da Obra (`kits/fundos.py: obra`, a mesma pintura de
+`cidade()`, que ganhou parâmetros — arquivo, semente, planos, bruma — e continua gerando o `cidade.png` igual):
+torres altas (a Obra está a 50 m, entre torres), mais largas, os planos da frente mais escuros e com menos bruma (o
+painel fica a 192 m, dentro da névoa do mapa, que já clareia tudo; com as cores da Cidade as torres saíam quase
+brancas), e a base de cada uma se desfazendo no branco das nuvens. O painel (`m.panorama('obra', …)` em `obra.py`)
+tem 120 m de altura e a base 40 m abaixo da laje, dentro do mar de nuvens: as torres parecem nascer dele. As torres
+se veem por cima dos muros da laje e, inteiras, do segundo e do terceiro piso. A capa foi refeita.
+
+O que não mudou: a planta, a colisão, o `obra.glb` (byte a byte), as rotas e os pontos de nascer; o mar de nuvens e a
+decisão de 27/11 (o prédio acima das nuvens) ficam — a cidade está ao longe, por cima delas. **Desligado, à espera de
+decisão**: `obra.TORRES` põe de volta as torres vizinhas da demo (`House_01..04`, 66 a 95 m, as mesmas que o Jhon
+tirou em 27/11), só desenho, nascendo do mar de nuvens a 45–100 m do centro; dá muito mais presença, mas muda o
+`obra.glb` e o `TiroDeCimaObra` conta malha visível sem colisão. Conferido por fotos (capa e segundo piso); não jogado.
+
 ## Mapas da cena de demonstração (27/11)
 
 Em 27/11 o Jhon trouxe o "Low Poly FPS Bundle" na versão do Unreal (`Archive.zip`: `.uasset` e `.umap`), que tem o que
@@ -352,7 +397,8 @@ python3 src/tools/gerar_mapas.py cidade
   e a parede invisível por fora que seguram quem chega à beira.
 - **A luz**: a de jogo dos mapas de kit (`luz_de_jogo`, abaixo), com o céu calculado do clima — `dia` na Cidade,
   `deserto` no Deserto, `tarde` na Estação e na Obra (sol a 24°). A névoa do mapa não entra no céu (com ela o azul
-  virava lilás). Nos tambores acesos da Cidade, uma lâmpada cor de fogo; nas luminárias da Estação e da Obra, lâmpadas.
+  virava lilás). Nas luminárias da Estação e da Obra, lâmpadas. Os tambores acesos da Cidade **não têm lâmpada** (12/12): a
+  luz cor de fogo de 6 m, sem sombra e sem chama visível, atravessava o terraço e tingia de laranja quem passava embaixo.
 - **O material de cada face** é o detalhe de superfície dos kits (abaixo), como antes: as peças são as mesmas.
 - **O palete carregado da Obra** (`demo.palete`): o `Pallet_02` do Unreal é uma pilha de 1,21 × 1,0 × 1,18 m, empilhável,
   e não veio no FBX. Até a revisão de 27/11 ele era um palete vazio de 15 cm, e o que a demo põe em cima dele (latas,

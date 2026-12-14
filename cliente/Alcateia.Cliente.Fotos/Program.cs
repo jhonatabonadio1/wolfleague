@@ -84,6 +84,8 @@ public static class Program
 		Shoot(outDir, "7_novidades", Logged(), vm =>
 		{
 			vm.GameService.Preview(GameState.Ready, latest, latest);
+			// As notícias do painel (as da tela inicial do jogo), com a arte do jogo no lugar das fotos.
+			vm.News.Preview(News(), () => vm.Game.Art);
 			vm.Game.Tab = GameTab.News;
 			vm.Toast(Tr.F("toast.tag_copied", "LoboGuara#0042"));
 		});
@@ -120,6 +122,26 @@ public static class Program
 		vm.FriendsLink.Preview((JsonObject)JsonNode.Parse(list.ToJsonString()));
 		vm.Friends.Rebuild();
 		return vm;
+	}
+
+	/// <summary>Banners e notícias como o painel os publica (a configuração "noticias").</summary>
+	private static JsonObject News()
+	{
+		static JsonObject B(string category, string title, string body, string cta, string go, string url = "") =>
+			new() { ["category"] = category, ["title"] = title, ["body"] = body, ["image"] = "neon", ["cta"] = cta, ["go"] = go, ["url"] = url, ["on"] = true };
+		static JsonObject S(string category, string title, string body, string date, string url = "") =>
+			new() { ["category"] = category, ["title"] = title, ["body"] = body, ["image"] = "cidade", ["date"] = date, ["url"] = url, ["on"] = true };
+
+		return new JsonObject
+		{
+			["banners"] = new JsonArray(
+				B("Alpha 23", "Partida online sem quedas", "Começa só com todos carregados, bonecos fiéis e registro da rede.", "Ver as notas", "link", "https://example.com/alpha-23"),
+				B("Lobo", "Trinta segundos de fera", "Virar lobo não custa nada e mata em duas garradas. São 30 segundos de cada vez: faça valer.", "Jogar agora", "jogar")),
+			["noticias"] = new JsonArray(
+				S("Mapas", "Cidade com luz e texturas novas", "Manhã dourada, tijolo e reboco com relevo, e o azul nascendo na ponta da avenida.", "11/12", "https://example.com/cidade"),
+				S("Caixas", "Foto da caixa refeita", "A caixa entreaberta com a luz dourada saindo. No jogo a caixa não mudou.", "11/12"),
+				S("Som", "Granada com som de bomba", "As dez explosões foram refeitas: de perto, de longe e de dentro de casa.", "27/11"))
+		};
 	}
 
 	private static JsonObject Friends()

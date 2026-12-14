@@ -368,19 +368,16 @@ public partial class Weapon
 		// para o que tem vida e não é lutador (o boneco do treino).
 		var struckNow = new List<Node3D>();
 		var inArea = new List<Node3D>();
-		foreach (string group in Groups.Fighters)
+		foreach (Node node in Arena.Fighters(_body))
 		{
-			foreach (Node node in _body.GetTree().GetNodesInGroup(group))
-			{
-				if (node == _body || node is not CharacterBody3D other || !other.IsInsideTree()) continue;
-				// Boneco de jogador que ainda não chegou (sem camada) não está no mundo.
-				if (other.CollisionLayer == 0 || other.GetNodeOrNull<Health>("Health") == null) continue;
-				// O travado, se o lobo caiu perto dele, sempre leva: um palmo
-				// de folga para o passo que ele deu entre a queda e a pancada.
-				float slack = other == focus ? 0.6f : 0f;
-				if (TouchesBody(center, radius + slack, other)) struckNow.Add(other);
-				else if (area > radius && other.GlobalPosition.DistanceTo(_body.GlobalPosition) <= area) inArea.Add(other);
-			}
+			if (node == _body || node is not CharacterBody3D other || !other.IsInsideTree()) continue;
+			// Boneco de jogador que ainda não chegou (sem camada) não está no mundo.
+			if (other.CollisionLayer == 0 || other.GetNodeOrNull<Health>("Health") == null) continue;
+			// O travado, se o lobo caiu perto dele, sempre leva: um palmo
+			// de folga para o passo que ele deu entre a queda e a pancada.
+			float slack = other == focus ? 0.6f : 0f;
+			if (TouchesBody(center, radius + slack, other)) struckNow.Add(other);
+			else if (area > radius && other.GlobalPosition.DistanceTo(_body.GlobalPosition) <= area) inArea.Add(other);
 		}
 
 		var query = new PhysicsShapeQueryParameters3D
@@ -394,7 +391,7 @@ public partial class Weapon
 		foreach (var entry in _body.GetWorld3D().DirectSpaceState.IntersectShape(query, 32))
 		{
 			if (entry["collider"].Obj is Node3D thing && !struckNow.Contains(thing)
-				&& !thing.IsInGroup(Groups.Players) && !thing.IsInGroup(Groups.Bots)
+				&& !Arena.IsFighter(thing)
 				&& thing.GetNodeOrNull<Health>("Health") != null)
 				struckNow.Add(thing);
 		}
@@ -425,7 +422,7 @@ public partial class Weapon
 			{
 				if (body == main) continue;
 				Health h = body.GetNode<Health>("Health");
-				if (_health != null && h.Team == _health.Team && !RoomConfig.Rules.FriendlyFire) continue;
+				if (_health != null && h.Team == _health.Team && !Arena.FriendlyFire(_body)) continue;
 				float share = CombatRules.PounceSplash(body.GlobalPosition.DistanceTo(_body.GlobalPosition),
 					PounceSplashInner, area, splash, PounceSplashFar);
 				areaShare[body] = share > 0f && InSight(body) ? share : 0f;

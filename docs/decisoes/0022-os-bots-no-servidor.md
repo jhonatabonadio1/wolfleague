@@ -94,3 +94,79 @@ O servidor (`HostedMatch`, um arquivo novo `HostedMatch.Bots.cs`):
 - O bot continua andando com a física dele, não a do jogador; a migração para
   pilotar `ServerBody` (a segunda opção) continua possível depois, já com os
   bots no servidor.
+
+## Como ficou (11/12)
+
+As quatro etapas entraram juntas. O que mudou em relação ao plano acima:
+
+- **O bot dá o passo dele no passo da partida** (`Bot.HostedStep`, chamado
+  por `HostedMatch.StepBots`), e não na física do Godot. No plano o bot
+  rodava sozinho, como no jogo. O servidor que engasga paga vários passos
+  num quadro, e o bot que andava por conta própria ficava fora do relógio
+  do estado que sai para os jogos. No passo da partida ele anda no mesmo
+  relógio dos corpos dos jogadores (com o servidor sobrecarregado, o boneco
+  do bot solto teve 3 trancos em 6 s, os mesmos da rede limpa), e o tempo
+  dele entra no orçamento do passo que o servidor já mede.
+- **O que é da partida passou a ser perguntado** (`core/Arena.cs`): quem
+  luta, se está valendo, o fogo amigo, onde nasce a granada. O bot, a arma
+  e a granada não leem mais `Match.Current`, `RoomConfig.Rules` nem os
+  grupos direto. O ruído (`NoiseBus`) e o que o time viu (`TeamIntel`)
+  levam o número do mundo; as rotas de ronda são por mundo
+  (`PatrolRoutes.For`). É o item "o que o bot lê de global" inteiro.
+- **A navegação é guardada em números** (`MatchWorld.NavData`: vértices e
+  polígonos), não como recurso do Godot: recurso montado na hora, preso
+  num estático, derruba a saída do processo. Assada no aquecimento do
+  servidor, um mundo por mapa.
+- **O acerto num bot volta o bot no tempo** (`PoseHistory` por bot), como o
+  de jogador em jogador — com o dono, o servidor só tinha o último lugar
+  que ele contava. O jogo manda no acerto o instante em que desenhava o
+  bot (o relógio do estado dele, que agora é a hora do servidor).
+- **A arma do bot que morre** vai para o chão de todos pelo servidor
+  (`Weapon.DropSink`, números a partir de `HostedMatch.ServerDropBase`).
+- **O jogo vira boneco no Welcome** (`NetWire.WelcomeServerBots` →
+  `NetMatch.GiveBotsToServer`): a escalação do saguão ainda diz que os
+  bots são do mestre da sala, e o jogo os cria antes de falar com o
+  servidor de partida; ao entrar, os que criou saem e viram bonecos. O
+  servidor central não mudou.
+- **O jogo de antes de 11/12** (que ainda move bots e fala por eles) é
+  recusado ao primeiro `BotState` numa partida com os bots no servidor, com
+  o recado de atualizar. Sem isso ele jogaria com bots que não existem
+  para mais ninguém.
+- **O caminho do dono não saiu do código.** O modo de repasse não tem mundo
+  no servidor e continua com o dono; e a autoritativa volta a ele com
+  `ALCATEIA_BOTS=dono` no servidor de partida, para o caso de os bots
+  pesarem ou darem defeito em produção sem precisar de versão nova. O
+  `BotLedger`, as cápsulas (`BotProxies`), o teto do tiro de bot e o dono
+  recebendo todos os lugares só valem nesse caminho. Tirar de vez é o que
+  sobra da etapa 4, depois de uma partida de verdade.
+
+O que se perde: o rádio dos bots ("Enemy Spotted!") só tocava na máquina
+do dono e não toca mais online; e no servidor o tiro acha a cápsula, não
+as peças do modelo (lá não há modelo à vista).
+
+## O que se mediu (11/12, sem tela, no servidor de teste dentro do jogo)
+
+- **Custo.** 8 bots numa partida: passo médio de 0,6 ms, 99% abaixo de
+  1,5 ms, o pior 16 ms (orçamento: 16,7). Sala cheia (6 jogadores e 6 bots,
+  150 ms de ping com perda e o servidor engasgando): média 1,0 ms, 99%
+  abaixo de 3,9 ms, o pior 10,5 ms.
+- **Lixo de memória.** O passo com 8 bots gerava 63 MB em 30 s, e o coletor
+  parava o servidor (um passo de 124 ms). Saíram: os raios do bot e do tiro
+  criando consulta, lista e resposta a cada vez; a linha de visão refeita
+  três ou quatro vezes por passo; o corpo sem desenho montando o cadáver e a
+  arma na mão a cada morte (3 MB por morte); e as peças do modelo procuradas
+  num corpo que no servidor não tem modelo à vista (135 ms no primeiro
+  tiro). Ficou em 9 MB em 30 s.
+- **Rede ruim** (limpa, 40, 80, 150, 300 e 500 ms de ping com oscilação e
+  perda, servidor engasgando, a 30 passos por segundo e sobrecarregado):
+  o tiro num bot que anda de lado a 2,8 m/s, a 8 m, é aceito em todas (36 ou
+  37 de 37, nenhum recusado) — igual ao tiro num jogador no mesmo vaivém; a
+  vida no jogo bate com a do servidor em todas; o boneco do bot não some
+  nenhuma vez à vista, fica a 0,3 m do bot com a rede limpa e a 2,3 m com
+  500 ms (é o atraso do desenho vezes o passo dele). A 4 m/s e 500 ms de
+  ping, 14 de 37 tiros são recusados: passa do quanto o servidor volta no
+  tempo (`NetRates.MaxRewind`, 0,3 s), o mesmo limite que vale para jogador.
+- **Não medido:** o servidor de partida de verdade (o processo sem jogo, no
+  Docker ou no Fly), o `testar_online.sh` com `ALCATEIA_NETCODE=autoritativo`
+  e uma partida com gente.
+

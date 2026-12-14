@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scripts/combat/WeaponDefinition.cs" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+Id = "agua"
+DisplayName = "Pistola d'Água"
+Class = 4
+WpCost = 220
+Description = "Uma Super Soaker. Esguicha água sem barulho nenhum, e cada jato machuca de verdade: quatro no corpo, dois na cabeça. Dez jatos por tanque; recarrega bombeando, um jato por bombada, e o tiro interrompe. De longe, só molha."
+Damage = 40.0
+HeadshotMultiplier = 2.0
+Rpm = 300.0
+Mode = 1
+Magazine = 10
+Reserve = 40
+ReloadTactical = 4.1
+ReloadEmpty = 4.1
+ShellByShell = true
+ShellTime = 0.38
+ShellEnter = 0.3
+DrawTime = 0.4
+HolsterTime = 0.3
+SpreadBase = 0.4
+SpreadPerShot = 0.3
+SpreadMax = 2.0
+SpreadRecovery = 8.0
+SpreadDelay = 0.08
+MoveSpreadMultiplier = 1.3
+CrouchSpreadMultiplier = 0.8
+MoveSpread = 0.15
+AirSpread = 2.0
+RecoilVertical = 0.25
+RecoilVerticalLate = 0.25
+RecoilEarlyShots = 1
+RecoilHorizontal = 0.05
+RecoilHorizontalLate = 0.0
+RecoilHorizontalAfter = 0
+RecoilRecovery = 8.0
+Range = 30.0
+FalloffStart = 8.0
+FalloffEnd = 18.0
+FalloffMin = 0.25
+SpeedMultiplier = 1.08
+NoiseRadius = 0.0
+AimFov = 65.0
+AimSpreadMultiplier = 0.7
+AimSpeedMultiplier = 0.7
+AimLift = 0.0
+Water = true
+StarDamage = 3.0
+StarPenetration = 1.0
+StarAccuracy = 2.5
+StarRate = 3.5
+StarMobility = 4.5
+StarRecoil = 5.0
+StarRange = 1.0

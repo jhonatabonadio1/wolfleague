@@ -1,0 +1,31 @@
+{
+ "base": "../../../../assets/personagens/eve_winter/lobo_gelo.glb",
+ "modelo": "rascunho/lava70.blend",
+ "ajustar": [
+  ["LeftArm", "LeftForeArm", "LeftHand"],
+  ["RightArm", "RightForeArm", "RightHand"]
+ ],
+ "pesos_pela_normal": true,
+ "sem_ossos": ["rabo1", "rabo2", "rabo3", "rabo4", "rabo5"],
+ "rabo": {
+  "ossos": ["rabo1", "rabo2", "rabo3", "rabo4", "rabo5"],
+  "acima": 0.35,
+  "faixa": 0.15,
+  "ponta": [0.45, 0.09, 0.05],
+  "ponta_de": [0.8, 1.0]
+ },
+ "atlas": {
+  "tamanho": 2048,
+  "nome": "lobo"
+ },
+ "texturas": {
+  "cor": "rascunho/Meshy_AI_Molten_Lava_Wolf_Warrior_3D_20261212_image-to-3d-texture.png",
+  "normal": "rascunho/Meshy_AI_Molten_Lava_Wolf_Warrior_3D_20261212_image-to-3d-texture_normal.png",
+  "aspereza": "rascunho/Meshy_AI_Molten_Lava_Wolf_Warrior_3D_20261212_image-to-3d-texture_roughness.png",
+  "metal": "rascunho/Meshy_AI_Molten_Lava_Wolf_Warrior_3D_20261212_image-to-3d-texture_metallic.png",
+  "oclusao": "rascunho/ao.png"
+ },
+ "nome_malha": "corpo",
+ "material": "lobo",
+ "saida": "rascunho/out/lobo_fogo.glb"
+}

@@ -25,6 +25,10 @@ public abstract class OnlineGameTest : RegressionTest
 	/// <summary>Lugares a mais na escalação (bots, por exemplo), no servidor e no jogo.</summary>
 	protected virtual OnlineMatch.Seat[] ExtraSeats => Array.Empty<OnlineMatch.Seat>();
 
+	/// <summary>O servidor roda os bots da escalação (decisão 0022), como em
+	/// produção. Falso: o dono os move, como antes (o que o modo de repasse ainda faz).</summary>
+	protected virtual bool ServerBots => true;
+
 	/// <summary>O mapa da partida, no jogo e no servidor.</summary>
 	protected virtual string MapId => "armazem_estendido";
 
@@ -38,7 +42,7 @@ public abstract class OnlineGameTest : RegressionTest
 		var tree = (SceneTree)Engine.GetMainLoop();
 		Server = new TestMatchServer();
 		tree.CurrentScene.AddChild(Server);
-		Server.Start(Authoritative, extra: ExtraSeats, map: MapId);
+		Server.Start(Authoritative, extra: ExtraSeats, map: MapId, hostBots: ServerBots);
 
 		// A partida online, como o saguão a deixaria (OnlineMatch.Launch).
 		Set(nameof(OnlineMatch.Address), "127.0.0.1");
@@ -109,6 +113,7 @@ public abstract class OnlineGameTest : RegressionTest
 	protected sealed class FakeOther
 	{
 		private readonly TestMatchServer _server;
+		private readonly long _account;
 		private readonly InputCommand[] _recent = new InputCommand[InputCommand.Redundancy];
 		private uint _seq;
 		public Vector3 At;
@@ -119,9 +124,12 @@ public abstract class OnlineGameTest : RegressionTest
 		/// (no eixo do jogo, para a frente é Y negativo: Input.GetVector).</summary>
 		public sbyte Move;
 
-		public FakeOther(TestMatchServer server, Vector3 at, float yaw, float pitch)
+		/// <param name="account">De quem são os comandos: o segundo jogador, ou
+		/// outro jogador sem jogo que o teste pôs na escalação.</param>
+		public FakeOther(TestMatchServer server, Vector3 at, float yaw, float pitch, long account = TestMatchServer.OtherAccount)
 		{
 			_server = server;
+			_account = account;
 			At = at;
 			Yaw = yaw;
 			Pitch = pitch;
@@ -137,7 +145,7 @@ public abstract class OnlineGameTest : RegressionTest
 				Buttons = Move > 0 ? InputButtons.Forward : InputButtons.None,
 				HeldSlot = (byte)Slot.Primary, HasSpawn = true, Spawn = At.ToNumerics()
 			};
-			_server.FromOther(NetCommands.InputPacket(_recent, _seq, new byte[256]));
+			_server.From(_account, NetCommands.InputPacket(_recent, _seq, new byte[256]));
 		}
 
 		public void Status(string primary = "m4a4", float hp = 200f)
@@ -147,7 +155,7 @@ public abstract class OnlineGameTest : RegressionTest
 			w.Write(primary); w.Write("deagle");
 			w.Write((short)30); w.Write(false); w.Write((byte)1); w.Write(0f); w.Write(0f);
 			w.Write(false);
-			_server.FromOther(stream.ToArray());
+			_server.From(_account, stream.ToArray());
 		}
 
 		/// <summary>Um acerto nesta conta, como o jogo do atirador manda.</summary>
@@ -162,7 +170,7 @@ public abstract class OnlineGameTest : RegressionTest
 			w.Write(from);
 			w.Write(_seq + 1);
 			w.Write((double)_server.Tick - NetRates.InterpolationDelay * NetRates.TickRate);
-			_server.FromOther(stream.ToArray());
+			_server.From(_account, stream.ToArray());
 		}
 	}
 

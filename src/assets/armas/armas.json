@@ -1,5 +1,86 @@
 {
  "armas": {
+  "agua": {
+   "limites": [
+    [
+     -0.045,
+     -0.148,
+     -0.393
+    ],
+    [
+     0.045,
+     0.131,
+     0.167
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.017,
+      -0.078,
+      0.012
+     ],
+     "dedos": [
+      0.3,
+      -0.3,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.35
+     ],
+     "pose": "punho"
+    },
+    "esquerda": {
+     "alvo": [
+      0.004,
+      -0.135,
+      0.035
+     ],
+     "dedos": [
+      0.83,
+      0.25,
+      -0.5
+     ],
+     "palma": [
+      -0.2,
+      1,
+      -0.2
+     ],
+     "pose": "apoio"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/agua/corpo_agua.obj",
+     "material": "res://src/assets/armas/agua/T_Agua_D.png",
+     "no": ""
+    },
+    {
+     "malha": "res://src/assets/armas/agua/ferrolho_agua.obj",
+     "material": "res://src/assets/armas/agua/T_Agua_D.png",
+     "no": "Ferrolho"
+    },
+    {
+     "malha": "res://src/assets/armas/agua/magazine_agua.obj",
+     "material": "res://src/assets/armas/agua/T_Agua_D.png",
+     "no": "Magazine"
+    }
+   ],
+   "pontos": {
+    "Ejecao": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Muzzle": [
+     0.0,
+     0.026,
+     -0.3926
+    ]
+   }
+  },
   "ak74": {
    "limites": [
     [
@@ -1725,6 +1806,66 @@
      -0.5499
     ]
    }
+  },
+  "machado": {
+   "limites": [
+    [
+     -0.013,
+     -0.084,
+     -0.144
+    ],
+    [
+     0.013,
+     0.356,
+     0.05
+    ]
+   ],
+   "maos": {
+    "direita": {
+     "alvo": [
+      0.013,
+      -0.02,
+      0.012
+     ],
+     "dedos": [
+      0.1,
+      0.15,
+      -1
+     ],
+     "palma": [
+      -1,
+      0,
+      -0.1
+     ],
+     "pose": "fechada"
+    },
+    "esquerda": {
+     "alvo": [
+      -0.3,
+      -0.05,
+      -0.05
+     ],
+     "dedos": [
+      0.3,
+      0.35,
+      -1
+     ],
+     "palma": [
+      0.5,
+      -1,
+      0
+     ],
+     "pose": "aberta"
+    }
+   },
+   "partes": [
+    {
+     "malha": "res://src/assets/armas/machado/machado.obj",
+     "material": "res://src/assets/armas/machado/T_Machado_D.png",
+     "no": ""
+    }
+   ],
+   "pontos": {}
   },
   "mp153": {
    "limites": [

@@ -81,6 +81,7 @@ Suba mais com `docker compose up -d --scale partida=3` — tirando do
 | `ALCATEIA_GAME_PORT` | Porta UDP do servidor de partida | `7777` |
 | `ALCATEIA_MATCHES` | Quantas partidas o servidor de partida joga ao mesmo tempo | `4` |
 | `ALCATEIA_NETCODE` | `autoritativo`: o servidor de partida move os corpos (decisão 0011) e decide vida, acerto e morte (0016); vazio ou `repasse`: cada jogo move o seu e decide a própria vida (0008) | vazio |
+| `ALCATEIA_BOTS` | (servidor de partida, na autoritativa) vazio: o servidor roda os bots da sala (decisão 0022); `dono`: voltam para a máquina do dono da sala, como antes de 11/12 | vazio |
 | `ALCATEIA_API` | (jogo e servidor de partida) onde fica o servidor; passa por cima do endereço fixo do jogo | — |
 | `ALCATEIA_SESSION_DAYS` | Validade do login | `30` |
 | `ALCATEIA_DOWNLOADS` | De onde o cliente de instalação baixa o jogo: o endereço público da pasta com os manifestos e os pacotes (um balde do R2). O cliente pergunta em `GET /v1/client`. O pipeline grava no Fly a partir do `R2_PUBLIC_URL` | vazio (o cliente avisa que não está configurado) |
@@ -121,7 +122,8 @@ Suba mais com `docker compose up -d --scale partida=3` — tirando do
    (`Referee`) valida os abates e manda o placar e o relógio.
    Quem sai da partida no meio sai da sala e vai para o lobby; o
    mestre passa ao próximo jogador, e os bots dele passam para a
-   máquina desse jogador (pacote `BotOwner`). Com vaga, dá para entrar
+   máquina desse jogador (pacote `BotOwner`; só no repasse — na
+   autoritativa os bots são do servidor e ficam). Com vaga, dá para entrar
    na sala jogando: a pessoa entra na sala, escolhe o lado (só um que
    não deixe um time com dois a mais) e entra na partida
    (`room.enter`). Quem já jogou volta no lugar dele (com o que tinha
@@ -183,7 +185,24 @@ ritmo, arma, de onde saiu), aplica o dano e decide a morte; renascer só
 passada a espera e na base do time. No fim de cada partida escreve no log
 quantos acertos valeram e os recusados por motivo ("Acertos em …"); cada
 recusa suspeita conta contra quem atirou e vai no resultado
-(`rejectedHits`). A forma, a arma na mão e os bots ainda são do jogo.
+(`rejectedHits`). A arma na mão ainda é do jogo; a forma é conferida
+(decisão 0019) e os bots rodam no servidor (decisão 0022, abaixo).
+
+**Os bots no servidor** (decisão 0022, 11/12, `HostedMatch.Bots.cs`): na
+autoritativa o servidor de partida roda os bots da sala dentro do mundo
+da partida (`MatchWorld.SpawnBot`), com o `Bot` de sempre — o cérebro, o
+corpo, a arma e a vida. O mundo guarda do mapa a malha de navegação
+(assada uma vez por mapa, no aquecimento) e as rotas de ronda; o bot dá o
+passo dele no passo da partida, como os corpos dos jogadores. Cada jogo
+recebe o estado de cada bot que pode ver ou ouvir, 30 vezes por segundo,
+com a hora do servidor, e o desenha como boneco; o tiro do bot é aplicado
+no corpo do servidor (o jogador recebe `Damage`, os outros `Hurt`), e o
+tiro num bot é conferido como o de jogador em jogador, voltando o bot no
+tempo até onde o jogo o via. Nenhum jogo é dono de bot: o Welcome diz
+(`NetWire.WelcomeServerBots`), e o jogo que ainda falar por um bot (um
+jogo de antes de 11/12) sai da partida com o recado de atualizar.
+`ALCATEIA_BOTS=dono` no servidor devolve os bots ao dono da sala. No
+repasse (sem mundo no servidor) continua o dono.
 
 **Fluidez com a rede ruim** (decisão 0018, `FluidezAutoritativo` e
 `FluidezRepasse`): o jogo de verdade ligado a um servidor de partida no
@@ -226,7 +245,7 @@ Subir e descer escada andando, correndo, pulando e agachando, a 20 ms, não deu 
 inteira com bots, no Docker), o criador terminou com 0 correções.
 
 **Contra wallhack e aimbot** (decisão 0019, `HostedMatch.Sight` e `AimAudit`): cada jogador só recebe o lugar do
-inimigo que pode ver ou ouvir (o dono dos bots da sala recebe todos); a mira de cada acerto de arma de fogo é
+inimigo que pode ver ou ouvir (com os bots no servidor ninguém recebe todos; com `ALCATEIA_BOTS=dono`, o dono dos bots recebe); a mira de cada acerto de arma de fogo é
 contada e vai no resultado (`aimHits`, `aimSnaps`), junto com as formas recusadas (`refusedForms`). `ALCATEIA_NEBLINA=0`
 desliga o filtro de visão.
 
@@ -359,19 +378,40 @@ não recebeu neste período (`loot_gifts`, chave conta + `dia:AAAA-MM-DD` ou
 `box: "caixa_brinde"` (`LootRules.RollGift`). `PUT /settings/caixas` junta
 o que recebe com a tabela valendo: mandar só `gift` não mexe nas chances.
 
+## Imagens das notícias (11/12)
+
+As imagens que o painel envia para as notícias (Jhon: "upload da imagem que
+eu quiser") moram no banco (tabela `images`), não no disco: o contêiner do
+servidor é `read_only` e a máquina do Fly pode ser trocada. O nome de cada
+uma é o começo do SHA-256 dos bytes (`ImageRules`, no domínio): a mesma
+imagem enviada duas vezes é uma linha só, e um nome nunca passa a apontar
+para outra imagem, então `GET /v1/imagens/{id}` sai com cache de um ano e o
+jogo (`user://cache/imagens/`), o cliente de instalação e o navegador
+guardam para sempre. O servidor segura as últimas 48 em memória
+(`ImageService`): a tela inicial de cada jogador não vai ao banco. Só PNG,
+JPEG e WebP, pelo conteúdo, até 2 MB (`POST /admin/v1/images`, o único
+pedido que passa do teto de 128 kB). As capas dos mapas, que já estão nos
+arquivos do painel, saem também na porta do jogo (`GET /v1/capas/{arquivo}`)
+para o cliente de instalação mostrar a notícia com a capa, como o jogo.
+
 ## O que ainda não faz
 
 - **No modo de repasse (o padrão) não é à prova de trapaça** — a vida e
   o acerto moram nas máquinas dos jogadores (`docs/decisoes/0008`). Para
   ranking público, `ALCATEIA_NETCODE=autoritativo`: lá o servidor decide
   vida, acerto e morte (decisão 0016), e confere a forma (decisão 0019).
-  Mesmo nela, a arma na mão ainda vem do jogo e os bots são da máquina do
-  dono da sala (o servidor limita o que rendem e mata o que ele não mata;
-  por movê-los, o dono recebe o lugar de todos).
-- **Bots online andam na máquina de um jogador**: a do dono da sala
-  (`docs/decisoes/0008`); se ele sai, passam para o próximo jogador
-  ligado; sem ninguém, saem junto. A
-  dificuldade é da sala: o dono escolhe ao criar e muda na própria sala.
+  Mesmo nela, a arma na mão ainda vem do jogo. Os bots, desde 11/12, rodam
+  no servidor (decisão 0022).
+- **No repasse, os bots online andam na máquina de um jogador**: a do dono
+  da sala (`docs/decisoes/0008`); se ele sai, passam para o próximo jogador
+  ligado; sem ninguém, saem junto. Na autoritativa são do servidor de
+  partida e ficam até o fim. A dificuldade é da sala: o dono escolhe ao
+  criar e muda na própria sala (o servidor a recebe na escalação).
+- **O bot no servidor leva tiro na cápsula** (lá não há modelo à vista), e
+  o tiro dele também acerta a cápsula do jogador: o braço aberto e o vão
+  entre as pernas, que no jogo o tiro atravessa, lá contam como corpo; a
+  cabeça é a faixa de cima da cápsula. **O rádio dos bots** ("Enemy
+  Spotted!") não toca online: era da máquina do dono.
 - Sem reconexão automática (quem cai volta para a sala; de lá, entra de
   novo pela sala, se houver vaga). Quem entra no meio vê a linha de cada
   jogador zerada no placar (o placar dos times vem certo).

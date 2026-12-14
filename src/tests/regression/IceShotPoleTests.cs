@@ -20,7 +20,7 @@ public sealed class IceShotPoleTest : RegressionTest
 		await b.BecomeWolf();
 		Player p = b.Player;
 		Weapon weapon = b.Weapon;
-		weapon.IcePowerOverride = true;
+		weapon.PowerOverride = IceRules.PowerId;
 		weapon.GrantIceShot();
 
 		// No alto, longe do cenário: um chão, o alvo (um muro a 9 m) e, rente às

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 As texturas de fotografia do material das superfícies (``assets/mapas/detalhe/superficie.gdshader``, o caminho
-``foto``): junta os conjuntos do Poly Haven (CC0) em três mosaicos de 4 × 4 camadas de 1024 px, que o Godot importa como
+``foto``): junta os conjuntos do Poly Haven (CC0) em três mosaicos de 5 × 4 camadas de 1024 px, que o Godot importa como
 Texture2DArray —
 
     assets/mapas/detalhe/foto_c.jpg   a cor de cada camada **dividida pela cor média dela** (0,5 = a média): o material
@@ -30,7 +30,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(os.path.dirname(AQUI))
 PACOTES = os.path.join(RAIZ, "assets", "pacotes", "polyhaven", "texturas")
 DESTINO = os.path.join(RAIZ, "assets", "mapas", "detalhe")
-LADO, COLUNAS, LINHAS = 1024, 4, 4
+LADO, COLUNAS, LINHAS = 1024, 5, 4
 
 # (o id no Poly Haven, o que é). A posição na lista é a camada.
 CAMADAS = [
@@ -50,6 +50,8 @@ CAMADAS = [
     ("cobblestone_pavement", "calçamento de pedra"),    # 13
     ("painted_metal_shutter", "porta de enrolar"),      # 14
     ("concrete_pavement_02", "calçada de placas grandes"),  # 15
+    ("container_side", "chapa ondulada de contêiner"),      # 16 (o Armazém, 11/12)
+    ("painted_brick", "tijolo pintado (parede de galpão)"),  # 17 (o Armazém, 11/12)
 ]
 
 

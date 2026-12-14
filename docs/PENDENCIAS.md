@@ -7,6 +7,47 @@ pendências técnicas que já se conhecem.
 Resolveu um item? Tire daqui e escreva no `CHANGELOG.md`. Achou um novo?
 Ponha aqui, com o que se sabe dele.
 
+## Barut Darkness, o lobo de fogo (11/12)
+
+- **Ninguém jogou com ele**: o poder de fogo foi visto em fotos (cada efeito parado no tempo, `fotos_fogo.tscn`) e a
+  terceira pessoa na vitrine. Falta: o dano do fogo numa partida (offline e online autoritativa), se 230 dentro do
+  chão e 170 nas labaredas estão no ponto, os sons de ouvido (`fogo_*`, sintetizados) e as chamas com o lobo correndo.
+- **O vestir do humano é medido, não esculpido**: as juntas do modelo do Meshy foram medidas em fotos; de perto o
+  punho da luva do Barut cobre o vão até a manga, mas sobra um ponto de pele visto de baixo.
+- **O lobo de fogo é o modelo de lava do Jhon no esqueleto dos lobos** (12/12): visto em fotos, parado e nas poses
+  do jogo, ao lado dos outros. O que pede olho, jogando: a malha dobrando em movimento (os pesos vêm do lobo da Eve
+  Winter, pelo ponto mais perto), o rabo (é o dela, pintado de carvão com ponta vermelha: o modelo não tem), a força
+  da lava acesa (`FireChargedGlow` 1,0) e o lugar das labaredas nos braços (`FireArms`, acertado no corpo anterior).
+- **Efeitos de fogo só em foto parada**: o rastro das labaredas correndo e na garrada, a cor de inimigo (carmim) nos
+  braços e na bola, mapas escuros e a bola saindo das mãos numa partida não foram vistos.
+- **Rastro da bola, dor do lobo e rumo da bola (12/12, à noite) sem olho nem ouvido**: o rastro novo (`FireTrail`) foi
+  visto numa foto de lado, não de trás (como quem atira vê) nem em movimento; os `lobo_dor_1..6` novos foram medidos
+  (duração, volume, altura da voz), não ouvidos; o limite de 10° do rumo da bola (`IceAimMaxTurn`) foi medido contra
+  muros, não jogado — conferir se o desvio que o Jhon via sumiu, e se de perto a bola passar ao lado do ponto mirado
+  não incomoda.
+- **As chamas simuladas (12/12) pedem olho em movimento**: são folhas de 64 quadros tocadas a 30 por segundo
+  (`fogo_folha_chama.png` em laço, `fogo_folha_estouro.png` uma vez), vistas só em fotos paradas. Conferir jogando: a
+  emenda do laço da chama (os 14 últimos quadros se misturam com os primeiros), o rastro da bola a 60 m/s (três bocas
+  em fila para não sair em tufos), a borda da ultimate vista de dentro num mapa fechado (80 cartões de até 4 m, meio
+  transparentes) e o custo dela numa máquina fraca. A fumaça e o miolo da bola continuam desenhados no shader.
+- **O .zip do lobo de lava do Meshy e o `Unknown.png` (a thumb) continuam na raiz** do repositório (o que entrou no jogo está em
+  `src/assets/personagens/barut_darkness/`; as fichas do vestir apontam para uma pasta de rascunho fora dele).
+
+## Sons das armas e do lobo de gelo (11/12)
+
+- **Ninguém ouviu os sons novos no jogo**: os tiros da SKS, do Timberwolf, da MP-153, da AK-74, da SVD e da SCAR-H
+  (de gravação) e os sons do poder de gelo refeitos foram conferidos por medida (volume, timbre,
+  instantes do ferrolho). O que decidir de ouvido: o volume do ferrolho do Timberwolf (hoje 14 a 17 dB abaixo do
+  tiro, no seu; 25 no dos outros), se a SKS com silenciador ficou abafada demais ou de menos. Os sons do uivo e da
+  bola de gelo foram refeitos de novo em 12/12, à noite (o rugido normal, e por cima neve, cristais brilhantes e o
+  escudo surgindo: `gelo_uivo`, `gelo_uivo_fim`, `gelo_carga`, `gelo_disparo`), medidos e não ouvidos: falta ouvir se
+  os cristais soam a brilho (e não a sininho de música) e se o uivo está no volume certo contra o rugido. O `gelo_uivo` e
+  o `gelo_disparo` viraram gravação na mesma noite (`src/tools/lobo/gelo/gravacoes.py`): falta ouvir se o fundo do
+  uivo está no volume certo contra o rugido e se o corte do disparo começa no ponto certo (hoje no primeiro estalo
+  da rajada; `DISPARO['de']`).
+- **O AR-15, o M4A4 e a Desert Eagle** continuam com os sons de antes (o AR-15 é gravação de outro pacote; o M4A4 é ele
+  um nada mais agudo). A biblioteca tem AR-15 e Walther PPQ de perto se um dia forem refeitos no mesmo caminho.
+
 ## Vitória, derrota e caixas: o impacto (pedidos do Jhon, 11/12)
 
 - **A foto da caixa de recompensa está escura e sem impacto** (`src/assets/ui/armas/caixa.png`, `caixa_brinde.png`,
@@ -17,6 +58,22 @@ Ponha aqui, com o que se sabe dele.
 - **As letras de vitória e derrota têm um gradiente pobre**, "sem qualidade" — e provavelmente as do nome da raridade na
   caixa também (a mesma vinheta, `VerdictBanner`). Pedido: letras mais bonitas, com borda, brilho e acabamento.
 
+## Corrida em parede e efeitos de tiro (11/12)
+
+- **Ninguém jogou** a corrida em parede nova (só parede de 2 m ou mais, em linha reta, sem poste nem placa) nem os
+  efeitos novos (impacto da bala por material, clarão e luz do tiro, cápsula que quica, pingos e poça de sangue). Os
+  efeitos foram vistos em fotos de uma vitrine; o clarão novo, só as formas paradas, não pela arma na mão.
+- **O tonel grande e a barreira de gelo** ainda seguram o lobo, que dá a volta neles (`WallRunsBigRound`). Se "só em
+  linha reta" vale para eles também, é desligar.
+- **Outdoor grande e fino segura o lobo**: a grossura não pode decidir, porque as fachadas dos mapas de kit são chapas
+  de 1,7 cm (medido no Neon).
+- **No escuro o sangue no ar fica vermelho vivo demais** (o material dele não recebe luz). Já era assim.
+- **16 testes da bancada reprovam igual com e sem estas mudanças** (conferido numa cópia em 11/12), quase todos do
+  especial do lobo (Q): `CargaDoSalto`, `CtrlCliqueNoMac`, `DanoDeQueda`, `EfeitosDoLobo`, `EspecialArmado`,
+  `EspecialEmArea`, `EspecialNaCidade`, `EspecialOnline`, `EspecialPreciso`, `GolpeNoCenario`, `TravaAtrasDoPoste`,
+  `LoboCanhaoDeVidro`, `MovimentosOnline`, `CorpoPrecisoNoTiro`, `MaosPadrao`, `PeNoChaoEve`. A causa não foi
+  procurada. E a etapa de código repetido reprova por `IceAimPose.cs` (419–424 e 503–508).
+
 ## Mapas: o acabamento novo (11/12)
 
 - **`TiroDeCimaCidade` reprova com a Cidade nova** (4 tiros parados em caixa invisível). A colisão do mapa é igual à de
@@ -26,9 +83,12 @@ Ponha aqui, com o que se sabe dele.
   parecidos na Cidade e reprova também o Deserto por dispersão (28 de 34): é decisão do Jhon mexer no teste ou nas
   barreiras da beira.
 - **`EspecialNaCidade` já reprovava** na pasta com a cena de antes (11/12; não é do mapa).
-- **Faltam a Obra, o Distrito Neon e o Armazém** no mesmo acabamento (pedido do Jhon, 11/12). O caminho de fotografia do
-  material já serve aos três: é ligar `foto` no `.tres` do kit e acertar a luz de cada um.
+- **Obra, Neon e Armazém novos não foram jogados**, e a luz rebatida (SDFGI) do Neon, o maior mapa, não foi medida em
+  máquina fraca. Se pesar, a Qualidade Baixa pode desligá-la só ali (hoje `Settings.ApplyQuality` mantém o que o mapa pede).
 - **A Cidade nova não foi jogada**, nem medida em máquina fraca: a luz rebatida (SDFGI) é o que mais pesa.
+- **Os tambores da Cidade ficaram apagados** (12/12): a lâmpada cor de fogo deles saiu porque tingia a rua de laranja sem
+  chama nenhuma à vista. Para acendê-los de novo é preciso a chama (o `chamas.py` do lobo de fogo faz uma folha de
+  quadros) e a luz com sombra, só no tambor que se vê.
 
 ## Caixas de recompensa (28/11)
 
@@ -104,19 +164,40 @@ O chat da partida, o da sala e as conversas com os amigos entraram
 
 - **A espera do carregamento com dois jogos de verdade (7/12).** A partida começa com metade dos jogadores e a tela de carregamento espera por isso (CHANGELOG). Falta rodar `src/tools/testar_online.sh` (pede `docker compose stop partida`) e ver jogando com alguém de internet lenta: a tela de quem já carregou, a marca de quem chegou, e o lento entrando com a partida valendo.
 
-- **Os bots no servidor** (item 3 da decisão 0011) — o maior buraco que sobra, e o que segura os outros. Hoje o dono
-  da sala ainda decide onde o bot está e em quem atira; o servidor limita o dano, o ritmo, o teleporte e mata o bot
-  que o dono não mata. O que falta para rodar o bot no servidor de partida, na ordem:
-  1. O mundo do servidor guardar a navegação e as rotas do mapa (`MatchWorld.Strip` tira tudo o que não colide).
-  2. O que o bot lê de global passar a ser da partida: `Match.IsLive`/`Match.Current`, `RoomConfig.Rules`,
-     `TeamIntel`, `MatchRandom`, e os grupos (`Groups.Fighters`) — um servidor roda 4 partidas no mesmo processo, e o
-     bot de uma enxergaria os corpos da outra.
-  3. O dano direto (bot → jogador e jogador → bot) sair pelo servidor: `Damage`/`Hurt`, o juiz e a morte.
-  4. O servidor mandar o estado e o ataque de cada bot (os jogos já sabem desenhar o bot de outra máquina).
-  5. Os jogos deixarem de mover bots (`BotOwner`, `Touch`, `BotHit`, `BotDied` saem) e os testes online de bot mudarem.
-  6. Medir o passo do servidor com 12 bots pensando (hoje: 0,4 ms com 16 corpos sem cérebro).
-- **Wallhack: o dono dos bots recebe o lugar de todos** (a máquina dele move os bots). Fecha com o item acima. Em
-  partida sem bots o filtro vale para todos.
+- **Os bots no servidor: feito em 11/12 (decisão 0022), falta validar fora do teste.** O servidor de partida roda
+  os bots da sala; nenhum jogo é dono de bot, e o dono da sala não recebe mais o lugar de todos. O que falta:
+  - **Rodar com o servidor de partida de verdade**: `ALCATEIA_NETCODE=autoritativo src/tools/testar_online.sh` (e com
+    `--voltar`). O script e o robô foram atualizados (na autoritativa esperam `bots_meus=0` e os bots como bonecos nos
+    dois jogos), mas **não foram rodados**: o Docker estava em uso por outra sessão, e o script pede parar o servidor
+    de partida dele. Tudo o que foi medido saiu do servidor de teste dentro do jogo (`TestMatchServer`).
+  - **Uma partida com gente e bots**, olhando: o bot virando a esquina (o filtro de visão vale para ele agora), o tiro
+    do bot em quem joga com ping alto, a morte e o renascer do bot, a arma dele no chão.
+  - **O custo no Fly**: medido aqui, 8 bots custam 0,6 ms por passo (99% abaixo de 1,5 ms) e 9 MB de lixo de memória
+    em 30 s. O relatório do servidor a cada 30 s ("Server step: ...") agora diz quanto do passo é dos bots. Se pesar:
+    `ALCATEIA_BOTS=dono` no servidor de partida devolve os bots ao dono da sala, sem versão nova.
+  - **Subir o jogo e o servidor de partida juntos.** O jogo de antes de 11/12 numa partida com os bots no servidor é
+    recusado ao primeiro pacote de bot ("jogo desatualizado"); o jogo novo com o servidor antigo segue como antes.
+  - **O aquecimento do servidor ficou mais longo**: monta um mundo por mapa para assar a navegação (61 ms no
+    Armazém; os outros não foram medidos) e o bot. Conferir o tempo até o servidor se oferecer à frota.
+  - **O caminho do dono ainda está no código** (o repasse precisa dele, e `ALCATEIA_BOTS=dono`): `BotLedger`,
+    `BotProxies`, o teto do tiro de bot e o dono recebendo todos os lugares. Tirar da autoritativa depois de uma
+    partida de verdade; os testes `VidaNoServidor` (a parte do bot) e `EncostaNoBotOnline` são desse caminho.
+  - **No servidor o tiro acha a cápsula**, não as peças do modelo: o bot acerta um pouco mais (o vão entre o braço e
+    o corpo conta) e a cabeça é a faixa de cima da cápsula. Vale para o tiro do bot em jogador e em outro bot.
+  - **O rádio dos bots** ("Enemy Spotted!") não toca mais online (só tocava na máquina do dono). Se fizer falta, o
+    servidor pode mandar o call pelo pacote `Radio` que já existe.
+  - **Bot não tem o poder de gelo nem o de fogo** (não lança); como vítima, fica lento ou parado no servidor.
+  - **O primeiro tiro, a primeira granada e o primeiro golpe de lobo** de um bot num processo novo ainda custam de 5
+    a 20 ms (o C# compilando na hora). O aquecimento só monta o bot, não o faz lutar.
+  - **Testes propostos (decisão 0020), esperando o sim do Jhon:**
+    - `BotsNoServidor` (regressão) — o servidor roda os bots, o boneco acompanha, o tiro vale nos dois sentidos, o bot
+      morre, pontua e renasce na base — sem ele, um dos quatro quebrado passa em silêncio (o jogo não tem bot de
+      verdade para mostrar o defeito) — 1 processo, ~35 s. O rascunho está pronto.
+    - `BotsRedeRuim` (regressão) — em nove redes, o tiro num bot andando é aceito, a vida do jogo bate com a do
+      servidor e o boneco não some — pega a volta no tempo do bot quebrada, que só aparece com ping — 1 processo,
+      ~3 min (entraria na lista dos lentos). O rascunho está pronto.
+    - `juiz: os bots do servidor` (unidade, crescer o `RefereeTests`) — ninguém fala por um bot do servidor, ele não
+      sai quando um jogador sai, e o lugar de bot que entra depois também é do servidor — ~0 s.
 - **O filtro de visão não foi jogado**: os testes passam (o boneco some e reaparece sem deslizar), mas o inimigo
   aparecendo ao virar a esquina precisa ser visto numa partida de verdade. Se aparecer atrasado: `SightRules.LookAhead`
   e `HoldTicks`; para desligar, `ALCATEIA_NEBLINA=0` no servidor de partida.
@@ -161,7 +242,7 @@ O chat da partida, o da sala e as conversas com os amigos entraram
 - O `sprint_fwd.fbx` tem 15 MB (veio com a pele do X Bot); dá para trocar
   por um só com o esqueleto. O `Rifle Run.fbx` e o zip do tutorial na raiz
   do projeto não são usados pelo jogo e podem sair de lá.
-- De lado o humano ainda patina (só há strafe andando).
+- De lado o humano ainda patina (só há strafe andando). Em 11/12 o quadril do passo de lado foi girado para a frente e a diagonal deixou de puxar a corrida do Shift (o corpo parecia inclinado); o pé patinando continua, e só um clipe de corrida de lado resolve.
 
 ## Para o alpha (anotado em 25/11)
 
@@ -192,13 +273,13 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
   distância (cresce até 3,2×), morte sem autor no feed, voz de
   vitória/derrota junto do texto, no máximo 3 contas salvas no login.
 - **Servidor autoritativo, o que ainda é do jogo**: a forma e a arma na mão
-  (o servidor só confere o acerto contra elas), os bots (máquina do dono da
-  sala) e a guarda do especial do lobo. O servidor ainda manda todos os
-  corpos para todos (wallhack).
+  (o servidor só confere o acerto contra elas) e a guarda do especial do
+  lobo. (Os bots são do servidor desde 11/12, e o filtro de visão vale
+  para todos: decisões 0019 e 0022.)
 - **Segurança do servidor autoritativo, para depois do alpha** (anotado em
   25/11; aceito no alpha aberto). Ainda vêm do jogo: a forma (humano ou
-  lobo), a arma na mão (o servidor só confere o acerto contra elas), os
-  bots (rodam na máquina do dono da sala) e a guarda do especial do lobo.
+  lobo), a arma na mão (o servidor só confere o acerto contra elas) e a
+  guarda do especial do lobo (os bots, não mais: decisão 0022, 11/12).
   E o servidor manda **todos os corpos para todos**: wallhack (ver
   através da parede) é possível com um jogo adulterado. Ordem sugerida:
   1. **Não mandar inimigo fora de vista** (o servidor já tem o mapa e o
@@ -206,7 +287,7 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
      aparece num alpha aberto.
   2. **A forma e a arma na mão decididas pelo servidor**, a partir do
      comando de troca.
-  3. **Os bots no servidor de partida**, em vez da máquina do dono.
+  3. ~~Os bots no servidor de partida, em vez da máquina do dono.~~ Feito em 11/12 (decisão 0022).
   Enquanto isso: acompanhar no painel os alertas de acerto recusado
   (`rejectedHits`, alerta a partir de 15 numa partida) e a ficha dos
   jogadores com suspeita (`Plausibility`).
@@ -231,6 +312,27 @@ testes de movimento alinhados (Jhon). O que falta antes de abrir:
 
 - **Rugido do lobo AAA+**: melhorar o efeito do rugido (R).
 - **Loja e perfil**: ajustar a visualização das duas telas, e o ícone do perfil.
+- **A pistola d'água e o machado (11/12): estão no jogo; o que falta** (CHANGELOG).
+  - **Licença da pistola d'água (bloqueia lançamento público):** a Super Soaker 50 veio em `source.zip` (na raiz; cópia em
+    `src/assets/pacotes/reais/origem/`), sem autor nem licença — o `.fbx` só diz que foi exportado do Blender 2.80. É do
+    Jhon dizer de onde veio; sem isso não tem linha em `Credits.cs`. O machado está resolvido: "Axe" de Yury Misiyuk
+    (Sketchfab, CC BY 4.0), creditado.
+  - **Falta validar jogando** (12/12: o machado — tamanho, pegada, machadadas de uma mão — e a recarga da pistola d'água
+    — tira pela frente, bolso, bombadas — foram refeitos pelas fotos de fora que o Jhon mandou; depois de ele jogar, a
+    segunda rodada — a mão fechando no tanque, o esguicho sutil, a machadada única de trás para a frente, a forte de duas
+    mãos e a textura nova — e a terceira — a concha na ponta do tanque, o tanque novo derramando no chão, as três bombadas
+    lineares, a machadada com pulso e antecipação, a forte pelo meio — foram conferidas em fotos da primeira pessoa, do
+    Blender e da vitrine do jogo nos três personagens, não jogando; a quarta (12/12, de noite) — a recarga bombeada, um
+    jato por bombada, a mão na alça, a corrida da pistola, os braços do machado dados pelo braço, o parado com o braço da
+    faca, os cotovelos da forte afastados, os dois golpes mais rápidos — só na primeira pessoa, em fotos do Blender e por
+    medida; a quinta (13/12) — a vista de fora das duas e os golpes do machado pegando antes — em fotos do Blender e da
+    vitrine do jogo nos quatro personagens): os números (`AJUSTES.md` §7 e §8) são a primeira proposta; ninguém ouviu os sons (sintetizados, conferidos
+    por medida); os 0,07 s até a machadada pegar e os 0,32 s da forte são palpite de sensação (`Arsenal.KnifeStats`).
+  - **De fora, a coronhada da pistola d'água** (a da P9, de antes) dobra o pulso direito até 45–62° e o esquerdo, que fica
+    livre, até 77° (Eve) e 100° (Barut) além do da primeira pessoa (`mao_manny_anim`, a medida de cada clipe): a mão
+    esquerda cai do pulso. Na faixa das outras armas (veja "Pulsos que ainda passam de 40°").
+  - O jato não molha ninguém: quem leva água não fica molhado, e a parede não fica marcada. Enfeite para depois, se o
+    Jhon quiser.
 - **As armas de 27/11 (UCP, SKS, Timberwolf, MP-153): estão no jogo; o que falta** (a UCP desde 28/11; as outras três
   desde 07/12 — CHANGELOG). Os arquivos de origem: `source.zip` (SKS) e `Archive 2.zip` (UCP, MP153, Timberwolf), na raiz;
   cópias em `src/assets/pacotes/reais/origem/` (fora do git).
@@ -384,9 +486,6 @@ Lista do Jhon (13/11/2026), agrupada. "Hoje" diz o que já existe.
   zoom com mira circular (13/11). Mirar pela arma foi tentado e ficou
   ruim: pede animação própria de mirar em cada conjunto dos braços.
   Luneta de verdade para uma arma de precisão, também.
-- **Efeito de sangue nos tiros** (no corpo atingido e no chão/parede
-  atrás).
-- **Efeito de tiro melhor** (clarão, fumaça, traçante, marca na parede).
 - **Animação de quadrúpede e de ataques do lobo melhores.**
 - **Sombreamento melhor nos mapas, levando em conta o personagem**
   (sombra do personagem e luz do mapa sobre ele).
@@ -615,9 +714,10 @@ O cliente está escrito e foi conferido num Mac, sem janela
 - **Só em português.** O jogo tem inglês e espanhol; o cliente, não.
 - **A foto de perfil no cliente.** Os amigos aparecem com a inicial do
   nome: o cliente não tem as fotos do jogo.
-- **Notícias no cliente.** A aba Novidades mostra os títulos do CHANGELOG
-  da versão; as notícias que o painel publica para a tela inicial do jogo
-  podiam aparecer ali também.
+- ~~**Notícias no cliente.**~~ Feito em 11/12: a aba Novidades mostra as
+  notícias do painel (as da tela inicial do jogo) e, embaixo, as notas da
+  versão. Falta ver contra o servidor de pé (só foi fotografada com
+  notícias de mentira).
 - **Velocidade numa rede de verdade.** Medido só no disco e num servidor
   de teste na própria máquina; o download é um pedido por vez (trechos de
   até 32 MB). Se o R2 ficar aquém da banda do jogador, baixar dois ou três
@@ -662,9 +762,10 @@ O cliente está escrito e foi conferido num Mac, sem janela
 - **Painel social contra o servidor de verdade**: só foi visto com amigos
   de mentira (`--amigos-de-mentira`); falta pedir, aceitar e convidar com
   duas contas.
-- **Notícias de ponta a ponta**: publicar no painel e ver chegar no jogo.
-  A capa é a de um mapa; imagem própria por notícia (envio de arquivo)
-  não existe.
+- **Notícias de ponta a ponta**: publicar no painel e ver chegar no jogo
+  e no cliente de instalação. Desde 11/12 há imagem própria por notícia
+  (envio pelo painel, `POST /admin/v1/images`) e link; não foi testado com
+  o servidor de pé, só compilado e fotografado.
 - **Tela de carregamento nova** não foi fotografada (o atalho
   `--tela=carregando` entra na partida antes da foto).
 - **Textos novos fora do `textos.csv`**: em inglês e espanhol aparecem em

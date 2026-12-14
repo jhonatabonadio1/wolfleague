@@ -69,8 +69,12 @@ public partial class CharacterAnimator
 		Point(locomotion, "sprint_fwd", 0, 3);
 		Point(locomotion, "walk_back", 0, -1);
 		Point(locomotion, "run_back", 0, -2);
-		Point(locomotion, "strafe_right", 1, 0);
-		Point(locomotion, "strafe_left", -1, 0);
+		// O passo de lado no raio 2, como a corrida (só há o clipe de andar de
+		// lado): a mistura é um losango, e a diagonal fica entre o de lado e a
+		// corrida (CharacterAnimator.InsideBlend). No raio 1, a aresta de fora
+		// ligava o de lado à corrida do Shift.
+		Point(locomotion, "strafe_right", 2, 0);
+		Point(locomotion, "strafe_left", -2, 0);
 
 		// A mistura passa por um relógio: o clipe de correr é o único que
 		// acelera (PaceSprint); fora dele o relógio fica em 1.

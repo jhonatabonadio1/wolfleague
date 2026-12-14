@@ -35,6 +35,42 @@ public partial class Bot
 	/// o do bot que esta máquina move.</summary>
 	public long OnlineId => Remote ? RemoteId : NetId;
 
+	/// <summary>
+	/// Este bot roda no servidor de partida, dentro do mundo da partida dele
+	/// (<see cref="MatchWorld.SpawnBot"/>, decisão 0022): o cérebro e o corpo de
+	/// sempre, sem desenho nem som, fora dos grupos do jogo, e valendo pelo que
+	/// é da partida dele (<see cref="Arena"/>). Definido antes de entrar na cena.
+	/// </summary>
+	public bool Hosted { get; set; }
+
+	/// <summary>A dificuldade deste bot, quando não é a deste jogo: no
+	/// servidor cada partida tem a da sala dela.</summary>
+	public BotLevel? Level { get; set; }
+
+	/// <summary>Onde este bot renasce, quando quem o criou já sabe (o servidor
+	/// de partida não tem os pontos do mapa na árvore).</summary>
+	public Vector3? Home { get; set; }
+
+	/// <summary>A partida deste bot (<see cref="Arena.ScopeOf"/>; 0 no jogo).</summary>
+	private ulong _scope;
+
+	/// <summary>No servidor não há o que ver nem ouvir: o corpo animado, o
+	/// lobo, a barra de vida e o som saem (como no corpo do jogador,
+	/// Player.ReadyDriven).</summary>
+	private void BecomeHosted()
+	{
+		_scope = Arena.ScopeOf(this);
+		_health.MatchTimings = true;
+		foreach (string path in new[] { "Human", "WolfVisual", "MeshInstance3D", "HealthBar" })
+			if (GetNodeOrNull(path) is Node node)
+			{
+				node.ProcessMode = ProcessModeEnum.Disabled;
+				if (node is Node3D visual) visual.Visible = false;
+			}
+		GetNodeOrNull("CombatantAudio")?.QueueFree();
+		if (GetNodeOrNull<Camera3D>("Head/Camera3D") is Camera3D camera) camera.Current = false;
+	}
+
 	/// <summary>Boneco de um bot, não de gente.</summary>
 	public bool RemoteIsBot => Remote && RemoteId < 0;
 

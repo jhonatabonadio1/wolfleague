@@ -22,7 +22,11 @@ public partial class LootStage
 {
 	private NoiseTexture2D _grain, _relief;
 	private ShaderMaterial _floorMat, _wallMat;
-	private OmniLight3D _wash;
+	private OmniLight3D _wash, _logoLight;
+	private ShaderMaterial _logoHalo;
+	private SpotLight3D _logoBeam;
+	/// <summary>As pinturas da tampa: é nelas que mora o forro, que a luz de dentro acende.</summary>
+	private readonly System.Collections.Generic.List<ShaderMaterial> _lidPaints = new();
 	private SpotLight3D _key;
 	private FogMaterial _mistMat;
 
@@ -169,7 +173,8 @@ public partial class LootStage
 		_pivot = new Node3D { Rotation = new Vector3(0f, Yaw, 0f) };
 		_view.AddChild(_pivot);
 
-		_lightMat = new StandardMaterial3D { AlbedoColor = Colors.Black, EmissionEnabled = true, Emission = Neutral, EmissionEnergyMultiplier = 3f };
+		_lightMat = Shaded(LightCode);
+		LightMat(Neutral, 3f);
 		_coreMat = Shaded(CoreCode);
 		_coreMat.SetShaderParameter("grain", _grain);
 
@@ -192,11 +197,31 @@ public partial class LootStage
 		_logoMat = Shaded(LogoCode);
 		if (ResourceLoader.Exists(LogoPath)) _logoMat.SetShaderParameter("mask", GD.Load<Texture2D>(LogoPath));
 		_pivot.AddChild(Logo(0.25f, new Vector3(0f, 0.29f, 0.452f), Vector3.Zero));
+		// O halo do lobo da frente: a luz dele espalhada na placa, quando acende.
+		_logoHalo = Shaded(HaloCode);
+		_pivot.AddChild(new MeshInstance3D
+		{
+			Mesh = new QuadMesh { Size = new Vector2(1.5f, 1.5f) }, MaterialOverride = _logoHalo,
+			Position = new Vector3(0f, 0.29f, 0.4515f), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
+		});
 		_lid.AddChild(Logo(0.2f, _lidRest.AffineInverse() * new Vector3(0f, 0.826f, 0f), new Vector3(-Mathf.Pi / 2f, 0f, 0f)));
 
 		// A luz de dentro da caixa: ilumina o chão e a tampa na cor do prêmio.
 		_inner = new OmniLight3D { Position = new Vector3(0f, 0.75f, 0f), OmniRange = 5f, LightEnergy = 0f, LightColor = Neutral, LightVolumetricFogEnergy = 0.5f };
 		_pivot.AddChild(_inner);
+
+		// A luz do lobo da frente: acende com ele a placa em volta...
+		_logoLight = new OmniLight3D { Position = new Vector3(0f, 0.29f, 0.62f), OmniRange = 1.2f, OmniAttenuation = 1.6f, LightEnergy = 0f, LightColor = Neutral, LightVolumetricFogEnergy = 0f };
+		_pivot.AddChild(_logoLight);
+		// ...e o facho que sai dele para a frente e para o chão: o lobo aceso ilumina, como uma
+		// lanterna, o piso diante da caixa (que o espelha) e o ar na frente dela.
+		_logoBeam = new SpotLight3D
+		{
+			Position = new Vector3(0f, 0.29f, 0.5f), Rotation = new Vector3(-0.42f, Mathf.Pi, 0f),
+			SpotRange = 3.6f, SpotAngle = 44f, SpotAngleAttenuation = 1.4f, SpotAttenuation = 1.2f,
+			LightEnergy = 0f, LightColor = Neutral, LightVolumetricFogEnergy = 3f
+		};
+		_pivot.AddChild(_logoBeam);
 	}
 
 	public const string LogoPath = "res://src/assets/ui/icones/wolf.png";
@@ -210,29 +235,50 @@ public partial class LootStage
 		CastShadow = GeometryInstance3D.ShadowCastingSetting.Off
 	};
 
-	/// <summary>A matéria de cada material do modelo: a cor da tinta, a do
+	/// <summary>A matéria de cada material do modelo: a cor da peça, a do
 	/// metal por baixo dela, o quanto é metal, o quanto é áspero, o verniz por
-	/// cima (tinta de carro), se é escovado e a força do relevo fino. A foto do
-	/// inventário sai de <c>src/tools/caixa/caixa.py</c>, com as cores de lá.</summary>
-	private readonly record struct Paint(string Color, string Bare, float Metallic, float Roughness, float Coat, float Brushed, float Bump);
+	/// cima (tinta de carro), e a fotografia que a veste (<see cref="Skins"/>):
+	/// qual, quantos ladrilhos por metro, a força do relevo dela, o quanto a
+	/// tinta lasca onde a foto lascou e o quanto a aspereza varia com a dela.
+	/// A foto do inventário sai de <c>src/tools/caixa/caixa.py</c>, com cores
+	/// mais vivas.</summary>
+	private readonly record struct Paint(string Color, string Bare, float Metallic, float Roughness, float Coat,
+		string Skin, float Tiles, float Bump, float Chips = 0f, float RoughGain = 1f);
 
 	private static Paint? PaintOf(string material, bool wine) => material switch
 	{
-		"casco" => new Paint(wine ? "6a1a2b" : "1c3368", "a4adb7", 0.6f, 0.38f, 0.75f, 0f, 0.1f),
-		"painel" => new Paint(wine ? "2a0a13" : "101a30", "a4adb7", 0.25f, 0.55f, 0.25f, 0f, 0.16f),
-		"tampa" => new Paint(wine ? "86223a" : "20408a", "a4adb7", 0.68f, 0.34f, 0.85f, 0f, 0.09f),
-		"aco" => new Paint("8792a0", "d2d8de", 1f, 0.3f, 0f, 1f, 0.16f),
-		"latao" => new Paint("d8a546", "f6d98f", 1f, 0.26f, 0f, 1f, 0.14f),
-		"escuro" => new Paint("111723", "5a626d", 0.3f, 0.56f, 0f, 0f, 0.3f),
+		"casco" => new Paint(wine ? "6a1a2b" : "1c3368", "a4adb7", 0.6f, 0.38f, 0.75f, "tinta", 0.8f, 0.5f, 0.3f),
+		"painel" => new Paint(wine ? "2a0a13" : "101a30", "a4adb7", 0.25f, 0.55f, 0.25f, "tinta", 1.1f, 0.5f, 0.15f),
+		"tampa" => new Paint(wine ? "86223a" : "20408a", "a4adb7", 0.68f, 0.34f, 0.85f, "tinta", 0.8f, 0.5f, 0.3f),
+		"aco" => new Paint("8792a0", "d2d8de", 1f, 0.32f, 0f, "aco", 1.1f, 0.8f, RoughGain: 0.9f),
+		"latao" => new Paint("d8a546", "f6d98f", 1f, 0.24f, 0f, "ouro", 1.2f, 0.8f, RoughGain: 2f),
+		"escuro" => new Paint("111723", "5a626d", 0.3f, 0.56f, 0f, "preto", 2.2f, 1f),
+		_ => null
+	};
+
+	/// <summary>
+	/// As fotografias de material da caixa (ambientCG, CC0;
+	/// <c>src/tools/caixa/texturas.py</c> baixa, copia e mede): a pasta, e de
+	/// cada conjunto a cor média (linear) e a aspereza média — é dividindo
+	/// pela média que a foto vira detalhe e aceita a cor que a peça quiser.
+	/// </summary>
+	private const string SkinDir = "res://src/assets/ui/caixa/texturas/";
+
+	private static (Color Mean, float Rough)? SkinOf(string skin) => skin switch
+	{
+		"tinta" => (new Color(0.0537f, 0.1605f, 0.7778f), 0.209f),
+		"aco" => (new Color(0.2884f, 0.2990f, 0.3139f), 0.469f),
+		"ouro" => (new Color(0.9655f, 0.7500f, 0.3234f), 0.144f),
+		"preto" => (new Color(0.0274f, 0.0262f, 0.0351f), 0.649f),
 		_ => null
 	};
 
 	/// <summary>
 	/// Veste o modelo. Os materiais de luz ("luz" e "nucleo") viram os do
 	/// palco, que mudam de cor e de força durante a abertura. Os outros
-	/// ganham a pintura (<see cref="CrateCode"/>): o modelo vem sem textura
-	/// desenhada, só com a sombra e as quinas gravadas nos vértices, e é o
-	/// shader que dá a matéria.
+	/// ganham a pintura (<see cref="CrateCode"/>): o modelo vem sem mapa de
+	/// textura, só com a sombra e as quinas gravadas nos vértices, e é o
+	/// shader que dá a matéria, com a fotografia do conjunto dele.
 	/// </summary>
 	private void Dress(MeshInstance3D mesh)
 	{
@@ -250,14 +296,41 @@ public partial class LootStage
 				painted.SetShaderParameter("metallic", paint.Metallic);
 				painted.SetShaderParameter("roughness", paint.Roughness);
 				painted.SetShaderParameter("coat", paint.Coat);
-				painted.SetShaderParameter("brushed", paint.Brushed);
-				painted.SetShaderParameter("bump", paint.Bump);
+				painted.SetShaderParameter("tiles", paint.Tiles);
+				painted.SetShaderParameter("chips", paint.Chips);
+				painted.SetShaderParameter("rough_gain", paint.RoughGain);
+				// A face de baixo da tampa é o forro acolchoado (CrateCode, "lining"), não a tinta de fora —
+				// em todas as peças dela: a cinta, os cantos e a espinha têm a face de baixo no mesmo plano.
+				bool lid = mesh.Name == "Tampa";
+				painted.SetShaderParameter("lining", lid ? 1f : 0f);
+				painted.SetShaderParameter("lining_color", Wine ? new Color("1a0c10") : new Color("0c1018"));
+				if (lid) _lidPaints.Add(painted);
 				// A altura da peça dentro da caixa (a origem da tampa é a dobradiça): o degradê é da caixa inteira.
 				painted.SetShaderParameter("lift", mesh.Position.Y);
 				painted.SetShaderParameter("grain", _grain);
-				painted.SetShaderParameter("relief", _relief);
+				// A fotografia. Sem os arquivos (ainda não importados), a peça fica na cor lisa.
+				if (SkinOf(paint.Skin) is var (mean, rough) && ResourceLoader.Exists(SkinDir + paint.Skin + "_cor.jpg"))
+				{
+					painted.SetShaderParameter("skin_color", Skin(paint.Skin, "cor"));
+					painted.SetShaderParameter("skin_rough", Skin(paint.Skin, "aspereza"));
+					painted.SetShaderParameter("skin_normal", Skin(paint.Skin, "normal"));
+					painted.SetShaderParameter("skin_mean", new Vector3(mean.R, mean.G, mean.B));
+					painted.SetShaderParameter("rough_mean", rough);
+					painted.SetShaderParameter("bump", paint.Bump);
+				}
+				else painted.SetShaderParameter("bump", 0f);
 				mesh.SetSurfaceOverrideMaterial(surface, painted);
 			}
 		}
+	}
+
+	// Cada foto é carregada uma vez por palco: várias peças usam o mesmo conjunto.
+	private readonly System.Collections.Generic.Dictionary<string, Texture2D> _skins = new();
+
+	private Texture2D Skin(string skin, string map)
+	{
+		string path = $"{SkinDir}{skin}_{map}.jpg";
+		if (!_skins.TryGetValue(path, out Texture2D texture)) _skins[path] = texture = GD.Load<Texture2D>(path);
+		return texture;
 	}
 }

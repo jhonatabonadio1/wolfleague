@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://src/assets/mapas/ceus/ceu_nuvens.gdshader" id="s_ceu"]
 [ext_resource type="Texture2D" path="res://src/assets/mapas/ceus/nuvens_ruido.png" id="t_nuvens"]
+[ext_resource type="Texture2D" path="res://src/assets/mapas/fundos/obra.png" id="f_obra"]
 [ext_resource type="PackedScene" path="res://src/assets/mapas/pecas/obra.glb" id="p_obra"]
 [ext_resource type="Script" path="res://src/scripts/core/SpawnPoints.cs" id="s_spawns"]
 [ext_resource type="Script" path="res://src/scripts/core/PatrolRoutes.cs" id="s_routes"]
@@ -63,13 +64,13 @@ size = Vector3(6.8953, 0.3, 2.38)
 [sub_resource type="BoxShape3D" id="S17"]
 size = Vector3(40, 1, 40)
 
-[sub_resource type="BoxShape3D" id="SLimite1"]
+[sub_resource type="BoxShape3D" id="S18"]
 size = Vector3(1, 24, 46)
 
-[sub_resource type="BoxShape3D" id="SLimite2"]
+[sub_resource type="BoxShape3D" id="S19"]
 size = Vector3(46, 24, 1)
 
-[sub_resource type="BoxShape3D" id="SLimite3"]
+[sub_resource type="BoxShape3D" id="S20"]
 size = Vector3(46, 1, 46)
 
 [sub_resource type="BoxMesh" id="KM1"]
@@ -328,24 +329,37 @@ shader_parameter/brilho = 1.05
 material = SubResource("NuvemMat3")
 size = Vector2(7000.0, 7000.0)
 
+[sub_resource type="StandardMaterial3D" id="FundoMat0"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.9, 0.91, 0.94, 1)
+albedo_texture = ExtResource("f_obra")
+uv1_scale = Vector3(2, 1, 1)
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="FundoQuad0"]
+material = SubResource("FundoMat0")
+size = Vector2(384, 120)
+
 [sub_resource type="ShaderMaterial" id="CeuMat"]
 shader = ExtResource("s_ceu")
 shader_parameter/ruido = ExtResource("t_nuvens")
 shader_parameter/energia = 1
-shader_parameter/topo = Color(0.04, 0.17, 0.6, 1)
-shader_parameter/horizonte = Color(0.56, 0.74, 0.95, 1)
-shader_parameter/chao = Color(0.4, 0.42, 0.45, 1)
-shader_parameter/curva = 0.55
-shader_parameter/clarao = 0.4
-shader_parameter/cobertura = 0.46
-shader_parameter/maciez = 0.2
-shader_parameter/densidade = 1.7
-shader_parameter/escala = 0.1
+shader_parameter/topo = Color(0.07, 0.22, 0.58, 1)
+shader_parameter/horizonte = Color(0.8, 0.83, 0.88, 1)
+shader_parameter/chao = Color(0.45, 0.43, 0.42, 1)
+shader_parameter/curva = 0.5
+shader_parameter/clarao = 0.65
+shader_parameter/cobertura = 0.42
+shader_parameter/maciez = 0.24
+shader_parameter/densidade = 1.5
+shader_parameter/escala = 0.085
 shader_parameter/espessura = 0.11
-shader_parameter/vento = Vector2(0.006, 0.0025)
-shader_parameter/nuvem_luz = Color(1, 0.98, 0.95, 1)
-shader_parameter/nuvem_sombra = Color(0.5, 0.58, 0.74, 1)
-shader_parameter/contra_luz = 1.3
+shader_parameter/vento = Vector2(0.005, 0.002)
+shader_parameter/nuvem_luz = Color(1, 0.95, 0.86, 1)
+shader_parameter/nuvem_sombra = Color(0.58, 0.6, 0.74, 1)
+shader_parameter/contra_luz = 1.5
 
 [sub_resource type="Sky" id="Ceu"]
 sky_material = SubResource("CeuMat")
@@ -357,11 +371,11 @@ background_mode = 2
 sky = SubResource("Ceu")
 ambient_light_source = 3
 ambient_light_sky_contribution = 0.25
-ambient_light_color = Color(0.74, 0.8, 1, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.9, 0.85, 0.9, 1)
+ambient_light_energy = 0.9
 reflected_light_source = 2
 tonemap_mode = 3
-tonemap_exposure = 0.92
+tonemap_exposure = 0.96
 ssao_enabled = true
 ssao_intensity = 2.4
 glow_enabled = true
@@ -372,11 +386,17 @@ ssao_radius = 1.6
 ssao_power = 1.5
 ssao_light_affect = 0.35
 glow_hdr_threshold = 1
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_read_sky_light = true
+sdfgi_bounce_feedback = 0.9
+sdfgi_min_cell_size = 0.25
+sdfgi_energy = 3.4
 ssil_enabled = true
-ssil_intensity = 1
+ssil_intensity = 0.8
 ssil_radius = 4.0
 fog_enabled = true
-fog_light_color = Color(0.74, 0.84, 1, 1)
+fog_light_color = Color(0.97, 0.9, 0.8, 1)
 fog_density = 0.0018
 fog_sky_affect = 0
 fog_aerial_perspective = 0.55
@@ -384,8 +404,8 @@ fog_sun_scatter = 0.25
 fog_height = -90
 fog_height_density = 0.003
 adjustment_enabled = true
-adjustment_contrast = 1.06
-adjustment_saturation = 1.2
+adjustment_contrast = 1.04
+adjustment_saturation = 1.1
 
 [node name="Obra" type="Node3D"]
 
@@ -393,9 +413,9 @@ adjustment_saturation = 1.2
 environment = SubResource("Env")
 
 [node name="Sol" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.4695, -0.6562, 0.5908, 0, 0.6691, 0.7431, -0.8829, -0.3489, 0.3141, 0, 40, 0)
-light_color = Color(1, 0.9, 0.72, 1)
-light_energy = 2.8
+transform = Transform3D(0.4695, -0.6133, 0.6351, 0, 0.7193, 0.6947, -0.8829, -0.3261, 0.3377, 0, 40, 0)
+light_color = Color(1, 0.87, 0.68, 1)
+light_energy = 3.2
 shadow_enabled = true
 shadow_blur = 1.2
 directional_shadow_max_distance = 110
@@ -404,8 +424,8 @@ directional_shadow_blend_splits = true
 
 [node name="Preenchimento" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.4695, 0.5436, 0.6958, 0, 0.788, -0.6157, -0.8829, 0.289, 0.3699, 0, 40, 0)
-light_color = Color(1, 0.86, 0.68, 1)
-light_energy = 0.6
+light_color = Color(1, 0.82, 0.62, 1)
+light_energy = 1.2
 light_specular = 0.2
 shadow_enabled = false
 sky_mode = 1
@@ -2058,7 +2078,7 @@ collision_mask = 0
 metadata/mapa_fora = true
 
 [node name="Colisao" type="CollisionShape3D" parent="Colisao/LimiteOeste"]
-shape = SubResource("SLimite1")
+shape = SubResource("S18")
 
 [node name="LimiteLeste" type="StaticBody3D" parent="Colisao"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 12, 0)
@@ -2067,7 +2087,7 @@ collision_mask = 0
 metadata/mapa_fora = true
 
 [node name="Colisao" type="CollisionShape3D" parent="Colisao/LimiteLeste"]
-shape = SubResource("SLimite1")
+shape = SubResource("S18")
 
 [node name="LimiteSul" type="StaticBody3D" parent="Colisao"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, -22.5)
@@ -2076,7 +2096,7 @@ collision_mask = 0
 metadata/mapa_fora = true
 
 [node name="Colisao" type="CollisionShape3D" parent="Colisao/LimiteSul"]
-shape = SubResource("SLimite2")
+shape = SubResource("S19")
 
 [node name="LimiteNorte" type="StaticBody3D" parent="Colisao"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 22.5)
@@ -2085,7 +2105,7 @@ collision_mask = 0
 metadata/mapa_fora = true
 
 [node name="Colisao" type="CollisionShape3D" parent="Colisao/LimiteNorte"]
-shape = SubResource("SLimite2")
+shape = SubResource("S19")
 
 [node name="LimiteTeto" type="StaticBody3D" parent="Colisao"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 24.5, 0)
@@ -2094,7 +2114,7 @@ collision_mask = 0
 metadata/mapa_fora = true
 
 [node name="Colisao" type="CollisionShape3D" parent="Colisao/LimiteTeto"]
-shape = SubResource("SLimite3")
+shape = SubResource("S20")
 
 [node name="Desenho" parent="Obra" instance=ExtResource("p_obra")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -3446,6 +3466,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -32, 0)
 mesh = SubResource("NuvemPlano3")
 cast_shadow = 0
 extra_cull_margin = 16384.0
+
+[node name="Fundo0" type="Node3D" parent="."]
+
+[node name="Painel0" type="MeshInstance3D" parent="Fundo0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -192)
+mesh = SubResource("FundoQuad0")
+cast_shadow = 0
+
+[node name="Painel1" type="MeshInstance3D" parent="Fundo0"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 192, 20, 0)
+mesh = SubResource("FundoQuad0")
+cast_shadow = 0
+
+[node name="Painel2" type="MeshInstance3D" parent="Fundo0"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 20, 192)
+mesh = SubResource("FundoQuad0")
+cast_shadow = 0
+
+[node name="Painel3" type="MeshInstance3D" parent="Fundo0"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -192, 20, 0)
+mesh = SubResource("FundoQuad0")
+cast_shadow = 0
 
 [node name="NascerLivre" type="Node3D" parent="."]
 

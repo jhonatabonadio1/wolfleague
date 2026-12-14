@@ -11,6 +11,8 @@ using System.Linq;
 ///     --veredito=X    vitoria, derrota ou empate (sem isto, as três em fila)
 ///     --texto=X       um texto qualquer no lugar do veredito, na cor de --cor=rrggbb
 ///                     (a peça serve a outros textos grandes: a raridade da caixa)
+///     --fundo=mapa    a capa de um mapa atrás (cidade, deserto, neon...), no lugar do
+///                     fundo escuro: a vinheta entra por cima do jogo, sem escurecer
 ///     --fotos=pasta   grava um PNG de cada tempo da vinheta e fecha
 /// </code>
 ///
@@ -19,12 +21,12 @@ using System.Linq;
 public partial class VitrineVeredito : Control
 {
 	/// <summary>Quanto cada veredito fica, o mesmo da partida (<see cref="ResultScreen.VerdictAlone"/>).</summary>
-	private const double Hold = 4.0;
+	private const double Hold = 5.5;
 
-	// Os tempos fotografados (s): a carga, o clarão, o texto abrindo, o impacto, o estrondo, assentado.
+	// Os tempos fotografados (s): a carga, o clarão, o efeito sozinho, o texto abrindo, o golpe, o reflexo, assentado.
 	private static readonly (double At, string Name)[] Shots =
 	{
-		(0.12, "1_carga"), (0.24, "2_clarao"), (0.42, "3_abrindo"), (0.68, "4_impacto"), (1.5, "5_estrondo"), (3.5, "6_assentado")
+		(0.12, "1_carga"), (0.26, "2_clarao"), (0.95, "3_efeito"), (1.44, "4_abrindo"), (1.62, "5_golpe"), (2.45, "6_reflexo"), (4.6, "7_assentado")
 	};
 
 	private static readonly (string Key, string Text, VerdictBanner.Look Look)[] All =
@@ -37,17 +39,23 @@ public partial class VitrineVeredito : Control
 	private VerdictBanner _banner;
 	private string _shots;
 	private double _clock;
-	private int _index = -1, _shot;
+	private int _index = -1;
 	private (string Key, string Text, VerdictBanner.Look Look)[] _queue;
 
 	public override void _Ready()
 	{
 		UiKit.Fill(this);
 		UiTheme.Apply(this);
-		// Um fundo que não seja preto chapado: o efeito soma luz, e na partida
-		// ele entra por cima do mapa escurecido.
-		AddChild(UiKit.Fill(new ColorRect { Color = new Color("1a2230") }));
-		AddChild(UiKit.Fill(new ColorRect { Color = new Color(UiTokens.Bg, 0.82f) }));
+		// O fundo: a capa de um mapa (a vinheta entra por cima do jogo, sem
+		// escurecer a tela) ou, sem ela, um azul escuro.
+		AddChild(UiKit.Fill(new ColorRect { Color = new Color("131a24") }));
+		if (Arg("fundo") is string map && ResourceLoader.Exists($"res://src/assets/ui/mapas/{map}_foto.png"))
+			AddChild(UiKit.Fill(new TextureRect
+			{
+				Texture = GD.Load<Texture2D>($"res://src/assets/ui/mapas/{map}_foto.png"),
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered
+			}));
 		_shots = Arg("fotos");
 		string only = Arg("veredito");
 		_queue = only == null ? All : All.Where(v => v.Key == only).ToArray();
@@ -55,6 +63,7 @@ public partial class VitrineVeredito : Control
 		if (Arg("texto") is string custom)
 			_queue = new[] { ("texto", custom, VerdictBanner.Look.Of(new Color(Arg("cor") ?? "a45cff"))) };
 		Next();
+		if (_shots != null) Photograph();
 	}
 
 	private static string Arg(string name) =>
@@ -74,15 +83,16 @@ public partial class VitrineVeredito : Control
 		Label score = UiKit.Text("AZUL   40 × 32   LARANJA", "NumericLarge");
 		score.AddThemeFontSizeOverride("font_size", 48);
 		score.HorizontalAlignment = HorizontalAlignment.Center;
+		HudStyle.Outlined(score, 10);
 		below.AddChild(score);
 		Label how = UiKit.Text("primeiro a 40", "Muted");
 		how.HorizontalAlignment = HorizontalAlignment.Center;
+		HudStyle.Outlined(how, 6);
 		below.AddChild(how);
 
 		_banner = VerdictBanner.Make(text, look, below);
 		AddChild(_banner);
 		_clock = 0;
-		_shot = 0;
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -92,12 +102,35 @@ public partial class VitrineVeredito : Control
 
 	public override void _Process(double delta)
 	{
+		if (_shots != null) return;
 		_clock += delta;
-		if (_shots != null && _shot < Shots.Length && _clock >= Shots[_shot].At)
-		{
-			GetViewport().GetTexture().GetImage().SavePng($"{_shots}/{_queue[_index].Key}_{Shots[_shot].Name}.png");
-			_shot++;
-		}
 		if (_clock >= Hold) Next();
+	}
+
+	/// <summary>As fotos: cada veredito parado em cada tempo, esperando a tela
+	/// ser desenhada antes de gravar. Não depende do relógio — com a janela
+	/// fora da tela ou a máquina ocupada o jogo deixa de desenhar por
+	/// instantes, e a foto por tempo saía de outro momento.</summary>
+	private async void Photograph()
+	{
+		while (true)
+		{
+			await Drawn(4);
+			foreach (var (at, name) in Shots)
+			{
+				_banner.Seek((float)at);
+				await Drawn(3);
+				GetViewport().GetTexture().GetImage().SavePng($"{_shots}/{_queue[_index].Key}_{name}.png");
+			}
+			if (_index + 1 >= _queue.Length) break;
+			Next();
+		}
+		GetTree().Quit();
+	}
+
+	private async System.Threading.Tasks.Task Drawn(int frames)
+	{
+		for (int i = 0; i < frames; i++)
+			await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
 	}
 }

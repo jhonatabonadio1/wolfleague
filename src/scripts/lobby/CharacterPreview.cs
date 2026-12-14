@@ -39,6 +39,11 @@ public partial class CharacterPreview : Control
 	public string HumanModel { get; set; }
 	public string WolfModel { get; set; }
 
+	/// <summary>O poder do lobo do personagem (<c>CharacterSkin.WolfPower</c>). Com o de fogo, o lobo
+	/// do manequim tem os braços em chamas do jogo (Jhon, 12/12: "quero que a mesma chama que tem no
+	/// jogo para esse personagem tenha nessa manequim na loja/inventário"). Antes de entrar na árvore.</summary>
+	public string WolfPower { get; set; }
+
 	[ExportGroup("Estúdio")]
 	/// <summary>A luz principal (quente, de cima e da frente), em energia
 	/// do Godot. O suficiente para a pele e o pelo terem volume sem estourar
@@ -75,6 +80,10 @@ public partial class CharacterPreview : Control
 	[Export] public Color BackdropColor = new(0.5f, 0.62f, 0.82f);
 	[Export(PropertyHint.Range, "0,1")] public float BackdropStrength = 0.32f;
 
+	/// <summary>A força das labaredas dos braços do lobo de fogo no manequim (<see cref="FireArms.Level"/>):
+	/// 1 é a do jogo com a bola guardada, as labaredas inteiras.</summary>
+	[Export] public float FireArmsLevel = 1f;
+
 	/// <summary>Volta por segundo do giro sozinho, em radianos.</summary>
 	[Export] public float Spin = 0.35f;
 
@@ -84,6 +93,7 @@ public partial class CharacterPreview : Control
 	private Node3D _human;
 	private Node3D _wolfModel;
 	private MeshInstance3D _contact;
+	private FireArms _fireArms;
 	private bool _wolf;
 	private bool _dragging;
 
@@ -151,6 +161,15 @@ public partial class CharacterPreview : Control
 		_wolfModel = Load(wolf, WolfIdle, 1.0f, refit: true);
 		// O mesmo material do jogo: neon aceso e pelo mexendo na vitrine.
 		WolfSkin.Apply(_wolfModel);
+		// E os braços em chamas do lobo de fogo: a mesma peça do jogo (FireArms), presa ao esqueleto
+		// do manequim e filha dele (morre junto). Sem tela ou sem os ossos do braço, não há.
+		if (WolfPower == FireRules.PowerId && _wolfModel != null
+			&& FireArms.For(AnimationKit.FindSkeleton(_wolfModel), false) is FireArms arms)
+		{
+			_fireArms = arms;
+			arms.Level = FireArmsLevel;
+			_wolfModel.AddChild(arms);
+		}
 
 		ShowForm();
 		Resize();
@@ -473,6 +492,8 @@ public partial class CharacterPreview : Control
 	{
 		if (_human != null) _human.Visible = !_wolf;
 		if (_wolfModel != null) _wolfModel.Visible = _wolf;
+		// (as labaredas não herdam o sumiço do modelo: são postas no mundo, fora dele)
+		if (_fireArms != null) _fireArms.Shown = _wolf;
 		// O lobo é mais largo: a sombra de contato acompanha.
 		if (_contact != null) _contact.Scale = _wolf ? new Vector3(1.35f, 1f, 1.1f) : new Vector3(0.8f, 1f, 0.7f);
 	}

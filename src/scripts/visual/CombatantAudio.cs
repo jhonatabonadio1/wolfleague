@@ -137,9 +137,19 @@ public partial class CombatantAudio : Node
 		// para os bots, então aqui ela é só o golpe de perto.
 		if (_weapon.HumanSlot == Slot.Knife)
 		{
-			Play("faca");
+			string melee = Melee;
+			Play(Sfx.First(melee, "faca"));
 			// A lâmina cortando o ar (Jhon, 27/11: "falta o barulho de cortando o vento"), junto com o golpe.
-			if (Sfx.Has("faca_vento")) Play("faca_vento");
+			if (Sfx.Has($"{melee}_vento")) Play($"{melee}_vento");
+			else if (Sfx.Has("faca_vento")) Play("faca_vento");
+			return;
+		}
+
+		// A pistola d'água (11/12) não faz barulho: nada no NoiseBus (os bots não
+		// ouvem), só o esguicho de perto, como a facada — e sem cápsula no chão.
+		if (_weapon.Held is { Water: true })
+		{
+			Play(Sfx.First("tiro_agua"));
 			return;
 		}
 
@@ -159,15 +169,35 @@ public partial class CombatantAudio : Node
 	private void OnStabbed()
 	{
 		if (_form.IsWolf) return;
-		Play("faca", StabPitch);
+		string melee = Melee;
+		// A forte do machado (12/12) tem som próprio: as mãos fechando no cabo e o ar da
+		// descida no instante em que ela desce (meio segundo depois do clique), em vez do
+		// golpe comum tocando mais grave na hora do clique.
+		if (Sfx.Has($"{melee}_forte"))
+		{
+			Play($"{melee}_forte");
+			return;
+		}
+		Play(Sfx.First(melee, "faca"), StabPitch);
 		// O ar da estocada: o próprio, se houver; senão o da facada, mais grave.
-		if (Sfx.Has("faca_estocada_vento")) Play("faca_estocada_vento");
+		if (Sfx.Has($"{melee}_estocada_vento")) Play($"{melee}_estocada_vento");
+		else if (Sfx.Has($"{melee}_vento")) Play($"{melee}_vento", StabPitch);
 		else if (Sfx.Has("faca_vento")) Play("faca_vento", StabPitch);
 	}
 
-	/// <summary>A bala na parede: o estalo no ponto onde bateu.</summary>
+	/// <summary>O nome dos sons da arma branca na mão: <c>faca</c>, ou <c>machado</c>
+	/// (11/12: o golpe mais pesado e o baque da cabeça, de <c>tools/sons/agua.py</c>).</summary>
+	private string Melee => Arsenal.IsAxe(_weapon.MeleeId) ? "machado" : "faca";
+
+	/// <summary>A bala na parede: o estalo no ponto onde bateu. O jato da
+	/// pistola d'água: o respingo.</summary>
 	private void OnWorldHit(Vector3 position, Vector3 normal, Node collider)
 	{
+		if (_weapon.Held is { Water: true })
+		{
+			Sfx.At(Sfx.First("agua_respingo"), position, ImpactRange, -3f);
+			return;
+		}
 		string surface = Surfaces.Of(collider);
 		Sfx.At(Sfx.First($"impacto_{surface}", "impacto"), position, ImpactRange, -3f);
 	}
@@ -190,8 +220,8 @@ public partial class CombatantAudio : Node
 	{
 		if (_form.IsWolf)
 			Play("lobo_garra_acerto");
-		else if (_weapon.HumanSlot == Slot.Knife && Sfx.Has("faca_acerto"))
-			Play("faca_acerto");
+		else if (_weapon.HumanSlot == Slot.Knife && Sfx.First($"{Melee}_acerto", "faca_acerto") is string cut)
+			Play(cut);
 
 		// O marcador de acerto é só seu: é retorno, não som do mundo (18/11).
 		// A cada bala que acerta, em qualquer parte do corpo, o som que o
@@ -223,8 +253,11 @@ public partial class CombatantAudio : Node
 				: Sfx.First($"recarga_{id}", $"recarga_{model}", "recarga");
 			if (name != null) _reloadSound = Sfx.Attached(_body, name, CosmeticRange, _local);
 		}
+		// Cartucho a cartucho: um som a cada um que entra com outro por vir — o da
+		// arma, se houver (a pistola d'água, 12/12: a bombada seguinte), senão o
+		// cartucho da escopeta.
 		else if (reloading && _wasReloading && inMag > _lastMag)
-			Play("cartucho");
+			Play(Sfx.First($"cartucho_{id}", $"cartucho_{model}", "cartucho"));
 		else if (!reloading && _wasReloading && inMag >= magSize && magSize > 0)
 			Play(Sfx.First($"recarga_fim_{id}", $"recarga_fim_{model}", "recarga_fim"));
 		else if (!reloading && _wasReloading)

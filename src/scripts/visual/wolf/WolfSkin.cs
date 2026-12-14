@@ -48,6 +48,24 @@ public static class WolfSkin
 		return done;
 	}
 
+	/// <summary>O sufixo do arquivo da emissão que o Godot tira do modelo, e o do que brilha sempre.</summary>
+	public const string EmissionSuffix = "_emissao.", SteadySuffix = "_tatuagem.";
+
+	/// <summary>
+	/// A textura do que brilha sempre (steady_tex, lobo.gdshaderinc: as tatuagens vermelhas do lobo de fogo;
+	/// Jhon, 11/12): o arquivo ao lado da emissão do modelo, com "_tatuagem" no lugar de "_emissao". O glTF
+	/// só leva uma emissão, e ela é o neon, que apaga; esta não cabe no arquivo do modelo. Nulo no lobo que
+	/// não tem (todos os outros).
+	/// </summary>
+	private static Texture2D Steady(Texture2D emission)
+	{
+		string path = emission.ResourcePath;
+		int at = path.LastIndexOf(EmissionSuffix, System.StringComparison.Ordinal);
+		if (at < 0) return null;
+		string steady = path[..at] + SteadySuffix + path[(at + EmissionSuffix.Length)..];
+		return ResourceLoader.Exists(steady) ? GD.Load<Texture2D>(steady) : null;
+	}
+
 	private static ShaderMaterial MaterialFor(Shader shader, BaseMaterial3D source, bool masks)
 	{
 		ulong key = source.GetInstanceId() * 2 + (masks ? 1UL : 0UL);
@@ -67,7 +85,10 @@ public static class WolfSkin
 		made.SetShaderParameter("metallic", source.Metallic);
 
 		if (source.EmissionEnabled && source.EmissionTexture != null)
+		{
 			made.SetShaderParameter("emission_tex", source.EmissionTexture);
+			if (Steady(source.EmissionTexture) is Texture2D steady) made.SetShaderParameter("steady_tex", steady);
+		}
 		made.SetShaderParameter("masks", masks ? 1f : 0f);
 
 		Made[key] = made;

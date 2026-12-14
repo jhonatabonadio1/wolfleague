@@ -63,6 +63,21 @@ public partial class ViewModel : Node3D
 	[Export] public float HandFillEnergy = 0.6f;
 	[Export] public Color HandFillColor = new Color(1f, 0.96f, 0.9f);
 
+	/// <summary>O ambiente da mão nos mapas com luz rebatida (SDFGI; Cidade,
+	/// Obra, Neon, Armazém). Com o SDFGI ligado o Godot troca o ambiente do
+	/// mapa pela leitura das sondas, e no conjunto a meio metro do olho essa
+	/// leitura dá quase nada: a mão e a arma ficam só com o sol e a luz de
+	/// volta, as duas quentes, e trocam de cor conforme o lado para onde se
+	/// olha (Jhon, 12/12: "às vezes entra uns tons alaranjados no 1ª pessoa
+	/// e sai", no meio da avenida da Cidade). Medido num bloco cinza preso à
+	/// câmera girando 360° na avenida: a cor variava três vezes mais com o
+	/// SDFGI do que sem, e baixar a energia ou o rebote dele não mudava nada.
+	/// Esta lâmpada fica no próprio olho (acende por igual tudo o que a câmera
+	/// vê), só na camada da mão, na cor do ambiente do mapa, e com ela o bloco
+	/// voltou a variar o que variava sem SDFGI. A energia é para o ambiente da
+	/// Cidade (0,9); nos outros mapas escala com o deles.</summary>
+	[Export] public float AmbientHandEnergy = 0.6f;
+
 	/// <summary>A luz dos personagens (pedido do Jhon, 18/11: "tem alguns
 	/// becos muito escuros no mapa que deixam a arma, a mão e o personagem
 	/// praticamente escuros; a luz do mapa tá excelente, só uns pequenos
@@ -233,10 +248,24 @@ public partial class ViewModel : Node3D
 			TopLevel = true
 		};
 		_charactersLight = characters;
+		// O ambiente da mão (AmbientHandEnergy): nasce apagado e acende em
+		// AmbientHand, quando o ambiente do mapa já está no mundo.
+		var ambient = new OmniLight3D
+		{
+			Name = "AmbienteDaMao",
+			LightEnergy = 0f,
+			OmniRange = 1.6f,
+			OmniAttenuation = 0.6f,
+			LightCullMask = HandLayer,
+			ShadowEnabled = false,
+			LightSpecular = 0f
+		};
+		_ambientLight = ambient;
 		// No quadro seguinte: agora a câmera ainda está montando os filhos
 		// (este nó é um deles) e recusaria as lâmpadas.
 		_camera.CallDeferred(Node.MethodName.AddChild, hand);
 		_camera.CallDeferred(Node.MethodName.AddChild, characters);
+		_camera.CallDeferred(Node.MethodName.AddChild, ambient);
 		MoveToHandLayer(this);
 	}
 
@@ -261,6 +290,24 @@ public partial class ViewModel : Node3D
 
 	private OmniLight3D _charactersLight;
 	private OmniLight3D _handLight;
+	private OmniLight3D _ambientLight;
+	private bool _ambientSet;
+
+	/// <summary>Acende o ambiente da mão (<see cref="AmbientHandEnergy"/>)
+	/// uma vez, quando o ambiente do mapa já está no mundo: só onde há luz
+	/// rebatida (SDFGI), na cor do ambiente do mapa e na proporção da
+	/// energia dele. Sem SDFGI o ambiente do mapa já chega à mão; a lâmpada
+	/// fica apagada.</summary>
+	private void AmbientHand()
+	{
+		if (_ambientSet || _ambientLight == null || !IsInstanceValid(_ambientLight) || !_ambientLight.IsInsideTree()) return;
+		Godot.Environment env = GetViewport()?.World3D?.Environment;
+		if (env == null) return;
+		_ambientSet = true;
+		if (!env.SdfgiEnabled) return;
+		_ambientLight.LightColor = env.AmbientLightColor;
+		_ambientLight.LightEnergy = AmbientHandEnergy * env.AmbientLightEnergy / 0.9f;
+	}
 
 	/// <summary>Na mira, a luz da mão vem para perto do olho e acende
 	/// mais: a alça e a massa ficam de frente para quem mira, e com a luz
@@ -289,6 +336,7 @@ public partial class ViewModel : Node3D
 	{
 		FollowView();
 		AimLight();
+		AmbientHand();
 		if (--_maskEvery <= 0) { _maskEvery = 12; MaskHands(this); }
 		float dt = (float)delta;
 		// Guardou: a arma nova sobe (mesmo que seja a mesma, de volta).
@@ -529,6 +577,8 @@ public partial class ViewModel : Node3D
 
 		if (_weapon.Held == null) return;
 		RigFired();
+		// A pistola d'água não tem clarão nem cápsula: só o jato, que é o traçante (Weapon.Tracer).
+		if (_weapon.Held.Water) return;
 		FireEffects();
 	}
 

@@ -86,6 +86,8 @@ public partial class ImpactFx : Node3D
 		"madeira" => new Look(1, 4f, 0.5f, 5, 0.26f, new Color(0.52f, 0.42f, 0.29f), 0.55f, 9, new Color(0.40f, 0.29f, 0.17f), 0.2f, 0f),
 		"terra" => new Look(0, 0f, 0f, 7, 0.36f, new Color(0.38f, 0.31f, 0.23f), 0.65f, 9, new Color(0.24f, 0.18f, 0.12f), 0f, 0f),
 		"neve" => new Look(0, 0f, 0f, 7, 0.36f, new Color(0.90f, 0.93f, 0.98f), 0.7f, 8, new Color(0.94f, 0.96f, 1f), 0f, 0f),
+		// o jato da pistola d'água (11/12): a névoa fina e as gotas que saltam e caem; nada queima
+		"agua" => new Look(0, 0f, 0f, 5, 0.22f, new Color(0.78f, 0.88f, 1f), 0.45f, 12, new Color(0.72f, 0.86f, 1f), 0f, 0f),
 		_ => new Look(5, 6.5f, 0.75f, 6, 0.3f, new Color(0.58f, 0.56f, 0.53f), 0.6f, 7, new Color(0.42f, 0.41f, 0.39f), 0.45f, 0.3f),
 	};
 
@@ -112,6 +114,16 @@ public partial class ImpactFx : Node3D
 		if (collider is CharacterBody3D || Player.IsInvisibleLimit(collider)) return;
 		if (normal.LengthSquared() < 1e-6f) return;
 		For(world)?.Hit(point, normal.Normalized(), incoming, Surfaces.Of(collider), scale);
+	}
+
+	/// <summary>O jato da pistola d'água bateu no mapa (11/12): um respingo — a
+	/// névoa fina e as gotas que saltam e caem —, sem faísca, sem clarão e sem
+	/// luz, igual em todo material.</summary>
+	public static void Splash(Node world, Vector3 point, Vector3 normal, Vector3 incoming, Node collider)
+	{
+		if (collider is CharacterBody3D || Player.IsInvisibleLimit(collider)) return;
+		if (normal.LengthSquared() < 1e-6f) return;
+		For(world)?.Hit(point, normal.Normalized(), incoming, "agua", 1f);
 	}
 
 	/// <summary>O disparo de quem se vê de fora (o bot, o outro jogador, o lobo
@@ -375,7 +387,7 @@ public partial class ImpactFx : Node3D
 			m.Grow = _rng.RandfRange(1.8f, 3.2f);
 			m.Alpha = look.DustAlpha * _rng.RandfRange(0.7f, 1f);
 			m.Drag = 3.2f;
-			m.Gravity = surface == "neve" ? -1.2f : 0.25f;   // a poeira fina sobe um fio; a neve cai
+			m.Gravity = surface == "neve" ? -1.2f : surface == "agua" ? -2.5f : 0.25f;   // a poeira fina sobe um fio; a neve e a água caem
 			m.Tint = Shade(look.DustTint);
 		}
 

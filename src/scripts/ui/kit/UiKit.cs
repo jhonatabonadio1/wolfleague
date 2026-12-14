@@ -67,11 +67,20 @@ public static class UiKit
 	public static Label Paragraph(string text, string variation = "Muted") => Wrapped(Text(text, variation));
 
 	/// <summary>Faz o rótulo quebrar linha na largura que tiver, em vez de
-	/// alargar a caixa em que está.</summary>
-	public static Label Wrapped(Label label)
+	/// alargar a caixa em que está. Com <paramref name="maxLines"/>, não passa
+	/// desse tanto de linhas (a última acaba em "…", e o texto inteiro vai
+	/// para a dica): para aviso com nome dentro num painel de altura contada.</summary>
+	public static Label Wrapped(Label label, int maxLines = 0)
 	{
 		label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		if (maxLines > 0)
+		{
+			label.MaxLinesVisible = maxLines;
+			label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+			label.TooltipText = label.Text;
+			label.MouseFilter = Control.MouseFilterEnum.Pass;
+		}
 		return label;
 	}
 
@@ -304,13 +313,23 @@ public static class UiKit
 	}
 
 	/// <summary>Grade que rola na vertical, dentro de <paramref name="parent"/>,
-	/// ocupando o resto da altura — a vitrine da loja e do inventário.</summary>
-	public static GridContainer ScrollGrid(Control parent, int columns)
+	/// ocupando o resto da altura — a vitrine da loja e do inventário.
+	///
+	/// Com <paramref name="minCell"/> (a largura mínima de um cartão), a grade
+	/// **cabe na largura que tiver**: põe até <paramref name="columns"/>
+	/// colunas, e menos quando não cabem. Sem isso a largura mínima dos
+	/// cartões somada era maior que o espaço (com o painel social aberto) e
+	/// empurrava a coluna do lado para fora da tela (Jhon, 11/12: "a loja
+	/// também tem esse negócio de mover as colunas para o lado"). Os cartões
+	/// devem esticar (<c>ExpandFill</c>) para encher a largura da coluna.</summary>
+	public static GridContainer ScrollGrid(Control parent, int columns, float minCell = 0f)
 	{
 		var scroll = new ScrollContainer
 		{
 			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled
+			// Com largura mínima de cartão a rolagem deitada existe, escondida: é o
+			// que solta a largura da grade da largura mínima do conteúdo dela.
+			HorizontalScrollMode = minCell > 0f ? ScrollContainer.ScrollMode.ShowNever : ScrollContainer.ScrollMode.Disabled
 		};
 		parent.AddChild(scroll);
 
@@ -320,6 +339,21 @@ public static class UiKit
 		MarginContainer pad = Margin(UiTokens.S2);
 		pad.AddChild(grid);
 		scroll.AddChild(pad);
+
+		if (minCell > 0f)
+		{
+			void Fit()
+			{
+				// A largura útil: sem as margens e sem a barra de rolagem em pé.
+				float room = scroll.Size.X - 2 * UiTokens.S2 - scroll.GetVScrollBar().GetCombinedMinimumSize().X;
+				int fit = Mathf.Clamp(Mathf.FloorToInt((room + UiTokens.S3) / (minCell + UiTokens.S3)), 1, columns);
+				if (grid.Columns != fit) grid.Columns = fit;
+				// A grade tem a largura do espaço, nem mais (rolaria de lado) nem menos (sobraria um vão).
+				pad.CustomMinimumSize = new Vector2(Mathf.Max(scroll.Size.X - scroll.GetVScrollBar().GetCombinedMinimumSize().X, 0f), 0f);
+			}
+			scroll.Resized += Fit;
+			scroll.Ready += Fit;
+		}
 		return grid;
 	}
 

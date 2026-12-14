@@ -1,5 +1,5 @@
 // Escrito por src/tools/mapas/foto_texturas.py: a cor média (linear) de cada camada de fotografia.
-const vec3 FOTO_MEDIA[16] = {
+const vec3 FOTO_MEDIA[20] = {
 	vec3(0.1120, 0.1104, 0.0982),
 	vec3(0.2160, 0.1780, 0.1362),
 	vec3(0.2664, 0.2371, 0.1618),
@@ -15,5 +15,9 @@ const vec3 FOTO_MEDIA[16] = {
 	vec3(0.0932, 0.0943, 0.0891),
 	vec3(0.1509, 0.1261, 0.0991),
 	vec3(0.2175, 0.2312, 0.2421),
-	vec3(0.2433, 0.2023, 0.1625)
+	vec3(0.2433, 0.2023, 0.1625),
+	vec3(0.1087, 0.2483, 0.0816),
+	vec3(0.1953, 0.3540, 0.4142),
+	vec3(0.5),
+	vec3(0.5)
 };

@@ -402,6 +402,13 @@ partida). As razões estão em `docs/decisoes/`.
   repetida é `UiKit`
 - Método passou de uns 80 linhas? Quebre em passos com nome (a corrida
   na parede é o exemplo)
+- **O que é da partida se pergunta à `Arena`** (`src/scripts/core/Arena.cs`):
+  o bot, a arma e a granada rodam também no servidor de partida, que
+  joga várias partidas no mesmo processo. Nada de `Groups.Fighters`,
+  `Match.IsLive` ou `RoomConfig.Rules.FriendlyFire` direto em código que
+  jogador e bot dividem: `Arena.Fighters(corpo)`, `Arena.IsLive(corpo)`,
+  `Arena.FriendlyFire(corpo)`. E nó de desenho ou som que reage a sinal
+  (morte, golpe, troca de arma) não reage no servidor (`Arena.OnServer`)
 
 ---
 
@@ -486,7 +493,11 @@ linha dele ali no mesmo commit.**
   em rede entre jogadores, com os outros como bonecos.
 - Quem decide o quê está em `docs/decisoes/0008`: **cada jogo decide o
   próprio corpo e a própria vida; o servidor decide abate, placar e
-  resultado.** Não é à prova de trapaça.
+  resultado.** Não é à prova de trapaça. Isso é o modo de repasse; na
+  **autoritativa** (a de produção) o servidor move os corpos (0011),
+  decide vida e acerto (0016) e, desde 11/12, **roda os bots da sala**
+  no mundo da partida (0022, `HostedMatch.Bots.cs`): nenhum jogo é dono
+  de bot.
 
 **Menus refeitos em 27/11** (`docs/UI.md`, "Menus refeitos"): depois do
 login abre o início (banners e notícias, publicados pelo painel), o

@@ -69,6 +69,7 @@ public partial class Bot
 	/// </summary>
 	private void WolfTactics(float distance, double delta)
 	{
+		if (HoldFire) return;
 		if (_wantDive)
 		{
 			if (IsOnFloor()) { _wantDive = false; return; }

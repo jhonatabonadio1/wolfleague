@@ -13,7 +13,11 @@ export default defineConfig({
 	resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
 	server: {
 		port: 5173,
-		proxy: { "/admin": { target: servidor, changeOrigin: false, headers: { Origin: servidor } } },
+		proxy: {
+			"/admin": { target: servidor, changeOrigin: false, headers: { Origin: servidor } },
+			// As imagens das notícias (enviadas e as capas dos mapas) vêm do servidor, pela porta do painel.
+			"/v1": { target: servidor, changeOrigin: false },
+		},
 	},
 	build: { outDir: "dist", sourcemap: false, chunkSizeWarningLimit: 900 },
 });

@@ -22,7 +22,11 @@ public partial class ItemCard : PanelContainer
 {
 	public CatalogItem Item { get; private set; }
 
-	public static readonly Vector2 Size2 = new(296, 196);
+	/// <summary>O menor cartão: a grade (<see cref="UiKit.ScrollGrid"/>) põe
+	/// quantas colunas couberem com esta largura, e os cartões esticam para
+	/// encher a linha.</summary>
+	public const float MinWidth = 248f;
+	private const float Height = 196f;
 
 	private Action<CatalogItem> _clicked;
 	private bool _selected, _fresh;
@@ -37,7 +41,8 @@ public partial class ItemCard : PanelContainer
 
 	private void Build(CardMode mode)
 	{
-		CustomMinimumSize = Size2;
+		CustomMinimumSize = new Vector2(MinWidth, Height);
+		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		MouseFilter = MouseFilterEnum.Stop;
 		MouseDefaultCursorShape = CursorShape.PointingHand;
 		FocusMode = FocusModeEnum.All;
@@ -87,8 +92,13 @@ public partial class ItemCard : PanelContainer
 			WeaponArt picture = UiKit.Fill(WeaponArt.Make(Item.Id, Vector2.Zero, dim: expired, showcase: true));
 			picture.OffsetLeft = UiTokens.S2;
 			picture.OffsetRight = -UiTokens.S2;
-			picture.OffsetTop = UiTokens.S3 + 6;
-			picture.OffsetBottom = -UiTokens.S2;
+			// A arma deitada fica abaixo das etiquetas dos cantos. O que não é
+			// arma (a caixa de recompensa, a chave de conjunto, a foto de perfil)
+			// é alto para a largura que tem e usa a altura toda: fica no meio,
+			// longe dos cantos, e sem isso aparecia miúdo (Jhon, 11/12: "sem impacto").
+			bool tall = Item.Kind is ItemKind.Service or ItemKind.SetSlot or ItemKind.Photo;
+			picture.OffsetTop = tall ? 5 : UiTokens.S3 + 6;
+			picture.OffsetBottom = tall ? -5 : -UiTokens.S2;
 			art.AddChild(picture);
 		}
 

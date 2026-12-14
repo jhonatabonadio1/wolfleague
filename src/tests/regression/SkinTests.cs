@@ -42,7 +42,7 @@ public sealed class WeaponSkinsTest : RegressionTest
 			if (knife)
 			{
 				b.Check(Arsenal.IsKnife(id), $"{id}: é uma faca");
-				var (damage, cooldown, _) = Arsenal.KnifeStats(id);
+				var (damage, cooldown, _, _, _) = Arsenal.KnifeStats(id);
 				b.Check(damage > 1f && cooldown < 1f, $"{id}: fere mais e bate mais rápido que a faca comum");
 			}
 			else

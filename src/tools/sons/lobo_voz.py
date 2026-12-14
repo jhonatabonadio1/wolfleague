@@ -13,6 +13,8 @@ rosnado de animal:
 
 - lobo_pulo_1..3    o esforço do salto: um rosnado curto e seco (0,42 s), que
                     estoura e some, com um sopro de ar;
+- lobo_dor_1..6     a dor (12/12, `--dor`): a cabeça da morte, curta — o ganido e o estouro do
+                    rosnado. Sai dos lobo_morte_* já gravados, sem o pacote;
 - lobo_morte_1..3   a morte: um ganido rasgado na pancada e o rosnado caindo de
                     tom e de força até acabar em dois arquejos (1,5 s).
 
@@ -22,7 +24,7 @@ import os, sys
 import numpy as np
 from scipy import signal
 sys.path.insert(0, os.path.dirname(__file__))
-from pacote_armas import SR, ler, mono, gravar
+from pacote_armas import SR, SAIDA, ler, mono, gravar
 from rugido import faixa, baixo, tom, encaixar, cair, normal
 
 
@@ -66,6 +68,29 @@ def morte(criatura, zumbi, seed, inicio, semitons):
     return acabar(x * env, -20.0, some=0.15)
 
 
+def dor(morte, semitons, inicio, dura, seed):
+    """A dor (o golpe que entra): a cabeça da morte do lobo — o ganido rasgado e o estouro do rosnado —,
+    curta e sem o fim que cai. Sai dos lobo_morte_* já gravados, que são bicho; os lobo_dor_* de antes eram
+    das gravações de "troll" e "ogro" da Oculus (gente fazendo voz de criatura) e, com o fogo queimando o
+    lobo a cada 0,4 s, soavam como um humano gritando (Jhon, 12/12)."""
+    rng = np.random.default_rng(seed)
+    n = int(dura * SR); t = np.arange(n) / SR
+    x = encaixar(tom(morte, semitons), n, int(inicio * SR))
+    x = encaixar(cair(x, 1.04, 0.9), n) * aspero(rng, n, 30)
+    x = np.tanh(normal(x) * 2.0)
+    env = np.interp(t, [0, 0.015, 0.08, 0.22, dura], [0, 1.0, 0.8, 0.35, 0])
+    return acabar(x * env, -20.0, some=0.08)
+
+
+def dores():
+    """Os lobo_dor_1..6 a partir dos lobo_morte_1..3 que estão em assets/audio (não precisa do pacote)."""
+    mortes = [mono(ler(os.path.join(SAIDA, f"lobo_morte_{k}.wav"))) for k in (1, 2, 3)]
+    jeitos = ((0, 0.0, 0.0, 0.42, 21), (1, 1.0, 0.0, 0.48, 22), (2, -1.0, 0.0, 0.45, 23),
+              (0, 2.0, 0.04, 0.38, 24), (1, -1.5, 0.03, 0.5, 25), (2, 1.5, 0.02, 0.4, 26))
+    for i, (k, st, inicio, dura, seed) in enumerate(jeitos, 1):
+        gravar(f"lobo_dor_{i}", dor(mortes[k], st, inicio, dura, seed))
+
+
 def main(pasta):
     criatura = mono(ler(os.path.join(pasta, "Creature 1-21.wav")))
     zumbi = mono(ler(os.path.join(pasta, "Zombie 1 - Short 1-01.wav")))
@@ -75,4 +100,6 @@ def main(pasta):
         gravar(f"lobo_morte_{i}", morte(criatura, zumbi, seed, inicio, st))
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else ".")
+    # "--dor": só a dor do lobo, dos sons de morte já gravados (sem o pacote)
+    if len(sys.argv) > 1 and sys.argv[1] == "--dor": dores()
+    else: main(sys.argv[1] if len(sys.argv) > 1 else ".")

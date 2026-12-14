@@ -102,7 +102,8 @@ public static class IceFx
 		return material;
 	}
 
-	private static MeshInstance3D Shape(Mesh mesh, Material material, Node parent, Vector3 at = default)
+	/// <summary>Uma malha sem sombra posta no pai (também a do fogo, <see cref="FireFx"/>).</summary>
+	internal static MeshInstance3D Shape(Mesh mesh, Material material, Node parent, Vector3 at = default)
 	{
 		var shape = new MeshInstance3D { Mesh = mesh, MaterialOverride = material, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
 		parent.AddChild(shape);
@@ -189,6 +190,14 @@ public static class IceFx
 
 		// Flocos nascem em volta e são puxados para a bola.
 		CpuParticles3D pull = Shards(34, 0.4f, 0f, 0.2f, 180f, Vector3.Zero, burst: false, size: 0.7f);
+		PullIn(pull, orb);
+		return orb;
+	}
+
+	/// <summary>O que nasce em volta da bola armada e é puxado para dentro dela (os flocos; as brasas da
+	/// bola de fogo, <see cref="FireFx.Orb"/>).</summary>
+	internal static void PullIn(CpuParticles3D pull, Node3D orb)
+	{
 		pull.Name = "Puxados";
 		pull.EmissionShape = CpuParticles3D.EmissionShapeEnum.Sphere;
 		pull.EmissionSphereRadius = 1.0f;
@@ -196,7 +205,6 @@ public static class IceFx
 		pull.RadialAccelMax = -11f;
 		pull.LocalCoords = true;
 		orb.AddChild(pull);
-		return orb;
 	}
 
 	/// <summary>A bola armada, a cada quadro: o tamanho (0 a 1), os anéis
@@ -242,15 +250,7 @@ public static class IceFx
 		BallBody(ball);
 
 		Vector3 way = to - from;
-		if (way.LengthSquared() > 0.01f)
-		{
-			Vector3 heading = way.Normalized();
-			// O rastro: um cone de luz atrás da bola (o +Y da malha aponta para onde ela vai).
-			MeshInstance3D tail = Shape(new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0f, Height = 2.6f, RadialSegments = 12, CapTop = false, CapBottom = false },
-				Material("gelo_brilho", ("modo", 2), ("altura", 2.6f), ("potencia", 1.6f), ("forca", 1.6f)), ball);
-			tail.Basis = heading.Dot(Vector3.Up) > -0.999f ? new Basis(new Quaternion(Vector3.Up, heading)) : new Basis(Vector3.Right, Mathf.Pi);
-			tail.Position = -heading * 1.3f;
-		}
+		Tail(ball, way, Material("gelo_brilho", ("modo", 2), ("altura", TailLength), ("potencia", 1.6f), ("forca", 1.6f)));
 		// A neve que ela larga pelo caminho.
 		CpuParticles3D trail = Flakes(26, 0.6f, 0.05f, 0.13f);
 		trail.Direction = Vector3.Up;
@@ -264,15 +264,42 @@ public static class IceFx
 		// No fim do caminho: se ele acaba em algo, estoura; se é o fim do
 		// alcance no ar, a bola se desfaz num sopro de neve.
 		bool hits = IceRules.BallHits(way.Length());
-		Tween fly = ball.CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
-		fly.TweenProperty(ball, "global_position", to, Mathf.Max(seconds, 0.03f));
-		fly.TweenCallback(Callable.From(() =>
+		Fly(ball, to, seconds, () =>
 		{
 			if (hits) EndBall(ball, to);
 			else Fade(ball);
-		}));
-		ball.SetMeta("voo", fly);
+		});
 		return ball;
+	}
+
+	/// <summary>O comprimento do rastro da bola (m).</summary>
+	internal const float TailLength = 2.6f;
+
+	/// <summary>O rastro: um cone de luz atrás da bola (o +Y da malha aponta para onde ela vai). O da bola
+	/// de fogo é o mesmo, com o material na cor dela (<see cref="FireFx.Ball"/>).</summary>
+	internal static void Tail(Node3D ball, Vector3 way, Material material)
+	{
+		if (way.LengthSquared() <= 0.01f) return;
+		Vector3 heading = way.Normalized();
+		MeshInstance3D tail = Shape(new CylinderMesh { TopRadius = 0.17f, BottomRadius = 0f, Height = TailLength, RadialSegments = 12, CapTop = false, CapBottom = false }, material, ball);
+		tail.Basis = heading.Dot(Vector3.Up) > -0.999f ? new Basis(new Quaternion(Vector3.Up, heading)) : new Basis(Vector3.Right, Mathf.Pi);
+		tail.Position = -heading * TailLength * 0.5f;
+	}
+
+	/// <summary>O voo da bola até <paramref name="to"/>, no passo da física, e o que acontece no fim do
+	/// caminho. Quem a estoura antes corta o voo (a marca "voo" no nó).</summary>
+	internal static void Fly(Node3D ball, Vector3 to, float seconds, System.Action arrived)
+	{
+		Tween fly = ball.CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
+		fly.TweenProperty(ball, "global_position", to, Mathf.Max(seconds, 0.03f));
+		fly.TweenCallback(Callable.From(arrived));
+		ball.SetMeta("voo", fly);
+	}
+
+	/// <summary>Corta o voo de uma bola que vai estourar ou sumir antes do fim do caminho.</summary>
+	internal static void StopFlight(Node3D ball)
+	{
+		if (ball.HasMeta("voo") && ball.GetMeta("voo").As<Tween>() is Tween fly && fly.IsValid()) fly.Kill();
 	}
 
 	/// <summary>A bola estoura em <paramref name="at"/> e some. Vale uma vez:
@@ -282,7 +309,7 @@ public static class IceFx
 	{
 		if (ball == null || !GodotObject.IsInstanceValid(ball) || ball.IsQueuedForDeletion()) return;
 		using var paint = new Paint(ball.HasMeta(FoeMark));
-		if (ball.HasMeta("voo") && ball.GetMeta("voo").As<Tween>() is Tween fly && fly.IsValid()) fly.Kill();
+		StopFlight(ball);
 		// Sem marca no chão: o círculo é do uivo e da ultimate (Jhon, 08/12).
 		Burst(ball.GetParent(), at, IceRules.BallRadius, foe: _foe);
 		ball.QueueFree();
@@ -464,7 +491,7 @@ public static class IceFx
 
 	/// <summary>O chão logo abaixo de um ponto (até <paramref name="depth"/> m),
 	/// se for chão mesmo e não parede.</summary>
-	private static Vector3? Ground(Node3D near, Vector3 at, float depth)
+	internal static Vector3? Ground(Node3D near, Vector3 at, float depth)
 	{
 		PhysicsDirectSpaceState3D space = near.GetWorld3D()?.DirectSpaceState;
 		if (space == null) return null;

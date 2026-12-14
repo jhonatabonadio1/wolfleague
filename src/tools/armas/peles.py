@@ -60,6 +60,7 @@ PELES = dict(
     sks=dict(base='sks', estilo='sks_fabrica', nome='SKS', tamanho=2048, metal=0.7),
     timberwolf=dict(base='timberwolf', estilo='timberwolf_fabrica', nome='Timberwolf', tamanho=2048, metal=0.7),
     mp153=dict(base='mp153', estilo='mp153_fabrica', nome='MP-153', tamanho=2048, metal=0.7),
+    agua=dict(base='agua', estilo='agua_fabrica', nome="Pistola d'Água", tamanho=2048, metal=0.3),      # (11/12) plástico de brinquedo: quase nada de metal
     # as peles do AR-15 (eram do Blender, tools/armas/blender/ar15_ultimate.py; aqui o atlas é mais denso e o relevo entra)
     ar15_ultimate=dict(base='ar15', estilo='chamas', nome='AR-15 Ultimate', tamanho=2048, textura='T_AR15_Ultimate'),
     ar15_ouro=dict(base='ar15', estilo='ouro', nome='AR-15 Ouro', tamanho=2048, textura='T_AR15_Ouro', metal=0.8),
@@ -1106,6 +1107,8 @@ POR_PECA = dict(AR15_ACABAMENTOS,
     polimero=('fino', 0.36, 0.00004, None, 0.35, False),            # (o gasto do polímero é a própria cor, mais clara)
     madeira=('veio', 0.0, 0.0, None, 0.30, False),                  # nogueira envernizada: o veio ao comprido
     lente=('lente', 0.0, 0.0, None, 0.0, False),
+    plastico=('fino', 0.22, 0.00003, None, 0.12, False),            # plástico injetado de brinquedo: lustroso, grão fino, quase não gasta (11/12)
+    plastico_liso=('fino', 0.12, 0.00001, None, 0.08, False),       # o tanque soprado: mais liso ainda
 )
 
 
@@ -1208,6 +1211,159 @@ def timberwolf_fabrica(X):
     return por_peca(X, _material_de_origem(X, 'timberwolf'), TIMBERWOLF_CORES)
 
 
+# A pistola d'água (11/12; Jhon: "deixe a textura da pistola de agua aaa+ tmb, igual vc faz com as armas"; 12/12: "melhore
+# a textura da pistola, padrão AAA+, igual você fez com as outras armas do game"): plástico de brinquedo, como a Super
+# Soaker 50 de verdade — o corpo amarelo-oliva, o tanque verde-escuro, o cano cinza-claro, o bico, o gatilho e a tampa de
+# trás vermelho-tijolo, a haste da bomba bege (as cores são as do arquivo, um pouco mais vivas). Até 12/12 era uma cor por
+# peça com a linha de molde e a casca de laranja, e lia chapada ao lado das outras armas. O que um brinquedo injetado tem
+# e a malha não traz vai na textura e no relevo (``agua_fabrica``):
+# - o corpo: a linha de molde ao comprido, as marcas redondas dos pinos extratores (``AGUA_PINOS``), o nome moldado em
+#   relevo nos dois lados do receptor (``AGUA_LOGO`` — um nome inventado, nada de marca de verdade), a faixa pintada ao
+#   longo do lado do cano (``AGUA_FAIXA``), as covinhas moldadas nos painéis do punho (``AGUA_PUNHO``), os sulcos
+#   transversais na alça da bomba e a casca de laranja fina;
+# - o tanque soprado: a água até ``AGUA_NIVEL`` (mais escura e mais fria por dentro, com o menisco claro na linha), as gotas
+#   de condensação presas por dentro abaixo da linha (relevo e brilho), a parede mais escura onde se vê de raspão (o
+#   plástico translúcido), a costura do sopro, a rosca helicoidal do gargalo (``AGUA_ROSCA``) e o adesivo de brinquedo nos
+#   dois lados (``AGUA_ADESIVO``: creme, a listra laranja, o nome e o número; vinil mais liso, roído nos cantos);
+# - o bico com os anéis moldados, a tampa de trás com as estrias de rosquear, o gatilho lustroso onde o dedo pega, o cano
+#   com a emenda do molde.
+AGUA_CORES = {
+    0: ('#b23f36', 0.34, 0.0, 'plastico'),        # Material.002: o bico, o gatilho e a tampa de trás
+    1: ('#c4c84a', 0.30, 0.0, 'plastico'),        # Material: o corpo
+    2: ('#ddd8c8', 0.40, 0.0, 'plastico'),        # Material.004: a haste da bomba
+    3: ('#3d7f4a', 0.22, 0.0, 'plastico_liso'),   # Material.001: o tanque
+    4: ('#b9bcc0', 0.36, 0.0, 'plastico'),        # Material.003: o cano
+}
+AGUA_NIVEL = 0.095            # a altura da água no tanque (m, no espaço da arma): o tanque vai de 4,8 a 12,5 cm
+AGUA_TANQUE = (0.086, 0.038)  # o eixo do tanque (a altura y; ele corre ao longo de z em x = 0) e o raio (m)
+# as marcas dos pinos extratores nas faces de lado do corpo: (z, y) m, 2 mm de raio, rasas
+AGUA_PINOS = ((-0.175, 0.010), (-0.105, 0.008), (-0.060, 0.090), (-0.015, -0.040), (0.045, -0.058), (0.125, 0.015))
+# o nome moldado no receptor, nos dois lados: (texto, lado, z0 — onde o texto começa —, y do meio, altura da letra)
+AGUA_LOGO = (('AQUA-50', -1, -0.060, 0.022, 0.0070), ('AQUA-50', 1, -0.022, 0.022, 0.0070))
+AGUA_FAIXA = (-0.205, -0.085, 0.006, 0.013, '#e4582c')        # a faixa pintada ao longo do lado do cano: z de, z até, y de, y até, a cor (um fio verde-escuro corre embaixo dela)
+AGUA_PUNHO = (0.014, 0.074, -0.142, -0.068)                   # o painel de covinhas do punho (z de, z até, y de, y até)
+AGUA_ROSCA = (0.062, 0.098, 0.0045)                           # a rosca do gargalo do tanque: z de, z até, o passo (m)
+AGUA_ADESIVO = dict(z=(-0.135, -0.045), meia=0.021, canto=0.006, fundo='#efe9d3', listra='#e4582c', texto='#1f4f2e', nome='AQUA', numero='50')
+
+
+def _letras(texto, altura, u, v):
+    """0..1: ``texto`` escrito com a letra maiúscula de ``altura`` m, lido no ponto (u, v) m — u ao longo da linha, a partir
+    do começo do texto; v para baixo, a partir do meio da linha. Fora do texto, 0."""
+    m, esc = _gravacao(texto, altura); h, w = m.shape
+    ui = u / esc; vi = v / esc + h / 2; out = np.zeros(len(u))
+    ok = (ui >= 0) & (ui < w - 1) & (vi >= 0) & (vi < h - 1)
+    if ok.any():
+        i, j = np.floor(ui[ok]).astype(int), np.floor(vi[ok]).astype(int); fu, fv = ui[ok] - i, vi[ok] - j
+        out[ok] = (m[j, i] * (1 - fu) + m[j, i + 1] * fu) * (1 - fv) + (m[j + 1, i] * (1 - fu) + m[j + 1, i + 1] * fu) * fv
+    return out
+
+
+def _largura(texto, altura):
+    """A largura do texto escrito (m)."""
+    m, esc = _gravacao(texto, altura); return (m.shape[1] - 8) * esc
+
+
+def _retangulo(u, v, meia_u, meia_v, canto):
+    """A distância com sinal (m) à borda de um retângulo de cantos redondos centrado na origem (negativo = dentro)."""
+    du = np.abs(u) - (meia_u - canto); dv = np.abs(v) - (meia_v - canto)
+    return np.hypot(np.maximum(du, 0), np.maximum(dv, 0)) + np.minimum(np.maximum(du, dv), 0) - canto
+
+
+def agua_fabrica(X):
+    chave = _material_de_origem(X, 'agua')
+    cor, rug, met, alt, gasto, forca, sob, risco = _pecas(X, chave, AGUA_CORES)
+    P = X.P; x, y, z = P[:, 0], P[:, 1], P[:, 2]; Ns = X.Ns; lado = np.abs(Ns[:, 0])
+    verm, corpo, haste, tanque, cano = (chave == k for k in range(5))
+    # ---- o corpo (e a alça da bomba, que é da mesma peça de plástico)
+    # a linha de molde: uma costura fina de 1 mm em x = 0 (as faces de cima e de baixo, onde o plano do meio corta a peça),
+    # em relevo e um pouco mais áspera; no tanque soprado ela é mais fraca
+    costura = 1 - suave(0.0004, 0.0011, np.abs(x))
+    alt = alt + 0.00005 * costura * np.where(tanque, 0.4, 1.0); rug = rug + 0.14 * costura * ~tanque; cor = cor * (1 - 0.06 * costura * ~tanque)[:, None]
+    # a casca de laranja do plástico injetado: um relevo miúdo, mais no corpo que no tanque
+    alt = alt + 0.000012 * (fbm(P * 2200, 2, s=930) - 0.5) * np.where(tanque, 0.3, 1.0)
+    # as marcas dos pinos extratores: círculos rasos nas faces de lado do corpo, com a borda um nada mais áspera
+    faces = corpo & (lado > 0.7)
+    for zc, yc in AGUA_PINOS:
+        d = np.hypot(z - zc, y - yc); marca = suave(0.0022, 0.0016, d) * faces
+        alt = alt - 0.00006 * marca; rug = rug + 0.12 * marca * (1 - suave(0.0012, 0.0004, d)); cor = cor * (1 - 0.04 * marca)[:, None]
+    # o nome moldado em relevo nos dois lados do receptor: sobe 0,1 mm e clareia um nada (o fio de luz do relevo faz o resto)
+    logo = gravado(X, faces & (np.abs(x) > 0.010), AGUA_LOGO)                       # (o receptor tem 3 cm de largura: as faces de fora estão a |x| 1,2–1,6 cm)
+    alt = alt + 0.00010 * logo; cor = cor * (1 + 0.08 * logo)[:, None]; rug = rug - 0.06 * logo
+    # a faixa pintada ao longo do lado do cano: tinta sobre o plástico, borda macia, um pouco mais lisa; a tinta falha na quina
+    z0, z1, y0, y1, cor_faixa = AGUA_FAIXA
+    ao_longo = suave(z0, z0 + 0.004, z) * suave(z1, z1 - 0.004, z) * faces * (1 - 0.8 * desgaste(X, 0.0009, s=3) * suave(0.4, 0.7, fbm(P * 90, 2, s=931)))
+    faixa = ao_longo * suave(y0, y0 + 0.0012, y) * suave(y1, y1 - 0.0012, y)
+    fio = ao_longo * suave(y0 - 0.0045, y0 - 0.0035, y) * suave(y0 - 0.0015, y0 - 0.0025, y)
+    cor = mix(cor, lin(cor_faixa), faixa); cor = mix(cor, lin(AGUA_CORES[3][0]) * 0.8, fio)
+    rug = rug - 0.05 * (faixa + fio); alt = alt + 0.00001 * (faixa + fio)
+    # as covinhas moldadas nos painéis do punho: uma grade de covas de 1,2 mm a cada 3 mm, com a moldura lisa em volta
+    pz0, pz1, py0, py1 = AGUA_PUNHO
+    painel = faces & (z > pz0) & (z < pz1) & (y > py0) & (y < py1)
+    if painel.any():
+        idx = np.flatnonzero(painel); q = np.stack([z[idx], y[idx]], 1) / 0.003
+        f1, _, _, _ = worley2(q, s=932); cova = suave(0.42, 0.22, f1)
+        dentro = suave(pz0, pz0 + 0.003, z[idx]) * suave(pz1, pz1 - 0.003, z[idx]) * suave(py0, py0 + 0.003, y[idx]) * suave(py1, py1 - 0.003, y[idx])
+        cova = cova * dentro
+        alt[idx] -= 0.00005 * cova; rug[idx] += 0.10 * cova; cor[idx] *= (1 - 0.05 * cova)[:, None]
+    # os sulcos transversais na alça da bomba (a peça da bomba, no plástico do corpo): onde os dedos puxam
+    alca = corpo & (X.peca == 1)
+    if alca.any():
+        sulco = suave(0.25, 0.75, 0.5 + 0.5 * np.cos(2 * np.pi * z / 0.0045)) * alca
+        alt = alt - 0.00005 * sulco; rug = rug + 0.08 * sulco
+    # ---- o tanque soprado
+    ye, raio = AGUA_TANQUE
+    if tanque.any():
+        it = np.flatnonzero(tanque); Pt = P[it]; xt, yt, zt = Pt[:, 0], Pt[:, 1], Pt[:, 2]; Nt = Ns[it]
+        # a parede translúcida: mais escura e mais funda onde se vê de raspão (o alto e a barriga do tanque, vistos de lado)
+        raspao = (1 - np.abs(Nt[:, 0])) ** 2
+        cor[it] = mix(cor[it], cor[it] * np.array([0.72, 0.86, 0.80]), 0.55 * raspao)
+        # a água: a metade de baixo mais escura e mais fria, com o menisco claro na linha
+        nivel = suave(AGUA_NIVEL + 0.003, AGUA_NIVEL - 0.003, yt)
+        cor[it] = cor[it] * (1 - 0.26 * nivel)[:, None] * mix(np.ones(3), np.array([0.92, 1.0, 1.08]), nivel)
+        menisco = np.exp(-((yt - AGUA_NIVEL) / 0.0016) ** 2) * (np.abs(Nt[:, 1]) < 0.8)
+        marca = np.exp(-((yt - AGUA_NIVEL - 0.004) / 0.0012) ** 2) * (np.abs(Nt[:, 1]) < 0.8) * suave(0.45, 0.7, fbm(Pt * 120, 2, s=936))   # a marca de maré: o calcário da água que secou
+        cor[it] = cor[it] * (1 + 0.36 * menisco + 0.18 * marca)[:, None]; rug[it] += -0.10 * menisco + 0.12 * marca
+        # as gotas de condensação presas por dentro: abaixo da linha d'água e um pouco acima, em metade das células
+        f1, _, idg, _ = worley(Pt * 800, s=933)
+        r = 0.22 + 0.22 * idg; gota = suave(r, r - 0.12, f1) * (idg > 0.5) * suave(AGUA_NIVEL + 0.012, AGUA_NIVEL - 0.004, yt)
+        gota = gota * suave(-0.165, -0.155, zt) * suave(0.03, 0.02, zt)                  # só na barriga, não nas pontas
+        alt[it] += 0.00004 * gota; rug[it] = np.where(gota > 0.3, 0.07, rug[it]); cor[it] *= (1 + 0.14 * gota)[:, None]
+        # a rosca do gargalo: um fio helicoidal em relevo
+        r0, r1, passo = AGUA_ROSCA; ang = np.arctan2(yt - ye, xt)
+        fio = suave(0.2, 0.8, 0.5 + 0.5 * np.cos(2 * np.pi * (zt - r0) / passo + ang)) * suave(r0, r0 + 0.002, zt) * suave(r1, r1 - 0.002, zt)
+        alt[it] += 0.00007 * fio; rug[it] += 0.06 * fio; cor[it] *= (1 - 0.05 * fio)[:, None]
+        # o adesivo nos dois lados: um retângulo de cantos redondos em volta do equador, com a listra, o nome e o número;
+        # vinil mais liso, um nada mais alto, roído nos cantos
+        A = AGUA_ADESIVO; zc = (A['z'][0] + A['z'][1]) / 2; meia_u = (A['z'][1] - A['z'][0]) / 2
+        v = raio * np.arcsin(np.clip((yt - ye) / raio, -1, 1))                            # o arco a partir do equador, para cima
+        lado_t = np.sign(Nt[:, 0]); u = np.where(lado_t < 0, zt - zc, zc - zt)              # lido de fora, da esquerda para a direita
+        d = _retangulo(u, v, meia_u, A['meia'], A['canto']); dentro = suave(0.0004, -0.0004, d) * (np.abs(Nt[:, 0]) > 0.35)
+        roido = suave(0.004, 0.0, -d) * suave(0.50, 0.72, fbm(Pt * 260, 3, s=934)) * suave(0.0, 0.003, np.hypot(np.maximum(np.abs(u) - meia_u + 0.012, 0), np.maximum(np.abs(v) - A['meia'] + 0.012, 0)))
+        adesivo = dentro * (1 - roido)
+        fundo = np.tile(lin(A['fundo']), (len(it), 1))
+        listra = suave(-0.0006, 0.0006, 0.0035 - np.abs(v + 0.011 - 0.10 * u))             # a listra laranja, inclinada, embaixo do nome
+        fundo = mix(fundo, lin(A['listra']), listra)
+        u_t = u + meia_u - 0.006                                                             # (``_letras`` lê v para baixo)
+        nome = _letras(A['nome'], 0.0115, u_t, 0.006 - v)
+        numero = _letras(A['numero'], 0.0165, u_t - _largura(A['nome'], 0.0115) - 0.0045, 0.004 - v)
+        fundo = mix(fundo, lin(A['texto']), nome); fundo = mix(fundo, lin(A['listra']), numero * (1 - listra))
+        fundo = fundo * (0.92 + 0.08 * fbm(Pt * 700, 2, s=935))[:, None]                   # o papel do adesivo, levemente manchado
+        cor[it] = mix(cor[it], fundo, adesivo); rug[it] = rug[it] * (1 - adesivo) + (0.38 + 0.12 * nome + 0.12 * numero) * adesivo; met[it] *= (1 - adesivo)
+        alt[it] += 0.00002 * adesivo
+    # ---- as peças vermelhas: os anéis do bico, as estrias da tampa, o gatilho lustroso
+    bico = verm & (z < -0.30)
+    anel = suave(0.3, 0.8, 0.5 + 0.5 * np.cos(2 * np.pi * (z + 0.35) / 0.004)) * bico
+    alt = alt + 0.00005 * anel; rug = rug + 0.06 * anel
+    tampa = verm & (z > 0.14)
+    estria = suave(0.35, 0.8, 0.5 + 0.5 * np.cos(28 * np.arctan2(y - 0.010, x))) * tampa * (np.abs(Ns[:, 2]) < 0.6)
+    alt = alt + 0.00004 * estria; rug = rug + 0.06 * estria
+    gatilho = verm & (z >= -0.30) & (z <= 0.14)
+    rug = rug - 0.10 * gatilho * suave(-0.2, -0.8, Ns[:, 2])
+    # ---- o cano: a emenda do molde e um lustro um pouco maior
+    rug = rug - 0.04 * cano
+    return uso_de_fabrica(X, cor, rug, met, alt, gasto, forca, sob, risco)
+
+
 # MP-153: o arquivo veio sem cor (tudo cinza). As da arma de verdade: a coronha e a telha de nogueira envernizada, a
 # caixa, o cano e a fita de aço oxidado, o ferrolho cromado, a alavanca, os pinos e o gatilho de aço, a soleira de
 # borracha; o cartucho (feito por código) de plástico vermelho com o culote de latão.
@@ -1307,8 +1463,9 @@ def mp153_fabrica(X):
     de = _material_de_origem(X, 'mp153')
     cor, rug, met, alt, gasto, forca, sob, risco = _pecas(X, de, MP153_CORES)
     largo, fino, escova = graos(X); P = X.P
-    # (os riscos de uso, de leve: na caixa preta e no cano azulado, com a força das outras armas, viravam rabiscos brancos)
-    risco = risco * 0.30
+    # (os riscos de uso, de leve: na caixa preta e no cano azulado, com a força das outras armas, viravam rabiscos brancos;
+    # 0,30 até 12/12 — na caixa redonda, vista de cima na primeira pessoa, ainda liam como rabisco)
+    risco = risco * 0.10
     # --- a nogueira e o zigrinado
     mad = de == 1
     if mad.any():
@@ -1568,7 +1725,7 @@ def chamas(X):
     return cor, emis, np.where(fogo > 0.3, 0.22, 0.34), np.where(metal | latao, 0.9, 0.55), 0.00012 * f_out
 
 
-ESTILOS = dict(ucp_fabrica=ucp_fabrica, ar15_fabrica=ar15_fabrica, sks_fabrica=sks_fabrica, timberwolf_fabrica=timberwolf_fabrica, mp153_fabrica=mp153_fabrica, aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
+ESTILOS = dict(ucp_fabrica=ucp_fabrica, ar15_fabrica=ar15_fabrica, sks_fabrica=sks_fabrica, timberwolf_fabrica=timberwolf_fabrica, mp153_fabrica=mp153_fabrica, agua_fabrica=agua_fabrica, aco=aco, granada=granada, granada_carbono=granada_carbono, granada_neon=granada_neon, granada_magma=granada_magma, granada_ouro=granada_ouro, fabrica=fabrica, circuito=circuito, dragao=dragao, tigre=tigre, imperial=imperial, artico=artico, galaxia=galaxia,
                carbono=carbono, tempestade=tempestade, cobra=cobra, fenix=fenix, damasco=damasco, obsidiana=obsidiana,
                ouro=ouro, diamante=diamante, lava=lava, pixel=pixel, chamas=chamas)
 

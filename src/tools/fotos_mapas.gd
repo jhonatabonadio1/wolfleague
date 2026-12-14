@@ -32,6 +32,8 @@ const FOTOS := {
 		"de": Vector3(36.2, 9.6, -19.6),
 		"para": Vector3(-4.0, 1.0, 4.0),
 		"fov": 59.0,
+		# a luz rebatida do mapa (SDFGI) leva uns 200 quadros para encher
+		"quadros": 220,
 	},
 	"cidade": {
 		"cena": "res://src/scenes/maps/cidade.tscn",
@@ -66,6 +68,8 @@ const FOTOS := {
 		"de": Vector3(-18.0, 5.6, 14.0),
 		"para": Vector3(10.0, 6.0, -10.0),
 		"fov": 80.0,
+		# a luz rebatida do mapa (SDFGI) leva uns 200 quadros para encher
+		"quadros": 220,
 	},
 	"neon": {
 		"cena": "res://src/scenes/maps/neon.tscn",
@@ -73,6 +77,8 @@ const FOTOS := {
 		"de": Vector3(20.0, 1.7, -18.0),
 		"para": Vector3(50.0, 5.0, -18.0),
 		"fov": 78.0,
+		# a luz rebatida do mapa (SDFGI) leva uns 200 quadros para encher
+		"quadros": 220,
 	},
 }
 

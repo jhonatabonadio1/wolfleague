@@ -3,7 +3,8 @@
 # partida e dois jogos de verdade (sem tela), que criam conta, abrem
 # sala com um bot em cada time, jogam uma partida curta e conferem o
 # resultado — inclusive que os bots (movidos pela máquina de quem criou
-# a sala) andam, atiram, matam e morrem para os dois.
+# a sala no repasse; pelo servidor de partida na autoritativa, decisão
+# 0022) andam, atiram, matam e morrem para os dois.
 #
 #   src/tools/testar_online.sh
 #   src/tools/testar_online.sh --voltar   o criador sai no meio e volta (24/11)
@@ -92,8 +93,18 @@ conferir "$PASTA/b.log" "mortes=[1-9]" "as mortes do visitante estão na conta d
 conferir "$PASTA/b.log" "tiros_do_boneco=[1-9]" "o visitante viu o boneco do criador atirar"
 conferir "$PASTA/b.log" "acertos_levados=[1-9]" "o visitante levou o dano na máquina dele"
 conferir "$PASTA/a.log" "vencedor=[012] " "o servidor deu o resultado da partida"
-conferir "$PASTA/a.log" "bots_meus=2 " "os dois bots da sala são bots de verdade na máquina do criador"
-conferir "$PASTA/b.log" "bonecos_bot=2 " "e bonecos na máquina do visitante"
+if [ "${ALCATEIA_NETCODE:-}" = "autoritativo" ] && [ "${ALCATEIA_BOTS:-}" != "dono" ]; then
+	# Na autoritativa os bots rodam no servidor de partida (decisão 0022):
+	# nenhum jogo é dono de bot, os dois veem bonecos.
+	conferir "$PASTA/servidor.log" "bots on the server" "o servidor de partida roda os bots da sala"
+	conferir "$PASTA/servidor.log" "Bot hosted in " "e pôs os dois no mundo da partida"
+	conferir "$PASTA/a.log" "bots_meus=0 " "na máquina do criador nenhum bot é de verdade"
+	conferir "$PASTA/a.log" "bonecos_bot=2 " "os dois são bonecos na máquina do criador"
+	conferir "$PASTA/b.log" "bonecos_bot=2 " "e na do visitante"
+else
+	conferir "$PASTA/a.log" "bots_meus=2 " "os dois bots da sala são bots de verdade na máquina do criador"
+	conferir "$PASTA/b.log" "bonecos_bot=2 " "e bonecos na máquina do visitante"
+fi
 conferir "$PASTA/a.log" "dificuldade=Hard " "os bots jogam na dificuldade da sala (difíceis)"
 conferir "$PASTA/b.log" "bots_andaram=[12] " "o visitante viu os bots andarem"
 conferir "$PASTA/b.log" "tiros_de_bot=[1-9]" "o visitante viu bot atirar"
@@ -108,7 +119,11 @@ conferir "$PASTA/a.log" "compra=ok usos=1 gasto=1500 " "comprou na loja pelo ser
 conferir "$PASTA/a.log" "recusa=ok" "e o servidor recusou a arma que a patente dele não libera"
 if [ -n "$VOLTAR" ]; then
 	conferir "$PASTA/a.log" "saiu=1 voltou=1 " "o criador saiu no meio da partida e voltou para ela pela lista de salas"
-	conferir "$PASTA/b.log" "bots_meus_max=2" "quando ele saiu, os dois bots passaram para a máquina do visitante (o novo mestre)"
+	if [ "${ALCATEIA_NETCODE:-}" = "autoritativo" ] && [ "${ALCATEIA_BOTS:-}" != "dono" ]; then
+		conferir "$PASTA/b.log" "bots_meus_max=0" "quando ele saiu, os bots seguiram no servidor (ninguém virou dono)"
+	else
+		conferir "$PASTA/b.log" "bots_meus_max=2" "quando ele saiu, os dois bots passaram para a máquina do visitante (o novo mestre)"
+	fi
 	if [ "$(grep -c "Joined .*RoboA$SUFIXO" "$PASTA/servidor.log")" -ge 2 ]; then
 		echo "  ok      o servidor de partida recebeu o criador duas vezes (a volta entrou no lugar dele)"
 	else

@@ -52,7 +52,7 @@ public partial class Bot
 		_grenadeRoll = 1.0;
 
 		if (_grenadeRest > 0 || _target == null) return;
-		if (_form.IsWolf || !_form.CanAttack || _weapon.Grenades <= 0 || _weapon.IsReloading) return;
+		if (HoldFire || _form.IsWolf || !_form.CanAttack || _weapon.Grenades <= 0 || _weapon.IsReloading) return;
 		if (Action == BotAction.Howl || Action == BotAction.Transform) return;
 
 		// Onde: no alvo à vista, ou onde ele sumiu agora há pouco.
@@ -206,10 +206,7 @@ public partial class Bot
 		Vector3 launch = (flat * Mathf.Cos(pitch) * _weapon.ThrowForce
 			+ Vector3.Up * (Mathf.Sin(pitch) * _weapon.ThrowForce + _weapon.ThrowArc)).Normalized();
 
-		var query = PhysicsRayQueryParameters3D.Create(origin, origin + launch * Mathf.Min(distance * 0.6f, 6f));
-		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
-
-		var hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
-		return hit.Count > 0 && hit["collider"].Obj != _target;
+		GodotObject struck = Ray(origin, origin + launch * Mathf.Min(distance * 0.6f, 6f), OnlySelf());
+		return struck != null && struck != _target;
 	}
 }

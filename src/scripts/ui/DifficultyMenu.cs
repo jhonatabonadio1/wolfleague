@@ -12,6 +12,13 @@ public partial class DifficultyMenu : CanvasLayer
 	private Control _root;
 	private bool _open;
 
+	/// <summary>Os bots do treino atacam? (Jhon, 12/12: "deixe os bots sem atirar": no
+	/// treino eles servem de alvo para testar arma e animação.) Com tela, o treino começa
+	/// com eles sem atacar — nem tiro, nem granada, nem garra ou bote (<see cref="Bot.HoldFire"/>);
+	/// sem tela (a bancada de testes) eles atacam como sempre, porque é isso que os testes
+	/// medem. A caixa do menu troca.</summary>
+	private bool _botsAttack = DisplayServer.GetName() == "headless";
+
 	public override void _Ready()
 	{
 		// Precisa continuar processando com a árvore pausada, senão o
@@ -20,6 +27,14 @@ public partial class DifficultyMenu : CanvasLayer
 
 		Build();
 		Open();
+		// (depois de todos os _Ready: os bots já estão no grupo)
+		Callable.From(ApplyBots).CallDeferred();
+	}
+
+	private void ApplyBots()
+	{
+		foreach (Node node in GetTree().GetNodesInGroup(Groups.Bots))
+			if (node is Bot bot) bot.HoldFire = !_botsAttack;
 	}
 
 	public override void _Input(InputEvent @event)
@@ -83,6 +98,16 @@ public partial class DifficultyMenu : CanvasLayer
 		AddOption(column, BotLevel.Easy);
 		AddOption(column, BotLevel.Medium);
 		AddOption(column, BotLevel.Hard);
+
+		column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
+		var attack = new CheckBox { Text = "Bots atacam (tiro, granada, garra e bote)", ButtonPressed = _botsAttack };
+		attack.AddThemeFontSizeOverride("font_size", 16);
+		attack.Toggled += on =>
+		{
+			_botsAttack = on;
+			ApplyBots();
+		};
+		column.AddChild(attack);
 	}
 
 	private void AddOption(Node parent, BotLevel level)

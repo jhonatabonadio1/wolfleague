@@ -264,6 +264,19 @@ dois: vertical no `Head`, lateral no corpo.
 **Grupos.** O jogador entra no grupo `"player"`; os bots no `"bot"`. É
 assim que HUD, minimapa e menus acham você.
 
+**De que partida é um corpo (`core/Arena.cs`).** No jogo há uma partida só
+e o que é dela mora em estáticos (`Match.Current`, `RoomConfig.Rules`, os
+grupos). No servidor de partida há várias no mesmo processo, cada uma no
+seu `MatchWorld`, e os bots rodam lá dentro (decisão 0022). Código que
+jogador e bot dividem (`Bot`, `Weapon`, `Grenade`) não lê esses estáticos
+direto: pergunta à `Arena`, dizendo quem é — `Arena.Fighters(corpo)`,
+`Arena.IsLive(corpo)`, `Arena.FriendlyFire(corpo)`, `Arena.Root(corpo)`.
+Dentro de um mundo de servidor a resposta é a daquele mundo; fora, a de
+sempre. O ruído (`NoiseBus`) e o que o time viu (`TeamIntel`) levam o
+número do mundo, e as rotas de ronda são por mundo (`PatrolRoutes.For`).
+Regra nova que precise de "todos os lutadores" ou de "a partida está
+valendo" vai por aqui, senão o bot do servidor enxerga outra partida.
+
 **O desenho anda entre os passos.** Jogador e bot ganham, no `_Ready`, um
 filho `VisualSmoothing`. A física anda 60 passos por segundo e a tela no
 ritmo dela; ele empurra as partes que se veem (`Head`, `MeshInstance3D`,

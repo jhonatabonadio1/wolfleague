@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Empty, ErrorNote, Loading, PageHeader, Toggle } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,14 @@ const TARGETS = [
 	{ value: "loja", label: "Loja" },
 	{ value: "inventario", label: "Inventário" },
 	{ value: "missoes", label: "Missões" },
+	{ value: "link", label: "Abrir um link (no navegador)" },
 ];
+
+/** O maior arquivo que o servidor aceita (ImageRules.MaxBytes). */
+const MAX_IMAGE_MB = 2;
+
+/** O campo `image` aponta para uma imagem enviada, e não para a capa de um mapa. */
+const isUpload = (image: string) => image.startsWith("/v1/imagens/");
 
 type Draft = { banners: NewsBanner[]; noticias: NewsStory[] };
 
@@ -39,8 +46,12 @@ function today() {
 /**
  * As notícias da tela inicial do jogo: os banners grandes, que giram, e as
  * notícias curtas embaixo deles. O que se salva aqui chega ao jogo na
- * próxima vez que ele pedir os dados (ao entrar e de minuto em minuto).
- * Sem nada publicado, o jogo mostra as que vêm nele.
+ * próxima vez que ele pedir os dados (ao entrar e de minuto em minuto), e
+ * ao cliente de instalação, na aba Novidades (11/12). Sem nada publicado, o
+ * jogo mostra as que vêm nele.
+ *
+ * A imagem de cada item é a capa de um mapa ou um arquivo enviado daqui
+ * (PNG, JPEG ou WebP, até 2 MB); o link, quando há, abre no navegador.
  */
 export function News() {
 	const content = useContent();
@@ -102,7 +113,7 @@ export function News() {
 		<>
 			<PageHeader
 				title="Notícias"
-				description="O que a tela inicial do jogo anuncia. A ordem daqui é a ordem de lá; o que está desligado fica guardado e não aparece. Sem nada publicado, o jogo mostra as notícias que vêm nele."
+				description="O que a tela inicial do jogo e a aba Novidades do cliente de instalação anunciam. A ordem daqui é a ordem de lá; o que está desligado fica guardado e não aparece. Sem nada publicado, o jogo mostra as notícias que vêm nele."
 			>
 				{editable && (
 					<Button variant="primary" disabled={saving || !dirty} onClick={() => void save()}>
@@ -120,7 +131,7 @@ export function News() {
 							editable && (
 								<Button
 									disabled={draft.banners.length >= MAX_BANNERS}
-									onClick={() => change({ ...draft, banners: [{ category: "", title: "", body: "", image: firstMap, cta: "Jogar agora", go: "jogar", on: true }, ...draft.banners] })}
+									onClick={() => change({ ...draft, banners: [{ category: "", title: "", body: "", image: firstMap, cta: "Jogar agora", go: "jogar", url: "", on: true }, ...draft.banners] })}
 								>
 									<Plus className="size-4" /> Novo banner
 								</Button>
@@ -163,6 +174,17 @@ export function News() {
 										/>
 									</Field>
 								</div>
+								{banner.go === "link" && (
+									<Field label="Link" hint="Abre no navegador do jogador. Começa com https://">
+										<Input
+											value={banner.url ?? ""}
+											maxLength={300}
+											disabled={!editable}
+											placeholder="https://..."
+											onChange={(e) => change({ ...draft, banners: draft.banners.map((other, i) => (i === index ? { ...other, url: e.target.value } : other)) })}
+										/>
+									</Field>
+								)}
 							</Item>
 						))}
 					</CardBody>
@@ -176,7 +198,7 @@ export function News() {
 							editable && (
 								<Button
 									disabled={draft.noticias.length >= MAX_STORIES}
-									onClick={() => change({ ...draft, noticias: [{ category: "", title: "", body: "", image: firstMap, date: today(), on: true }, ...draft.noticias] })}
+									onClick={() => change({ ...draft, noticias: [{ category: "", title: "", body: "", image: firstMap, date: today(), url: "", on: true }, ...draft.noticias] })}
 								>
 									<Plus className="size-4" /> Nova notícia
 								</Button>
@@ -199,15 +221,26 @@ export function News() {
 								onMove={(step) => change({ ...draft, noticias: move(draft.noticias, index, step) })}
 								onRemove={() => change({ ...draft, noticias: draft.noticias.filter((_, i) => i !== index) })}
 							>
-								<Field label="Data" hint="Como aparece no cartão" className="w-40">
-									<Input
-										value={story.date}
-										maxLength={16}
-										disabled={!editable}
-										placeholder="27/11"
-										onChange={(e) => change({ ...draft, noticias: draft.noticias.map((other, i) => (i === index ? { ...other, date: e.target.value } : other)) })}
-									/>
-								</Field>
+								<div className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+									<Field label="Data" hint="Como aparece no cartão">
+										<Input
+											value={story.date}
+											maxLength={16}
+											disabled={!editable}
+											placeholder="27/11"
+											onChange={(e) => change({ ...draft, noticias: draft.noticias.map((other, i) => (i === index ? { ...other, date: e.target.value } : other)) })}
+										/>
+									</Field>
+									<Field label="Link (opcional)" hint="Clicar no cartão abre este endereço no navegador">
+										<Input
+											value={story.url ?? ""}
+											maxLength={300}
+											disabled={!editable}
+											placeholder="https://..."
+											onChange={(e) => change({ ...draft, noticias: draft.noticias.map((other, i) => (i === index ? { ...other, url: e.target.value } : other)) })}
+										/>
+									</Field>
+								</div>
 							</Item>
 						))}
 					</CardBody>
@@ -217,9 +250,9 @@ export function News() {
 	);
 }
 
-type Common = { category: string; title: string; body: string; image: string; on: boolean };
+type Common = { category: string; title: string; body: string; image: string; url?: string; on: boolean };
 
-/** Um banner ou uma notícia: a capa ao lado, os campos que os dois têm, e os de cada um por baixo. */
+/** Um banner ou uma notícia: a imagem ao lado (uma enviada, ou a capa de um mapa), os campos que os dois têm, e os de cada um por baixo. */
 function Item<T extends Common>({
 	item,
 	maps,
@@ -247,15 +280,39 @@ function Item<T extends Common>({
 	onRemove: () => void;
 	children?: React.ReactNode;
 }) {
-	const map = maps.find((m) => m.id === item.image);
+	const uploaded = isUpload(item.image);
+	const map = uploaded ? undefined : maps.find((m) => m.id === item.image);
+	const src = uploaded ? item.image : map ? `/jogo/${map.image}` : undefined;
 	const state = !item.on ? "off" : published < shown ? "live" : "over";
+	const file = useRef<HTMLInputElement>(null);
+	const [sending, setSending] = useState(false);
+
+	/** O arquivo escolhido vai para o servidor na hora; o item passa a apontar para ele. Publicar continua sendo o botão de cima. */
+	async function send(chosen: File | undefined) {
+		if (!chosen) return;
+		if (chosen.size > MAX_IMAGE_MB * 1024 * 1024) {
+			toast.error(`A imagem passa de ${MAX_IMAGE_MB} MB.`);
+			return;
+		}
+		setSending(true);
+		try {
+			const sent = await api.upload<{ id: string; path: string }>("/images", chosen);
+			onChange({ ...item, image: sent.path });
+			toast.success("Imagem enviada. Publique para ela valer.");
+		} catch (e) {
+			toast.error(messageOf(e));
+		} finally {
+			setSending(false);
+			if (file.current) file.current.value = "";
+		}
+	}
 
 	return (
 		<div className="rounded-lg border border-line bg-bg-2/40 p-3">
 			<div className="flex flex-col gap-3 md:flex-row">
 				<div className="flex w-full shrink-0 flex-col gap-2 md:w-52">
 					<div className="relative aspect-video overflow-hidden rounded-md border border-line bg-bg">
-						{map && <img src={`/jogo/${map.image}`} alt={map.name} className={`size-full object-cover ${item.on ? "" : "opacity-40 grayscale"}`} />}
+						{src && <img src={src} alt={map?.name ?? "Imagem enviada"} className={`size-full object-cover ${item.on ? "" : "opacity-40 grayscale"}`} />}
 						<div className="absolute left-2 top-2">
 							{state === "live" && <Badge tone="good">No jogo</Badge>}
 							{state === "over" && <Badge tone="warn">Além do que cabe</Badge>}
@@ -263,13 +320,27 @@ function Item<T extends Common>({
 						</div>
 					</div>
 					<Select
-						value={item.image}
+						value={uploaded ? "" : item.image}
 						onChange={(image) => onChange({ ...item, image })}
 						options={maps.map((m) => ({ value: m.id, label: `Capa: ${m.name}` }))}
-						placeholder="Escolha a capa"
+						placeholder={uploaded ? "Imagem enviada" : "Escolha a capa"}
 						disabled={!editable}
 						label="Imagem"
 					/>
+					{editable && (
+						<>
+							<input
+								ref={file}
+								type="file"
+								accept="image/png,image/jpeg,image/webp"
+								className="hidden"
+								onChange={(e) => void send(e.target.files?.[0])}
+							/>
+							<Button size="sm" disabled={sending} onClick={() => file.current?.click()} title={`PNG, JPEG ou WebP, até ${MAX_IMAGE_MB} MB. Em 16:9 (1920×1080) fica como a capa de um mapa.`}>
+								<Upload className="size-4" /> {sending ? "Enviando…" : uploaded ? "Trocar a imagem" : "Enviar uma imagem"}
+							</Button>
+						</>
+					)}
 				</div>
 
 				<div className="flex min-w-0 flex-1 flex-col gap-3">

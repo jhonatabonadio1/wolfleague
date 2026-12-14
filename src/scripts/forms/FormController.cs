@@ -199,7 +199,13 @@ public partial class FormController : Node
 
 	/// <summary>A forma que o modo de jogo permite ao time deste corpo agora
 	/// (<see cref="PlayModes.Now"/>): livre, só humano ou só lobo.</summary>
-	public FormRule Rule => PlayModes.Now(_health?.Team ?? 0);
+	public FormRule Rule => RuleSource != null ? RuleSource() : PlayModes.Now(_health?.Team ?? 0);
+
+	/// <summary>Quem diz a regra da forma, quando não é a sala deste jogo: o
+	/// bot que o servidor de partida roda vale pela regra da partida dele
+	/// (decisão 0022). Nulo: a de sempre.</summary>
+	public delegate FormRule RuleSourceHandler();
+	public RuleSourceHandler RuleSource { get; set; }
 
 	/// <summary>
 	/// Faz valer o modo de jogo: quem tem de ser lobo vira lobo na hora —

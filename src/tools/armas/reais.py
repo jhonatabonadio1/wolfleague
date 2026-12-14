@@ -21,6 +21,8 @@ id          arquivo           o que é no jogo
 ``choque``  V40 Mini.blend    a granada (a única do arquivo)
 ``faca``    —                 não veio faca: é a do jogo (``dados/faca.npz``, tirada
                               do ``faca.glb`` de antes), agora no esqueleto das outras
+``agua``    Super Soaker 50   a pistola d'água (11/12, de ``source.zip``): cômica, à venda
+``machado`` axe.glb           o machado (11/12): uma versão da faca, com as texturas do arquivo
 ==========  ================  =====================================================
 
 Convenção do ``WeaponModel``: origem no punho, cano para −Z, Y para cima, metros — a mesma
@@ -90,8 +92,17 @@ ARMAS = dict(
     ucp=dict(nome='UCP', comprimento=0.20, t=(0.0, -0.065, -0.009),
              nos=dict(mag='Magazine', bullet='Magazine', bullets='Magazine', slide='Ferrolho'),
              cores={0: PRETO, 1: ACO, 2: AREIA_ESCURA, 3: ACO, 4: ACO, 5: POLIMERO, 6: COBRE, 7: LATAO, 8: ESPOLETA}, minimo=0.014),
+    # ---- 11/12: a pistola d'água (Jhon: "arminha de água... atira aguinha, mas dá dano considerável; não faz barulho; recarrega
+    # igual arminha de água; é cômica"). A Super Soaker 50 de ``source.zip``: 56 cm, como a de verdade. O arquivo veio com os
+    # ossos ``body``, ``pump`` e ``bottle`` (cada vértice de um só): a bomba vai no nó do ferrolho (vai e volta a cada esguicho)
+    # e o tanque no do carregador (a recarga tira o tanque pela frente e põe outro). O punho fica onde fica o da Desert Eagle
+    # (as mãos da P9 fecham nele; medido fatia a fatia: a frente do punho a z 1,8 cm e as costas a 6,5 cm, a meia altura). As
+    # cores vêm do arquivo (corpo amarelo-oliva, tanque verde, cano cinza, bico e gatilho vermelhos; o bege é a haste da bomba):
+    # a textura de fábrica (``peles.agua_fabrica``) pinta o plástico por cima delas.
+    agua=dict(nome="Pistola d'Água", comprimento=0.56, t=(0.0, 0.008, -0.121),
+              nos=dict(pump='Ferrolho', pump_end='Ferrolho', bottle='Magazine', bottle_end='Magazine'), cores={}, minimo=0.012),
 )
-FOGO = ('m4a4', 'ak74', 'scar', 'svd', 'deagle', 'sks', 'timberwolf', 'mp153', 'ucp')
+FOGO = ('m4a4', 'ak74', 'scar', 'svd', 'deagle', 'sks', 'timberwolf', 'mp153', 'ucp', 'agua')
 # As lunetas: o material da lente (o eixo da mira passa pelo centro das duas faces dela).
 LUNETAS = dict(svd=19, sks=26, timberwolf=15)
 
@@ -218,6 +229,46 @@ def _faca():
     return dict(nome='Faca', pecas=[('faca', '', dict(pos=pos, normal=d['normal'].astype(float) @ M.T, uv=uv))], texturas=DADOS)
 
 
+# O machado (11/12): o "Axe" de Yury Misiyuk (Sketchfab, CC BY 4.0; ``axe.glb``, 2 unidades de cabo com a cabeça de barba).
+# Era de 62 cm com a mão no meio do cabo (12/12, Jhon: "ele tá muito grande"; "encaixar ele direito"): agora uma machadinha
+# de uma mão, com o punho no fim do cabo, como se segura para dar uma machadada.
+MACHADO = dict(comprimento=0.44,        # do nó do cabo ao alto da cabeça (m): uma machadinha de mão (o arquivo tem 2 unidades)
+               pega_abaixo=0.27,        # a mão fecha no cabo este tanto abaixo do olho da cabeça (m): sobram 2 cm de nó abaixo do punho
+               texturas=1024)           # as texturas do arquivo (2048) encolhidas para isto, como as da faca
+
+
+def _machado():
+    """O machado na convenção da faca (``_faca``): o cabo para −Z com a cabeça na ponta, o fio para −Y, a grossura em X.
+    O ponto do cabo que fica logo acima do punho vai para (0, 0, −5,2 cm), onde fica a guarda da faca: a pegada é a da faca
+    (``conjuntos.machado``: o cabo no punho fechado, a cabeça saindo pelo alto dele). As texturas são as do arquivo (cor, ORM e relevo, que o
+    ``blender/reais.py`` deixa ao lado do .npz), encolhidas uma vez para ``PACOTE/machado_*_1024.jpg``."""
+    d = np.load(os.path.join(PACOTE, 'machado.npz')); P = d['pos'].astype(float); N = d['normal'].astype(float)
+    M = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)                   # arquivo (x cabo, y lâmina, z grossura) -> faca
+    s = MACHADO['comprimento'] / np.ptp(P.reshape(-1, 3)[:, 0])
+    flat = P.reshape(-1, 3); cabeca = flat[flat[:, 0] < -0.45]                 # a cabeça é o pedaço largo, na ponta −x do arquivo
+    olho_x = (cabeca[:, 0].min() + cabeca[:, 0].max()) / 2                    # o olho da cabeça (onde o cabo entra), em x do arquivo
+    # o meio do cabo: o eixo dele fica em y = 0. Só o cabo (x > 0): a barba da cabeça desce até x −0,2 e, contada, deixava
+    # o eixo 4,5 cm fora do punho (a mão fechava ao lado do cabo, não nele)
+    cabo = flat[(flat[:, 0] > 0.0) & (flat[:, 0] < 0.6)]
+    pega_x = olho_x + MACHADO['pega_abaixo'] / s
+    t = np.array([0.0, -s * (cabo[:, 1].min() + cabo[:, 1].max()) / 2, -0.052 - s * pega_x])
+    pos = P @ M.T * s + t; uv = d['uv'].astype(float).copy()                   # (o UV do Blender já é de baixo para cima, como o .obj)
+    return dict(nome='Machado', pecas=[('machado', '', dict(pos=pos, normal=N @ M.T, uv=uv))], texturas=_texturas_machado())
+
+
+def _texturas_machado():
+    """As três texturas do machado (cor, ORM, relevo) no tamanho do jogo, feitas uma vez: {papel: caminho}."""
+    from PIL import Image
+    out = {}
+    for papel in ('cor', 'orm', 'normal'):
+        origem = os.path.join(PACOTE, f'machado_{papel}.png'); destino = os.path.join(PACOTE, f'machado_{papel}_{MACHADO["texturas"]}.png')
+        if not os.path.exists(destino):
+            if not os.path.exists(origem): raise SystemExit(f"falta {origem}: rode tools/armas/blender/reais.py no Blender (veja docs/PACOTES.md)")
+            Image.open(origem).convert('RGB').resize((MACHADO['texturas'],) * 2, Image.LANCZOS).save(destino, optimize=True)
+        out[papel] = destino
+    return out
+
+
 # Onde medir em cada arma (cm, no espaço do punho): o gatilho (a altura e a faixa de z em que ele
 # está), a alça e a massa (a faixa de z de cada uma e quanto o ponto de mira fica abaixo do topo).
 ONDE = dict(
@@ -240,6 +291,10 @@ ONDE = dict(
     # MP153: a mira é a fita ventilada em cima do cano, com a massa (a conta) na ponta
     mp153=dict(gatilho=(-3.5, -1.8, 0.4), alca=(-24.0, -20.0, 0.0), massa=(-89.0, -87.0, 0.0), ejecao=(0.022, 0.035, -0.060), cano_abaixo=1.0),
     ucp=dict(gatilho=(-3.5, -1.0, 1.0), alca=(6.0, 7.8, 0.05), massa=(-11.0, -9.5, 0.0), ejecao=(0.014, 0.022, -0.025), cano_abaixo=1.34),
+    # Pistola d'água: o gatilho fica 2,8 cm à frente do da Desert Eagle (o indicador estica). Não tem mira: a "alça" é o alto do
+    # bloco de trás (onde o tanque rosqueia) e a "massa" o alto do bico — a linha de mira só serve aos clipes de mira vistos de
+    # fora (``mira_so_de_fora``: na primeira pessoa o tanque, a 20 cm do olho, tapava a tela). Não ejeta cápsula (``WeaponDefinition.Water``).
+    agua=dict(gatilho=(-3.6, -3.0, -0.5), alca=(8.7, 15.4, 0.0), massa=(-39.5, -36.5, 0.0), ejecao=(0.0, 0.0, 0.0)),
 )
 
 
@@ -276,6 +331,7 @@ def _medir(id_, pecas, d=None):
 def arma(id_):
     """A arma inteira: as peças e o que se mediu nela (m): ``cano``, ``gatilho``, ``mira`` ou ``luneta``, ``ejecao``."""
     if id_ == 'faca': return _faca()
+    if id_ == 'machado': return _machado()
     a, pecas, escala = _montar(id_)
     return dict(nome=a['nome'], pecas=pecas, escala=escala, **(_medir(id_, pecas, _npz(id_)) if id_ in ONDE else {}))
 
@@ -298,7 +354,30 @@ MAOS = dict(
     sks=dict(direita=_PUNHO, esquerda=dict(alvo=[0.0, -0.06, -0.365], dedos=[0.3, -0.3, -1], palma=[1, 0, -0.35], pose='punho')),
     timberwolf=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.31)), mp153=dict(direita=_PUNHO, esquerda=_apoio(0.0, -0.33)),
     ucp=dict(direita=_PUNHO, esquerda=dict(alvo=[0.004, -0.135, 0.035], dedos=[0.83, 0.25, -0.5], palma=[-0.2, 1, -0.2], pose='apoio')),
+    agua=dict(direita=_PUNHO, esquerda=dict(alvo=[0.004, -0.135, 0.035], dedos=[0.83, 0.25, -0.5], palma=[-0.2, 1, -0.2], pose='apoio')),
+    # o machado no mundo é como a faca (de pé na mão, a cabeça para +Y): as mãos da ficha da faca
+    machado=dict(direita=dict(alvo=[0.013, -0.02, 0.012], dedos=[0.1, 0.15, -1], palma=[-1, 0, -0.1], pose='fechada'), esquerda=_SOLTA),
 )
+
+
+def _mundo(id_, m):
+    """A peça no modelo de mundo (terceira pessoa de quem não tem conjunto, chão, vitrine, foto da loja). O machado fica como a
+    faca fica lá (``peles.fazer``): de pé, a cabeça para +Y, e o nó do cabo em y = −8,4 cm (onde fica o pomo da faca)."""
+    if id_ != 'machado': return m
+    G = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]]); pos = m['pos'] @ G.T; pos[..., 1] += -0.084 - pos[..., 1].min()
+    return dict(pos=pos, normal=m['normal'] @ G.T, uv=m['uv'])
+
+
+def _texturas_no_jogo(id_, texturas):
+    """As texturas de artista de uma arma copiadas para ``assets/armas/<id>/T_<Id>_{D,ORM,N}.png`` (com o .import), como as
+    que ``peles.py`` desenha: o jogo acha o ORM e o relevo pelo nome da cor. Devolve o caminho res:// da cor."""
+    from PIL import Image
+    import peles
+    nome = 'T_' + ''.join(p.capitalize() for p in id_.split('_')); pasta = os.path.join(DESTINO, id_); os.makedirs(pasta, exist_ok=True)
+    for papel, sufixo in (('cor', 'D'), ('orm', 'ORM'), ('normal', 'N')):
+        caminho = os.path.join(pasta, f'{nome}_{sufixo}.png'); Image.open(texturas[papel]).convert('RGB').save(caminho, optimize=True)
+        peles.importacao(caminho, relevo=sufixo == 'N')
+    return f'res://src/assets/armas/{id_}/{nome}_D.png'
 
 
 def _obj(caminho, m):
@@ -320,9 +399,11 @@ def gravar(ids):
         for velho in os.listdir(pasta):
             if velho.endswith(('.obj', '.obj.import', '.mtl')): os.remove(os.path.join(pasta, velho))
         partes = []; tudo = []
+        material = _texturas_no_jogo(id_, a['texturas']) if isinstance(a.get('texturas'), dict) else TEXTURA
         for arquivo, no, m in a['pecas']:
+            m = _mundo(id_, m)
             _obj(os.path.join(pasta, f'{arquivo}.obj'), m); tudo.append(m['pos'].reshape(-1, 3))
-            partes.append(dict(malha=f'res://src/assets/armas/{id_}/{arquivo}.obj', material=TEXTURA, no=no))
+            partes.append(dict(malha=f'res://src/assets/armas/{id_}/{arquivo}.obj', material=material, no=no))
             print(f"{id_:7s} {arquivo:9s} nó {no or '-':9s} {len(m['pos']):5d} triângulos")
         tudo = np.vstack(tudo); pontos = {}
         if 'cano' in a: pontos = dict(Muzzle=list(a['cano']), Ejecao=list(a['ejecao']))

@@ -123,10 +123,11 @@ public static class HoldClips
 {
 	private static readonly Dictionary<string, HoldClipSet> Cache = new();
 
-	/// <summary>Qual arquivo de animações uma arma usa.</summary>
+	/// <summary>Qual arquivo de animações uma arma usa. As pinturas da faca usam o
+	/// da faca; o machado (11/12) tem o dele, com o cabo e a cabeça no lugar.</summary>
 	public static string KeyOf(string weaponId) =>
 		string.IsNullOrEmpty(weaponId) ? ""
-		: Arsenal.IsKnife(weaponId) ? "faca"
+		: Arsenal.IsKnife(weaponId) ? Sfx.ModelOf(weaponId)
 		: Arsenal.IsGrenade(weaponId) ? "granada"
 		: Sfx.ModelOf(weaponId);
 
@@ -218,7 +219,7 @@ public static class HoldClips
 						clip.Pos[i] = new Vector3(P(posRaw, i * 6), P(posRaw, i * 6 + 2), P(posRaw, i * 6 + 4));
 				}
 			}
-			if (d.TryGetValue("carregador", out Variant mag) && mag.AsGodotArray().Count == 4)
+			if (d.TryGetValue("carregador", out Variant mag) && mag.AsGodotArray().Count >= 4)
 			{
 				var t = mag.AsGodotArray();
 				clip.MagGrab = t[0].AsSingle();

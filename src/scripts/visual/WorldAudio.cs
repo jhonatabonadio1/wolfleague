@@ -63,6 +63,15 @@ public partial class WorldAudio : Node
 	[Export] public string HowlSound = "lobo_rugido";
 	[Export] public string HowlFallback = "";
 
+	/// <summary>O rugido do lobo de gelo (a Eve Winter): o de sempre (Jhon, 12/12: "deixe o rugido normal"). O gelo
+	/// do uivo é o som que o <see cref="WolfFx"/> toca junto (<c>gelo_uivo</c>: neve e cristais) e o do escudo
+	/// surgindo no fim (<c>gelo_uivo_fim</c>). De 11/12 a 12/12 era o <c>gelo_rugido</c>, o rugido com o gelo
+	/// rachando por cima. Vazio ou sem o arquivo: o rugido comum.</summary>
+	[Export] public string IceHowlSound = "lobo_rugido";
+	/// <summary>O rugido do lobo de fogo (o Barut Darkness, 11/12): o de sempre com a labareda acendendo por baixo
+	/// (src/tools/lobo/fogo/sons.py).</summary>
+	[Export] public string FireHowlSound = "fogo_rugido";
+
 	private Node _local;
 	private Health _localHealth;
 	private readonly Dictionary<ulong, double> _lastHowl = new();
@@ -135,6 +144,9 @@ public partial class WorldAudio : Node
 
 	private void OnNoise(Noise noise)
 	{
+		// O ruído de um mundo do servidor de partida não é som deste jogo (só
+		// nos testes os dois moram no mesmo processo; decisão 0022).
+		if (noise.Scope != 0) return;
 		Node source = noise.Source;
 		// Na primeira pessoa de outro (câmera de abate, espectador), o som
 		// dele é o "seu": o tiro com o corpo da arma, o passo no ouvido.
@@ -160,7 +172,10 @@ public partial class WorldAudio : Node
 				ulong id = source.GetInstanceId();
 				if (_lastHowl.TryGetValue(id, out double last) && _clock - last < HowlRetrigger) break;
 				_lastHowl[id] = _clock;
-				Play(Sfx.First(HowlSound, HowlFallback), noise, mine);
+				Weapon howler = source.GetNodeOrNull<Weapon>("Weapon");
+				bool ice = howler?.IcePower ?? false, fire = howler?.FirePower ?? false;
+				Play(fire ? Sfx.First(FireHowlSound, HowlSound, HowlFallback)
+					: ice ? Sfx.First(IceHowlSound, HowlSound, HowlFallback) : Sfx.First(HowlSound, HowlFallback), noise, mine);
 				break;
 
 			case NoiseKind.Shot:
@@ -365,9 +380,11 @@ public partial class WorldAudio : Node
 			bool draw = match.Winner == 0;
 			bool won = match.Winner == (_localHealth?.Team ?? 0);
 			Sfx.Local(draw ? "empate" : won ? "vitoria" : "derrota");
-			// A fala sai junto com o texto VITÓRIA/DERROTA, que abre na mesma
-			// hora (Jhon, 25/11): sem atraso.
-			Say(draw ? "voz_empate" : won ? "voz_vitoria" : "voz_derrota");
+			// A fala sai junto com o texto VITÓRIA/DERROTA (Jhon, 25/11), e o
+			// texto agora entra um segundo depois do efeito (11/12: "primeiro o
+			// efeito, o som e depois 'victory', com a fala da narradora"): quem
+			// manda falar é a tela de resultado, quando o texto acende
+			// (ResultScreen.BuildHero).
 		}
 	}
 

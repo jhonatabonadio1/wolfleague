@@ -112,7 +112,9 @@ public partial class Weapon
 
 		EmitSignal(SignalName.Fired);
 
-		NoiseBus.Emit(_body.GlobalPosition, held.NoiseRadius, NoiseKind.Shot, _body);
+		// A pistola d'água não faz barulho (WeaponDefinition.Water): nada para os bots ouvirem, e o
+		// esguicho toca de perto, no CombatantAudio, como a facada.
+		if (!held.Water) NoiseBus.Emit(_body.GlobalPosition, held.NoiseRadius, NoiseKind.Shot, _body);
 
 		// Um raio por chumbo — um só nas armas que não são escopeta. O
 		// dano de todos os chumbos que acertaram o mesmo alvo é somado
@@ -138,18 +140,23 @@ public partial class Weapon
 			if (i == 0)
 			{
 				tracerEnd = impact;
-				Whiz(from, impact);
+				if (!held.Water) Whiz(from, impact);
 			}
 			else pelletEnds?.Add(impact);
 			if (hit == null)
 			{
 				if (collider != null)
 				{
-					// O furo de cada bala (de cada chumbo, na escopeta); o estalo, um por disparo.
-					BulletMarks.Add(_body.GetParent(), impact, _lastNormal, collider);
-					// E o que salta do lugar: faíscas, poeira e lascas do material
-					// (cada chumbo da escopeta, menos).
-					ImpactFx.Bullet(_body.GetParent(), impact, _lastNormal, direction, collider, i == 0 ? 1f : 0.45f);
+					// A água não fura nem faísca: respinga (ImpactFx.Splash); o som do respingo sai pelo WorldHit.
+					if (held.Water) ImpactFx.Splash(_body.GetParent(), impact, _lastNormal, direction, collider);
+					else
+					{
+						// O furo de cada bala (de cada chumbo, na escopeta); o estalo, um por disparo.
+						BulletMarks.Add(_body.GetParent(), impact, _lastNormal, collider);
+						// E o que salta do lugar: faíscas, poeira e lascas do material
+						// (cada chumbo da escopeta, menos).
+						ImpactFx.Bullet(_body.GetParent(), impact, _lastNormal, direction, collider, i == 0 ? 1f : 0.45f);
+					}
 					if (i == 0) EmitSignal(SignalName.WorldHit, impact, _lastNormal, collider);
 				}
 				continue;
@@ -172,7 +179,7 @@ public partial class Weapon
 		// A mira sai da câmera, porque é dela que vem a precisão; a
 		// linha sai do cano, porque é de lá que o jogador espera vê-la.
 		Vector3 muzzle = MuzzleOrigin(from);
-		Tracer(muzzle, tracerEnd);
+		Tracer(muzzle, tracerEnd, water: held.Water);
 		if (pelletEnds != null)
 			foreach (Vector3 end in pelletEnds) Tracer(muzzle, end, flash: false);
 
@@ -246,6 +253,8 @@ public partial class Weapon
 	private void Whiz(Vector3 from, Vector3 to)
 	{
 		if (_body is Player shooter && shooter.IsMultiplayerAuthority()) return;
+		// No servidor de partida ninguém ouve.
+		if (_body.GetViewport() is MatchWorld) return;
 		Camera3D ear = _body.GetViewport()?.GetCamera3D();
 		if (ear == null) return;
 
@@ -253,7 +262,7 @@ public partial class Weapon
 		foreach (Node node in _body.GetTree().GetNodesInGroup(Groups.Players))
 			if (node is Player player && player.IsMultiplayerAuthority()) { me = player; break; }
 		if (me == null || me == _body || me.GetNodeOrNull<Health>("Health") is not Health mine || mine.IsDead) return;
-		if (_health != null && mine.Team == _health.Team && !RoomConfig.Rules.FriendlyFire) return;
+		if (_health != null && mine.Team == _health.Team && !Arena.FriendlyFire(_body)) return;
 
 		Vector3 head = ear.GlobalPosition;
 		Vector3 line = to - from;
@@ -313,10 +322,16 @@ public partial class Weapon
 
 	/// <summary>O traçante, do cano até onde o tiro parou (<see cref="BulletTracer"/>).</summary>
 	/// <param name="flash">O clarão do cano junto (um por disparo: os outros chumbos da escopeta só riscam).</param>
-	private void Tracer(Vector3 from, Vector3 to, bool flash = true)
+	/// <param name="water">O jato da pistola d'água: um risco de água, sem clarão, sem luz e sem fumaça no cano.</param>
+	private void Tracer(Vector3 from, Vector3 to, bool flash = true, bool water = false)
 	{
 		// No servidor sem tela ninguém vê: só gastaria um nó e uma malha por disparo.
 		if (!ShowTracer || DisplayServer.GetName() == "headless") return;
+		if (water)
+		{
+			BulletTracer.SpawnWater(_body.GetTree().CurrentScene, from, to);
+			return;
+		}
 		BulletTracer.Spawn(_body.GetTree().CurrentScene, from, to, TracerColor, flash: flash && !_muzzleFirstPerson);
 		// A luz do disparo no lugar, o brilho e a fumaça na boca do cano. Visto de
 		// fora, tudo; na arma de quem joga a luz e o clarão são dela (ViewModel).
@@ -335,27 +350,37 @@ public partial class Weapon
 	/// </summary>
 	private bool PassesThrough(Health target) =>
 		target != null && _health != null && target != _health
-		&& target.Team == _health.Team && !RoomConfig.Rules.FriendlyFire;
+		&& target.Team == _health.Team && !Arena.FriendlyFire(_body);
 
 	/// <param name="skip">Os corpos com modelo: levam tiro pelas peças, não pela cápsula.</param>
+	private PhysicsRayQueryParameters3D _attackRay;
+	private Godot.Collections.Array<Rid> _attackExclude;
+
 	private Health Raycast(Vector3 from, Vector3 to, out Vector3 impact, out Node collider, List<Target> skip = null)
 	{
 		impact = to;
 		collider = null;
 
-		var query = PhysicsRayQueryParameters3D.Create(from, to);
-		var excluded = new Godot.Collections.Array<Rid> { _body.GetRid() };
+		// A mesma consulta e a mesma lista para todo raio desta arma, e a
+		// resposta devolvida na hora: cada tiro criava as três de novo, com
+		// finalizador (o lixo que para o servidor de partida, onde os bots
+		// atiram desde a decisão 0022; no jogo, um soluço a menos na rajada).
+		PhysicsRayQueryParameters3D query = _attackRay ??= new PhysicsRayQueryParameters3D { CollideWithAreas = false };
+		Godot.Collections.Array<Rid> excluded = _attackExclude ??= new Godot.Collections.Array<Rid>();
+		excluded.Clear();
+		excluded.Add(_body.GetRid());
 		if (skip != null)
 			foreach (Target target in skip)
 				if (target.Body is CollisionObject3D solid) excluded.Add(solid.GetRid());
+		query.From = from;
+		query.To = to;
 		query.Exclude = excluded;
-		query.CollideWithAreas = false;
 
 		PhysicsDirectSpaceState3D space = _body.GetWorld3D().DirectSpaceState;
 		// Um aliado atrás do outro: no máximo alguns, o resto é parede.
 		for (int pass = 0; pass < 8; pass++)
 		{
-			var result = space.IntersectRay(query);
+			using Godot.Collections.Dictionary result = space.IntersectRay(query);
 
 			if (result.Count == 0)
 			{
@@ -372,9 +397,8 @@ public partial class Weapon
 			Health health = node.GetNodeOrNull<Health>("Health");
 			if (PassesThrough(health) && node is CollisionObject3D ally)
 			{
-				Godot.Collections.Array<Rid> exclude = query.Exclude;
-				exclude.Add(ally.GetRid());
-				query.Exclude = exclude;
+				excluded.Add(ally.GetRid());
+				query.Exclude = excluded;
 				impact = to;
 				continue;
 			}

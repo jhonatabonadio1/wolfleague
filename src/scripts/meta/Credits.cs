@@ -38,6 +38,7 @@ public static class Credits
 			new Line("Mapas: peças e componentes", "JustCreate", "Licenças da Fab e da Unity Asset Store"),
 			new Line("Texturas dos mapas, céus e objetos de cenário (barris, caixotes, estantes, pedras…)",
 				"Poly Haven (polyhaven.com)", "CC0"),
+			new Line("Texturas da caixa de recompensa (tinta, aço, ouro)", "ambientCG (ambientcg.com)", "CC0"),
 			new Line("Letreiros: Overpass", "The Overpass Project Authors (Red Hat)", "SIL Open Font License 1.1", Required: true),
 			new Line("Letreiros: Saira Stencil One e Archivo Black", "Omnibus-Type", "SIL Open Font License 1.1", Required: true),
 			new Line("Letreiros: Bebas Neue", "Dharma Type", "SIL Open Font License 1.1", Required: true),
@@ -60,6 +61,7 @@ public static class Credits
 			new Line("Acertos e faca", "Kenney (kenney.nl)", "CC0"),
 			new Line("Quique da granada e vento da faca", "gerados por Jhonata Bonadio no ElevenLabs (elevenlabs.io)", "termos do plano do ElevenLabs"),
 			new Line("Estrondo do fim da partida", "gerado por Jhonata Bonadio no ElevenLabs (elevenlabs.io)", "termos do plano do ElevenLabs"),
+			new Line("Uivo e bola de gelo da Eve Winter", "gerados por Jhonata Bonadio no ElevenLabs (elevenlabs.io)", "termos do plano do ElevenLabs"),
 			new Line("Vento da Estação Polar e da Vila", "sintetizado para o jogo")
 		}),
 		new("Braços e armas em primeira pessoa", new[]
@@ -79,7 +81,9 @@ public static class Credits
 			new Line("Animações da pistola (pegada, saque e recarga), de referência", "P9 Manny FPS Animations, Blend_GUY (Sketchfab)", "Sketchfab Standard"),
 			// A UCP é a "Low-Poly HK UCP" do TastyTony, triângulo a triângulo (conferido em 28/11 com o .glb do Sketchfab
 			// que o Jhon trouxe; docs/PACOTES.md, seção 3).
-			new Line("HK UCP (modelo: Low-Poly HK UCP)", "TastyTony (Sketchfab)", "CC BY 4.0", Required: true)
+			new Line("HK UCP (modelo: Low-Poly HK UCP)", "TastyTony (Sketchfab)", "CC BY 4.0", Required: true),
+			// O machado (11/12): o "Axe" do Sketchfab, com as texturas dele (docs/PACOTES.md).
+			new Line("Machado (modelo: Axe)", "Yury Misiyuk / Tim0 (Sketchfab)", "CC BY 4.0", Required: true)
 		}),
 		new("Personagens e animação", new[]
 		{

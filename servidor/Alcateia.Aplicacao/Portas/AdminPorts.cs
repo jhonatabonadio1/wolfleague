@@ -177,3 +177,18 @@ public interface ISecurityLog
 {
 	void Write(SecurityEvent e);
 }
+
+/// <summary>Uma imagem enviada pelo painel para as notícias: o nome que
+/// ela ganhou (<see cref="Alcateia.Dominio.Painel.ImageRules.IdOf"/>), o tipo e os bytes.</summary>
+public sealed record StoredImage(string Id, string Mime, byte[] Bytes);
+
+/// <summary>As imagens das notícias (tabela images). Ficam no banco, e não
+/// no disco, porque o contêiner do servidor não escreve no próprio disco
+/// (read_only) e uma máquina nova precisa achá-las.</summary>
+public interface IImageRepository
+{
+	/// <summary>Guarda; a mesma imagem de novo (mesmo nome) não faz nada.</summary>
+	Task Save(StoredImage image, long adminId);
+	/// <summary>Nula se não existe.</summary>
+	Task<StoredImage> Get(string id);
+}

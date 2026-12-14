@@ -68,6 +68,7 @@ o renascer do bot (6 s).
 | `HumanSpeed` | 3,2 m/s na cena (`src/scenes/player.tscn`; o código diz 3,0) | Base da velocidade. **Base do lobo também.** É a passada do clipe de corrida: subir faz o pé patinar |
 | `HumanSpeedBonus` | 0,88 | Só o humano: × a base (2,82 m/s desde 27/11, "o andar normal do humano está muito lento, pode acelerar um pouco"; era 0,8, 2,56 m/s, e 1,08, 3,46 m/s, até 26/11); o lobo não muda. Agachado 1,27 m/s, com a faca 3,60. A corrida do Shift não mudou (`HumanSprintFactor` desceu na mesma conta) |
 | `RunClipRate` (nó `Human`, `CharacterAnimator`) | 0,88 | O ritmo da corrida para a frente (`run_fwd`) × o do arquivo: a passada dela no corpo do jogo é 3,41 m/s a 1×, e a 0,88× dá 3,0. O humano anda 2,56, numa mistura do andar com a corrida. Nunca acima de 1 (regra 9) |
+| `StrafeHipsTurn` (nó `Human`, `CharacterAnimator`) | 26° | Quanto o quadril dos clipes de andar de lado gira de volta para a frente, com os pés onde estavam (11/12): o clipe traz o quadril 58° virado, o tronco fica na pose da arma (24°) e o parado a 40°; com 26° o de lado fica a uns 32°. Zero é o clipe como veio |
 | `JumpVelocity` | 4,4 m/s | Impulso do pulo do lobo (vezes `JumpMultiplier`) e base do salto da parede |
 | `HumanJumpVelocity` | 4,75 m/s | Impulso do pulo do humano. Com `HumanGravityScale`, sobe 0,80 m e volta em 0,67 s |
 | `HumanGravityScale` | 1,45 | Gravidade do humano no ar (o lobo usa 1). Pulo mais rápido e queda mais seca |
@@ -102,6 +103,7 @@ o renascer do bot (6 s).
 | `HitCheck.BotWolfMax` / `BotKnifeMax` | 520 / 420 | Servidor: o teto do golpe de lobo e de faca de um bot (a arma de fogo usa o máximo da própria arma) |
 | `SightRules.QuietRadius` / `StepRadius` / `RunRadius` / `HowlRadius` | 4 / 14 / 23 / 46 m | Servidor, contra wallhack: até onde o inimigo é contado a quem não o vê — parado ou agachado, andando, correndo ou lobo, rugindo (os alcances do som em `ruido.tres`, com folga) |
 | `SightRules.EveryTicks` / `HoldTicks` / `LoudTicks` / `LookAhead` | 6 passos (0,1 s) / 45 (0,75 s) / 90 (1,5 s) / 0,3 s | De quanto em quanto o servidor refaz a conta de quem vê quem; por quanto tempo o visto continua contado; por quanto tempo quem atacou é contado a todos; quanto à frente a linha de visão olha |
+| `ALCATEIA_BOTS=dono` (ambiente do servidor de partida) | vazio | Na autoritativa, devolve os bots à máquina do dono da sala (como antes de 11/12). Vazio: o servidor de partida roda os bots (decisão 0022) |
 | `ALCATEIA_NEBLINA=0` (ambiente do servidor de partida) | ligado | Desliga o filtro de visão (todos recebem todos, como antes de 27/11) |
 | `AimAudit.SnapTicks` / `SnapDegrees` / `MinHits` / `SnapShare` | 3 passos / 20° / 25 / 40% | Servidor, contra aimbot: o giro da mira antes do tiro que conta como tranco, e a partir de quantos acertos e de que proporção vira suspeita (os mesmos em `Plausibility.AimSample`/`AimSnapShare`, no servidor central) |
 | `BotLedger.Times` / `Slack` / `MaxPool` / `Forget` | 2× / 300 / 500 / 15 s | Servidor: o bot aguenta duas vezes a vida e o escudo que o dono conta (até 500) mais 300 de dano aceito antes de o servidor matá-lo; sem dano por 15 s a conta zera |
@@ -461,6 +463,74 @@ Contra lobo, tire o ×1,6 (o lobo leva o dano inteiro desde 26/11:
 estão em `src/scripts/domain/CombatRules.cs`, com teste
 (`src/tests/unit/CombatRulesTests.cs`): mudou a fórmula, o teste diz.
 
+### Poder de fogo (o lobo do Barut Darkness, 11/12)
+
+O gesto é o do gelo (mira, bola, uivo, aviso, raio do círculo e tempos: `IceRules`);
+os números do que o fogo faz em quem é pego moram em `src/scripts/domain/FireRules.cs`.
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `BallImpact` | 15 | O estouro da bola de fogo, em quem está no raio dele |
+| `BallBurnDps`, `BallBurnSeconds` | 12 por s, 4 s | A queima depois da bola (48): com o estouro, 63, um terço do humano. Não deixa lento |
+| `AreaImpact` | 50 | O golpe do chão de fogo (Q) em quem está dentro do círculo |
+| `AreaDps` | 40 por s | Enquanto o chão arde (`IceRules.AreaSeconds`, 4,5 s) e se fica dentro: 50 + 180 = 230, mais que um humano inteiro |
+| `WallTouchDamage` | 170 | Atravessar as labaredas da borda, de uma vez, uma vez por labareda e pessoa ("quase morrendo"). As labaredas não seguram ninguém (não há parede) |
+| `TickSeconds` | 0,25 s | A queima sai em parcelas, no máximo uma a cada isto (cada parcela é um acerto: som, número) |
+| `AfterglowSeconds` | 1,2 s | Quanto tempo quem saiu do chão de fogo ainda aparece em chamas |
+
+Os sons e os braços do lobo de fogo ficam no `WolfFx` (`WolfFx.Fire.cs`):
+`FireChargeSound` `fogo_carga`, `FireHowlSound` `fogo_uivo`, `FireHowlEndSound`
+`fogo_uivo_fim`. O rugido de fogo é o `WorldAudio.FireHowlSound` (`fogo_rugido`).
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `FireChargedGlow` | 1,0 | O quanto a lava dos braços acende com a bola guardada (o gelo usa 2,4). Sem a bola ela apaga e escurece. Depende da textura de emissão: mudou a textura, confira |
+| `FireArmsIdle` / `FireArmsCharged` / `FireArmsAiming` | 0,38 / 1 / 0,5 | A força das labaredas sem a bola, com ela e mirando (na mira o fogo vai para a bola) |
+| `FireHowlBodyGlow`, `FireHowlBodyColor` | 0,2; (1; 0,34; 0,06) | O corpo inteiro aceso no uivo (o `frost_glow` do gelo, que usa 0,65, em brasa) |
+| `IceAimMaxTurn` (`Weapon.Ice.cs`; vale para a bola de gelo e a de fogo) | 10° | O quanto o rumo da bola pode sair do rumo da câmera para alcançar o ponto mirado (a câmera da mira fica 0,85 m à direita das mãos). Maior: de perto a bola entorta para a direita; menor: de perto ela passa mais longe do ponto mirado, e a distância a partir da qual chega nele exato cresce (6 m com 10°) |
+
+As labaredas dos braços (`src/scripts/visual/fx/FireArms.cs`; Jhon, 11/12: "mais sutil,
+e ao invés de partículas, exibir chamas mesmo"): 4 no antebraço e 4 na pata, de pé para o
+cima do mundo, presas à pele. Desde 12/12 a chama é fogo simulado (a folha
+`fogo_folha_chama.png`), e ocupa uns dois terços do cartão: por isso a altura subiu.
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `ForearmHeight` / `PawHeight` | 0,36 / 0,42 m | A altura do cartão das labaredas do antebraço e da pata (a chama ocupa uns dois terços) |
+| `TongueWidth` | 0,5 | A largura, em alturas (0,5 não estica a chama da folha: `FireFx.FlameWidth`) |
+| `SoftEdge` | 0,015 m | A que distância do braço a chama já aparece inteira (some macia onde entra nele) |
+| `IdleSize` / `HotGrow` | 0,6 / 0,3 | O tamanho sem a bola, e o quanto crescem acima de 1 de força |
+| `Cover` | 0,9 | O quanto a chama esconde o que está atrás |
+| `ForearmRadius` | 0,115 m | A que distância do eixo do antebraço elas nascem (na pele) |
+| `PawTip` | (0,49; 1,29; 0) | A ponta da pata no osso da mão, em comprimentos do antebraço |
+| `LightEnergy` / `LightRange` | 0,55 / 2,4 m | A luz da pata |
+| `Catch` / `Lean` | 9 / 0,28 | O quão depressa a ponta alcança o braço (menor, mais rastro) e o quanto cada uma pende |
+
+A labareda é o `src/assets/efeitos/fogo_labareda.gdshader` (`forca` 2,2, `cobre` 0,9, `passo`
+30 quadros por segundo, `macio` 0,04 m). As outras chamas do fogo simulado
+(`src/scripts/visual/fx/FireFx.cs`):
+
+| Onde | Valor | O que faz |
+|---|---|---|
+| `BallFlames` / `TailFlames`, `TailWidth` | 3 de 0,5 a 0,78 m / 4 de 1,1 a 3,4 m; 0,22 | As labaredas que sobem da bola e o jato deitado para trás na que voa (compridas e estreitas: o fogo esticado pela velocidade) |
+| `FireTrail`: `Spacing` / `Length` / `Width` / `Life` | 0,7 m / 2,6 m / 0,2 / 0,38 s | O rastro que a bola larga: de quantos em quantos metros nasce uma língua deitada no caminho, o comprimento e a largura (em comprimentos) do cartão e quanto leva para apagar |
+| `FireTrail`: `Scatter` / `Rise` | 0,09 m / 0,45 m | O quanto os pés das línguas se espalham em volta do eixo do voo e o quanto a ponta sobe ao apagar |
+| `LaunchFlames`, `LaunchSeconds` | 3 de 1,5 a 2,4 m; 0,3 s | O sopro do disparo: as línguas que saem para onde a bola vai, e quanto duram |
+| `BlastSize` / `BlastLift` / `BlastSeconds` | 3,2 / 0,35 / 1,4 s | O cartão do estouro em vezes o tamanho dele, quanto fica acima do ponto e quanto a folha leva para tocar |
+| `quadros_fogo` / `parte_fogo` (`fogo_estouro.gdshader`) | 17 / 0,45 | Até que quadro da folha há fogo, e a parte do tempo que ele leva (o resto é a fumaça) |
+| `WallCard` / `WallWarning` | 1,25 / 0,62 | A altura do cartão das labaredas da borda da ultimate (vezes `AreaWallHeight`) e o quanto ela fica apagada no aviso |
+| `FlameRing` (em `Area`) | 46 de fora, 34 de dentro; `cobre` 0,55 e 0,5 | Quantas labaredas na borda e o quanto tapam quem está do outro lado |
+
+As folhas (`fogo_folha_chama.png`, `fogo_folha_estouro.png`) saem de
+`src/tools/lobo/fogo/chamas.py`: o tamanho da chama, o quanto ela balança e a duração do
+estouro se mudam lá (`SIMS`), refazendo a simulação.
+
+As tatuagens do lobo de fogo (vermelhas, acesas sempre) são do material do lobo
+(`src/assets/efeitos/lobo.gdshaderinc`): `steady_energy` 4,5 (a força; acima de 1 faz o
+halo dos mapas), `steady_pulse` 0,22 (o quanto pulsam, devagar) e `steady_boost_gain`
+0,8 (o quanto acendem a mais com o poder em uso). A cor da luz (`vermelho`) e a da tinta
+apagada (`tinta`) são da ficha do lobo (`aceso`, em `src/tools/personagens/vestir/vestir.py`).
+
 ---
 
 ## 5. Transformação e WP
@@ -806,12 +876,175 @@ estão em `POR_PECA` (tinta, anodizado, aço, oxidado, polímero, borracha, made
 
 Os sons (`src/tools/sons/armas_2711.py`, `sks`, `timberwolf`, `mp153`): feitos do AR-15. A SKS tem silenciador (7 dB
 abaixo, sem agudo); o tiro do Timberwolf traz o ciclo da culatra nos instantes do clipe (0,37 / 0,60 / 0,78 s).
+O tiro da MP-153 (12/12, `mp153_tiros`) se acerta pelo volume percebido, não pelo pico e RMS: `MP_VOLUME_PROPRIO`
+(−13,0 LUFS momentâneo, teto −1,6 dBFS) e `MP_VOLUME` (−16,5, −2,0 dBFS), a mais alta das armas longas (o AK-74
+seu é −14,8, o Timberwolf −15,9; a Desert Eagle −9,2). Na `_escopeta`: `lugar` 0,4 (quanto o estrondo rola pelo
+lugar), `eco` 0,08 (o tapa dos prédios a 0,21 s e 0,37 s), `saturacao` 4 e o grave da gravação +6 dB abaixo de
+110 Hz. Mais `lugar` = mais estrondo e cauda mais longa; mais `saturacao` sobe o estrondo junto e não deixa mais alto.
 
 Depois de mudar uma delas: `SEM_PELES=1 conjuntos.py <id> --ficha …/bracos.json`, `correr.py …/fp/<id>.glb --ficha …`,
 `peles.py <id>` (ou `peles.reaplicar`), `mao_manny_anim.py eve <id>` e `barut <id>` (dentro do Blender, que precisa do
 scipy), `sons/armas_2711.py <id>`, `foto_loja.py -- . <id>` e, se a duração de um clipe mudou, o `.tres`.
 
 ---
+
+### A pistola d'água e o machado (11/12)
+
+`src/resources/weapons/agua.tres` (a pistola d'água: `Water = true` é o que a
+faz água — sem `NoiseBus`, sem clarão, cápsula nem furo, o jato e o respingo no
+lugar) e `Arsenal.KnifeStats` (o machado). A ficha dos dois está no
+`docs/ARSENAL.md`.
+
+| Campo | Pistola d'Água |
+|---|---|
+| Classe | pistola (secundária) |
+| `WpCost` | 220 |
+| `Damage` / `HeadshotMultiplier` | 40 / 2,0 (55 por jato no jogo: 4 no corpo, 2 na cabeça) |
+| `Rpm` / `Mode` | 300 / Semi |
+| `Magazine` / `Reserve` | 10 / 40 |
+| `ShellByShell` / `ShellEnter` / `ShellTime` (s) | ligado / 0,30 / 0,38 (12/12, de noite: a recarga é bombear, um jato por bombada, como a MP-153; `ShellEnter` é a mão indo à bomba e `ShellTime` uma bombada — os clipes `recarga_entra` e `recarga_um`) |
+| `ReloadTactical` / `Empty` (s) | 4,1 / 4,1 (do zero aos 10 jatos: 0,30 + 10 × 0,38; só a ficha da loja e a vista de fora leem; eram 3,1 / 3,4, a troca do tanque) |
+| `DrawTime` / `HolsterTime` (s) | 0,4 / 0,3 |
+| `SpreadBase` / `PerShot` / `Max` (°) | 0,4 / 0,3 / 2,0 |
+| `SpreadRecovery` (°/s) / `SpreadDelay` (s) | 8 / 0,08 |
+| `MoveSpreadMultiplier` / `Crouch` | 1,3 / 0,8 |
+| `MoveSpread` / `AirSpread` (°) | 0,15 / 2 |
+| `RecoilVertical` / `Horizontal` | 0,25 / 0,05 (é água) |
+| `Range` (m) / queda (m → fração) | 30 / 8–18 → 0,25 (a água cai: é o lado fraco dela) |
+| `SpeedMultiplier` / `NoiseRadius` (m) | 1,08 / 0 |
+| `AimFov` / `AimSpread` / `AimSpeed` | 65 / 0,7 / 0,7 (a mira só vale vista de fora: `mira_so_de_fora`) |
+| `Water` | ligado |
+
+Na primeira pessoa (`src/tools/armas/conjuntos.py`, `PISTOLAS['agua']`): `lugar`
+0,09 / −0,145 / −0,32 m no olho (bem mais baixa que a UCP, −0,066: com o punho
+lá o tanque tapava o centro da tela); `tiro` 0,22 s com 12% do coice da referência; `bomba` 0 (o esguicho não
+mexe na alça: até 12/12 ela ia para trás a cada um); `bombeada` ligado: a
+recarga é bombear, um jato por bombada (`recarga_bomba`, 12/12, de noite; Jhon:
+"a animação de recarga da pistola será agora a bombeada, sem precisar tirar o
+recipiente. cada bombeada, 1 tiro"), nos clipes `recarga_entra`, `recarga_um` e
+`recarga_sai`, que o jogo toca como os da MP-153. Os números dela em `BOMBA`:
+`meio` (0; −0,006; −0,110) m, o meio da caixa da alça, e `rolo` 15° (o giro da
+mão em volta da barra); `barra` z −0,168..−0,052 m, o trecho em que os dedos
+fecham — a mão é a esquerda do AR-15 no guarda-mão, com o meio dele
+(`GUARDA_MAO_AR15`) no meio da barra, assentada dedo a dedo por `pegada.pegar`
+(a palma a 0,5 mm da alça, as pontas dos dedos a 0,6–1,0 mm; a mão fechava de
+pé, de lado, na ponta da peça); `gesto` (−0,01; 0,03; 0,05) m e `giro`
+(4; −4; −10)° (a arma sobe um nada, vem para perto e tomba para a direita, a
+alça à vista); `ombro` (−0,20; −0,12; 0,06) m e `cotovelo` (0,05; −0,40; −0,10)
+(o ombro esquerdo vem para a frente e desce, e o cotovelo fica 4–10 cm abaixo
+do pulso: com o ombro do parado o braço ia esticado e o pulso torcia); `curso`
+0,07 m (quanto a alça vai para a frente: bombear é puxá-la para a frente e
+trazê-la de volta até bater); `tempos` (0,03; 0,14; 0,03; 0,14; 0,04) s —
+segura, vai, bate na frente, volta, bate atrás; a soma, 0,38, é o `ShellTime` —,
+em velocidade constante com as pontas macias (`linear_macio`); `entra` / `sai`
+0,30 s (o `ShellEnter`); `cam` (−0,8; 0; −0,4)°. `torcao` ligado: os ossos de
+torção dos antebraços seguem as mãos (`torcer_antebracos`), e no sacar, no
+inspecionar e na coronhada, que são os da P9, ficam no giro do parado
+(`torcao_fixa`: as poses da P9 levam o pulso esquerdo a 89° de desvio, onde o
+giro salta de um lado para o outro, e o antebraço torcia de um quadro para o
+outro). `eixo`, `meio`, `curso`, `topo` e `pega` ficam para a ficha da recarga da
+P9, que ela não usa. A corrida é a das pistolas, 0,667 s: até 12/12 de noite a
+ficha guardava a da P9, de 2,8 s, e o jogo a toca no compasso de um passo — 4×
+acelerada, a tela sacudindo. Até 12/12 de tarde a recarga trocava o tanque
+(`recarga_tanque` e `TANQUE`: a concha na ponta da frente, o bolso, o tanque
+novo derramando — `WaterPour`, pelo `gargalo` e o `derrama` da ficha — e três
+bombadas, 3,1 / 3,4 s); saiu da primeira pessoa. `reais.ARMAS['agua']`: 56 cm,
+o punho onde fica o da Desert Eagle. Vista de fora (13/12), **a bombada também**:
+`recarga_entra`, `recarga_um` e `recarga_sai` no corpo (a `'pistola'` de
+`animacoes_armas.CLIPES` ganhou os três; o `HeldWeapon` os toca um por jato, como
+na escopeta), a mão esquerda é a de lá na alça, e a arma vem para perto do corpo
+enquanto bombeia — 21 cm na Eve, 22 no Barut, o tanto que falta ao braço para
+alcançar a alça (`mao_manny_anim.BOMBEADAS`, `_puxa_da_bomba`): um puxão só,
+que entra aos poucos na entrada, fica nas bombadas e sai na saída (puxar quadro a
+quadro tirava a arma do lugar já no primeiro quadro da entrada). A troca do
+tanque de fora saiu, com o bolso dela (`RECARGA_BOLSO_ARMA`) e o fio d'água
+(`WaterPour`). O jato: `BulletTracer.SpawnWater` (60 m/s,
+3,5 cm de miolo, azul-claro, sem clarão); o respingo: `ImpactFx` (`"agua"` em
+`LookOf`: 5 névoas e 12 gotas, nada queima). A textura: `peles.py`,
+`agua_fabrica` (`AGUA_CORES`; `AGUA_NIVEL` 0,095 m é a altura da água no
+tanque; refeita em 12/12 — Jhon: "melhore a textura da pistola, padrão AAA+,
+igual você fez com as outras armas": `AGUA_PINOS` (as marcas dos pinos
+extratores, (z, y) nas faces de lado do corpo), `AGUA_LOGO` ("AQUA-50" moldado
+em relevo nos dois lados do receptor: texto, lado, onde começa em z, y do meio,
+7 mm de letra), `AGUA_FAIXA` (a faixa laranja pintada ao longo do lado do cano,
+z −0,205..−0,085, y 0,006..0,013, com um fio verde-escuro embaixo),
+`AGUA_PUNHO` (o painel de covinhas do punho, z 0,014..0,074, y −0,142..−0,068,
+covas de 1,2 mm a cada 3 mm), `AGUA_ROSCA` (a rosca helicoidal do gargalo do
+tanque, z 0,062..0,098, passo 4,5 mm), `AGUA_TANQUE` (o eixo do tanque a 0,086 m
+e o raio 0,038) e `AGUA_ADESIVO` (o adesivo nos dois lados do tanque: z
+−0,135..−0,045, meia altura 2,1 cm, cantos de 6 mm, fundo creme, listra laranja,
+"AQUA" verde-escuro e "50" laranja; roído nos cantos). O resto é desenho sem
+número: a água mais escura e fria com o menisco e a marca de maré, as gotas de
+condensação por dentro abaixo da linha, a parede translúcida mais escura de
+raspão, a costura do sopro, os anéis do bico, as estrias da tampa, os sulcos da
+alça da bomba e a casca de laranja fina).
+
+O machado (`Arsenal.KnifeStats("machado")`): dano ×1,25, tempo entre golpes ×2,
+alcance ×1,1 sobre a faca, o golpe pega 0,07 s depois do clique (`HitDelay`; era
+0,085 até 13/12 — Jhon: "a resposta dos ataques do machado devem ser mais
+rapidas" —, e 0,12 até 12/12 de noite — "deve ter uma resposta mais rápida") e a
+forte 1,6× o tempo da estocada da faca (`StabDelay`: 0,32 s; era 2,2× — 0,44 s —
+até 13/12, 2,75× — 0,55 s — até 12/12 de noite, "acelere um pouco o movimento
+secundário", e 1,75× — 0,35 s — antes de ela virar de duas mãos) — tabela da
+seção 8. O tempo entre golpes não mudou em 13/12: com 0,6 s o machado, que se
+compra, mataria 16% mais rápido que a faca (regra 3); a resposta é que ficou mais rápida. `reais.MACHADO` (12/12): 44 cm do nó ao alto da cabeça, a mão
+(`pega_abaixo`) 27 cm abaixo do olho da cabeça (sobram 2 cm de nó), texturas
+do arquivo encolhidas para 1024 px. Os gestos da primeira pessoa
+(`conjuntos.MACHADO_*`) são dados **pelo braço** desde 12/12 de noite (Jhon:
+"pulsos tortos em todas as animações"): cada chave é o pulso direito no olho
+(m), o giro do antebraço e a flexão e o desvio do pulso (graus; `mao_pelo_pulso`)
+e para onde o cotovelo aponta (`com_cotovelo`) — a mão sai do braço e o machado
+vai nela. Até ali cada chave dava a arma no olho e o pulso pagava: dobrava até
+70°, e o antebraço girava até 150° além do que gira. As chaves ficam dentro do
+que o braço do animador do AR-15 faz (o giro de −160 a −12°, a flexão de −16 a
++38, o desvio de −29 a +38). `MACHADO_PARADO` (0,207; −0,174; −0,349; −60; −5;
+−26), o cotovelo para (0,61; −0,77; −0,18): o braço da faca, a mão girada 55° em
+volta do antebraço em relação à dela — o cabo de pé, a cabeça à direita da cruz,
+no alto ("cotovelo para baixo, machado para cima... na mesma da faca"; era a
+machadinha deitada, com o cotovelo para cima e para fora); `MACHADO_GUARDA`
+(−0,222; −0,222; −0,269; −60; 7; −20), a esquerda em guarda (o desvio era 34°);
+`MACHADO_GOLPE` (a machadada, 0,60 s: a arma sai pelo alto à direita em 0,035,
+desce em 0,052, o contato em 0,07 com a cabeça na mira e o fio para baixo e
+para a esquerda, sai por baixo em 0,095–0,18 e volta subindo pela direita em
+0,27; até 13/12, 0,045 / 0,065 / 0,085 / 0,30), `MACHADO_GOLPE_ESQ` (a esquerda abre caminho embaixo) e
+`MACHADO_GOLPE_OMBROS` (o direito sobe e recua na armada e mergulha no golpe);
+`MACHADO_FORTE` (a forte, 0,90 s: as duas mãos no cabo em 0,10 com a arma de pé
+no meio, subindo pelo meio em 0,175, lá em cima com os antebraços num "Λ" em
+0,22–0,27, a descida em 0,30, o contato em 0,32, sai por baixo até 0,50; até
+13/12 era 0,98 s, com o contato em 0,44 — as poses são as mesmas),
+`POLO_FORTE` (0,55; −0,83; 0) — o cotovelo direito para fora e para baixo, o
+esquerdo no espelho (`polo_esq`; antes ele vinha até o meio da tela: "cotovelos
+ficaram muito juntos") — e `MACHADO_FORTE_OMBROS` (sobem com a arma lá em cima e
+mergulham 3 cm no contato); `MACHADO_CABO` (a esquerda no cabo: fecha em 0,10 s
+e solta em 0,60 — eram 0,14 e 0,72; `acima` 8,5 cm da direita; `rolo` 40° — com 0 a esquerda
+chegava a 46° de desvio; `ombro` (0; 0,02; −0,03) m — eram 6 cm para a direita,
+que traziam o cotovelo esquerdo para o meio da tela); `MACHADO_SACAR`,
+`MACHADO_SACAR_ESQ` e `MACHADO_OLHAR` (o inspecionar, 1,3 s: a face da lâmina
+de frente para o olho em 0,30–0,55, o fio em 0,80–1,00); `MACHADO_CONTATO`
+0,07 s e `MACHADO_CONTATO_FORTE` 0,32 s (têm de bater com o `KnifeStats`; eram
+0,085 e 0,44 até 13/12); `MACHADO_GOLPE_DUR` / `MACHADO_FORTE_DUR` 0,60 / 0,90 s
+(eram 0,60 / 0,98 até 13/12, e 0,70 / 1,20 antes); a ficha ganha `cabo` na
+estocada (os dois instantes), que a terceira pessoa lê. Vista de fora
+(`mao_manny_anim.LAMINAS['machado']`, refeita em 13/12 nos tempos novos): a guarda
+com a mão em (0,22; 0,28; −0,24) do meio dos ombros, os dedos para a frente
+(`MACHADO_GUARDA_DEDOS`) e o cabo de pé (`MACHADO_GUARDA_LAMINA`), a bainha no
+quadril direito, e as chaves dos golpes em `MACHADO_GOLPES` — cada uma dá a palma
+no peito e para onde vão os dedos e o machado (não mais o quadro de lá, que com o
+ombro em outro lugar entortava o pulso: a machadada ia a 41° e a forte a 40°), nos
+instantes de lá (a machadada pega em 0,07 com a cabeça à frente do peito; a forte
+fica acima da cabeça de 0,22 a 0,27 e pega em 0,32), com a mão passando por elas
+sem parar (`curva` `'hermite'`). A mão direita fica no que um punho dobra
+(`punho` 20°, `PUNHO_MACHADO`; o machado vai junto com a palma). Na forte, com as
+duas mãos no cabo: os cotovelos para fora, cada um para o seu lado
+(`cotovelos_cabo` (0,9; −0,25; 0) — fora, cima, trás —; até 13/12 o esquerdo
+estava (−0,9; …), para dentro, e o ombro esquerdo torcia até 134°), a esquerda
+gira em volta do cabo o que deixar o braço mais à vontade (`rolo_cabo` até 90°
+para cada lado, `ROLO_CABO`; `ROLO_CABO_TEMPO` 0,3 por grau² de um quadro ao
+outro, vezes o quanto a mão está no cabo — com 1 ela emperrava num giro ruim e o
+pulso ia a 51°), com o punho dela reto como alvo, e o cotovelo esquerdo custa 10×
+o de sempre para mudar de um quadro ao outro (`COTOVELO_CABO_TEMPO`: com 1, ele
+saltava 45° num quadro). Medido na Eve: punho esquerdo até 45° (era 56–64°), ombro
+esquerdo até 71° (era 107–134°), sem salto do cotovelo.
 
 ## 8. Faca, granada e soltar arma
 
@@ -823,6 +1056,7 @@ scipy), `sons/armas_2711.py <id>`, `foto_loja.py -- . <id>` e, se a duração de
 | `KnifeDamage` / `KnifeRange` / `KnifeCooldown` | 85 / 2,2 m / 0,40 s | Faca, o golpe rápido (clique esquerdo) |
 | `KnifeStabDamage` / `KnifeStabBehind` / `KnifeStabCone` | 120 / 2× / 60° | A estocada (botão direito): o dano de frente, quanto vale pelas costas (240 mata um humano de vida cheia) e o cone das costas (graus entre o golpe e a frente do alvo) |
 | `KnifeStabHitDelay` / `KnifeStabCooldown` | 0,2 s / 0,8 s | Quando o dano da estocada sai (a lâmina chega à frente no clipe) e quanto a faca fica ocupada |
+| `Arsenal.KnifeStats("machado")` | dano ×1,25, golpe ×2, alcance ×1,1, `HitDelay` 0,07 s, `StabDelay` ×1,6 | O machado (11/12; 12/12 e 13/12 os tempos): 106 por golpe (2 no corpo), um a cada 0,8 s, 2,42 m, pega 0,07 s depois do clique (a cabeça desce: `Weapon.TickSwing`; era 0,085 até 13/12 e 0,12 até 12/12 de noite); a machadada forte, de duas mãos, 150 (300 pelas costas), pega em 0,32 s (0,44 até 13/12; 0,55 até 12/12 de noite; 0,35 e de uma mão antes), ocupa 1,6 s. Damasco: ×1,06 / ×0,95 / ×1; Obsidiana: ×1,12 / ×0,9 / ×1,05 (as facas pegam no clique) |
 | `KnifeSpeedMultiplier` | 1,28 (era 1,037) | Velocidade com a faca na mão, sobre a do humano: 3,84 m/s desde 26/11 (era 3,58; Jhon: "aumentar velocidade de movimento com faca equipada"), abaixo do lobo a pé. A corrida não toca acima de 1× (regra 9): com a faca o pé de apoio fica 0,8–0,9 m/s atrás do corpo |
 | `ThrowForce` | 17,5 m/s | Força do arremesso na mira (era 14,5; 20/11). Olhando reto, de pé, vai a uns 24 m; a granada cai onde a mira aponta |
 | `ThrowArc` | 4 m/s | Empurrão para cima (era 3,5) |
@@ -1046,7 +1280,29 @@ alto da tela é a vinheta do veredito (`VerdictBanner`) com letra de 112 px
 e 1 px entre as letras (`LootboxOverlay.Slam`). As fotos de loja da caixa e
 das chaves da Segunda primária saem do Blender com a mesma matéria e o
 mesmo estúdio (`src/tools/caixa/acabamento.py`: verniz, escovado, luzes e
-exposição: −0,7 na caixa, −0,2 nas chaves).
+exposição: −0,5 na caixa, −0,2 nas chaves). A matéria da caixa é
+fotografia (`src/tools/caixa/texturas.py`, quatro conjuntos do ambientCG):
+no palco, por peça, quantos ladrilhos por metro, a força do relevo, o quanto
+a tinta lasca e o quanto a aspereza varia (`PaintOf`: `Tiles`, `Bump`,
+`Chips`, `RoughGain`); na foto, os mesmos em `caixa.py` (`materiais`). O
+lobo da caixa fica apagado com ela fechada (`LootStage.LogoDim` 0,3; era
+0,22 pulsando até 1,5 a cada 2 s), sobe na carga até `LogoBright` (1,5) e
+fica aceso forte com a caixa aberta (`LogoOpen` 2,6, igual em toda raridade;
+`LogoWhite` 0,55 é o quanto vai para o branco; acima de 1 a luz espalha). A
+luz que sai dele, por ponto de brilho acima de 0,4: `LogoHalo` 0,2 (o halo e
+os raios em volta), `LogoSpill` 0,5 (a luz na placa) e `LogoBeam` 1,6 (o
+facho no piso diante da caixa). O
+interior da caixa aberta: a luz de dentro no forro da tampa (`LiningGlow`
+0,7) e o poço desenhado no miolo (`CoreCode`: `depth` 0,12 m de fundo, e a
+força da luz `(3 + 9 × estouro) × raridade`, em `LootStage.Frame`). A foto da caixa é de vitrine:
+a tampa abre 24° (`caixa.py`, `ABERTURA`), a luz de dentro é o ouro da marca
+(`OURO`), as cores da tinta são mais vivas que as do palco (`materiais`), e
+por cima da foto vão o brilho, os raios e as estrelinhas
+(`acabamento.acender`: `raios`, `estrelas`, `brilho`, e o `clarao` — a
+aura por trás, o risco de luz deitado e a estrela grande na boca). O roteiro escreve
+quanto da foto a peça e a luz ocupam: o cartão recorta a foto por isso. A
+luz vai para os lados (o cartão é largo e baixo); para cima ela encolheria
+a caixa.
 
 ## 11. Ruído e som
 
@@ -1104,6 +1360,13 @@ nó é criado por código):
 | `TowardCamera` | 0,15 m | Quanto vem na direção da câmera: o próprio ombro não tampa, a parede tampa. Com 0,25 o brilho do ombro de lá passava na frente do rosto visto de lado |
 | `Energy` | 3,0 | Força do brilho (acima de 1 acende o bloom) |
 
+**Luz da mão** (`src/scripts/ui/ViewModel.cs`, as lâmpadas que só acendem a camada da mão):
+
+| Campo | Valor | O que faz |
+|---|---|---|
+| `HandFillEnergy` / `HandFillColor` | 0,6 / (1; 0,96; 0,9) | A lâmpada acima e atrás do olho que acende o lado de cima da arma; na mira vem para perto e sobe a `AimLightEnergy` (1,25) |
+| `AmbientHandEnergy` | 0,6 (12/12) | O ambiente da mão nos mapas com luz rebatida (SDFGI: Cidade, Obra, Neon, Armazém): lâmpada no próprio olho, na cor do ambiente do mapa, escalada pela energia dele (0,9 é a da Cidade). Repõe o ambiente que o SDFGI tira do conjunto a meio metro do olho; sem ela a mão trocava de cor conforme o lado para onde se olhava ("tons alaranjados que entram e saem"). Fica apagada onde não há SDFGI |
+
 **Lobo** (`src/scripts/visual/wolf/`, nó `WolfVisual`):
 
 | Campo | Valor | O que faz |
@@ -1129,6 +1392,7 @@ nó é criado por código):
 | idem | `fade_distance` | 0,03 m | Onde o disco encosta na pele ele some, em vez de cortar reto |
 | `src/scripts/visual/fx/EyeGlow.cs` | `Size` | 0,11 m | Tamanho de cada disco (o halo; o miolo é bem menor) |
 | idem | `LeftEye` / `RightEye` | (6,47; 15,64; 22,7) / (−1,03; 15,58; 24,43) cm | Onde ficam os olhos no osso da cabeça, 2 cm à frente da pele, medidos no miolo aceso da emissão do modelo (o mesmo rosto nos dois times). Modelo novo: meça de novo |
+| `src/assets/personagens/<nome>/personagem.tres` | `WolfLeftEye` / `WolfRightEye` | o padrão acima; Barut Darkness (4,8; 13,8; 19,7) / (−3,8; 13,5; 20,1) cm | Os olhos acesos do lobo de cada personagem (o `CharacterSkin` passa ao `EyeGlow`). O lobo de lava tem outro rosto: medidos nos vértices da cabeça com a cor do olho no albedo, mais 2 cm para a frente |
 | `WolfFx` | `EyeBoost` | 0,8 | Quanto o brilho dos olhos sobe com o poder (1 + isto × o neon do poder) |
 
 **Humano** (`src/scripts/visual/human/`, nó `Human`): `CrouchAim` 0
@@ -1195,8 +1459,9 @@ preenchimento frio; era 0,55), `RimEnergy` 3,5 (os dois recortes atrás; era
 7), `SkyEnergy` 0,25 (o céu do mapa de dia como ambiente e reflexo; era
 0,55), `Saturation` 1,4, `Contrast` 1,12 e `Exposure` 0,9 (a cor da imagem;
 eram 1,05 / 1,06 / 1,05, no código), `ContactShadow` 0,75 (a sombra
-embaixo dos pés), `BackdropColor`/`BackdropStrength` 0,32 (o halo atrás) e `Spin` 0,35
-rad/s. O lobo não desce o `FootSink` do jogo aqui: as garras furariam o
+embaixo dos pés), `BackdropColor`/`BackdropStrength` 0,32 (o halo atrás), `Spin` 0,35
+rad/s e `FireArmsLevel` 1 (as labaredas dos braços do lobo de fogo, a força do
+jogo com a bola guardada; 0,38 é a de sem a bola). O lobo não desce o `FootSink` do jogo aqui: as garras furariam o
 tampo (o teste `VitrineNoPedestal` reprova).
 
 **Partida autoritativa** (decisões 0011, 0016 e 0017; constantes em C#,
@@ -1218,6 +1483,14 @@ comando com renascimento, ponto mirado e alvo travado).
 | Onde | Campo | Valor | O que é |
 |---|---|---|---|
 | `Hud` | `MinimapSide` | 240 px | Lado do minimapa (era 200) |
+| `Minimap` | `Range` / `SpotRange` / `SpotFov` | 30 m / 45 m / 140° | Até onde se vê os outros; até onde e em que ângulo um aliado avista um inimigo |
+| `Minimap` | `SpotLinger` / `DeathMarkTime` | 3 s / 7 s | Quanto o rastro ("?") do inimigo perdido fica no último lugar visto; quanto o X de quem caiu fica |
+| `Minimap` | `ConeDegrees` / `SelfConeMeters` / `AllyConeMeters` | 70° / 11 m / 6 m | O cone de visão: abertura, o seu alcance, o dos aliados |
+| `Minimap` | `GridMeters` / `Cut` / `Bracket` / `Vignette` | 5 m / 12 / 16 / 14 px | A grade (e a escala do pé); o corte dos cantos, os cantos de ouro e a sombra da beirada |
+| `Minimap` | `LevelColor` / `AboveColor` / `BelowColor` / `MaterialHint` | 8a95a3 / bcc5d0 / 535d6a / 0,22 | Os três tons da planta e quanto da cor do material entra neles |
+| `Minimap` | `AboveMeters` / `BelowMeters` | 2,5 / 1,5 m | A partir de que altura uma peça conta como acima ou abaixo de você |
+| `Minimap` | `WaveSeconds` / `ShowNoiseRing` | 1,2 s / ligado | Quanto dura a onda do uivo e da explosão; o anel de até onde o seu passo é ouvido |
+| `Minimap` | `EnemyZonePad` | 7 m | A folga em volta dos pontos de nascer de cada time (as áreas tingidas) |
 | `HomeScreen` | `BannerSeconds` | 7 s | Quanto cada banner do início fica |
 | `News` | `MaxBanners` / `MaxStories` | 6 / 3 | Quantos banners e notícias publicados o início mostra (o painel guarda até 8 e 12: `ContentService`) |
 | `PlayScreen` | `QuickOpen` / `TrainingOpen` | falso / falso | Os cartões Jogo rápido e Treinamento estão trancados (cadeado) |
@@ -1240,12 +1513,13 @@ comando com renascimento, ponto mirado e alvo travado).
 | `WaterFeature` | `Shallow` / `Deep` / `Murk` / `Liveliness` | verde-claro / azul / 1,2 m (poço 0,45) / 1 (poço 0,35) | A cor rasa e a funda, com quantos metros de água o fundo some, e o quanto a água se mexe |
 | `WaterFeature` | `Sound` / `SoundRange` / `SoundDb` | `fonte` / 24 m / −2 dB | O som em laço da água (`src/assets/audio/fonte.wav`, feito por `src/tools/sons/fonte.py`); o poço é mudo |
 | `Social` | `InviteSeconds` | 60 s | Quanto um convite para sala fica na tela |
-| `ResultScreen` | `VerdictAlone` / `VerdictOut` / `VerdictTimeScale` | 4 s / 0,25 s / 0,3 | Veredito: quanto fica sozinho, quanto leva para apagar, e a velocidade da partida atrás dele |
-| `VerdictBanner.Look` | `FontSize` / `CenterY` | 156 px / 0,46 | Veredito (11/12): o tamanho da letra e a altura do centro (a linha do feixe), em fração da tela |
-| `VerdictBanner` | `RingRadius` / `Tracking` / `BelowGap` | 0,30 da altura / 1 px / 92 px | O raio do anel, o espaço entre as letras (o padrão de todo texto grande da peça, a raridade da caixa inclusive; eram 8 px) e a distância do feixe ao placar |
-| `VerdictBanner.Look` (o do veredito: `Look.Verdict`) | `Sound` / `SoundDb` / `Lead` / `Sustain` / `Shake` | `veredito` / −9 dB / 0,19 s / 1,2 s / 5 px | O som da vinheta e o volume dele; quanto ela carrega antes do clarão; quanto o feixe, o anel e os raios seguram no máximo antes de baixar; e o tranco do texto. Os tempos saem do arquivo de som: estala em 0,21 s, bate em 0,33 e 0,39 s, enche em 0,6 s, segura até 1,7 s e some até 3,8 s |
-| `VerdictBanner` | `BeamIn` / `TitleAt` / `TitleOpen` / `BelowAt` / `ShineAt` / `ShineTime` | 0,14 / 0,16 / 0,30 / 0,62 / 0,95 / 0,6 s | Os tempos da vinheta, contados do clarão: o feixe chegar às bordas, o texto começar a acender e abrir até as pontas, o placar entrar, e o reflexo (quando e quanto dura) |
-| `VerdictBanner.Look.Of` | cores | ouro `f7c453`, vermelho `ff5a5e`, aço `e3e9f2` | A tinta do texto de vitória, derrota e empate (a luz, o miolo quente e os raios de cada um estão ao lado) |
+| `ResultScreen` | `VerdictAlone` / `VerdictOut` / `VerdictTimeScale` | 5,5 s / 0,35 s / 0,3 | Veredito: quanto fica sozinho (eram 4 s), quanto leva para apagar com o fundo escuro entrando, e a velocidade da partida atrás dele |
+| `VerdictBanner.Look` | `FontSize` / `CapHeight` / `Tracking` / `CenterY` | 172 px / 0,644 / 1 px / 0,46 | O tamanho da letra (Kanit Bold Italic, `Look.Font`), a altura das maiúsculas dela, o espaço entre as letras (o padrão de todo texto grande da peça, a raridade da caixa inclusive) e a altura do centro (a linha do feixe), em fração da tela |
+| `VerdictBanner` | `RingRadius` / `BelowGap` | 0,30 da altura / 92 px | O raio do anel e a distância do feixe ao placar |
+| `VerdictBanner.Look` (o do veredito: `Look.Verdict`) | `Sound` / `SoundDb` / `Duck` / `Lead` / `Sustain` / `Shake` | `veredito` / −9 dB / 7 dB / 0,19 s / 0,9 s / 6 px | O som da vinheta e o volume dele; quanto ele abaixa quando o texto acende (a fala); quanto ela carrega antes do clarão; quanto o feixe, o anel e os raios seguram no máximo antes de baixar; e o tranco do texto. Os tempos saem do arquivo de som: estala em 0,21 s, bate em 0,33 e 0,39 s, enche em 0,6 s, segura até 1,7 s e some até 3,8 s |
+| `VerdictBanner.Look` (o do veredito) | `TextAt` / `Rays` / `Embers` / `Shade` / `Warp` | 1,15 s / sim / +1 vitória, −0,6 derrota, +0,7 empate / 0,55 / 1 | Quando o texto acende depois do clarão (1,34 s desde o começo; o padrão da peça é 0,16 s, e acima de `LateText` 0,6 s ele chega com o segundo golpe); os fachos de luz; as fagulhas (sobem ou caem); quanto o jogo atrás escurece em volta do centro; e quanto a onda o entorta. Fora do veredito ficam desligados |
+| `VerdictBanner` | `BeamIn` / `TitleOpen` / `BelowAfter` / `ShineAfter` / `ShineTime` / `ShineEvery` | 0,14 / 0,30 / 0,46 / 0,79 / 0,6 / 2,4 s | O feixe chegar às bordas (do clarão); e, contados de quando o texto acende: ele abrir até as pontas, o placar entrar, o primeiro reflexo, quanto dura e de quanto em quanto volta |
+| `VerdictBanner.Look.Of` | cores | ouro `f9c64f`, vermelho `ff575c`, aço `dfe7f2` | A tinta do texto de vitória, derrota e empate (a luz, o miolo quente e os raios de cada um estão ao lado) |
 
 ## 13. Diagnóstico (desligar para versão final)
 

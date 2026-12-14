@@ -256,7 +256,7 @@ public partial class InventoryScreen : LobbyScreen
 			// era mais largo que o painel e empurrava a grade e o detalhe para
 			// fora da tela (11/12).
 			HBoxContainer hint = UiKit.Row(UiTokens.S2);
-			Label about = UiKit.Wrapped(UiKit.Caption(Loc.F("Duas primárias em {0}: Segunda primária, na loja", current.Name)));
+			Label about = UiKit.Wrapped(UiKit.Caption(Loc.F("Duas primárias em {0}: Segunda primária, na loja", current.Name)), 2);
 			about.SizeFlagsVertical = SizeFlags.ShrinkCenter;
 			hint.AddChild(about);
 			hint.AddChild(UiKit.Button("Ver na loja", ButtonKind.Tertiary, () => Shell.GoShop(Catalog.SecondPrimaryId(current.Index))));
@@ -278,7 +278,7 @@ public partial class InventoryScreen : LobbyScreen
 		bool valid = current.Validate(out string error);
 		HBoxContainer status = UiKit.Row(UiTokens.S2);
 		status.AddChild(Icon.Make(valid ? IconKind.Check : IconKind.Warning, 14, valid ? UiTokens.Success : UiTokens.Danger));
-		status.AddChild(UiKit.Wrapped(UiKit.Text(valid ? "Pronto para usar na partida" : error, "Caption", valid ? UiTokens.Success : UiTokens.Danger)));
+		status.AddChild(UiKit.Wrapped(UiKit.Text(valid ? "Pronto para usar na partida" : error, "Caption", valid ? UiTokens.Success : UiTokens.Danger), 2));
 		column.AddChild(status);
 	}
 
@@ -454,7 +454,7 @@ public partial class InventoryScreen : LobbyScreen
 		if (filters.Length > 1)
 			column.AddChild(Tabs.Make(filters, _sub == PrimaryTwo ? 1 : Mathf.Min(_sub, filters.Length - 1), i => { _sub = i; Refresh(); }));
 
-		GridContainer grid = UiKit.ScrollGrid(column, 3);
+		GridContainer grid = UiKit.ScrollGrid(column, 3, ItemCard.MinWidth);
 
 		List<CatalogItem> items = Items().ToList();
 		foreach (CatalogItem item in items)

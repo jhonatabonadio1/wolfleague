@@ -23,10 +23,10 @@ public partial class VitrineCaixa : Control
 	private int _shot;
 	private readonly Random _random = new();
 
-	// Os tempos fotografados (s desde o começo): parada, carregando, a explosão, o prêmio subindo, o fim.
+	// Os tempos fotografados (s desde o começo): o lobo da caixa aceso e apagado (parada), carregando, a explosão, o prêmio subindo, o fim.
 	private static readonly (double At, string Name)[] Shots =
 	{
-		(1.5, "1_parada"), (3.05, "2_carga"), (3.33, "3_explosao"), (3.6, "4_feixe"), (4.4, "5_premio"), (6.2, "6_final")
+		(0.9, "0_lobo_aceso"), (1.5, "1_parada"), (3.05, "2_carga"), (3.33, "3_explosao"), (3.6, "4_feixe"), (4.4, "5_premio"), (6.2, "6_final")
 	};
 	private const double OpenAt = 1.6;
 	private bool _opened;
@@ -60,7 +60,8 @@ public partial class VitrineCaixa : Control
 	public override void _Process(double delta)
 	{
 		if (_shots == null) return;
-		_clock += delta;
+		// Um quadro comprido (o primeiro, preparando os desenhos) não engole duas fotos de uma vez.
+		_clock += Math.Min(delta, 0.05);
 
 		if (!_opened && _clock >= OpenAt)
 		{
@@ -70,6 +71,9 @@ public partial class VitrineCaixa : Control
 
 		if (_shot < Shots.Length && _clock >= Shots[_shot].At)
 		{
+			// Desenha agora: com a janela fora da tela o sistema para de pedir quadros,
+			// e duas fotos seguidas saíam com o mesmo desenho.
+			RenderingServer.ForceDraw(true, delta);
 			GetViewport().GetTexture().GetImage().SavePng($"{_shots}/{Shots[_shot].Name}.png");
 			_shot++;
 		}

@@ -1,4 +1,115 @@
 {
+ "agua": {
+  "ajuste": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "animacoes": {
+   "andar": {
+    "ate": 0.8,
+    "clipe": "andar",
+    "de": 0.0
+   },
+   "coronhada": {
+    "ate": 0.4,
+    "clipe": "coronhada",
+    "de": 0.0
+   },
+   "correr": {
+    "ate": 0.6667,
+    "clipe": "correr",
+    "de": 0.0
+   },
+   "desmirar": {
+    "ate": 0.24,
+    "clipe": "desmirar",
+    "de": 0.0
+   },
+   "guardar": {
+    "ate": 0.3,
+    "clipe": "guardar",
+    "de": 0.0
+   },
+   "inspecionar": {
+    "ate": 4.3333,
+    "clipe": "inspecionar",
+    "de": 0.0
+   },
+   "mira": {
+    "ate": 2.0,
+    "clipe": "mira",
+    "de": 0.0
+   },
+   "mira_andar": {
+    "ate": 0.72,
+    "clipe": "mira_andar",
+    "de": 0.0
+   },
+   "mira_tiro": {
+    "ate": 0.22,
+    "clipe": "mira_tiro",
+    "de": 0.0
+   },
+   "mirar": {
+    "ate": 0.26,
+    "clipe": "mirar",
+    "de": 0.0
+   },
+   "parado": {
+    "ate": 2.0,
+    "clipe": "parado",
+    "de": 0.0
+   },
+   "recarga_entra": {
+    "ate": 0.3,
+    "clipe": "recarga_entra",
+    "de": 0.0
+   },
+   "recarga_sai": {
+    "ate": 0.3,
+    "clipe": "recarga_sai",
+    "de": 0.0
+   },
+   "recarga_um": {
+    "ate": 0.38,
+    "clipe": "recarga_um",
+    "de": 0.0
+   },
+   "sacar": {
+    "ate": 0.36,
+    "clipe": "sacar",
+    "de": 0.0
+   },
+   "tiro": {
+    "ate": 0.22,
+    "clipe": "tiro",
+    "de": 0.0
+   }
+  },
+  "armas": [
+   "agua"
+  ],
+  "arquivo": "res://src/assets/armas/fp/agua.glb",
+  "camera": "interaction",
+  "cano": [
+   0.0545,
+   -0.1186,
+   -0.7112
+  ],
+  "cano_osso": {
+   "osso": "ik_hand_gun",
+   "ponto": [
+    0.0287,
+    -39.2763,
+    2.6358
+   ]
+  },
+  "fiel": true,
+  "fov": 63.09,
+  "mira_so_de_fora": true,
+  "sacar": true
+ },
  "ak74": {
   "ajuste": [
    0.0,
@@ -1992,6 +2103,68 @@
   "fov": 63.09,
   "sacar": true
  },
+ "machado": {
+  "ajuste": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "animacoes": {
+   "andar": {
+    "ate": 0.72,
+    "clipe": "andar",
+    "de": 0.0
+   },
+   "correr": {
+    "ate": 0.6667,
+    "clipe": "correr",
+    "de": 0.0
+   },
+   "estocada": {
+    "ate": 0.9,
+    "cabo": [
+     0.1,
+     0.6
+    ],
+    "clipe": "estocada",
+    "contato": 0.32,
+    "de": 0.0
+   },
+   "golpe": {
+    "ate": 0.6,
+    "clipe": "golpe",
+    "contato": 0.07,
+    "de": 0.0
+   },
+   "inspecionar": {
+    "ate": 1.3,
+    "clipe": "inspecionar",
+    "de": 0.0
+   },
+   "parado": {
+    "ate": 2.3,
+    "clipe": "parado",
+    "de": 0.0
+   },
+   "sacar": {
+    "ate": 0.33,
+    "clipe": "sacar",
+    "de": 0.0
+   }
+  },
+  "armas": [
+   "machado"
+  ],
+  "arquivo": "res://src/assets/armas/fp/machado.glb",
+  "camera": "interaction",
+  "cano": [
+   0.1173,
+   0.1485,
+   -0.3775
+  ],
+  "fiel": true,
+  "fov": 63.09
+ },
  "mp153": {
   "aberto": 0.075,
   "ajuste": [
@@ -2082,16 +2255,16 @@
   "arquivo": "res://src/assets/armas/fp/mp153.glb",
   "camera": "interaction",
   "cano": [
-   0.0763,
-   -0.0686,
-   -1.0922
+   0.0764,
+   -0.0693,
+   -1.0921
   ],
   "cano_osso": {
    "osso": "ik_hand_gun",
    "ponto": [
-    0.0772,
-    -91.3392,
-    2.8308
+    0.0727,
+    -91.3267,
+    2.7606
    ]
   },
   "fiel": true,

@@ -322,6 +322,39 @@ public partial class NetMatch : Node
 		}
 	}
 
+	/// <summary>O servidor de partida roda os bots desta partida (decisão
+	/// 0022; ele diz no Welcome): nenhum jogo é dono de bot.</summary>
+	public bool ServerBots { get; private set; }
+
+	/// <summary>
+	/// O servidor roda os bots: os que esta máquina criou para mover (a
+	/// escalação do saguão ainda diz que são do mestre da sala) saem de cena, e
+	/// cada um ganha um boneco, como os dos outros — o estado, o ataque e a vida
+	/// deles passam a vir do servidor. Acontece no Welcome, antes de a partida valer.
+	/// </summary>
+	private void GiveBotsToServer()
+	{
+		ServerBots = true;
+		if (_owned.Count == 0 || Setup == null) return;
+
+		foreach (var (id, bot) in _owned.ToList())
+		{
+			_owned.Remove(id);
+			if (IsInstanceValid(bot))
+			{
+				Retire(bot);
+				bot.QueueFree();
+			}
+			int at = OnlineMatch.Roster.FindIndex(s => s.Id == id);
+			if (at < 0) continue;
+			// Dono nenhum: o lugar deixa de ser "meu" (OnlineMatch.Seat.Mine).
+			OnlineMatch.Roster[at] = OnlineMatch.Roster[at] with { Owner = Referee.ServerOwner };
+			Register(Setup.AddPuppet(OnlineMatch.Roster[at]));
+		}
+		Match.Current?.Enlist();
+		GD.Print("Online match: the server runs the bots.");
+	}
+
 	/// <summary>O boneco de um jogador escalado, registrado por quem monta a partida.</summary>
 	public void Register(Bot puppet)
 	{
@@ -625,6 +658,9 @@ public partial class NetMatch : Node
 
 		r.ReadByte();   // passos por segundo (60, NetRates.TickRate)
 		for (int n = r.ReadByte(); n > 0; n--) _byIndex[r.ReadByte()] = r.ReadInt64();
+		// As marcas da partida (desde 11/12; o servidor antigo não manda).
+		byte marks = r.BaseStream.Position < r.BaseStream.Length ? r.ReadByte() : (byte)0;
+		if ((marks & NetWire.WelcomeServerBots) != 0) GiveBotsToServer();
 
 		Authoritative = true;
 		Player.NetQuantize = true;
@@ -1088,16 +1124,23 @@ public partial class NetMatch : Node
 		// De que time é quem lançou: o gelo do inimigo de quem joga aqui é avermelhado.
 		int casterTeam = _puppets.TryGetValue(caster, out Bot owner) && IsInstanceValid(owner) ? owner.Team : 0;
 		bool foe = IceFx.IsFoe(this, casterTeam);
+		// O lobo de fogo (o Barut Darkness) manda os mesmos recados: o que muda é o que se vê.
+		bool fire = owner != null && IsInstanceValid(owner) && owner.GetNodeOrNull<Weapon>("Weapon") is { FirePower: true };
 		switch (r.ReadByte())
 		{
 			case NetWire.IceCancelled:
-				if (_iceAreas.Remove(caster, out Node3D cut)) IceFx.CancelArea(cut);
+				if (_iceAreas.Remove(caster, out Node3D cut))
+				{
+					if (fire) FireFx.CancelArea(cut);
+					else IceFx.CancelArea(cut);
+				}
 				if (_puppets.TryGetValue(caster, out Bot stopped) && IsInstanceValid(stopped)) stopped.GetNode<Weapon>("Weapon").CancelIceMirror();
 				break;
 
 			case NetWire.IceShot:
 				Vector3 from = r.ReadVector(), to = r.ReadVector();
-				_iceBalls[caster] = IceFx.Ball(world, from, to, IceRules.BallTravel(from.DistanceTo(to)), foe);
+				_iceBalls[caster] = fire ? FireFx.Ball(world, from, to, IceRules.BallTravel(from.DistanceTo(to)), foe)
+					: IceFx.Ball(world, from, to, IceRules.BallTravel(from.DistanceTo(to)), foe);
 				// O boneco de quem lançou joga os braços à frente.
 				if (_puppets.TryGetValue(caster, out Bot thrower) && IsInstanceValid(thrower)) thrower.GetNode<Weapon>("Weapon").RemoteIceThrow();
 				break;
@@ -1106,7 +1149,8 @@ public partial class NetMatch : Node
 				Vector3 center = r.ReadVector();
 				// Depois do centro, se a ultimate veio do ar (só falta o golpe no pouso).
 				bool landing = r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean();
-				_iceAreas[caster] = IceFx.Area(world, center, landing ? IceRules.AreaLandWindup : IceRules.AreaWindup, foe: foe);
+				float windup = landing ? IceRules.AreaLandWindup : IceRules.AreaWindup;
+				_iceAreas[caster] = fire ? FireFx.Area(world, center, windup, foe: foe) : IceFx.Area(world, center, windup, foe: foe);
 				// O boneco de quem lançou faz o gesto (carrega no alto e crava no
 				// chão) e ergue a barreira neste jogo também.
 				if (_puppets.TryGetValue(caster, out Bot casting) && IsInstanceValid(casting)) casting.GetNode<Weapon>("Weapon").MirrorIceCast(center, landing);
@@ -1121,7 +1165,11 @@ public partial class NetMatch : Node
 				bool frozen = r.ReadBoolean();
 				Vector3 point = r.ReadVector();
 				// A bola dele estourou ali (perto de alguém), não no fim do caminho.
-				if (!frozen && _iceBalls.Remove(caster, out Node3D ball)) IceFx.EndBall(ball, point);
+				if (!frozen && _iceBalls.Remove(caster, out Node3D ball))
+				{
+					if (fire) FireFx.EndBall(ball, point);
+					else IceFx.EndBall(ball, point);
+				}
 				float seconds = frozen ? IceRules.AreaSeconds : IceRules.BallSeconds;
 				for (int n = System.Math.Min((int)r.ReadByte(), 32); n > 0; n--)
 				{
@@ -1129,7 +1177,10 @@ public partial class NetMatch : Node
 					Node3D body = id == OnlineMatch.AccountId ? _player
 						: _owned.TryGetValue(id, out Bot mine) ? mine
 						: _puppets.TryGetValue(id, out Bot puppet) ? puppet : null;
-					if (body != null && IsInstanceValid(body)) IceChill.Apply(body, frozen, seconds, casterTeam);
+					if (body == null || !IsInstanceValid(body)) continue;
+					// O fogo só se vê aqui: o dano dele vem do servidor, como o de um tiro.
+					if (fire) FireCatch.Apply(body, FireRules.BurnSeconds(frozen), casterTeam);
+					else IceChill.Apply(body, frozen, seconds, casterTeam);
 				}
 				break;
 		}
@@ -1211,8 +1262,22 @@ public partial class NetMatch : Node
 		// saiu (o deste passo, que sai logo depois) e o instante em que os
 		// outros estavam na minha tela. O servidor de repasse ignora.
 		w.Write(_seq + 1);
-		w.Write(_clock.Known ? _clock.RenderTime(LocalSeconds) * NetRates.TickRate : double.NaN);
+		w.Write(ViewTick(target));
 		Send(stream);
+	}
+
+	/// <summary>
+	/// O passo do servidor em que o alvo estava onde este jogo o desenhava. Os
+	/// jogadores são desenhados pelo relógio do estado do mundo; o bot que o
+	/// servidor roda, pelo relógio do estado dele (<see cref="Relayed"/>), que
+	/// vem com a hora do servidor — é por ele que o servidor volta o bot no
+	/// tempo para conferir o tiro.
+	/// </summary>
+	private double ViewTick(long target)
+	{
+		if (ServerBots && _relayed.TryGetValue(target, out Relayed track) && track.Clock.Known)
+			return track.Clock.RenderTime(LocalSeconds) * NetRates.TickRate;
+		return _clock.Known ? _clock.RenderTime(LocalSeconds) * NetRates.TickRate : double.NaN;
 	}
 
 	/// <summary>Só o robô do teste de ponta a ponta: um acerto inventado
@@ -1341,14 +1406,19 @@ public partial class NetMatch : Node
 					break;
 
 				case NetWire.Hurt:
-					if (_puppets.TryGetValue(r.ReadInt64(), out Bot hurt))
-					{
-						r.ReadInt64();
-						float hurtDealt = r.ReadSingle(), hurtHp = r.ReadSingle(), hurtShield = r.ReadSingle();
-						bool fell = r.ReadBoolean();
-						hurt.GetNode<Health>("Health").ServerHurt(hurtDealt, hurtHp, hurtShield, fell, r.ReadVector());
-					}
+				{
+					long hurtId = r.ReadInt64(), hurtBy = r.ReadInt64();
+					float hurtDealt = r.ReadSingle(), hurtHp = r.ReadSingle(), hurtShield = r.ReadSingle();
+					bool fell = r.ReadBoolean();
+					Vector3 hurtFrom = r.ReadVector();
+					// (o servidor de antes não manda o fim)
+					bool unseen = r.BaseStream.Position < r.BaseStream.Length && r.ReadBoolean();
+					if (_puppets.TryGetValue(hurtId, out Bot hurt))
+						hurt.GetNode<Health>("Health").ServerHurt(hurtDealt, hurtHp, hurtShield, fell, hurtFrom);
+					// A parcela da queima do meu fogo: o som de acerto e o X na mira, como offline.
+					if (unseen && hurtBy == OnlineMatch.AccountId && IsInstanceValid(_weapon)) _weapon.PowerHit();
 					break;
+				}
 
 				case NetWire.Vitals:
 					float vitalHp = r.ReadSingle(), vitalShield = r.ReadSingle();
@@ -1471,6 +1541,8 @@ public partial class NetMatch : Node
 		for (int n = r.ReadByte(); n > 0; n--)
 		{
 			long id = r.ReadInt64();
+			// Com os bots no servidor ninguém vira dono (ele não manda este aviso).
+			if (ServerBots) continue;
 			int at = OnlineMatch.Roster.FindIndex(s => s.Id == id);
 			if (at >= 0) OnlineMatch.Roster[at] = OnlineMatch.Roster[at] with { Owner = owner };
 			if (owner != OnlineMatch.AccountId || Setup == null || !_puppets.Remove(id, out Bot puppet)) continue;

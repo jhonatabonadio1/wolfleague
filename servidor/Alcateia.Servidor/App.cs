@@ -38,6 +38,7 @@ public sealed record Services(Config Config, PgPool Db, AccountService Accounts,
 	public AdminAuthService AdminAuth { get; init; }
 	public PlayerAdminService Players { get; init; }
 	public ContentService Content { get; init; }
+	public ImageService Images { get; init; }
 	public OverviewService Overview { get; init; }
 	public Auditor Audit { get; init; }
 	public IPlayerRepository PlayerStore { get; init; }
@@ -68,6 +69,7 @@ public sealed record Services(Config Config, PgPool Db, AccountService Accounts,
 /// | GET /v1/challenges | jogador | os desafios e o progresso dele |
 /// | POST /v1/challenges/{id}/claim | jogador | recebe o prêmio |
 /// | POST /v1/lootbox/open | jogador | abre uma caixa de recompensa (o sorteio é daqui) |
+/// | GET /v1/imagens/{id}, GET /v1/capas/{arquivo} | qualquer um | uma imagem enviada pelo painel para as notícias; a capa de um mapa |
 /// | GET /v1/client | qualquer um | de onde o cliente de instalação baixa o jogo |
 /// | /admin/v1/... | administrador | o painel — só na porta do painel |
 /// | GET /metrics | Prometheus | os números — só na porta do painel |
@@ -136,6 +138,7 @@ public static class App
 		FleetRoutes.Map(app, services);
 		MatchRoutes.Map(app, services);
 		GameRoutes.Map(app, services);
+		ImageRoutes.Map(app, services);
 		ClientRoutes.Map(app, services);
 		if (config.AdminPort != 0)
 		{
@@ -217,6 +220,7 @@ public static class App
 			AdminAuth = adminAuth,
 			Players = new PlayerAdminService(playerStore, securityStore, matchStore, accounts, lobby, gameData, audit, clock),
 			Content = new ContentService(new PgGameDataRepository(db), gameData, audit),
+			Images = new ImageService(new PgImageRepository(db), audit),
 			Overview = new OverviewService(playerStore, lobby, fleet, security),
 			Audit = audit,
 			PlayerStore = playerStore

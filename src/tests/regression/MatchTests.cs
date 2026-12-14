@@ -255,14 +255,15 @@ public sealed class TrainingSceneTest : SceneLoadsTest
 }
 
 /// <summary>
-/// No fim da partida a VITÓRIA ou a DERROTA fica uns 4 s por cima do jogo,
-/// com todo mundo em câmera lenta, e só então entra o resultado (19/11).
+/// No fim da partida a VITÓRIA ou a DERROTA fica uns 5,5 s por cima do jogo
+/// (4 s até 11/12), sem fundo escuro, com todo mundo em câmera lenta, e só
+/// então entra o resultado (19/11).
 /// </summary>
 public sealed class VerdictSlowMotionTest : RegressionTest
 {
 	public override string Scene => RegressionBench.Match;
 	public override string Name => "VitoriaEmCameraLenta";
-	public override string Description => "no fim, a vitória ou derrota fica 4 s sobre o jogo em câmera lenta antes do resultado";
+	public override string Description => "no fim, a vitória ou derrota fica 5,5 s sobre o jogo em câmera lenta, sem fundo escuro, antes do resultado";
 
 	public override async Task Run(RegressionBench b)
 	{
@@ -280,11 +281,17 @@ public sealed class VerdictSlowMotionTest : RegressionTest
 		var screen = b.GetTree().Root.FindChildren("*", "", true, false).OfType<ResultScreen>().FirstOrDefault();
 		b.Check(screen != null, "a vitória aparece");
 		b.Near(0.3, Engine.TimeScale, 0.01, "todo mundo em câmera lenta");
+		// Mudado de propósito em 11/12 (Jhon: "quero pelo menos 5 segundos da
+		// animação"; o veredito "vai aparecer sem o fundo do blur, na tela
+		// mesmo"): eram 4 s, já com o fundo escuro aos 3 s.
 		await b.Frames(60 * 3);
 		b.Near(0.3, Engine.TimeScale, 0.01, "3 s depois, ainda a vitória em câmera lenta");
-		b.Near(1.0, screen.BackdropAlpha, 0.01, "já com o fundo escuro e desfocado do resultado");
+		b.Near(0.0, screen.BackdropAlpha, 0.01, "sem o fundo escuro: a vitória aparece por cima do jogo");
 		await b.Frames(60 * 2);
-		b.Near(1.0, Engine.TimeScale, 0.01, "uns 4 s depois, o resultado, na velocidade normal");
+		b.Near(0.3, Engine.TimeScale, 0.01, "5 s depois, ainda a vitória em câmera lenta");
+		await b.Frames(60 * 3 / 2);
+		b.Near(1.0, Engine.TimeScale, 0.01, "uns 6 s depois, o resultado, na velocidade normal");
+		b.Near(1.0, screen.BackdropAlpha, 0.01, "com o fundo escuro e desfocado do resultado");
 		Engine.TimeScale = 1.0;
 	}
 }

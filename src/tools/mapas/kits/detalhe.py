@@ -36,7 +36,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(AQUI)))
 # A ordem é o número do material (o mesmo das tabelas de assets/mapas/detalhe/superficie.gdshader).
 CLASSES = ['liso', 'asfalto', 'piso', 'concreto', 'reboco', 'tijolo', 'metal_pintado', 'metal_cru', 'vidro', 'madeira',
            'folhagem', 'areia', 'rocha', 'tecido', 'plastico', 'adobe', 'terra', 'louca', 'papel', 'borracha',
-           'telhado', 'faixa', 'lataria', 'agua', 'calcamento', 'brita', 'tronco']
+           'telhado', 'faixa', 'lataria', 'agua', 'calcamento', 'brita', 'tronco', 'conteiner']
 C = {n: i for i, n in enumerate(CLASSES)}
 
 
@@ -372,6 +372,7 @@ def armazem(dados):
         out[f.cinza] = C['metal_pintado']                          # vigas, canos, passarelas, caixilhos
         out[f.cinza & (f.v > 0.4) & (f.cima | f.baixo)] = C['piso']
         out[f.cinza & (f.v > 0.4) & f.pe & (f.y < 0.6)] = C['concreto']
+        out[f.baixo & (f.y > 4.0)] = C['concreto']                   # o forro: laje de concreto, não reboco (11/12)
         out[f.marrom & (f.s >= 0.5)] = C['madeira']
         out[(f.h > 20) & (f.h < 45) & (f.s > 0.3) & (f.s < 0.5) & (f.v > 0.7)] = C['tecido']          # sacos de areia, lona
         out[(f.s >= 0.55) & ~f.marrom] = C['metal_pintado']         # contêiner e barril de cor viva
@@ -385,7 +386,7 @@ def armazem(dados):
                          ('pneu', lambda g: np.where(g.preto | g.escuro, C['borracha'], C['metal_cru'])),
                          ('papel', lambda g: np.full(g.n, C['papel'])),
                          ('madeira', lambda g: np.where(g.cinza | g.escuro, C['metal_pintado'], C['madeira'])),
-                         ('conteiner', lambda g: np.full(g.n, C['metal_pintado']))):
+                         ('conteiner', lambda g: np.full(g.n, C['conteiner']))):
             m = tipo_de == tipo
             if m.any(): out[m] = fn(f)[m]
         return out

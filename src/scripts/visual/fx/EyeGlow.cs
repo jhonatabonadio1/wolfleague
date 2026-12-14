@@ -28,9 +28,10 @@ public partial class EyeGlow : BoneAttachment3D
 
 	private readonly List<MeshInstance3D> _discs = new();
 
-	/// <summary>Os olhos no osso da cabeça do esqueleto. Nulo sem o osso ou
-	/// sem o shader.</summary>
-	public static EyeGlow For(Skeleton3D skeleton)
+	/// <summary>Os olhos no osso da cabeça do esqueleto, onde o personagem diz
+	/// que ficam (<see cref="CharacterSkin.WolfLeftEye"/>; sem personagem, o
+	/// rosto do lobo de base). Nulo sem o osso ou sem o shader.</summary>
+	public static EyeGlow For(Skeleton3D skeleton, CharacterSkin skin = null)
 	{
 		if (skeleton == null || !ResourceLoader.Exists(ShaderPath)) return null;
 		int head = -1;
@@ -39,6 +40,11 @@ public partial class EyeGlow : BoneAttachment3D
 		if (head < 0) return null;
 
 		var glow = new EyeGlow { Name = "Olhos", BoneName = skeleton.GetBoneName(head) };
+		if (skin != null)
+		{
+			glow.LeftEye = skin.WolfLeftEye;
+			glow.RightEye = skin.WolfRightEye;
+		}
 		skeleton.AddChild(glow);
 		return glow;
 	}

@@ -135,9 +135,16 @@ def montar():
     # a cor dela para o beco —, com a luz que volta do chão mais forte para a sombra ficar clara e legível.
     luz_de_jogo(m, 'manha', 208, 40, alcance=150.0, nuvens=True, volta=1.3, luz_energia=0.9, exposicao=0.96, saturacao=1.12, contraste=1.04,
                 sdfgi=dict(rebote=0.9, celula=0.3, energia=3.6), ssil=0.8,
-                neblina=dict(cor=(0.97, 0.90, 0.80), densidade=0.0012, ceu=0.0, aerea=0.5, sol=0.15))
+                neblina=dict(cor=(0.96, 0.92, 0.86), densidade=0.0012, ceu=0.0, aerea=0.5, sol=0.15))
+    # (12/12, Jhon: "tire apenas um pouco o amarelado do mapa, bem pouco") o sol e a luz de volta da manhã, uns 30% mais
+    # perto do branco, só aqui — o clima ``manha`` é o mesmo da Obra. Era sol (1; 0,87; 0,68), volta (1; 0,82; 0,62) e
+    # névoa (0,97; 0,90; 0,80).
+    m.sol['cor'] = (1.0, 0.91, 0.78)
+    m.preenchimento['cor'] = (1.0, 0.87, 0.72)
     lampadas(m, [M])
-    for i, q in enumerate(fogos, 1): m.luz("Luzes", f"Fogo{i}", (float(q[0]), float(q[1]) + 0.35, float(q[2])), (1.0, 0.55, 0.22), 2.2, 6.0)
+    # Os tambores acesos da demonstração (``fogos``) NÃO ganham lâmpada (12/12): a luz cor de fogo de 6 m, sem sombra e
+    # sem chama nenhuma visível, atravessava o terraço e tingia a rua de laranja em quem passava por baixo — Jhon:
+    # "às vezes entra uns tons alaranjados no 1ª pessoa e sai". Fogo só volta com chama que se veja (``PENDENCIAS``).
     print(f"  cidade: {n} barreiras, {len(m.luzes)} luzes, {int(chao.sum() * g.cel ** 2)} m² de chão alcançável")
     if os.environ.get('MAPA_GRADE'):
         g.imagem(os.environ['MAPA_GRADE'], marcas=[(x, z, (40, 90, 255)) for x, _, z in m.spawns[AZUL]] + [(x, z, (255, 120, 30)) for x, _, z in m.spawns[3 - AZUL]] + [(x, z, (20, 160, 20)) for x, z in m.livres],

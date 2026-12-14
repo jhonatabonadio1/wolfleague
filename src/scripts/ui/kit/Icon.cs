@@ -12,6 +12,8 @@ public enum IconKind
 	Pounce, FromAbove, Behind, Revenge,
 	// O uivo, que enche o escudo (18/11): escudo com um raio.
 	Shield,
+	// O fogo do lobo do Barut Darkness no feed (11/12): uma chama, desenhada (sem PNG).
+	Flame,
 	// A corrida do humano e o fôlego dela (27/11): o "person-simple-run" do Phosphor.
 	Run,
 	// A aba Início do header (27/11): só marca a aba, que é texto — não tem desenho.
@@ -350,6 +352,11 @@ public partial class Icon : Control
 				Ring(12, 14, 6.5f);
 				Box(10, 4, 4, 3.5f);
 				Poly(false, 14, 5, 18, 3);
+				break;
+
+			case IconKind.Flame:
+				// A chama: a língua de cima, e o recorte à esquerda que a faz parecer subir.
+				Fill(12, 2, 14.5f, 6.5f, 18.5f, 10.5f, 19, 15, 17, 19.5f, 12, 22, 7, 19.5f, 5, 15, 6.5f, 10.5f, 9, 13, 9.5f, 8.5f);
 				break;
 
 			case IconKind.Claw:

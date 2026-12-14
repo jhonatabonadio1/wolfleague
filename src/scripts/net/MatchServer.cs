@@ -179,7 +179,7 @@ public partial class MatchServer : Node, HostedMatch.IMatchLink
 		// Antes de abrir a porta e bater: a primeira partida não pode pagar
 		// o carregamento (MatchWorld.Warmup). Enquanto aquece, a frota nem
 		// sabe que este servidor existe.
-		long warm = MatchWorld.Warmup(this);
+		long warm = MatchWorld.Warmup(this, bots: _authoritative && HostedMatch.BotsOnServer);
 		GD.Print($"Match server: warmed up in {warm} ms ({Maps.All.Count} maps and the player loaded).");
 
 		// A primeira porta livre da faixa: vários servidores de partida na
@@ -271,7 +271,8 @@ public partial class MatchServer : Node, HostedMatch.IMatchLink
 		{
 			StepStats = (_stepTotalMs / _stepCount, _stepWorstMs, _stepCount);
 			GD.Print($"Server step: average {StepStats.Average:0.00} ms, worst {StepStats.Worst:0.00} ms " +
-				$"({_matches.Count} match(es), {_matches.Values.Sum(m => m.Bodies)} body(ies))");
+				$"({_matches.Count} match(es), {_matches.Values.Sum(m => m.Bodies)} body(ies), {_matches.Values.Sum(m => m.HostedBots)} of them bots: {_botMs / _stepCount:0.00} ms of the average)");
+			_botMs = 0;
 			if (StepStats.Average > SlowAverageMs || StepStats.Worst > SlowWorstMs)
 				Incident(KindSlowStep, Warning, "", 0, $"passo médio {StepStats.Average:0.0} ms, pior {StepStats.Worst:0.0} ms " +
 					$"({_matches.Count} partida(s), {_matches.Values.Sum(m => m.Bodies)} corpo(s)); o orçamento é 16,7 ms");
@@ -283,6 +284,8 @@ public partial class MatchServer : Node, HostedMatch.IMatchLink
 
 	/// <summary>O passo de física de todas as partidas autoritativas: cada
 	/// corpo consome o comando do passo; depois a física do Godot move.</summary>
+	private double _botSeconds, _botMs;
+
 	public override void _PhysicsProcess(double delta)
 	{
 		if (_net == null || !_authoritative || _matches.Count == 0) return;
@@ -299,7 +302,10 @@ public partial class MatchServer : Node, HostedMatch.IMatchLink
 			try { match.PhysicsStep(_tick, delta, behind); }
 			catch (Exception e) { Fault("passo da física", match.Key, e); }
 		}
+		// (com os bots do servidor dentro: eles dão o passo deles no da partida, decisão 0022)
 		double ms = _stepWatch.Elapsed.TotalMilliseconds;
+		_botMs += (Bot.HostedSeconds - _botSeconds) * 1000.0;
+		_botSeconds = Bot.HostedSeconds;
 		_stepTotalMs += ms;
 		_stepWorstMs = Math.Max(_stepWorstMs, ms);
 		_stepCount++;

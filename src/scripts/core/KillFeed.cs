@@ -24,7 +24,10 @@ public enum WolfHit
 	Pounce,
 
 	/// <summary>O bote (botão direito no ar): veio de cima.</summary>
-	Dive
+	Dive,
+
+	/// <summary>O fogo do lobo do Barut Darkness (a bola, o chão de fogo, as labaredas; 11/12): queimado.</summary>
+	Fire
 }
 
 public readonly struct Kill
@@ -93,6 +96,7 @@ public readonly struct Kill
 			WolfPounceId => WolfHit.Pounce,
 			WolfDiveId => WolfHit.Dive,
 			WolfClawId => WolfHit.Claw,
+			FireRules.KillId => WolfHit.Fire,
 			_ => cause == KillCause.Wolf ? WolfHit.Claw : WolfHit.None
 		};
 		Weapon = Wolf != WolfHit.None ? WolfClawId : weapon;
@@ -146,7 +150,7 @@ public static class KillFeed
 		if (kill.Killer == kill.Victim || kill.KillerTeam == 0)
 			return kill.Cause == KillCause.Fall ? "Queda" : "Morte acidental";
 
-		string with = kill.Weapon switch
+		string with = kill.Wolf == WolfHit.Fire ? Loc.F("no fogo") : kill.Weapon switch
 		{
 			"lobo" => "de lobo",
 			Arsenal.KnifeId => "na faca",

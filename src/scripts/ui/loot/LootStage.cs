@@ -78,7 +78,14 @@ public partial class LootStage : SubViewportContainer
 	private Node3D _pivot, _lid, _beams;
 	private Transform3D _lidRest;
 	private Vector3 _lidSpeed, _lidSpin;
-	private StandardMaterial3D _lightMat;
+	private ShaderMaterial _lightMat;
+
+	/// <summary>A luz da caixa (o filete da junta e o losango do trinco): a cor e a força.</summary>
+	private void LightMat(Color color, float energy)
+	{
+		_lightMat.SetShaderParameter("tint", color);
+		_lightMat.SetShaderParameter("energy", energy);
+	}
 	private ShaderMaterial _logoMat, _coreMat;
 	private float _lookY = LookIdle;
 
@@ -339,14 +346,65 @@ public partial class LootStage : SubViewportContainer
 		float breathe = 0.5f + 0.5f * Mathf.Sin(_clock * (Mathf.Pi + 14f * force));
 		Heat = force;
 		Light(color, 1.15f + 0.6f * breathe + 6.5f * force, 0.25f + 0.25f * breathe + 2.6f * force, 0.22f * force);
+		// O lobo: apagado com a caixa parada, sobe com a carga (a abertura começou).
+		Logo(color, LogoDim + (LogoBright - LogoDim) * force, 0.18f + 0.3f * force);
+		Lining(color, 0f);
+	}
+
+	/// <summary>
+	/// O lobo da caixa: apagado com ela fechada (<see cref="LogoDim"/>), **acende
+	/// quando a caixa abre** e fica aceso forte, branco-quente com o halo na cor
+	/// do prêmio, como na foto da caixa na loja (Jhon, 12/12: "o lobo deve
+	/// brilhar igual na thumb, ele começa a brilhar ao abrir a caixa"; "o lobo
+	/// brilha forte"). Acima de 1 a luz dele espalha (glow). Na carga ele sobe
+	/// até <see cref="LogoBright"/>, e a abertura o leva a <see cref="LogoOpen"/>.
+	/// Até 12/12 ele pulsava com a caixa parada (pedido de 11/12) e, aberto,
+	/// ia de 0,4 a 1,5: na cor do prêmio comum saía cinza.
+	/// </summary>
+	[Export] public float LogoDim = 0.3f;
+	[Export] public float LogoBright = 1.5f;
+	[Export] public float LogoOpen = 2.6f;
+
+	/// <summary>O quanto o lobo aceso vai para o branco (0 a cor do prêmio, 1 branco).</summary>
+	[Export] public float LogoWhite = 0.55f;
+
+	/// <summary>A luz que sai do lobo aceso, por ponto de brilho dele acima de 0,4: o halo e os
+	/// raios em volta (<c>HaloCode</c>), a luz na placa e o facho no piso diante da caixa.</summary>
+	[Export] public float LogoHalo = 0.2f;
+	[Export] public float LogoSpill = 0.5f;
+	[Export] public float LogoBeam = 1.6f;
+
+	/// <summary>A luz de dentro no forro da tampa aberta (acima de 1 espalha).</summary>
+	[Export] public float LiningGlow = 0.7f;
+
+	/// <summary>Acende o lobo e, junto, a luz que ele joga na placa em volta.</summary>
+	private void Logo(Color color, float energy, float white)
+	{
+		_logoMat.SetShaderParameter("tint", color);
+		_logoMat.SetShaderParameter("energy", energy);
+		_logoMat.SetShaderParameter("white", white);
+		float lit = Mathf.Max(energy - 0.4f, 0f);
+		_logoHalo.SetShaderParameter("tint", color);
+		_logoHalo.SetShaderParameter("power", LogoHalo * lit);
+		_logoLight.LightColor = color;
+		_logoLight.LightEnergy = LogoSpill * lit;
+		_logoBeam.LightColor = color;
+		_logoBeam.LightEnergy = LogoBeam * lit;
+	}
+
+	/// <summary>A luz de dentro da caixa no forro da tampa.</summary>
+	private void Lining(Color color, float power)
+	{
+		foreach (ShaderMaterial paint in _lidPaints)
+		{
+			paint.SetShaderParameter("lining_glow", color);
+			paint.SetShaderParameter("lining_power", power);
+		}
 	}
 
 	private void Light(Color color, float emission, float inner, float rays)
 	{
-		_lightMat.Emission = color;
-		_lightMat.EmissionEnergyMultiplier = emission;
-		_logoMat.SetShaderParameter("tint", color);
-		_logoMat.SetShaderParameter("energy", 0.5f + emission * 0.28f);
+		LightMat(color, emission);
 		_coreMat.SetShaderParameter("tint", color);
 		_coreMat.SetShaderParameter("energy", emission * 1.6f);
 		_inner.LightColor = color;
@@ -418,12 +476,13 @@ public partial class LootStage : SubViewportContainer
 		Color hot = Hot(_tint, 1f);
 		float breathe = 0.5f + 0.5f * Mathf.Sin(_clock * 2.4f);
 
-		_lightMat.Emission = _tint;
-		_lightMat.EmissionEnergyMultiplier = (2.2f + 0.7f * breathe + 6f * pop) * grade;
-		_logoMat.SetShaderParameter("tint", _tint);
-		_logoMat.SetShaderParameter("energy", (1.1f + 0.3f * breathe + 3.5f * pop) * grade);
+		LightMat(_tint, (2.2f + 0.7f * breathe + 6f * pop) * grade);
+		// Aberta, o lobo fica aceso forte (um tremor leve de luz, sem apagar), na cor do prêmio.
+		// (sem a escada da raridade: no lendário, 1,6 vezes isto apagava a silhueta num borrão branco)
+		Logo(_tint, LogoOpen * (0.93f + 0.07f * breathe) + 3f * pop, LogoWhite);
+		Lining(_tint, (LiningGlow * (0.9f + 0.1f * breathe) + 4f * pop) * grade);
 		_coreMat.SetShaderParameter("tint", _tint);
-		_coreMat.SetShaderParameter("energy", (2.4f + 9f * pop) * grade);
+		_coreMat.SetShaderParameter("energy", (3f + 9f * pop) * grade);
 		_inner.LightColor = _tint;
 		_inner.LightEnergy = (1.6f + 6f * pop) * grade;
 		_flash.LightColor = hot;

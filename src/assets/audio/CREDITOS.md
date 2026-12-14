@@ -38,7 +38,7 @@ as versões por superfície (`_metal`, `_neve`, `_madeira`, `_terra`),
 `capsula`, `impacto_metal` (com Kenney), `ambiente_metro`,
 `ambiente_hangar`, `metro_trem`,
 `pulo`, `lobo_pulo`, `lobo_garra`, `lobo_bote`, `lobo_garra_acerto`,
-`granada_lancar`, `dor`, `morte`, `lobo_dor`, `lobo_morte`,
+`granada_lancar`, `dor`, `morte`, `lobo_morte`,
 `lobo_transformar`, `lobo_destransformar`, `respawn`,
 `partida_inicio`, `vitoria`, `derrota`, `empate`, `musica_menu`.
 
@@ -59,7 +59,14 @@ as versões por superfície (`_metal`, `_neve`, `_madeira`, `_terra`),
 | `recarga_deagle`, `recarga_vazia_deagle` (27/11, recortados de `src/tools/sons/fontes/recarga_deagle_original.wav` por `src/tools/sons/recarga_deagle.py`) | Walther PPQ (a recarga da M9, mais grave) |
 | `recarga_ucp`, `recarga_vazia_ucp`, `recarga_fim_ucp` (28/11, `src/tools/sons/armas_2711.py`: recortados de `fontes/recarga_deagle_original.wav` nos instantes do clipe da UCP) | Walther PPQ |
 | `tiro_ucp_1..3`, `tiro_proprio_ucp_1..3`, `tiro_distante_ucp` (28/11, `src/tools/sons/armas_2711.py`, dos recortes em `src/tools/sons/fontes/ffsl_*.wav`: o estalo da .22 por cima do corpo da .380, sem o grave, 8 dB abaixo da Desert Eagle; "Prepared SFX" `R_35P`, `R_30P`, `F_47P`, `F_41P`) | Ruger Mark III (.22) e Bersa (.380) |
-| `tiro_sks_*`, `tiro_timberwolf_*`, `tiro_mp153_*` (e os `tiro_proprio_*`, `tiro_distante_*`), `recarga_sks`, `recarga_vazia_sks`, `recarga_timberwolf`, `recarga_vazia_timberwolf`, `recarga_mp153`, `recarga_fim_sks`, `recarga_fim_timberwolf`, `recarga_fim_mp153` (07/12, `src/tools/sons/armas_2711.py`: o tiro e a recarga do AR-15 com outro tom, filtro e cauda; os ruídos da recarga e do ferrolho nos instantes dos clipes) | AR-15 |
+| `tiro_sks_*`, `tiro_proprio_sks_*`, `tiro_distante_sks` (11/12, `src/tools/sons/armas_2711.py`, dos recortes `fontes/ffsl_sks_*`: a SKS com silenciador — o baque abafado e o estalo do ferrolho a gás; de 07/12 a 11/12 era o AR-15 com outro tom) | Norinco SKS (`U_14P`, `U_19P`) |
+| `tiro_timberwolf_*`, `tiro_proprio_timberwolf_*`, `tiro_distante_timberwolf` (11/12, `armas_2711.py`: `fontes/ffsl_tikka_*`, `ffsl_savage_perto_1`, com o subgrave sintetizado por baixo) | Tikka T3 .30-06 (`W_29P`, `W_24P`), Savage 10 (`T_27P`) |
+| o ciclo da culatra do Timberwolf (dentro de `tiro_proprio_timberwolf_*`, `tiro_timberwolf_*`, `recarga_vazia_timberwolf`) e o ferrolho de `recarga_vazia_sks` (11/12: `fontes/ffsl_mossberg_ferrolho_*`, o atirador acionando o ferrolho logo depois do tiro na tomada de meia distância) | Mossberg 190, escopeta de ferrolho (`N_26P`) |
+| `tiro_mp153_*`, `tiro_proprio_mp153_*`, `tiro_distante_mp153` (11/12, `armas_2711.py`: uma escopeta calibre 12 por variação, `fontes/ffsl_nova_perto_*`, `ffsl_mossberg_perto_*`, `ffsl_model12_perto_*`; a ação ciclando é o começo da bomba da Nova, `ffsl_nova_bomba_*`; desde 12/12 sem o grave sintético por baixo, com o grave da própria gravação reforçado e o estrondo rolando pelo lugar, um eco feito por conta) | Benelli Nova (`O_21P`, `O_17P`), Mossberg 190 (`N_30P`), Winchester Model 12 (`K_22P`) |
+| `recarga_sks`, `recarga_vazia_sks`, `recarga_timberwolf`, `recarga_vazia_timberwolf`, `recarga_mp153`, `recarga_fim_sks`, `recarga_fim_timberwolf`, `recarga_fim_mp153` (07/12, `armas_2711.py`: os ruídos do carregador da recarga do AR-15 nos instantes dos clipes) | AR-15 |
+| `tiro_ak74_*`, `tiro_proprio_ak74_*`, `tiro_distante_ak74` (11/12, `src/tools/sons/fuzis_reais.py`, `fontes/ffsl_ak47_*`; até então o AR-15 com outro tom) | AK-47 (`C_28P`, `C_31P`) |
+| `tiro_svd_*`, `tiro_proprio_svd_*`, `tiro_distante_svd` (11/12, `fuzis_reais.py`, `fontes/ffsl_mosin_*`: o mesmo cartucho da SVD, 7,62×54R) | Mosin Nagant (`M_21P`, `M_26P`) |
+| `tiro_scar_*`, `tiro_proprio_scar_*`, `tiro_distante_scar` (11/12, `fuzis_reais.py`: `fontes/ffsl_savage_perto_*`, `ffsl_tikka_perto_2`, `ffsl_savage_meia_1`) | Savage 10 (`T_27P`, `T_17P`), Tikka T3 (`W_29P`) |
 | `tiro_distante_*` | Versões "mid distance" das mesmas armas |
 
 **Kenney** ([kenney.nl](https://kenney.nl)), CC0: UI Audio
@@ -191,6 +198,11 @@ Substitui a seção "Marcador de acerto" acima: `marcador_1` é o **Hit Generic
 do mesmo pacote (`tools/sons/lobo_voz.py`); não usam mais o Oculus Audio Pack.
 Vale a pendência de licença do Free Sounds Pack.
 
+`lobo_dor_1..6` (12/12) saem desses `lobo_morte_1..3` (a cabeça da morte, curta:
+`tools/sons/lobo_voz.py --dor`), e também deixaram o Oculus Audio Pack: os de antes
+eram as gravações de "troll" e "ogro" dele (gente fazendo voz de criatura), e o lobo
+queimando parecia um humano gritando. Mesma origem e mesma pendência do Free Sounds Pack.
+
 ## Respiração ofegante (18/11, à noite)
 
 `respiracao_ofegante.ogg` sai de `oc_HMNBrth_MaleBreathing_OS_01` do **Oculus
@@ -233,7 +245,42 @@ licença de terceiros.
 por código** (`src/tools/lobo/gelo/sons.py`: vento de ruído filtrado, estalos e parciais agudas de "vidro").
 Nenhuma gravação; sem material nem licença de terceiros.
 
+Refeitos em 11/12 (Jhon: "melhore os sons da eve winter, o poder, uivar (mais marcante)"; e depois "troque por mais
+barulho de gelo... coloque gelo congelado"), no mesmo `sons.py`: estalos de gelo por ressonadores (os modos de uma
+placa), o gelo congelando (estalos miúdos que se adensam e o chiado dos cristais) e o gemido grave da placa — tudo
+sintetizado, nenhuma gravação. Refeitos de novo em 12/12 (Jhon: "deixe o rugido normal, barulho de escudo surgindo,
+barulho de neve e gelo, cristais brilhantes"): `gelo_uivo`, `gelo_uivo_fim`, `gelo_carga` e `gelo_disparo` agora são
+neve soprando, gelo miúdo, cristais (sinos de vidro numa escala) e, no fim do uivo, o escudo do lobo comum sem a
+eletricidade — também sintetizados, no mesmo `sons.py`. O `gelo_rugido` (11/12 a 12/12) saiu: o lobo de gelo ruge
+com o `lobo_rugido` de sempre.
+
+Trocados na mesma noite (Jhon, 12/12: "esse é o som de fundo do rugido da eve winter, troque o atual por ele";
+"coloquei um efeito para vc colocar no tiro com bola de gelo, corte a área que faz sentido"): `gelo_uivo` e
+`gelo_disparo` saem de duas gravações que o Jhon trouxe, **geradas por Jhonata Bonadio no ElevenLabs** (elevenlabs.io,
+efeitos sonoros; vieram como `Powerful_and_intense_#1-1797116756097.wav` e `Futuristic_magical_i_#1-1797116887300.wav`,
+guardadas em `src/tools/lobo/gelo/fontes/`), recortadas e encaixadas por `src/tools/lobo/gelo/gravacoes.py`: o uivo é
+o começo e o cheio da gravação pelos 2,0 s do rugido, emendado na morte natural dela; o disparo é a rajada (1,305 a
+2,45 s da gravação). Estéreo, 48 kHz. Uso conforme os termos do plano do ElevenLabs. O `sons.py` não grava mais
+esses dois.
+
 
 `frio_m` e `frio_f` (08/12, quem foi pego pelo gelo treme de frio) saem de `respiracao_ofegante.ogg` — a respiração
 masculina do **Oculus Audio Pack 1**, a mesma licença do resto do pacote, acima —, picada por um tremor e com o bater
 de dentes sintetizado por cima (`src/tools/lobo/gelo/frio.py`); a feminina é a mesma, mais aguda.
+
+## Poder de fogo (11/12)
+
+`fogo_carga`, `fogo_disparo`, `fogo_estouro`, `fogo_pego`, `fogo_area_aviso`, `fogo_area_acende`, `fogo_golpe`,
+`fogo_uivo` e `fogo_uivo_fim` (o lobo de fogo do Barut Darkness) são **sintetizados por código**
+(`src/tools/lobo/fogo/sons.py`: o sopro da labareda em ruído filtrado, o crepitar em estalos miúdos, a pancada grave
+e a explosão). Nenhuma gravação; sem material nem licença de terceiros. `fogo_rugido` (o rugido do lobo de fogo, que
+o `WorldAudio` toca no lugar do `lobo_rugido`) é o `lobo_rugido_1` — do **Free Sounds Pack**, a mesma licença do
+rugido, acima — com esse fogo por cima.
+
+## Pistola d'água e machado (11/12)
+
+`tiro_agua_1..3`, `recarga_agua`, `cartucho_agua_1..3`, `recarga_fim_agua` e `agua_respingo_1..3` (a pistola d'água:
+o esguicho — desde 12/12 um respingo pequeno, "tipo um little splash" —, a mão fechando na alça e a primeira bombada, cada bombada seguinte — a alça deslizando para a frente com a água sendo puxada, o "toc" na frente, o "psh" da pressão e o "tac" atrás; 12/12 de noite, quando a recarga virou bombear, um jato por bombada, e o `recarga_vazia_agua`, o do tanque derramando, saiu —, o "tic" do tanque cheio e o respingo no mapa) e
+`machado_1..2`, `machado_forte` e `machado_acerto_1..2` (o machado: o ar cortado pela cabeça pesada, a forte de duas mãos — as mãos no cabo e o ar da descida, 12/12, nos tempos dos golpes mais rápidos da noite; em 13/12 de novo, com os golpes pegando antes: o pico da machadada em 0,05 s, e a forte em 0,75 s com o pico em 0,30 — e o baque dela no alvo) são
+**sintetizados por código** (`src/tools/sons/agua.py`: ruído filtrado, tons amortecidos e cliques). Nenhuma gravação;
+sem material nem licença de terceiros. Conferidos por medida, não de ouvido.

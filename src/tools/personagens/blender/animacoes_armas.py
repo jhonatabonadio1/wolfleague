@@ -72,6 +72,8 @@ ARMAS = {
     'deagle': 'pistola', 'faca': 'faca', 'granada': 'granada',
     # as de 27/11 (tools/armas/conjuntos.py): a segunda pistola, a SKS, o fuzil de ferrolho e a escopeta de tubo
     'ucp': 'pistola', 'sks': 'fuzil', 'timberwolf': 'fuzil', 'mp153': 'fuzil',
+    # as cômicas de 11/12: a pistola d'água (recarrega bombeando) e o machado, que tem o movimento da faca
+    'agua': 'pistola', 'machado': 'faca',
 }
 
 # Os clipes que o corpo toca (HeldRig): o descanso, as ações e a mira.
@@ -80,8 +82,9 @@ CLIPES = {
     # cartucho a cartucho — só entram nas armas cujo conjunto tem o clipe)
     'fuzil': ('parado', 'andar', 'tiro', 'recarga', 'recarga_vazia', 'recarga_entra', 'recarga_um', 'recarga_sai', 'sacar', 'correr', 'coronhada',
               'mirar', 'mira', 'mira_andar', 'mira_tiro', 'desmirar'),
-    'pistola': ('parado', 'andar', 'tiro', 'recarga', 'recarga_vazia', 'sacar', 'correr', 'coronhada',
-                'mirar', 'mira', 'mira_andar', 'mira_tiro', 'desmirar'),
+    # (a pistola d'água, 13/12: recarrega bombeando, um jato por bombada — recarga_entra/_um/_sai, como a escopeta)
+    'pistola': ('parado', 'andar', 'tiro', 'recarga', 'recarga_vazia', 'recarga_entra', 'recarga_um', 'recarga_sai', 'sacar', 'correr',
+                'coronhada', 'mirar', 'mira', 'mira_andar', 'mira_tiro', 'desmirar'),
     'faca': ('parado', 'andar', 'golpe', 'golpe2', 'golpe3', 'golpe4', 'sacar', 'estocada', 'correr'),
     'granada': ('parado', 'andar', 'sacar', 'armar', 'armado', 'arremesso', 'correr'),
 }

@@ -238,11 +238,11 @@ public partial class Player
 
 		// Q, de lobo: arma o especial (o lobo segue andando, com o modo alvo
 		// aberto) ou desarma. Quem salta é o clique (acima).
-		// O lobo de gelo não salta: o Q é a área de gelo, em volta dele (e no
+		// O lobo de gelo (e o de fogo) não salta: o Q é a área, em volta dele (e no
 		// corpo do servidor, nada: quem conta é o jogo, pelo comando parado).
 		if (_intent.Pounce && _form.IsWolf)
 		{
-			if (_weapon.IcePower) _weapon.TryIceArea();
+			if (_weapon.ElementPower) _weapon.TryIceArea();
 			else _weapon.ToggleSpecial();
 		}
 

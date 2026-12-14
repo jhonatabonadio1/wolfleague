@@ -154,30 +154,17 @@ public partial class Bot
 
 		flat = flat.Normalized();
 
-		var space = GetWorld3D().DirectSpaceState;
-		var exclude = new Godot.Collections.Array<Rid> { GetRid() };
-
 		// 1. obstáculo na canela
 		Vector3 shin = GlobalPosition + Vector3.Down * 0.6f;
-		var ahead = PhysicsRayQueryParameters3D.Create(shin, shin + flat * JumpProbe);
-		ahead.Exclude = exclude;
-
-		if (space.IntersectRay(ahead).Count == 0) return false;
+		if (!RayHits(shin, shin + flat * JumpProbe)) return false;
 
 		// 2. passa por cima na altura do pulo?
 		Vector3 over = GlobalPosition + Vector3.Up * JumpMaxHeight;
-		var clear = PhysicsRayQueryParameters3D.Create(over, over + flat * (JumpProbe + 0.4f));
-		clear.Exclude = exclude;
-
-		if (space.IntersectRay(clear).Count > 0) return false;
+		if (RayHits(over, over + flat * (JumpProbe + 0.4f))) return false;
 
 		// 3. tem chão do outro lado?
 		Vector3 beyond = over + flat * (JumpProbe + 0.4f);
-		var ground = PhysicsRayQueryParameters3D.Create(
-			beyond, beyond + Vector3.Down * (JumpMaxHeight + 1.6f));
-		ground.Exclude = exclude;
-
-		return space.IntersectRay(ground).Count > 0;
+		return RayHits(beyond, beyond + Vector3.Down * (JumpMaxHeight + 1.6f));
 	}
 
 	/// <summary>
@@ -230,10 +217,7 @@ public partial class Bot
 	{
 		Vector3 origin = GlobalPosition;
 
-		var query = PhysicsRayQueryParameters3D.Create(origin, origin + direction * 1.6f);
-		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
-
-		return GetWorld3D().DirectSpaceState.IntersectRay(query).Count > 0;
+		return RayHits(origin, origin + direction * 1.6f);
 	}
 
 	private void FaceDirection(Vector3 point, double delta)

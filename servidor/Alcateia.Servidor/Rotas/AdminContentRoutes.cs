@@ -1,17 +1,23 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Alcateia.Aplicacao.Jogo;
+using Alcateia.Aplicacao.Painel;
 using Alcateia.Dominio;
 using Alcateia.Dominio.Desafios;
 using Alcateia.Dominio.Loja;
+using Alcateia.Dominio.Painel;
 using Alcateia.Servidor.Http;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Routing;
 
 namespace Alcateia.Servidor.Rotas;
 
 /// <summary>Painel: o conteúdo do jogo — catálogo, mapas, promoções,
-/// desafios e configurações.</summary>
+/// desafios, configurações e as imagens das notícias.</summary>
 public static class AdminContentRoutes
 {
 	public static void Map(IEndpointRouteBuilder app, Services s)
@@ -158,6 +164,28 @@ public static class AdminContentRoutes
 		{
 			await s.Content.SaveSetting(who, AdminApi.Route(ctx, "key"), body);
 			return null;
+		});
+
+		// Uma imagem para as notícias: o arquivo vai cru no corpo (não é JSON,
+		// por isso não passa pelo Post de sempre). O teto geral do servidor é
+		// 128 kB; só este pedido pode trazer até o tamanho de uma imagem.
+		app.MapPost(AdminApi.Prefix + "/images", async ctx =>
+		{
+			AdminContext who = await AdminApi.Require(ctx, s);
+			IHttpMaxRequestBodySizeFeature limit = ctx.Features.Get<IHttpMaxRequestBodySizeFeature>();
+			if (limit != null && !limit.IsReadOnly) limit.MaxRequestBodySize = ImageRules.MaxBytes + 1024;
+
+			using var buffer = new MemoryStream();
+			try
+			{
+				await ctx.Request.Body.CopyToAsync(buffer);
+			}
+			catch (BadHttpRequestException)
+			{
+				throw new Failure(FailureKind.TooLarge, "imagem_grande", $"A imagem passa de {ImageRules.MaxBytes / (1024 * 1024)} MB.");
+			}
+			var (id, path) = await s.Images.Upload(who, buffer.ToArray());
+			await Api.Send(ctx, new JsonObject { ["id"] = id, ["path"] = path });
 		});
 	}
 

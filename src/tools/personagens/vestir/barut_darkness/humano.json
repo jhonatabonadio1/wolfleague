@@ -1,0 +1,183 @@
+{
+ "base": "../../../../assets/personagens/barut/humano.glb",
+ "modelo": "rascunho/humano_red.blend",
+ "escala": 0.97634,
+ "juntas": {
+  "R_clav": [
+   -0.06,
+   0.03,
+   1.43
+  ],
+  "L_clav": [
+   0.06,
+   0.03,
+   1.43
+  ],
+  "R_shoulder": [
+   -0.205,
+   0.035,
+   1.45
+  ],
+  "R_elbow": [
+   -0.355,
+   0.04,
+   1.225
+  ],
+  "R_wrist": [
+   -0.495,
+   0.0,
+   0.985
+  ],
+  "L_shoulder": [
+   0.205,
+   0.035,
+   1.45
+  ],
+  "L_elbow": [
+   0.355,
+   0.04,
+   1.225
+  ],
+  "L_wrist": [
+   0.495,
+   0.0,
+   0.985
+  ],
+  "R_hip": [
+   -0.1,
+   0.02,
+   0.995
+  ],
+  "R_knee": [
+   -0.16,
+   0.0,
+   0.545
+  ],
+  "R_ankle": [
+   -0.205,
+   0.04,
+   0.12
+  ],
+  "L_hip": [
+   0.1,
+   0.02,
+   0.995
+  ],
+  "L_knee": [
+   0.16,
+   0.0,
+   0.545
+  ],
+  "L_ankle": [
+   0.205,
+   0.04,
+   0.12
+  ]
+ },
+ "cadeias": [
+  [
+   "RightArm",
+   "R_shoulder",
+   "R_elbow"
+  ],
+  [
+   "RightForeArm",
+   "R_elbow",
+   "R_wrist"
+  ],
+  [
+   "LeftArm",
+   "L_shoulder",
+   "L_elbow"
+  ],
+  [
+   "LeftForeArm",
+   "L_elbow",
+   "L_wrist"
+  ],
+  [
+   "RightUpLeg",
+   "R_hip",
+   "R_knee"
+  ],
+  [
+   "RightLeg",
+   "R_knee",
+   "R_ankle"
+  ],
+  [
+   "LeftUpLeg",
+   "L_hip",
+   "L_knee"
+  ],
+  [
+   "LeftLeg",
+   "L_knee",
+   "L_ankle"
+  ]
+ ],
+ "rigidos": [
+  [
+   "RightShoulder",
+   "R_clav",
+   "R_shoulder"
+  ],
+  [
+   "LeftShoulder",
+   "L_clav",
+   "L_shoulder"
+  ]
+ ],
+ "presos": [
+  [
+   "RightHand",
+   "R_wrist"
+  ],
+  [
+   "LeftHand",
+   "L_wrist"
+  ],
+  [
+   "RightFoot",
+   "R_ankle"
+  ],
+  [
+   "LeftFoot",
+   "L_ankle"
+  ]
+ ],
+ "manter": [
+  "SM_Sci-Fi_Male_Gloves"
+ ],
+ "cortar": [
+  "RightHand",
+  "LeftHand"
+ ],
+ "cortar_acima": 0.06,
+ "nome_malha": "Darkness",
+ "material": "darkness",
+ "texturas": {
+  "cor": "rascunho/tex/Biker_cor.jpg",
+  "normal": "rascunho/tex/Biker_normal.jpg",
+  "aspereza": "rascunho/tex/Biker_roughness.jpg"
+ },
+ "saida": "rascunho/out/humano.glb",
+ "blend": "rascunho/out/humano.blend",
+ "aparar": {
+  "SM_Sci-Fi_Male_Gloves": [
+   "RightForeArm",
+   "LeftForeArm"
+  ]
+ },
+ "tinta": {
+  "SM_Sci-Fi_Male_Gloves": [
+   0.22,
+   0.2,
+   0.2
+  ]
+ },
+ "_": "Ficha do vestir.py (11/12). \"rascunho/\" é uma pasta fora do repositório: o .blend de reduzir.py (o FBX do Meshy reduzido e na altura do jogo) e as texturas do Meshy em JPEG de 2048 (sips). ",
+ "aparar_alem": {
+  "SM_Sci-Fi_Male_Gloves": 0.09
+ }
+}

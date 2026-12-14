@@ -228,6 +228,7 @@ public partial class Hud
 				{
 					WolfHit.Pounce => IconKind.Pounce,
 					WolfHit.Dive => IconKind.FromAbove,
+					WolfHit.Fire => IconKind.Flame,
 					_ => IconKind.Claw
 				}, side, UiTokens.WolfOrange);
 			case KillCause.Fall: return Icon.Make(IconKind.Fall, side, UiTokens.TextSecondary);

@@ -273,6 +273,23 @@ public static class Backend
 		}
 	}
 
+	/// <summary>Um arquivo do servidor, pelo caminho (uma imagem de notícia,
+	/// <c>/v1/imagens/…</c>): os bytes, ou nulo se não veio.</summary>
+	public static async Task<byte[]> Download(string path)
+	{
+		try
+		{
+			using HttpResponseMessage response = await Http.GetAsync(Url + path);
+			if (!response.IsSuccessStatusCode) return null;
+			return await response.Content.ReadAsByteArrayAsync();
+		}
+		catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException)
+		{
+			GD.PushWarning($"Backend: GET {Url}{path} falhou: {e.GetType().Name}: {e.Message}");
+			return null;
+		}
+	}
+
 	/// <summary>Uma chamada em nome de um servidor de partida.</summary>
 	public static Task<Reply> AsGameServer(string path, JsonObject body, string fleetKey) =>
 		Call(HttpMethod.Post, path, body, fleetKey);

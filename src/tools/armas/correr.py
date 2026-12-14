@@ -60,7 +60,8 @@ ALTURA = -0.16              # a altura da mão direita correndo, com pistola, fa
                             # mesma da pistola"); a da pistola parada é −0,15
 
 # O tipo de cada conjunto, pelo começo do nome do arquivo.
-TIPOS = (('deagle', 'pistola'), ('ucp', 'pistola'), ('faca', 'faca'), ('choque', 'granada'), ('granada', 'granada'))
+TIPOS = (('deagle', 'pistola'), ('ucp', 'pistola'), ('faca', 'faca'), ('choque', 'granada'), ('granada', 'granada'),
+         ('agua', 'pistola'), ('machado', 'faca'))      # (11/12: a pistola d'água corre como pistola; o machado, como a faca)
 
 # A arma abaixada, em relação à parada, no espaço do olho: (x, z) em metros (a altura é ``ALTURA``)
 # e (pitch, yaw, roll) em graus, girando em volta da mão direita. pitch − desce o cano, yaw +

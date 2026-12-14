@@ -94,7 +94,9 @@ HUMANOS CONTRA LOBOS,,HUMANS VERSUS WOLVES,HUMANOS CONTRA LOBOS,(não está mais
 II,,II,II,(não está mais no código)
 III,,III,III,(não está mais no código)
 Iniciante,,Beginner,Principiante,(não está mais no código)
+Item fora do inventário,,Item not in inventory,Objeto fuera del inventario,(não está mais no código)
 Item não está à venda nessa duração,,Item not sold for that duration,El objeto no se vende con esa duración,(não está mais no código)
+Item vencido ou fora do inventário,,Item expired or not in inventory,Objeto caducado o fuera del inventario,(não está mais no código)
 Jogar de novo,,Play again,Jugar de nuevo,(não está mais no código)
 JustCreate,,JustCreate,JustCreate,(não está mais no código)
 "Já é sua. Escolha no inventário, aba Lobo.",,"It's already yours. Pick it in the inventory, Wolf tab.","Ya es tuya. Elígela en el inventario, pestaña Lobo.",(não está mais no código)
@@ -136,6 +138,7 @@ Mostrar desempenho (FPS e ping),,Show performance (FPS and ping),Mostrar rendimi
 MÁX,,MAX,MÁX,(não está mais no código)
 "Médio, 72 × 52 m, fim de tarde. Praça com chafariz e feira, casas de reboco com terraço e vielas estreitas entre elas.",,"Medium, 72 × 52 m, late afternoon. A square with a fountain and a market, plastered houses with terraces and narrow alleys between them.","Mediano, 72 × 52 m, atardecer. Plaza con fuente y feria, casas revocadas con terraza y callejones estrechos entre ellas.",(não está mais no código)
 na sala,,in the room,en la sala,(não está mais no código)
+Nenhum item desta raridade para o seu nível: virou Cash.,,No item of this rarity for your level: it became Cash.,Ningún objeto de esta rareza para tu nivel: se convirtió en Cash.,(não está mais no código)
 Nenhuma mensagem ainda. Diga oi!,,No messages yet. Say hi!,Aún no hay mensajes. ¡Saluda!,(não está mais no código)
 Neon,,Neon,Neón,(não está mais no código)
 Nickname,,Nickname,Apodo,(não está mais no código)
@@ -237,18 +240,23 @@ W W (segurando),,W W (holding),W W (manteniendo),(não está mais no código)
 −20% hoje,,−20% today,−20% hoy,(não está mais no código)
 Barut,,Barut,Barut,assets/personagens/barut/personagem.tres
 "Do Sindicato. Jaqueta vermelha, colete de placas e o lobo vermelho dele, com o neon laranja nas garras e no rugido. É o personagem do time.",,"From the Syndicate. Red jacket, plate vest and his red wolf, with orange neon on the claws and the roar. He's the team's character.","Del Sindicato. Chaqueta roja, chaleco de placas y su lobo rojo, con neón naranja en las garras y en el rugido. Es el personaje del equipo.",assets/personagens/barut/personagem.tres
+Barut Darkness,,,,assets/personagens/barut_darkness/personagem.tres
+"Do Sindicato. O Barut de jaqueta de couro e capuz, e o lobo de fogo: braços em brasa, uivo que acende uma bola de fogo nas mãos e a ultimate que abre um círculo de chamas no chão.",,"From the Syndicate. Barut in a leather jacket and hood, and the fire wolf: blazing arms, a howl that lights a fireball in his hands, and an ultimate that opens a circle of flames on the ground.","Del Sindicato. Barut con chaqueta de cuero y capucha, y el lobo de fuego: brazos en brasa, un aullido que enciende una bola de fuego en las manos y una definitiva que abre un círculo de llamas en el suelo.",assets/personagens/barut_darkness/personagem.tres
 "Da Vanguarda. Colete escuro, braçadeiras de aço e o lobo azul dela, com o neon azul nas garras e no rugido. É a personagem do time.",,"From the Vanguard. Dark vest, steel bracers and her blue wolf, with blue neon on the claws and the roar. She's the team's character.","De la Vanguardia. Chaleco oscuro, brazales de acero y su lobo azul, con neón azul en las garras y en el rugido. Es la personaje del equipo.",assets/personagens/eve/personagem.tres
 Eve,,Eve,Eve,assets/personagens/eve/personagem.tres
+"Da Vanguarda. A Eve em traje de neve: casaco branco com gola de pelo, touca e óculos de visor azul.",,,,assets/personagens/eve_winter/personagem.tres
+Eve Winter,,,,assets/personagens/eve_winter/personagem.tres
+"Uma Super Soaker. Esguicha água sem barulho nenhum, e cada jato machuca de verdade: quatro no corpo, dois na cabeça. Dez jatos por tanque; recarrega bombeando, um jato por bombada, e o tiro interrompe. De longe, só molha.",,"A Super Soaker. It squirts water without a sound, and every jet hurts for real: four to the body, two to the head. Ten squirts per tank; it reloads by pumping, one squirt per pump, and firing interrupts it. From afar, it only gets you wet.","Una Super Soaker. Lanza chorros de agua sin hacer ruido, y cada chorro duele de verdad: cuatro al cuerpo, dos a la cabeza. Diez chorros por tanque; se recarga bombeando, un chorro por bombeo, y disparar lo interrumpe. De lejos, solo moja.",resources/weapons/agua.tres
 "Fuzil de impacto. O melhor tempo para matar do arsenal, para quem atira em rajadas curtas.",,"Impact rifle. The best time-to-kill in the arsenal, for those who fire short bursts.","Fusil de impacto. El mejor tiempo para matar del arsenal, para quien dispara ráfagas cortas.",resources/weapons/ak74.tres
 "Fuzil padrão. Referência do arsenal: nada excepcional, e esse é o ponto.",,"Standard rifle. The arsenal's reference: nothing exceptional, and that's the point.","Fusil estándar. La referencia del arsenal: nada excepcional, y esa es la idea.",resources/weapons/ar15.tres
 "Pistola padrão. Sete tiros pesados: dois no corpo resolvem, e o coice cobra cada um.",,"Standard pistol. Seven heavy shots: two to the body do it, and the kick charges for each one.","Pistola estándar. Siete disparos pesados: dos al cuerpo bastan, y el culatazo cobra cada uno.",resources/weapons/deagle.tres
 Carabina de assalto. Cadência alta e recuo dócil; perde um pouco de dano na distância.,,Assault carbine. High fire rate and gentle recoil; loses a little damage at range.,Carabina de asalto. Cadencia alta y retroceso dócil; pierde un poco de daño a distancia.,resources/weapons/m4a4.tres
-"A arma pesada: fuzil de batalha 7,62. Tiro lento e forte, pente de 20, lenta para andar e recarregar.",,"The heavy weapon: 7.62 battle rifle. Slow, strong shots, 20-round magazine, slow to move and reload.","El arma pesada: fusil de batalla 7,62. Disparo lento y fuerte, cargador de 20, lenta para moverse y recargar.",resources/weapons/scar.tres
-"Fuzil de precisão semiautomático, com luneta. Dois tiros no corpo, um na cabeça; sem a mira não acerta nada.",,"Semi-automatic sniper rifle with a scope. Two shots to the body, one to the head; without the scope it hits nothing.","Fusil de precisión semiautomático, con mira telescópica. Dos disparos al cuerpo, uno a la cabeza; sin la mira no acierta nada.",resources/weapons/svd.tres
-"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots; each one hits light.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar; cada uno pega poco.",resources/weapons/ucp.tres
-"Semiautomática de precisão em chassi moderno, com luneta e silenciador. Três tiros no corpo, pente de 20: troca o tiro único da SVD por volume.",,"Semi-automatic marksman rifle in a modern chassis, with scope and suppressor. Three shots to the body, 20-round magazine: trades the SVD's single shot for volume.","Semiautomática de precisión en chasis moderno, con mira telescópica y silenciador. Tres disparos al cuerpo, cargador de 20: cambia el disparo único de la SVD por volumen.",resources/weapons/sks.tres
-"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois dele, a mão sai do gatilho para ciclar a culatra. Cinco balas e nenhuma pressa.",,".338 bolt-action rifle. One shot to the body does it; after it, the hand leaves the trigger to cycle the bolt. Five rounds and no hurry.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después, la mano deja el gatillo para accionar el cerrojo. Cinco balas y ninguna prisa.",resources/weapons/timberwolf.tres
 "Escopeta semiautomática de tubo. Oito chumbos por tiro: de perto resolve num disparo, a vinte metros faz cócegas. Recarrega cartucho a cartucho, e o tiro interrompe.",,"Tube-fed semi-automatic shotgun. Eight pellets per shot: up close it settles things in one blast, at twenty meters it tickles. Reloads shell by shell, and firing interrupts it.","Escopeta semiautomática de tubo. Ocho perdigones por disparo: de cerca resuelve con un tiro, a veinte metros hace cosquillas. Recarga cartucho a cartucho, y disparar la interrumpe.",resources/weapons/mp153.tres
+"A arma pesada: fuzil de batalha 7,62. Tiro lento e forte, pente de 20, lenta para andar e recarregar.",,"The heavy weapon: 7.62 battle rifle. Slow, strong shots, 20-round magazine, slow to move and reload.","El arma pesada: fusil de batalla 7,62. Disparo lento y fuerte, cargador de 20, lenta para moverse y recargar.",resources/weapons/scar.tres
+"Semiautomática de precisão em chassi moderno, com luneta e silenciador. Três tiros no corpo, pente de 20: troca o tiro único da SVD por volume.",,"Semi-automatic marksman rifle in a modern chassis, with scope and suppressor. Three shots to the body, 20-round magazine: trades the SVD's single shot for volume.","Semiautomática de precisión en chasis moderno, con mira telescópica y silenciador. Tres disparos al cuerpo, cargador de 20: cambia el disparo único de la SVD por volumen.",resources/weapons/sks.tres
+"Fuzil de precisão semiautomático, com luneta. Dois tiros no corpo, um na cabeça; sem a mira não acerta nada.",,"Semi-automatic sniper rifle with a scope. Two shots to the body, one to the head; without the scope it hits nothing.","Fusil de precisión semiautomático, con mira telescópica. Dos disparos al cuerpo, uno a la cabeza; sin la mira no acierta nada.",resources/weapons/svd.tres
+"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois dele, a mão sai do gatilho para ciclar a culatra. Cinco balas e nenhuma pressa.",,".338 bolt-action rifle. One shot to the body does it; after it, the hand leaves the trigger to cycle the bolt. Five rounds and no hurry.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después, la mano deja el gatillo para accionar el cerrojo. Cinco balas y ninguna prisa.",resources/weapons/timberwolf.tres
+"Pistola 4,6 mm de pente grande. Vinte tiros rápidos e fáceis de segurar; cada um pesa pouco.",,"4.6 mm pistol with a big magazine. Twenty quick, easy-to-hold shots; each one hits light.","Pistola 4,6 mm de cargador grande. Veinte tiros rápidos y fáciles de controlar; cada uno pega poco.",resources/weapons/ucp.tres
 "A granada explosiva, em basalto com lava acesa nas rachaduras.",,"The explosive grenade, in basalt with glowing lava in the cracks.","La granada explosiva, en basalto con lava encendida en las grietas.",scripts/combat/Arsenal.cs
 "A granada explosiva, em fibra de carbono com faixa vermelha.",,"The explosive grenade, in carbon fiber with a red stripe.","La granada explosiva, en fibra de carbono con franja roja.",scripts/combat/Arsenal.cs
 "A granada explosiva, em ouro gravado.",,"The explosive grenade, in engraved gold.","La granada explosiva, en oro grabado.",scripts/combat/Arsenal.cs
@@ -263,14 +271,13 @@ A segunda primária precisa ser uma primária,,The second primary must be a prim
 Arma no espaço errado,,Weapon in the wrong slot,Arma en el espacio equivocado,scripts/combat/LoadoutSet.cs
 Este conjunto não tem o espaço da segunda primária: libere-o na loja,,This set has no second primary slot: unlock it in the shop,Este conjunto no tiene el espacio de la segunda primaria: libéralo en la tienda,scripts/combat/LoadoutSet.cs
 Este item não pode ir no conjunto padrão,,This item can't go in the default loadout,Este objeto no puede ir en el equipo predeterminado,scripts/combat/LoadoutSet.cs
-Item fora do inventário,,Item not in inventory,Objeto fuera del inventario,scripts/combat/LoadoutSet.cs
-{0} fora do inventário ou vencido,,{0} is not in your inventory or has expired,{0} no está en el inventario o venció,scripts/combat/LoadoutSet.cs
 Item repetido no mesmo conjunto,,Item repeated in the same loadout,Objeto repetido en el mismo equipo,scripts/combat/LoadoutSet.cs
 Máximo {0} utilitários,,Up to {0} utilities,Máximo {0} utilitarios,scripts/combat/LoadoutSet.cs
 Novo conjunto,,New loadout,Nuevo equipo,scripts/combat/LoadoutSet.cs
 O segundo utilitário só aceita granada de luz ou de fumaça,,The second utility only takes a flash or smoke grenade,El segundo utilitario solo acepta granada cegadora o de humo,scripts/combat/LoadoutSet.cs
 Primária obrigatória,,Primary required,Primaria obligatoria,scripts/combat/LoadoutSet.cs
 Secundária obrigatória,,Secondary required,Secundaria obligatoria,scripts/combat/LoadoutSet.cs
+{0} fora do inventário ou vencido,,{0} is not in your inventory or has expired,{0} no está en el inventario o venció,scripts/combat/LoadoutSet.cs
 "A coronhada com a arma de fogo; com a faca, golpeia; com a granada, lança.",,"The butt strike with a firearm; with the knife, slashes; with the grenade, throws.","El culatazo con el arma de fuego; con el cuchillo, golpea; con la granada, lanza.",scripts/core/KeyBindings.cs
 "Abre a lista das falas; com ela aberta, as teclas de número escolhem (essas não se trocam).",,"Opens the list of lines; with it open, the number keys pick one (those can't be changed).","Abre la lista de frases; con ella abierta, las teclas de número eligen (esas no se cambian).",scripts/core/KeyBindings.cs
 Alt,,Alt,Alt,scripts/core/KeyBindings.cs
@@ -332,6 +339,7 @@ de granada,,by grenade,de granada,scripts/core/KillFeed.cs
 de lobo,,as a wolf,de lobo,scripts/core/KillFeed.cs
 Morte acidental,,Accidental death,Muerte accidental,scripts/core/KillFeed.cs
 na faca,,with the knife,con cuchillo,scripts/core/KillFeed.cs
+no fogo,,burned,quemado,scripts/core/KillFeed.cs
 por {0} {1}{2},,by {0} {1}{2},por {0} {1}{2},scripts/core/KillFeed.cs
 Queda,,Fall,Caída,scripts/core/KillFeed.cs
 SINDICATO,,SYNDICATE,SINDICATO,scripts/core/KillFeed.cs
@@ -440,7 +448,6 @@ Desligado,,Off,Desactivado,scripts/core/Settings.cs
 FXAA (leve),,FXAA (light),FXAA (ligera),scripts/core/Settings.cs
 Ligado,,On,Activado,scripts/core/Settings.cs
 Magenta,,Magenta,Magenta,scripts/core/Settings.cs
-Master,,Master,General,scripts/core/Settings.cs
 MSAA 2×,,MSAA 2×,MSAA 2×,scripts/core/Settings.cs
 MSAA 4×,,MSAA 4×,MSAA 4×,scripts/core/Settings.cs
 MSAA 4× + FXAA,,MSAA 4× + FXAA,MSAA 4× + FXAA,scripts/core/Settings.cs
@@ -1079,6 +1086,8 @@ Couro Grosso,,Thick Hide,Cuero Grueso,scripts/meta/Catalog.cs
 Desert Eagle,,Desert Eagle,Desert Eagle,scripts/meta/Catalog.cs
 Desert Eagle Cobra,,Desert Eagle Cobra,Desert Eagle Cobra,scripts/meta/Catalog.cs
 Desert Eagle Fênix,,Desert Eagle Phoenix,Desert Eagle Fénix,scripts/meta/Catalog.cs
+Escopeta,,Shotgun,Escopeta,scripts/meta/Catalog.cs
+"Escopeta semiautomática. Oito chumbos por tiro: de perto, um disparo; de longe, quase nada. Recarrega cartucho a cartucho, e atirar interrompe.",,"Semi-automatic shotgun. Eight pellets per shot: up close, one blast; from afar, almost nothing. Reloads shell by shell, and firing interrupts it.","Escopeta semiautomática. Ocho perdigones por disparo: de cerca, un tiro; de lejos, casi nada. Recarga cartucho a cartucho, y disparar la interrumpe.",scripts/meta/Catalog.cs
 "Explosiva: mata de perto e fere até a borda do raio. Cai onde a mira aponta. Todo mundo tem, e já vem no conjunto padrão.",,"Explosive: kills up close and wounds out to the edge of the blast. Lands where you aim. Everyone has it, and it comes in the default loadout.","Explosiva: mata de cerca y hiere hasta el borde del radio. Cae donde apunta la mira. Todos la tienen, y ya viene en el equipo predeterminado.",scripts/meta/Catalog.cs
 Faca Damasco,,Damascus Knife,Cuchillo Damasco,scripts/meta/Catalog.cs
 Faca Obsidiana,,Obsidian Knife,Cuchillo Obsidiana,scripts/meta/Catalog.cs
@@ -1096,6 +1105,7 @@ Foto Raposa Espírito,,Spirit Fox Photo,Foto Zorro Espíritu,scripts/meta/Catalo
 Foto Urso de Guerra,,War Bear Photo,Foto Oso de Guerra,scripts/meta/Catalog.cs
 Fuzil de assalto,,Assault rifle,Fusil de asalto,scripts/meta/Catalog.cs
 "Fuzil de batalha 7,62: pente de 20, tiro lento e pesado. Segura um corredor de longe; de perto, perde para qualquer fuzil.",,"7.62 battle rifle: 20-round magazine, slow and heavy shots. Holds a corridor from afar; up close, it loses to any rifle.","Fusil de batalla 7,62: cargador de 20, disparo lento y pesado. Aguanta un pasillo de lejos; de cerca, pierde contra cualquier fusil.",scripts/meta/Catalog.cs
+"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois de cada um, a culatra abre e fecha à mão e a luneta sai do olho. Cinco balas.",,".338 bolt-action rifle. One shot to the body does it; after each one, the bolt is worked by hand and the scope leaves your eye. Five rounds.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después de cada uno, el cerrojo se acciona a mano y la mira sale del ojo. Cinco balas.",scripts/meta/Catalog.cs
 Fuzil de impacto,,Impact rifle,Fusil de impacto,scripts/meta/Catalog.cs
 Fuzil de precisão,,Sniper rifle,Fusil de precisión,scripts/meta/Catalog.cs
 Fúria da Lua,,Moon Fury,Furia Lunar,scripts/meta/Catalog.cs
@@ -1115,6 +1125,8 @@ Lendária. +7% de dano da garra e +5% de velocidade na forma de lobo.,,Legendary
 M4A4,,M4A4,M4A4,scripts/meta/Catalog.cs
 M4A4 Dragão,,M4A4 Dragon,M4A4 Dragón,scripts/meta/Catalog.cs
 M4A4 Neon,,M4A4 Neon,M4A4 Neón,scripts/meta/Catalog.cs
+Machado,,Axe,Hacha,scripts/meta/Catalog.cs
+MP-153,,MP-153,MP-153,scripts/meta/Catalog.cs
 O escudo do lobo se desfaz 20% mais devagar.,,The wolf's shield wears off 20% slower.,El escudo del lobo se desgasta un 20% más lento.,scripts/meta/Catalog.cs
 "O fuzil padrão. Carabina rápida e fácil de segurar: um pouco mais de cadência que o AR-15, um pouco menos de alcance.",,"The standard rifle. A fast, easy-to-handle carbine: a bit more fire rate than the AR-15, a bit less range.","El fusil estándar. Carabina rápida y fácil de controlar: un poco más de cadencia que el AR-15, un poco menos de alcance.",scripts/meta/Catalog.cs
 O ícone Baú no seu retrato.,,The Chest icon on your portrait.,El icono Cofre en tu retrato.,scripts/meta/Catalog.cs
@@ -1135,10 +1147,13 @@ Pelo Denso,,Dense Fur,Pelaje Denso,scripts/meta/Catalog.cs
 Perm,,Perm,Perm,scripts/meta/Catalog.cs
 Personagem · {0},,Character · {0},Personaje · {0},scripts/meta/Catalog.cs
 Pistola,,Pistol,Pistola,scripts/meta/Catalog.cs
+Pistola d'Água,,Water Pistol,Pistola de agua,scripts/meta/Catalog.cs
 "Preciso no tiro a tiro, previsível na rajada. Não é o melhor em nada e não é ruim em nada.",,"Accurate shot by shot, predictable in bursts. Not the best at anything and not bad at anything.","Preciso disparo a disparo, predecible en ráfaga. No es el mejor en nada y no es malo en nada.",scripts/meta/Catalog.cs
 Presas de Aço,,Steel Fangs,Colmillos de Acero,scripts/meta/Catalog.cs
 "Rara. A granada explosiva em fibra de carbono sob verniz, com faixa e alavanca vermelhas. Só a aparência muda.",,"Rare. The explosive grenade in varnished carbon fiber, with a red stripe and lever. Only the look changes.","Rara. La granada explosiva en fibra de carbono barnizada, con franja y palanca rojas. Solo cambia la apariencia.",scripts/meta/Catalog.cs
 "Rara. Sete tiros que pesam: dois no corpo resolvem, mas o coice cobra cada um.",,"Rare. Seven heavy rounds: two to the body do the job, but the kick charges for every one.","Rara. Siete disparos que pesan: dos al cuerpo resuelven, pero el culatazo cobra cada uno.",scripts/meta/Catalog.cs
+"Rara. Uma Super Soaker: esguicha água sem barulho nenhum, mas cada jato machuca de verdade — quatro no corpo, dois na cabeça. Dez jatos por tanque; recarrega bombeando, um jato por bombada. De longe, só molha.",,"Rare. A Super Soaker: it squirts water without a sound, but every jet hurts for real — four to the body, two to the head. Ten squirts per tank; it reloads by pumping, one squirt per pump. From afar, it only gets you wet.","Rara. Una Super Soaker: lanza chorros de agua sin hacer ruido, pero cada chorro duele de verdad: cuatro al cuerpo, dos a la cabeza. Diez chorros por tanque; se recarga bombeando, un chorro por bombeo. De lejos, solo moja.",scripts/meta/Catalog.cs
+"Raro. No lugar da faca: dois golpes derrubam um humano, mas cada um leva o dobro do tempo, e errar custa caro. Um palmo a mais de alcance; pelas costas, mata.",,"Rare. In place of the knife: two blows drop a human, but each takes twice as long, and missing costs dearly. A hand's span more reach; from behind, it kills.","Raro. En lugar del cuchillo: dos golpes derriban a un humano, pero cada uno tarda el doble, y fallar sale caro. Un palmo más de alcance; por la espalda, mata.",scripts/meta/Catalog.cs
 Salto Longo,,Long Leap,Salto Largo,scripts/meta/Catalog.cs
 SCAR-H,,SCAR-H,SCAR-H,scripts/meta/Catalog.cs
 SCAR-H Galáxia,,SCAR-H Galaxy,SCAR-H Galaxia,scripts/meta/Catalog.cs
@@ -1147,18 +1162,14 @@ Segunda primária · Conjunto 1,,Second primary · Set 1,Segunda primaria · Con
 Segunda primária · Conjunto 2,,Second primary · Set 2,Segunda primaria · Conjunto 2,scripts/meta/Catalog.cs
 Segunda primária · Conjunto 3,,Second primary · Set 3,Segunda primaria · Conjunto 3,scripts/meta/Catalog.cs
 Segunda primária · Conjunto 4,,Second primary · Set 4,Segunda primaria · Conjunto 4,scripts/meta/Catalog.cs
+"Semiautomática com luneta e silenciador. Três no corpo e vinte tiros no pente: erra-se mais barato que com a SVD, mata-se mais devagar.",,"Semi-automatic with scope and suppressor. Three to the body and twenty rounds in the magazine: missing costs less than with the SVD, killing takes longer.","Semiautomática con mira telescópica y silenciador. Tres al cuerpo y veinte balas en el cargador: fallar cuesta menos que con la SVD, matar tarda más.",scripts/meta/Catalog.cs
 "Semiautomático com luneta. Dois no corpo ou um na cabeça; fora da mira, a bala vai para qualquer lado.",,"Semi-automatic with a scope. Two to the body or one to the head; off the scope, the bullet goes anywhere.","Semiautomático con mira telescópica. Dos al cuerpo o uno a la cabeza; sin la mira, la bala va a cualquier lado.",scripts/meta/Catalog.cs
 Silenciosa: não faz ruído para os bots. A arma de quem quer o abate sem entregar a posição.,,Silent: makes no noise for the bots. The weapon for whoever wants the kill without giving away their position.,Silenciosa: no hace ruido para los bots. El arma de quien quiere la baja sin delatar su posición.,scripts/meta/Catalog.cs
+SKS,,SKS,SKS,scripts/meta/Catalog.cs
 SVD Carbono,,SVD Carbon,SVD Carbono,scripts/meta/Catalog.cs
 SVD Dragunov,,SVD Dragunov,SVD Dragunov,scripts/meta/Catalog.cs
-"Semiautomática com luneta e silenciador. Três no corpo e vinte tiros no pente: erra-se mais barato que com a SVD, mata-se mais devagar.",,"Semi-automatic with scope and suppressor. Three to the body and twenty rounds in the magazine: missing costs less than with the SVD, killing takes longer.","Semiautomática con mira telescópica y silenciador. Tres al cuerpo y veinte balas en el cargador: fallar cuesta menos que con la SVD, matar tarda más.",scripts/meta/Catalog.cs
-"Fuzil de ferrolho .338. Um tiro no corpo resolve; depois de cada um, a culatra abre e fecha à mão e a luneta sai do olho. Cinco balas.",,".338 bolt-action rifle. One shot to the body does it; after each one, the bolt is worked by hand and the scope leaves your eye. Five rounds.","Fusil de cerrojo .338. Un disparo al cuerpo resuelve; después de cada uno, el cerrojo se acciona a mano y la mira sale del ojo. Cinco balas.",scripts/meta/Catalog.cs
-"Escopeta semiautomática. Oito chumbos por tiro: de perto, um disparo; de longe, quase nada. Recarrega cartucho a cartucho, e atirar interrompe.",,"Semi-automatic shotgun. Eight pellets per shot: up close, one blast; from afar, almost nothing. Reloads shell by shell, and firing interrupts it.","Escopeta semiautomática. Ocho perdigones por disparo: de cerca, un tiro; de lejos, casi nada. Recarga cartucho a cartucho, y disparar la interrumpe.",scripts/meta/Catalog.cs
-Escopeta,,Shotgun,Escopeta,scripts/meta/Catalog.cs
-SKS,,SKS,SKS,scripts/meta/Catalog.cs
-Timberwolf,,Timberwolf,Timberwolf,scripts/meta/Catalog.cs
-MP-153,,MP-153,MP-153,scripts/meta/Catalog.cs
 SVD Tempestade,,SVD Storm,SVD Tormenta,scripts/meta/Catalog.cs
+Timberwolf,,Timberwolf,Timberwolf,scripts/meta/Catalog.cs
 Troca de nome,,Name Change,Cambio de nombre,scripts/meta/Catalog.cs
 Troca o seu nickname uma vez. O nome é fixo sem este item.,,Changes your nickname once. The name is fixed without this item.,Cambia tu apodo una vez. Sin este objeto el nombre es fijo.,scripts/meta/Catalog.cs
 Três tiros no corpo. Feita para rajadas de três a cinco: depois disso o cano vai para onde quer.,,Three shots to the body. Made for bursts of three to five: after that the barrel goes where it wants.,Tres disparos al cuerpo. Hecha para ráfagas de tres a cinco: después de eso el cañón va adonde quiere.,scripts/meta/Catalog.cs
@@ -1177,6 +1188,7 @@ Um presente por abrir o jogo. Abra para ganhar um dos itens do brinde.,,A gift f
 .NET — .NET Foundation e colaboradores,,.NET — .NET Foundation and contributors,.NET — .NET Foundation y colaboradores,scripts/meta/Credits.cs
 Acertos e faca,,Hits and knife,Impactos y cuchillo,scripts/meta/Credits.cs
 AK-74M,,AK-74M,AK-74M,scripts/meta/Credits.cs
+ambientCG (ambientcg.com),,,,scripts/meta/Credits.cs
 "Animações da pistola (pegada, saque e recarga), de referência",,"Pistol animations (grip, draw and reload), as reference","Animaciones de la pistola (empuñadura, desenfunde y recarga), como referencia",scripts/meta/Credits.cs
 Animações do AR-15,,AR-15 animations,Animaciones de la AR-15,scripts/meta/Credits.cs
 "Animações do humano, morte e corrida na parede do lobo; braços do AR-15 (X Bot)",,"Human animations, death and the wolf's wall run; AR-15 arms (X Bot)","Animaciones del humano, muerte y carrera por la pared del lobo; brazos del AR-15 (X Bot)",scripts/meta/Credits.cs
@@ -1206,6 +1218,8 @@ doomsentinel (Sketchfab),,doomsentinel (Sketchfab),doomsentinel (Sketchfab),scri
 eNse7en (Sketchfab),,eNse7en (Sketchfab),eNse7en (Sketchfab),scripts/meta/Credits.cs
 Erik Kennedy,,Erik Kennedy,Erik Kennedy,scripts/meta/Credits.cs
 Escopeta semiautomática,,Semi-automatic shotgun,Escopeta semiautomática,scripts/meta/Credits.cs
+Estrondo do fim da partida,,End-of-match boom,Estruendo del fin de la partida,scripts/meta/Credits.cs
+Uivo e bola de gelo da Eve Winter,,Eve Winter's howl and ice ball,Aullido y bola de hielo de Eve Winter,scripts/meta/Credits.cs
 Eve e Barut (modelos e texturas dos humanos),,Eve and Barut (human models and textures),Eve y Barut (modelos y texturas de los humanos),scripts/meta/Credits.cs
 Explosão da granada,,Grenade explosion,Explosión de la granada,scripts/meta/Credits.cs
 Faca com braços e animações,,Knife with arms and animations,Cuchillo con brazos y animaciones,scripts/meta/Credits.cs
@@ -1219,6 +1233,7 @@ Free Sounds Pack,,Free Sounds Pack,Free Sounds Pack,scripts/meta/Credits.cs
 Fuzil compacto com luneta,,Compact rifle with scope,Fusil compacto con mira telescópica,scripts/meta/Credits.cs
 Física,,Physics,Física,scripts/meta/Credits.cs
 gerada por Jhonata Bonadio com IA,,generated by Jhonata Bonadio with AI,generada por Jhonata Bonadio con IA,scripts/meta/Credits.cs
+gerado por Jhonata Bonadio no ElevenLabs (elevenlabs.io),,,,scripts/meta/Credits.cs
 gerado por Jhonata Bonadio no Meshy (meshy.ai),,generated by Jhonata Bonadio on Meshy (meshy.ai),generado por Jhonata Bonadio en Meshy (meshy.ai),scripts/meta/Credits.cs
 gerados por Jhonata Bonadio no ElevenLabs (elevenlabs.io),,generated by Jhonata Bonadio on ElevenLabs (elevenlabs.io),generados por Jhonata Bonadio en ElevenLabs (elevenlabs.io),scripts/meta/Credits.cs
 "Godot Engine — Juan Linietsky, Ariel Manzur e colaboradores",,"Godot Engine — Juan Linietsky, Ariel Manzur and contributors","Godot Engine — Juan Linietsky, Ariel Manzur y colaboradores",scripts/meta/Credits.cs
@@ -1246,6 +1261,7 @@ licença do GameDev Market,,GameDev Market license,licencia de GameDev Market,sc
 Licenças da Fab e da Unity Asset Store,,Fab and Unity Asset Store licenses,Licencias de Fab y de la Unity Asset Store,scripts/meta/Credits.cs
 "Lobos azul e vermelho (modelo, esqueleto e textura)",,"Blue and red wolves (model, skeleton and texture)","Lobos azul y rojo (modelo, esqueleto y textura)",scripts/meta/Credits.cs
 M16A2 com braços e animações,,M16A2 with arms and animations,M16A2 con brazos y animaciones,scripts/meta/Credits.cs
+Machado (modelo: Axe),,Axe (model: Axe),Hacha (modelo: Axe),scripts/meta/Credits.cs
 "Mapas, armas e mãos",,"Maps, weapons and hands","Mapas, armas y manos",scripts/meta/Credits.cs
 Mapas: peças e componentes,,Maps: pieces and components,Mapas: piezas y componentes,scripts/meta/Credits.cs
 MIT,,MIT,MIT,scripts/meta/Credits.cs
@@ -1266,7 +1282,6 @@ Poly Haven (polyhaven.com),,Poly Haven (polyhaven.com),Poly Haven (polyhaven.com
 PostgreSQL Global Development Group,,PostgreSQL Global Development Group,PostgreSQL Global Development Group,scripts/meta/Credits.cs
 PostgreSQL License,,PostgreSQL License,PostgreSQL License,scripts/meta/Credits.cs
 Quique da granada e vento da faca,,Grenade bounce and knife swish,Rebote de la granada y silbido del cuchillo,scripts/meta/Credits.cs
-Estrondo do fim da partida,,End-of-match boom,Estruendo del fin de la partida,scripts/meta/Credits.cs
 raimeiyonke (Sketchfab),,raimeiyonke (Sketchfab),raimeiyonke (Sketchfab),scripts/meta/Credits.cs
 Raios do especial,,Special's lightning,Rayos del especial,scripts/meta/Credits.cs
 Rugido do lobo e faca,,Wolf roar and knife,Rugido del lobo y cuchillo,scripts/meta/Credits.cs
@@ -1283,6 +1298,7 @@ TastyTony (Sketchfab),,TastyTony (Sketchfab),TastyTony (Sketchfab),scripts/meta/
 Tecnologia,,Technology,Tecnología,scripts/meta/Credits.cs
 termos do plano do ElevenLabs,,ElevenLabs plan terms,términos del plan de ElevenLabs,scripts/meta/Credits.cs
 termos do plano do Meshy,,Meshy plan terms,términos del plan de Meshy,scripts/meta/Credits.cs
+"Texturas da caixa de recompensa (tinta, aço, ouro)",,,,scripts/meta/Credits.cs
 "Texturas dos mapas, céus e objetos de cenário (barris, caixotes, estantes, pedras…)",,"Map textures, skies and scenery props (barrels, crates, shelves, rocks…)","Texturas de los mapas, cielos y objetos del escenario (barriles, cajones, estanterías, piedras…)",scripts/meta/Credits.cs
 The Overpass Project Authors (Red Hat),,The Overpass Project Authors (Red Hat),The Overpass Project Authors (Red Hat),scripts/meta/Credits.cs
 Tiros e recargas,,Shots and reloads,Disparos y recargas,scripts/meta/Credits.cs
@@ -1290,11 +1306,13 @@ user77 (Sketchfab),,user77 (Sketchfab),user77 (Sketchfab),scripts/meta/Credits.c
 Vento da Estação Polar e da Vila,,Wind for Polar Station and Village,Viento de la Estación Polar y de la Villa,scripts/meta/Credits.cs
 Vernon Adams,,Vernon Adams,Vernon Adams,scripts/meta/Credits.cs
 WolfLeague (gerados para o jogo),,WolfLeague (generated for the game),WolfLeague (generados para el juego),scripts/meta/Credits.cs
+Yury Misiyuk / Tim0 (Sketchfab),,Yury Misiyuk / Tim0 (Sketchfab),Yury Misiyuk / Tim0 (Sketchfab),scripts/meta/Credits.cs
 Ícones,,Icons,Íconos,scripts/meta/Credits.cs
 Ícones da interface,,Interface icons,Íconos de la interfaz,scripts/meta/Credits.cs
 Item comum,,Common item,Objeto común,scripts/meta/Loot.cs
 Item incomum,,Uncommon item,Objeto poco común,scripts/meta/Loot.cs
 Item lendário,,Legendary item,Objeto legendario,scripts/meta/Loot.cs
+Item novo,,New item,Objeto nuevo,scripts/meta/Loot.cs
 Item raro,,Rare item,Objeto raro,scripts/meta/Loot.cs
 Item épico,,Epic item,Objeto épico,scripts/meta/Loot.cs
 {0} dias,,{0} days,{0} días,scripts/meta/Loot.cs
@@ -1423,6 +1441,7 @@ ABATES,,KILLS,BAJAS,scripts/ui/DuelCard.cs
 ABATIDO POR,,KILLED BY,ABATIDO POR,scripts/ui/DuelCard.cs
 Muted,,Muted,Muted,scripts/ui/DuelCard.cs
 VOCÊ ABATEU,,YOU KILLED,ABATISTE A,scripts/ui/DuelCard.cs
+Master,,Master,General,scripts/ui/FxWarmup.cs
 a partida continua rodando,,the match keeps running,la partida sigue en curso,scripts/ui/GameMenu.cs
 A partida continua sem você e não rende XP nem Cash. Missões também não contam.,,The match goes on without you and earns no XP or Cash. Missions don't count either.,La partida sigue sin ti y no da XP ni Cash. Las misiones tampoco cuentan.,scripts/ui/GameMenu.cs
 "A partida continua sem você. Você sai da sala e volta ao lobby; dá para entrar de novo pela lista de salas, se houver vaga.",,The match goes on without you. You leave the room and go back to the lobby; you can rejoin from the room list if there's a free spot.,La partida sigue sin ti. Sales de la sala y vuelves al lobby; puedes volver a entrar desde la lista de salas si hay lugar.,scripts/ui/GameMenu.cs
@@ -1476,7 +1495,6 @@ Entra em {0} s: {1},,Goes in {0} s: {1},Entra en {0} s: {1},scripts/ui/LoadoutMe
 Escolha o conjunto,,Choose the loadout,Elige el equipo,scripts/ui/LoadoutMenu.cs
 Faltam {0:0} KP,,{0:0} KP short,Faltan {0:0} KP,scripts/ui/LoadoutMenu.cs
 GRÁTIS,,FREE,GRATIS,scripts/ui/LoadoutMenu.cs
-Item vencido ou fora do inventário,,Item expired or not in inventory,Objeto caducado o fuera del inventario,scripts/ui/LoadoutMenu.cs
 JÁ PAGO,,PAID,PAGADO,scripts/ui/LoadoutMenu.cs
 KP DISPONÍVEL,,KP AVAILABLE,KP DISPONIBLE,scripts/ui/LoadoutMenu.cs
 Lobo bloqueado neste modo,,Wolf locked in this mode,Lobo bloqueado en este modo,scripts/ui/LoadoutMenu.cs
@@ -1553,6 +1571,7 @@ CLIQUE SALTA · {0:0.0} S,,CLICK TO LEAP · {0:0.0} S,CLIC SALTA · {0:0.0} S,sc
 ESPECIAL,,SPECIAL,ESPECIAL,scripts/ui/hud/Hud.Equipment.cs
 FACA,,KNIFE,CUCHILLO,scripts/ui/hud/Hud.Equipment.cs
 GRANADA DE CHOQUE,,SHOCK GRENADE,GRANADA DE CHOQUE,scripts/ui/hud/Hud.Equipment.cs
+MACHADO,,AXE,HACHA,scripts/ui/hud/Hud.Equipment.cs
 PRONTO · VIRE LOBO,,READY · TURN WOLF,LISTO · VUÉLVETE LOBO,scripts/ui/hud/Hud.Equipment.cs
 PRONTO · {0} ARMA,,READY · {0} TO ARM,LISTO · {0} ARMA,scripts/ui/hud/Hud.Equipment.cs
 RECARREGANDO,,RELOADING,RECARGANDO,scripts/ui/hud/Hud.Equipment.cs
@@ -1662,9 +1681,7 @@ Garantia,,Guarantee,Garantía,scripts/ui/loot/LootboxOverlay.cs
 Garantia: um lendário a cada {0} caixas.,,Guarantee: a legendary every {0} crates.,Garantía: un legendario cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
 Garantia: um épico a cada {0} caixas e um lendário a cada {1}.,,Guarantee: an epic every {0} crates and a legendary every {1}.,Garantía: un épico cada {0} cajas y un legendario cada {1}.,scripts/ui/loot/LootboxOverlay.cs
 Garantia: um épico a cada {0} caixas.,,Guarantee: an epic every {0} crates.,Garantía: un épico cada {0} cajas.,scripts/ui/loot/LootboxOverlay.cs
-Nenhum item desta raridade para o seu nível: virou Cash.,,No item of this rarity for your level: it became Cash.,Ningún objeto de esta rareza para tu nivel: se convirtió en Cash.,scripts/ui/loot/LootboxOverlay.cs
-Item novo,,New item,Objeto nuevo,scripts/meta/Loot.cs
-"Já está na sua conta. Atualize o jogo para ver e usar.",,"It's already in your account. Update the game to see and use it.","Ya está en tu cuenta. Actualiza el juego para verlo y usarlo.",scripts/ui/loot/LootboxOverlay.cs
+Já está na sua conta. Atualize o jogo para ver e usar.,,It's already in your account. Update the game to see and use it.,Ya está en tu cuenta. Actualiza el juego para verlo y usarlo.,scripts/ui/loot/LootboxOverlay.cs
 Não foi possível abrir a caixa.,,Could not open the crate.,No se pudo abrir la caja.,scripts/ui/loot/LootboxOverlay.cs
 Pode sair,,Possible prizes,Puede salir,scripts/ui/loot/LootboxOverlay.cs
 Sem caixas,,No crates,Sin cajas,scripts/ui/loot/LootboxOverlay.cs

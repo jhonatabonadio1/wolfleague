@@ -214,10 +214,13 @@ export interface NewsBanner {
 	category: string;
 	title: string;
 	body: string;
+	/** O id de um mapa (a capa dele) ou o caminho de uma imagem enviada ("/v1/imagens/…"). */
 	image: string;
 	cta: string;
-	/** Para onde o botão leva: "jogar", "loja", "inventario", "missoes" ou "" (sem botão). */
+	/** Para onde o botão leva: "jogar", "loja", "inventario", "missoes", "link" (abre `url` no navegador) ou "" (sem botão). */
 	go: string;
+	/** O endereço que "link" abre. */
+	url?: string;
 	on: boolean;
 }
 
@@ -226,8 +229,11 @@ export interface NewsStory {
 	category: string;
 	title: string;
 	body: string;
+	/** O id de um mapa (a capa dele) ou o caminho de uma imagem enviada ("/v1/imagens/…"). */
 	image: string;
 	date: string;
+	/** Opcional: clicar no cartão abre este endereço no navegador. */
+	url?: string;
 	on: boolean;
 }
 

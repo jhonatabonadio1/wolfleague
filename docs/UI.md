@@ -195,7 +195,9 @@ inventário e da loja, com as abas Humano / Lobo): um estúdio de verdade —
 luz principal quente com sombra, preenchimento frio, dois recortes atrás e
 um halo no fundo; o corpo em pé num pedestal escuro e fosco, com sombra de
 contato embaixo dos pés; desenhado na resolução da tela (Retina inclusa).
-Arrastar gira; parado, gira devagar.
+Arrastar gira; parado, gira devagar. O lobo de fogo (o Barut Darkness) tem
+no manequim os braços em chamas do jogo (`FireArms`, pelo `WolfPower` do
+personagem).
 
 **Erro comum**
 
@@ -261,6 +263,14 @@ em `src/scripts/ui/kit/HudStyle.cs`:
   volta.
 - **Aviso de abate** (`KillBanner`): caveira e "ELIMINOU <jogador>"
   abaixo da mira, só para quem matou; "NA CABEÇA" ao lado quando for.
+- **Minimapa** (`minimap/`, refeito em 11/12): a planta tática — mapa em
+  três tons de ardósia (acima de você mais claro, abaixo mais escuro)
+  sobre azul-noite com grade, moldura facetada com os cantos de ouro
+  (laranja de lobo), áreas dos times com o nome, seta branca com cone de
+  visão, aliado disco azul, inimigo losango vermelho, lobo com aro
+  laranja, rastro "?" no último lugar visto, uivo em onda laranja, anel
+  de até onde o seu passo é ouvido, X de quem caiu. `docs/DESIGN.md`,
+  "O minimapa".
 - **Facetado**: cantos cortados a 45° (o de cima à esquerda e o de
   baixo à direita) e painéis inclinados como paralelogramos. No placar
   de cima, o azul inclina para a esquerda e o laranja para a direita.
@@ -381,7 +391,7 @@ Ordene por pontos, decrescente. Mostre jogador morto com nome esmaecido. Se tive
 
 A tela de resultado tem uma função só: fazer o jogador querer jogar de novo. Estrutura em três tempos:
 
-- **Veredito** — `Vitória`, `Derrota` ou `Empate` grande, com placar final. 1,5 s sozinho na tela. No jogo são 4 s por cima da partida em câmera lenta, e o veredito é uma vinheta (`VerdictBanner`, 11/12): clarão, feixe de luz horizontal, anel com raios dentro e o texto acendendo do meio para as pontas, com brilho, relevo e reflexo; ouro na vitória, vermelho na derrota, aço no empate. A mesma peça serve a outro texto grande que mereça entrada (`VerdictBanner.Make(texto, Look.Of(cor))`).
+- **Veredito** — `Vitória`, `Derrota` ou `Empate` grande, com placar final. 1,5 s sozinho na tela. No jogo são 5,5 s por cima da partida em câmera lenta, **sem fundo escuro** (o fundo borrado é só o da página de resultado, que vem depois), e o veredito é uma vinheta (`VerdictBanner`, 11/12): primeiro o efeito e o estrondo — clarão, feixe de luz horizontal, anel com raios dentro, fachos e fagulhas — e um segundo depois o texto acende do meio para as pontas, com a fala da locutora. A letra é a itálica pesada dos títulos pintada como metal, com filete claro, borda escura, volume, reflexo e estrelas; ouro na vitória, vermelho na derrota, aço no empate. A mesma peça serve a outro texto grande que mereça entrada (`VerdictBanner.Make(texto, Look.Of(cor))`: a raridade na abertura da caixa).
 
 - **Placar completo**, com MVP destacado no topo. A faixa do MVP leva o retrato dele com a borda do nível (64 px, com a placa e as estrelas): dentro, a foto da partida, o retrato do personagem com que ele jogou, a mesma do placar embaixo. MVP bot: o ícone de bot no lugar.
 
@@ -520,6 +530,8 @@ Quem inverte 5 e 3 refaz a UI inteira. É o erro mais caro desse tipo de projeto
   - **frase** (aviso, erro, descrição, nota com nome dentro) é `UiKit.Paragraph` ou `UiKit.Wrapped(rótulo)`: quebra linha na largura que tiver;
   - **botão com nome dentro** ("Equipar em {conjunto}") é `UiKit.Fitted(botão)`, e só quando a largura dele vem de fora (`ExpandFill` ou tamanho mínimo);
   - `UiKit.Text` puro fica para texto fixo e curto (título de tela, número, etiqueta).
+
+- **A largura mínima de uma tela tem que caber em 1616 px** (1920 menos o painel social aberto), e a altura em 1080 menos o header. O que estoura isso é soma de mínimos fixos, não texto: colunas de largura fixa lado a lado e grade de cartões de tamanho fixo. Grade de cartões é `UiKit.ScrollGrid(pai, colunas, larguraMínima)`, que põe as colunas que couberem, com os cartões em `ExpandFill`; painel alto (o detalhe do item) tem o miolo num `ScrollContainer` e as ações fora dele, sempre à vista. Para conferir: abrir a tela com o painel social aberto (`LobbyShell.ToggleSocial`).
 
 **Sobre addons**
 
@@ -839,7 +851,7 @@ aparece desabilitado com "em breve" ou não aparece.
 | Inventário | `InventoryScreen.cs`, `ItemCard.cs`, `ItemDetail.cs`, `CharacterPreview.cs` |
 | Loja | `ShopScreen.cs`; catálogo e preços em `src/scripts/meta/Catalog.cs` |
 | Perfil, missões, opções | `ProfileScreen.cs`, `MissionsScreen.cs`, `OptionsScreen.cs` |
-| HUD de combate | `src/scripts/ui/hud/Hud*.cs`, `Crosshair.cs`, `HitMarker.cs`, `DamageIndicator.cs`, `Minimap.cs` |
+| HUD de combate | `src/scripts/ui/hud/Hud*.cs`, `Crosshair.cs`, `HitMarker.cs`, `DamageIndicator.cs`, `minimap/Minimap*.cs` |
 | Placar e topo da partida | `src/scripts/ui/MatchHud.cs` e `Scoreboard.cs` |
 | Fim de partida | `src/scripts/ui/ResultScreen.cs` e `PromotionOverlay.cs`; recompensa em `src/scripts/meta/Progression.cs` |
 | Respawn e Esc | `src/scripts/ui/LoadoutMenu.cs` e `GameMenu.cs` |

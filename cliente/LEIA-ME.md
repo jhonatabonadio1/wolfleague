@@ -16,6 +16,7 @@ Por que existe e por que é assim: `docs/decisoes/0021-cliente-de-instalacao.md`
 | **Atualização** | Confere ao abrir e a cada 20 minutos. Baixa só o que mudou (uma versão nova costuma ser uma fração do jogo). Com "atualizar sozinho" ligado, começa sem esperar o clique. O próprio cliente também se atualiza, em segundo plano, e reabre sozinho na versão nova quando não atrapalha (jogo fechado, nada baixando, janela na bandeja ou recém-aberta; senão, um aviso). |
 | **Amigos** | A lista com onde cada um está (no jogo, na sala, em partida, no aplicativo, desconectado), adicionar pelo `Nome#0000`, aceitar e recusar pedidos, desfazer amizade. Convidar para sala e para grupo é de dentro do jogo. |
 | **Jogar** | Abre o jogo já com a conta do cliente: o jogador não digita a senha de novo. |
+| **Novidades** | As notícias que o painel publica para a tela inicial do jogo (banners e notícias curtas, com imagem e link), lidas do mesmo `/v1/gamedata` que o jogo lê, ao abrir e a cada 20 minutos; embaixo, as notas da versão. Sem servidor, só as notas. |
 | **Bandeja** | Fechar a janela deixa o cliente na bandeja (os amigos seguem vendo você, o download segue). Abrir de novo (o atalho, ou no Mac o Dock, o Launchpad, o Finder) traz a janela de volta. Sair pelo sistema (Cmd+Q, "Encerrar" no Dock, desligar) sai de verdade. Abrir junto com o Windows é opcional. |
 
 ## As peças
@@ -27,7 +28,7 @@ cliente/
 ├── Alcateia.Pacote.Ferramenta/  a linha de comando do pacote (o pipeline empacota com ela)
 ├── Alcateia.Cliente/            o cliente (Avalonia 12)
 │   ├── Core/                    sem tela: AppInfo, Settings, Api, FriendsLink, GameService,
-│   │                            SelfUpdate, Startup, QrCode
+│   │                            NewsFeed (as notícias do painel), SelfUpdate, Startup, QrCode
 │   ├── ViewModels/              o que cada tela mostra (texto e botões, tirados do Core)
 │   ├── Views/                   as telas (.axaml)
 │   └── Assets/Fonts/            a Figtree em pesos fixos (gerada, ver abaixo)

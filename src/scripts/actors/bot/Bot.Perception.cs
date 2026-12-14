@@ -107,7 +107,7 @@ public partial class Bot
 		if (!HasLineOfSight()) return;
 
 		Believe(_target.GlobalPosition, Memory);
-		TeamIntel.Report(_health.Team, _target, _target.GlobalPosition);
+		TeamIntel.Report(_health.Team, _target, _target.GlobalPosition, _scope);
 	}
 
 	/// <summary>
@@ -119,6 +119,8 @@ public partial class Bot
 	{
 		if (_health.IsDead) return;
 		if (noise.Source == this) return;
+		// O som de outra partida (o servidor roda várias) não chega aqui.
+		if (noise.Scope != _scope) return;
 
 		// Passo de aliado não é pista. Sem isto o time inteiro passaria
 		// a partida investigando os próprios passos dentro da base.
@@ -236,7 +238,7 @@ public partial class Bot
 		// onde o tiro veio.
 		// Achou alguém depois de um tempo sem ninguém: avisa no rádio
 		// (às vezes; BotRadio segura o flood).
-		if (best != null && _target == null && _radioQuiet > 6.0) BotRadio.Instance?.OnSpotted(this);
+		if (best != null && _target == null && _radioQuiet > 6.0 && !Hosted) BotRadio.Instance?.OnSpotted(this);
 		if (best != null) _radioQuiet = 0;
 		_target = best;
 		_targetHealth = bestHealth;
@@ -246,52 +248,101 @@ public partial class Bot
 	/// a vida de cada um.</summary>
 	private IEnumerable<(Node3D Body, Health Health)> OtherFighters()
 	{
-		foreach (string group in Groups.Fighters)
+		foreach (Node node in Arena.Fighters(this))
 		{
-			foreach (Node node in GetTree().GetNodesInGroup(group))
-			{
-				if (node == this || node is not Node3D body) continue;
+			if (node == this || node is not Node3D body) continue;
 
-				// Online: o boneco de quem ainda não chegou (ou já saiu) não está no mundo.
-				if (body is Bot { RemoteAbsent: true }) continue;
+			// Online: o boneco de quem ainda não chegou (ou já saiu) não está no mundo.
+			if (body is Bot { RemoteAbsent: true }) continue;
+			// No servidor: o corpo do jogador que ainda não nasceu (sem colisão).
+			if (Hosted && body is CollisionObject3D { CollisionLayer: 0 }) continue;
 
-				var health = body.GetNodeOrNull<Health>("Health");
-				if (health == null || health.IsDead) continue;
+			var health = body.GetNodeOrNull<Health>("Health");
+			if (health == null || health.IsDead) continue;
 
-				yield return (body, health);
-			}
+			yield return (body, health);
 		}
 	}
 
 	/// <summary>Linha de visão até um corpo qualquer, da cabeça ao peito.</summary>
 	private bool CanSee(Node3D body) => ClearShot(body);
 
-	private bool HasLineOfSight() => _target != null && ClearShot(_target);
+	/// <summary>
+	/// Linha de visão até o alvo, uma conta por passo: a percepção, o estado,
+	/// o cérebro e a ação perguntam a mesma coisa três ou quatro vezes no
+	/// mesmo passo, antes de o corpo andar, e cada pergunta era um raio.
+	/// </summary>
+	private bool HasLineOfSight()
+	{
+		if (_target == null) return false;
+		if (_sightStep == _step && _sightOf == _target) return _sightClear;
+		_sightStep = _step;
+		_sightOf = _target;
+		return _sightClear = ClearShot(_target);
+	}
+
+	/// <summary>O passo em que o bot está (conta os passos dele) e a linha
+	/// de visão até o alvo achada neste passo.</summary>
+	private ulong _step, _sightStep = ulong.MaxValue;
+	private Node3D _sightOf;
+	private bool _sightClear;
+
+	// ------------------------------------------------------------ raios sem lixo
+
+	private PhysicsRayQueryParameters3D _ray;
+	private Godot.Collections.Array<Rid> _rayExclude;
+
+	/// <summary>A lista de quem o raio ignora, só com o próprio bot (a mesma
+	/// lista, refeita: quem chama pode acrescentar).</summary>
+	private Godot.Collections.Array<Rid> OnlySelf()
+	{
+		_rayExclude ??= new Godot.Collections.Array<Rid>();
+		_rayExclude.Clear();
+		_rayExclude.Add(GetRid());
+		return _rayExclude;
+	}
+
+	/// <summary>
+	/// Um raio do bot no mundo dele: em que ele bate (nulo: em nada). A mesma
+	/// consulta e a mesma lista para todo raio, e a resposta devolvida na hora.
+	/// Antes cada raio criava a consulta, a lista e o dicionário da resposta,
+	/// todos com finalizador: 8 bots geravam 63 MB de lixo em 30 s (medido em
+	/// 11/12, com os bots no servidor de partida — decisão 0022 —, onde o
+	/// coletor de lixo para todas as partidas; no jogo de quem hospedava
+	/// bots, o mesmo lixo travava o quadro dele).
+	/// </summary>
+	private GodotObject Ray(Vector3 from, Vector3 to, Godot.Collections.Array<Rid> exclude)
+	{
+		_ray ??= new PhysicsRayQueryParameters3D();
+		_ray.From = from;
+		_ray.To = to;
+		_ray.Exclude = exclude;
+		using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(_ray);
+		return hit.Count == 0 ? null : hit["collider"].AsGodotObject();
+	}
+
+	/// <summary>Um raio que só ignora o próprio bot: bateu em algo?</summary>
+	private bool RayHits(Vector3 from, Vector3 to) => Ray(from, to, OnlySelf()) != null;
 
 	/// <summary>Da cabeça ao peito do corpo, nada no meio — fora os aliados
 	/// com o fogo amigo desligado: o tiro passa por eles (19/11), então o
 	/// bot também não espera o aliado sair da frente para atirar.</summary>
 	private bool ClearShot(Node3D body)
 	{
-		var query = PhysicsRayQueryParameters3D.Create(
-			_head.GlobalPosition, body.GlobalPosition + Vector3.Up * 0.4f);
-
-		query.Exclude = new Godot.Collections.Array<Rid> { GetRid() };
-		PhysicsDirectSpaceState3D space = GetWorld3D().DirectSpaceState;
+		Vector3 from = _head.GlobalPosition, to = body.GlobalPosition + Vector3.Up * 0.4f;
+		Godot.Collections.Array<Rid> exclude = OnlySelf();
+		bool friendlyFire = Arena.FriendlyFire(this);
 
 		for (int pass = 0; pass < 6; pass++)
 		{
-			var hit = space.IntersectRay(query);
-			if (hit.Count == 0) return true;
-			if (hit["collider"].Obj == body) return true;
+			if (Ray(from, to, exclude) is not GodotObject struck) return true;
+			if (struck == body) return true;
 
-			if (hit["collider"].Obj is CollisionObject3D other && other != body
+			if (struck is CollisionObject3D other
 				&& other.GetNodeOrNull<Health>("Health") is Health health
-				&& _health != null && health.Team == _health.Team && !RoomConfig.Rules.FriendlyFire)
+				&& _health != null && health.Team == _health.Team && !friendlyFire)
 			{
-				Godot.Collections.Array<Rid> exclude = query.Exclude;
 				exclude.Add(other.GetRid());
-				query.Exclude = exclude;
 				continue;
 			}
 
@@ -313,14 +364,14 @@ public partial class Bot
 		if (Remote) return;
 		// Lobo que apanha não fica plantado: troca o lado na hora.
 		if (_form != null && _form.IsWolf) { _strafeSide = -_strafeSide; _strafeTimer = StrafeInterval * 0.5; }
-		if (!_health.IsDead && _health.Hp < _health.MaxHp * 0.35f) BotRadio.Instance?.OnHurt(this);
+		if (!_health.IsDead && _health.Hp < _health.MaxHp * 0.35f && !Hosted) BotRadio.Instance?.OnHurt(this);
 		if (_health.IsDead || from == Vector3.Zero || _reacting) return;
 
 		_threatAge = 0;
 		_reacting = true;
 		_reactionTimer = ReactionTime + _rng.Range(0.0, ReactionJitter);
 		Believe(from, Memory);
-		TeamIntel.Report(_health.Team, null, from);
+		TeamIntel.Report(_health.Team, null, from, _scope);
 	}
 
 	private void UpdateReaction(double delta)

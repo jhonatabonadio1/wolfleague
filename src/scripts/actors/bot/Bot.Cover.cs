@@ -55,18 +55,13 @@ public partial class Bot
 			if (candidate.DistanceTo(_target.GlobalPosition) < CoverMinDistance)
 				continue;
 
-			var query = PhysicsRayQueryParameters3D.Create(
-				candidate + Vector3.Up * 0.5f, chest);
-
-			var exclude = new Godot.Collections.Array<Rid> { GetRid() };
+			Godot.Collections.Array<Rid> exclude = OnlySelf();
 
 			if (_target is CollisionObject3D body)
 				exclude.Add(body.GetRid());
 
-			query.Exclude = exclude;
-
 			// Linha livre significa que dali ainda se é visto.
-			if (GetWorld3D().DirectSpaceState.IntersectRay(query).Count == 0)
+			if (Ray(candidate + Vector3.Up * 0.5f, chest, exclude) == null)
 				continue;
 
 			float distance = GlobalPosition.DistanceTo(candidate);

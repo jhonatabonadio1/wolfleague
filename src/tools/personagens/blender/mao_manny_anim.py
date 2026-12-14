@@ -240,6 +240,96 @@ FACA_GOLPES = {
                  (0.433, _ponto('FACA_ESTOCADA_FICA', '0.14,0.42,0.22'), 13, 16.0, 10.0, (-0.15, 0.16, -0.12)),
                  (0.633, 'guarda', 'guarda', 0.0, 0.0, 'guarda')],
 }
+# O machado (12/12; Jhon: "animação dele é uma machadada", "a machadada é com 1 mão só"; depois: "o ataque deve ser
+# atacando de trás para frente na diagonal apenas", "o ataque secundário ele vai pegar o machado com as duas mãos e bater
+# com força, porém é um ataque mais lento"): a guarda com a cabeça para cima ao lado direito do peito, e os golpes da
+# primeira pessoa (``conjuntos.MACHADO_GOLPE`` e ``MACHADO_FORTE``) ampliados no corpo, nos tempos de lá (13/12, Jhon: "a
+# resposta dos ataques do machado devem ser mais rapidas": a machadada pega em 0,07 s e dura 0,60; a forte pega em 0,32 e
+# dura 0,90). Cada chave: (t, a palma no peito (x direita, y frente, z cima) ou 'guarda', o instante de lá de onde vem a
+# orientação da mão (s; um inteiro é o quadro a 30 por segundo, o jeito da faca), o giro e a inclinação do tronco (graus) e
+# a esquerda no peito). A machadada (``golpe``, a única): a armada leva a mão para o lado e acima do ombro direito (o
+# tronco gira para a direita), a machadada desce pela frente do ombro e passa pela frente do peito no contato (o tronco
+# gira para a esquerda e se dobra), segue até embaixo à esquerda e volta subindo pela direita. A forte (``estocada``) é de
+# duas mãos: a esquerda vai da guarda ao cabo (o trecho ``cabo`` da ficha: aí ela segue a de lá, presa à arma), as duas
+# levam a arma ao meio, sobem pelo meio até acima da cabeça, seguram, descem reto e a esquerda solta o cabo na volta. Na
+# machadada a esquerda fica em guarda, recuando no golpe. Entre as chaves a mão não para (``curva``: Hermite no tempo de
+# verdade; a da faca sai e chega devagar em cada chave), e a mão direita fica no que um punho dobra (``punho``, graus: o
+# machado vai junto com a palma; Jhon, 12/12: "pulsos tortos em todas as animações").
+# A guarda: a mão na altura da cintura, 28 cm à frente, o antebraço quase deitado (os dedos para a frente: ``dedos``) e o
+# cabo de pé, a cabeça na altura do peito. Mais alto, com o antebraço vindo de baixo, o pulso tinha de dobrar e o cabo deitava.
+MACHADO_GUARDA = (0.22, 0.28, -0.24)
+MACHADO_GUARDA_LAMINA = (-0.08, 0.30, 0.95)
+MACHADO_GUARDA_DEDOS = (0.15, 0.97, -0.15)
+MACHADO_GUARDA_E = (-0.14, 0.30, -0.04)
+MACHADO_GOLPES = {
+    # a machadada: (t, a palma no peito, (para onde os dedos apontam — de onde o antebraço vem —, para onde o machado
+    # aponta, do cabo à cabeça), o giro e a inclinação do tronco, a esquerda)
+    'golpe': [(0.00, 'guarda', 'guarda', 0.0, 0.0, 'guarda'),
+              (0.035, (0.30, 0.02, 0.22), ((0.05, 0.10, 1.0), (0.0, -0.80, 0.60)), -18.0, -4.0, (-0.12, 0.34, 0.02)),       # armada: ao lado e acima do ombro direito, o machado engatilhado para trás
+              (0.052, (0.22, 0.30, 0.16), ((-0.15, 0.60, 0.78), (-0.05, 0.10, 1.0)), -4.0, 2.0, (-0.14, 0.27, -0.05)),      # descendo pela frente do ombro, o machado de pé
+              (0.07, (0.06, 0.52, -0.04), ((-0.30, 0.90, -0.30), (-0.10, 0.90, 0.40)), 20.0, 10.0, (-0.16, 0.18, -0.12)),   # o contato: na frente do peito, a cabeça à frente
+              (0.095, (-0.06, 0.48, -0.18), ((-0.40, 0.75, -0.52), (-0.15, 0.95, 0.25)), 24.0, 12.0, (-0.17, 0.19, -0.14)),
+              (0.135, (-0.14, 0.42, -0.30), ((-0.45, 0.60, -0.66), (-0.30, 0.95, -0.05)), 26.0, 14.0, (-0.18, 0.20, -0.16)), # segue até embaixo à esquerda
+              (0.18, (-0.10, 0.40, -0.26), ((-0.40, 0.65, -0.64), (-0.25, 0.90, 0.30)), 22.0, 12.0, (-0.18, 0.22, -0.14)),   # a sobra
+              (0.27, (0.12, 0.36, -0.20), ((0.0, 0.95, -0.30), (-0.10, 0.50, 0.86)), 8.0, 5.0, (-0.15, 0.26, -0.09)),        # volta subindo pela direita
+              (0.60, 'guarda', 'guarda', 0.0, 0.0, 'guarda')],
+    # a forte: a arma de pé na frente do peito com a esquerda no cabo (0,10), sobe pela frente do rosto (0,175) até acima
+    # da testa, engatilhada para trás (0,22), segura (0,27), desce (0,30) e pega na frente do peito com os braços esticados
+    # para baixo (0,32), segue até embaixo (0,42), volta um pouco (0,50) e a direita leva a arma de volta à guarda enquanto
+    # a esquerda solta (0,60)
+    'estocada': [(0.00, 'guarda', 'guarda', 0.0, 0.0, 'guarda'),
+                 (0.10, (0.04, 0.30, -0.12), ((-0.55, 0.80, 0.25), (0.0, 0.15, 1.0)), 0.0, 2.0, 'guarda'),
+                 (0.175, (0.05, 0.26, 0.16), ((-0.45, 0.55, 0.70), (0.0, -0.15, 1.0)), 0.0, -3.0, 'guarda'),
+                 (0.22, (0.06, 0.18, 0.46), ((-0.35, 0.25, 0.90), (0.0, -0.85, 0.50)), -2.0, -8.0, 'guarda'),
+                 (0.27, (0.06, 0.15, 0.48), ((-0.35, 0.20, 0.92), (0.0, -0.92, 0.38)), -2.0, -9.0, 'guarda'),
+                 (0.30, (0.05, 0.38, 0.24), ((-0.40, 0.75, 0.52), (0.0, 0.10, 1.0)), 2.0, 2.0, 'guarda'),
+                 (0.32, (0.03, 0.46, -0.10), ((-0.40, 0.85, -0.35), (0.0, 0.75, 0.66)), 6.0, 14.0, 'guarda'),
+                 (0.355, (0.02, 0.42, -0.26), ((-0.35, 0.70, -0.62), (0.0, 0.92, 0.10)), 8.0, 18.0, 'guarda'),
+                 (0.42, (0.00, 0.36, -0.36), ((-0.30, 0.55, -0.78), (0.0, 0.95, -0.05)), 8.0, 20.0, 'guarda'),
+                 (0.50, (0.02, 0.36, -0.30), ((-0.30, 0.60, -0.74), (0.0, 0.85, 0.30)), 6.0, 16.0, 'guarda'),
+                 (0.60, (0.14, 0.34, -0.18), ((0.15, 0.97, -0.15), (-0.05, 0.40, 0.90)), 4.0, 6.0, 'guarda'),
+                 (0.90, 'guarda', 'guarda', 0.0, 0.0, 'guarda')],
+}
+# O machado pendurado no quadril direito, como a faca na bainha (a cabeça para baixo, o cabo para cima): o saque puxa pelo cabo.
+MACHADO_BAINHA = (0.34, 0.06, -0.50)
+MACHADO_BAINHA_SAI = (0.28, 0.12, -0.38)
+# Por arma: a guarda (a palma direita e para onde a lâmina — no machado, o cabo com a cabeça — aponta), a esquerda, os
+# golpes e a bainha. O que não está aqui é da faca.
+LAMINAS = {
+    'machado': dict(guarda=MACHADO_GUARDA, lamina=MACHADO_GUARDA_LAMINA, dedos=MACHADO_GUARDA_DEDOS, guarda_e=MACHADO_GUARDA_E, golpes=MACHADO_GOLPES,
+                    bainha=MACHADO_BAINHA, bainha_sai=MACHADO_BAINHA_SAI, curva='hermite',
+                    punho=float(os.environ.get('PUNHO_MACHADO', 20.0)),
+                    # com as duas mãos no cabo, os cotovelos para fora, um de cada lado (Jhon, 12/12, na primeira pessoa:
+                    # "cotovelos ficaram muito juntos, afaste mais um pouco"): lá em cima os antebraços fazem um "Λ"
+                    # (fora, cima, trás — como em ``aa.POSTURA``: cada cotovelo para o seu lado)
+                    cotovelos_cabo=(tuple(float(x) for x in os.environ.get('COT_CABO_D', '0.9,-0.25,0.0').split(',')),
+                                    tuple(float(x) for x in os.environ.get('COT_CABO_E', '0.9,-0.25,0.0').split(','))),
+                    # o giro da esquerda em volta do cabo, até quanto para cada lado (graus; ``_rolo_no_cabo``; 0 = o de lá)
+                    rolo_cabo=float(os.environ.get('ROLO_CABO', 90.0))),
+}
+
+
+def _hermite(chaves, t, valor):
+    """O valor no tempo t de uma curva que passa por todas as chaves (t, ...) sem parar nas do meio: Hermite com a tangente
+    de Catmull-Rom no tempo de verdade (o vizinho de depois menos o de antes, sobre o tempo entre eles); na primeira e na
+    última a velocidade é zero (o descanso). ``valor(chave)``: um número ou um Vector."""
+    n = len(chaves)
+    j = 0
+    while j < n - 2 and t > chaves[j + 1][0]:
+        j += 1
+
+    def tangente(k):
+        if k <= 0 or k >= n - 1:
+            return valor(chaves[k]) * 0.0
+        return (valor(chaves[k + 1]) - valor(chaves[k - 1])) * (1.0 / max(1e-6, chaves[k + 1][0] - chaves[k - 1][0]))
+    a, b = chaves[j], chaves[j + 1]
+    h = max(1e-6, b[0] - a[0])
+    x = max(0.0, min(1.0, (t - a[0]) / h))
+    x2, x3 = x * x, x * x * x
+    return (valor(a) * (2 * x3 - 3 * x2 + 1) + tangente(j) * (h * (x3 - 2 * x2 + x))
+            + valor(b) * (-2 * x3 + 3 * x2) + tangente(j + 1) * (h * (x3 - x2)))
+
+
 # O saque da faca: a mão vai à bainha no quadril direito, puxa a faca para cima com a lâmina para
 # baixo (FACA_BAINHA, até FACA_PUXA s) e a gira no caminho até a guarda; a esquerda sobe da pose
 # solta para a guarda; a cabeça olha de leve para a mão (olhar_a_arma).
@@ -253,6 +343,10 @@ FACA_SACAR_PUNHO = None if _fsp == '0' else tuple(float(x) for x in _fsp.split('
 RECARGA_TROCA = os.environ.get('RECARGA_TROCA', '1') == '1'
 # Os clipes da recarga cartucho a cartucho (a MP-153): sem troca de pente.
 CARTUCHO_A_CARTUCHO = ('recarga_entra', 'recarga_um', 'recarga_sai')
+# As armas em que esses clipes são bombear (a pistola d'água, 13/12: um jato por bombada): a mão esquerda segura a alça da
+# bomba embaixo do cano e a puxa e empurra, então ela é a de lá (a pegada de telha do guarda-mão do AR-15), não a mão
+# "natural" da MP-153 (abaixo), que gira em volta da palma — na alça, os dedos saíam de volta dela.
+BOMBEADAS = ('agua',)
 # E neles o cano não sobe mais que isso (graus acima da horizontal; negativo = para baixo): ``Copia.cano_para_baixo``.
 RECARGA_CANO = float(os.environ.get('RECARGA_CANO', 5.0))
 # Neles a mão esquerda da primeira pessoa empurra o cartucho com o punho dobrado quase 90° para dois lados (lá a borda
@@ -270,7 +364,7 @@ DIREITA_FORA_DA_TELA = ('mp153',)
 # O personagem que é outro com outra roupa (o mesmo esqueleto e a mesma mão): o corpo de antes dos ossos do Manny é o
 # do personagem de base; a roupa (o casaco da Eve Winter) entra pelo `humano.glb` dele, de onde saem o bolso do ombro
 # (onde a coronha encosta) e a grossura do tronco e da manga (de onde o cotovelo tem de desviar).
-VESTE = {'eve_winter': 'eve'}
+VESTE = {'eve_winter': 'eve', 'barut_darkness': 'barut'}
 # A grossura do tronco mais a da manga da Eve (m; ``tronco_do_personagem``), para a qual os 19 cm do cotovelo
 # (``Braco.raio_tronco``) foram acertados: quem tem mais que isso leva a diferença a mais.
 TRONCO_DA_EVE = float(os.environ.get('TRONCO_DA_EVE', 0.197))
@@ -279,6 +373,10 @@ TRONCO_PARTE = float(os.environ.get('TRONCO_PARTE', 0.5))
 # Quanto custa (por metro) o antebraço por dentro do tronco na escolha do cotovelo (``Braco.peso_antebraco``).
 PESO_ANTEBRACO = float(os.environ.get('PESO_ANTEBRACO', 800.0))
 MAO_GIRA = {}
+# Quanto custa (por grau², de um quadro para o seguinte) a esquerda mudar o giro em volta do cabo (``_rolo_no_cabo``).
+ROLO_CABO_TEMPO = float(os.environ.get('ROLO_CABO_TEMPO', 0.3))
+# Quantas vezes o custo de sempre (``Braco.avaliar``) custa o cotovelo esquerdo mudar de um quadro para o outro com a mão no cabo.
+COTOVELO_CABO_TEMPO = float(os.environ.get('COTOVELO_CABO_TEMPO', 10.0))
 # O fuzil de ferrolho (o Timberwolf): na primeira pessoa a mão direita pega a bola da alavanca girada 120° em volta da
 # haste, para o antebraço de lá (o ombro de lá fica acima da câmera) vir de baixo. No corpo, com o ombro atrás da
 # coronha, essa mão pedia o punho dobrado 105° e desviado 125°, e o cotovelo pulava de 7° para 56° de um quadro para o
@@ -578,20 +676,48 @@ class Copia:
         corpo = self.corpo
         F0 = self._fp_guarda
         if not hasattr(self, '_giro_guarda'):
-            quer = (aa.quadro_mira(corpo) @ Vector(FACA_GUARDA_LAMINA)).normalized()
+            quer = (aa.quadro_mira(corpo) @ Vector(self.lamina('lamina', FACA_GUARDA_LAMINA))).normalized()
             eixo = self._dedos_guarda.normalized()
-            melhor = None
-            for g in range(-180, 181):
-                r = Quaternion(eixo, math.radians(g)).to_matrix()
-                d = (r @ self._lamina_guarda).angle(quer)
-                if melhor is None or d < melhor[0]:
-                    melhor = (d, r)
+            dedos_quer = self.lamina('dedos', None)
+            if dedos_quer is not None:
+                # a guarda inteira (o machado): os dedos para onde se pede — de onde o antebraço vem com o pulso reto — e a
+                # lâmina (o cabo) o mais perto do pedido. Só girar em volta dos dedos não bastava: os dedos de lá apontam 35°
+                # para baixo, o pulso tinha de dobrar isso, o braço não deixava e o cabo caía deitado
+                d_quer = (aa.quadro_mira(corpo) @ Vector(dedos_quer)).normalized()
+                R = orient(d_quer, quer) @ orient(eixo, self._lamina_guarda).inverted()
+                melhor = ((R @ self._lamina_guarda).angle(quer), R)
+            else:
+                melhor = None
+                for g in range(-180, 181):
+                    r = Quaternion(eixo, math.radians(g)).to_matrix()
+                    d = (r @ self._lamina_guarda).angle(quer)
+                    if melhor is None or d < melhor[0]:
+                        melhor = (d, r)
             self._giro_guarda = melhor[1]
-        return Matrix.Translation(aa.no_peito(corpo, L, FACA_GUARDA)) @ (self._giro_guarda @ F0.to_3x3()).to_4x4()
+            if os.environ.get('DEPURAR_GUARDA'):
+                Q_ = aa.quadro_mira(corpo).inverted()
+                print(f'GUARDA {self.arma}: a lâmina de lá (peito: direita, frente, cima) {tuple(round(x, 2) for x in (Q_ @ self._lamina_guarda))}, '
+                      f'os dedos {tuple(round(x, 2) for x in (Q_ @ eixo))}, quer {tuple(round(x, 2) for x in (Q_ @ quer))}; '
+                      f'girada fica a {math.degrees(melhor[0]):.0f}° do que quer: '
+                      f'{tuple(round(x, 2) for x in (Q_ @ (melhor[1] @ self._lamina_guarda)))}', flush=True)
+        return Matrix.Translation(aa.no_peito(corpo, L, self.lamina('guarda', FACA_GUARDA))) @ (self._giro_guarda @ F0.to_3x3()).to_4x4()
+
+    def _eixos_da_mao(self, dedos, lamina):
+        """A palma direita com os dedos e a arma para onde se pede (no peito: x direita, y frente, z cima): a pegada da
+        guarda, girada inteira — os dedos exatamente, a arma o mais perto (o ângulo entre os dois é o da pegada). Os
+        dedos na direção de onde o antebraço vem deixam o punho reto (13/12, o machado: a orientação de lá é a da
+        câmera, e o braço daqui não a alcança de punho reto)."""
+        Q = aa.quadro_mira(self.corpo)
+        R = orient((Q @ Vector(dedos)).normalized(), (Q @ Vector(lamina)).normalized()) @ orient(self._dedos_guarda.normalized(), self._lamina_guarda).inverted()
+        return R @ self._fp_guarda.to_3x3()
 
     def _esquerda_guarda(self, L, ponto=None):
-        p, r = aa.quadro_mao(self.corpo, L, ponto or FACA_GUARDA_E, FACA_EIXOS_E)
+        p, r = aa.quadro_mao(self.corpo, L, ponto or self.lamina('guarda_e', FACA_GUARDA_E), FACA_EIXOS_E)
         return p, r
+
+    def lamina(self, chave, da_faca):
+        """O que é desta arma branca (``LAMINAS``: o machado) ou, não havendo, o da faca."""
+        return LAMINAS.get(self.arma, {}).get(chave, da_faca)
 
     def faca(self, nome, quadros, n):
         """A faca vista de fora (Jhon, 23/11: "corrija esses pontos"): a guarda, os quatro golpes e
@@ -604,12 +730,15 @@ class Copia:
             self._fp_guarda = self._quadro_fp('parado', 0, col_parado)
             self._lamina_guarda = rig.eixos_arma()[1].copy()
             self._dedos_guarda = rig.mao('Right')['ao_longo'].copy()
-        chaves = FACA_GOLPES.get(nome)
+        chaves = self.lamina('golpes', FACA_GOLPES).get(nome)
+        cabo = (rig.ficha.get('animacoes', {}).get(nome) or {}).get('cabo')       # [quando a esquerda fecha no cabo, quando solta] (s)
         ori_fp = {}
         if chaves:
             for c in chaves:
-                if not isinstance(c[2], str):
-                    ori_fp[c[2]] = self._quadro_fp(nome, c[2], quadros[min(c[2], n)]['col']).to_3x3()
+                if not isinstance(c[2], (str, tuple)):
+                    # um instante (s) ou, na faca, o quadro a 30 por segundo
+                    kf = c[2] * aa.FPS if isinstance(c[2], float) else c[2] * aa.FPS / 30.0
+                    ori_fp[c[2]] = self._quadro_fp(nome, kf, quadros[min(int(round(kf)), n)]['col']).to_3x3()
         for k, q in enumerate(quadros):
             t = k / aa.FPS
             L = q['locais']
@@ -642,9 +771,26 @@ class Copia:
                 re_ = rs_.to_quaternion().slerp(re_.to_quaternion(), peso_e).to_matrix()
                 q['solto_e'] = 1.0 - peso_e
                 q['solto_d'] = 1.0 - aa.suave(k / max(1, n) / 0.5)
-            q['esquerda'] = ('quadro', pe_, 1.0, re_)
-            q['relaxa_e'] = 1.0
-            q['guarda_e'] = peso_e
+            w_cabo = 0.0
+            if cabo:
+                # a esquerda no cabo (a forte do machado, 12/12, de duas mãos): no trecho da ficha a mão daqui segue a de lá,
+                # presa à arma (o quadro de lá já está colocado: é o que fica quando a 'esquerda' não pesa); antes e depois,
+                # a guarda daqui, misturadas no tempo em que a de lá vai ao cabo e volta dele
+                # (a ida cabe no tempo até a pega: com a pega em 0,10 s, uma ida de 0,16 s começava antes do clipe, e o quadro 0
+                # já saía com a mão um terço a caminho do cabo — um salto na passagem do parado para a forte)
+                ida_ = max(1e-3, min(0.16, cabo[0]))
+                w_cabo = max(0.0, min(aa.suave((t - (cabo[0] - ida_)) / ida_), 1.0 - aa.suave((t - cabo[1]) / 0.22)))
+                if w_cabo > 0.5:
+                    q['forma_e'] = 'punho'
+            q['esquerda'] = ('quadro', pe_, 1.0 - w_cabo, re_)
+            q['cabo_e'] = w_cabo
+            cot_cabo = self.lamina('cotovelos_cabo', None)
+            if cot_cabo and w_cabo > 0.0:
+                des_ = self.plano.desenhos[q['est']]
+                q['cotovelo_d'] = tuple(a + (b - a) * w_cabo for a, b in zip(des_['cotovelo_d'], cot_cabo[0]))
+                q['cotovelo_e'] = tuple(a + (b - a) * w_cabo for a, b in zip(des_['cotovelo_e'], cot_cabo[1]))
+            q['relaxa_e'] = 1.0 - w_cabo
+            q['guarda_e'] = peso_e * (1.0 - w_cabo)
             if chaves:
                 # longe da guarda (no golpe) o cotovelo vai onde o movimento pede
                 q['guarda_d'] = self._perto_da_guarda(chaves, t)
@@ -652,6 +798,42 @@ class Copia:
                 q['guarda_d'] = aa.suave((k / max(1, n) - 0.5) / 0.5)
             else:
                 q['guarda_d'] = 1.0
+
+    def _rolo_no_cabo(self, br, M, fp, pulso, rot, pref, alto, peso_t, k, w):
+        """A esquerda fechada no cabo (a forte do machado) gira em volta dele: o cabo é redondo, e a mão o segura de
+        qualquer lado. Na primeira pessoa ela o pega girada 40° (``conjuntos.MACHADO_CABO['rolo']``), que é o que deixa os
+        pulsos de lá retos com o ombro de lá; aqui, com o ombro em outro lugar, a mesma pegada pedia o punho 50–60° torto e
+        o ombro torcido 90–130°. Cada quadro escolhe o giro de menor custo para o braço (``Braco.avaliar``: punho, cotovelo,
+        torção), perto do giro do quadro anterior (sem trancos: a mão rodando no cabo se vê), dentro de ``rolo_cabo`` graus
+        para cada lado. Na ida ao cabo e na volta (``w``, o quanto a mão está nele) o giro corre mais solto: a mão ainda
+        está quase toda na guarda, e o giro mal aparece."""
+        rig = self.rig
+        lim = float(self.lamina('rolo_cabo', 0.0))
+        centro = fp['palma'] + fp['dentro'] * (rig.espessura['Left'] + 0.018)
+        eixo = (mm.quadro(rig.m('pinky_01_l')).translation - mm.quadro(rig.m('index_01_l')).translation).normalized()
+        # (o giro do quadro anterior do mesmo clipe; no primeiro quadro no cabo, procura em todo o trecho)
+        ult = getattr(self, '_rolo_cabo', None)
+        antes = ult[1] if (ult is not None and ult[0] == k - 1) else None
+        if os.environ.get('ROLO_CABO_FIXO'):
+            cands = [float(os.environ['ROLO_CABO_FIXO'])]
+        elif antes is None:
+            cands = [float(x) for x in range(-int(lim), int(lim) + 1, 10)]
+        else:
+            cands = [antes + d for d in range(-24, 25, 3) if abs(antes + d) <= lim]
+        melhor = None
+        for th in cands:
+            qr = Quaternion(eixo, math.radians(th))
+            p_ = centro + qr @ (pulso - centro)
+            r_ = qr.to_matrix() @ rot
+            c = br.avaliar(M, p_, r_, pref, self.corpo.mao['Left'], alto, peso_t, passo=7.5, alvo=(0.0, 0.0))['custo']
+            if antes is not None:
+                c += ROLO_CABO_TEMPO * w * (th - antes) ** 2
+            if melhor is None or c < melhor[0]:
+                melhor = (c, th, p_, r_)
+        self._rolo_cabo = (k, melhor[1])
+        if os.environ.get('MEDIR_ROLO'):
+            print(f'ROLO q{k}: {melhor[1]:+.0f}° (custo {melhor[0]:.0f})', flush=True)
+        return melhor[2], melhor[3]
 
     def _perto_da_guarda(self, chaves, t):
         """1 na guarda, 0 a partir da chave seguinte (o golpe), misturado no caminho."""
@@ -672,16 +854,29 @@ class Copia:
             return G.translation if c[1] == 'guarda' else aa.no_peito(corpo, L, c[1])
 
         def ori(c):
+            if isinstance(c[2], tuple):
+                return self._eixos_da_mao(c[2][0], c[2][1])
             return G.to_3x3() if c[2] == 'guarda' else ori_fp[c[2]]
 
         def esq(c):
-            return FACA_GUARDA_E if c[5] == 'guarda' else c[5]
+            return self.lamina('guarda_e', FACA_GUARDA_E) if c[5] == 'guarda' else c[5]
         j = 0
         while j < len(chaves) - 2 and t > chaves[j + 1][0]:
             j += 1
         a, b = chaves[j], chaves[j + 1]
         u = max(0.0, min(1.0, (t - a[0]) / max(1e-6, b[0] - a[0])))
         us = aa.suave(u)
+        if self.lamina('curva', None) == 'hermite':
+            # (o machado, 13/12) a mão passa pelas chaves sem parar nelas — com a machadada pegando 70 ms depois do
+            # clique, parar em cada uma (a curva da faca, abaixo) deixava o golpe aos trancos; só sai e chega devagar
+            # no descanso (a primeira e a última). A orientação gira por igual entre as chaves do meio.
+            pos = _hermite(chaves, t, ponto)
+            g = _hermite(chaves, t, lambda c: c[3])
+            i = _hermite(chaves, t, lambda c: c[4])
+            pe = tuple(_hermite(chaves, t, lambda c: Vector(esq(c))))
+            ur = us if j == 0 or j + 2 == len(chaves) else u
+            rot = ori(a).to_quaternion().slerp(ori(b).to_quaternion(), ur).to_matrix()
+            return Matrix.Translation(pos) @ rot.to_4x4(), g, i, pe
         p0 = ponto(chaves[max(0, j - 1)])
         p1, p2 = ponto(a), ponto(b)
         p3 = ponto(chaves[min(len(chaves) - 1, j + 2)])
@@ -703,13 +898,14 @@ class Copia:
         # a lâmina para baixo na bainha: a guarda virada até a ponta apontar para o chão
         lamina_g = G.to_3x3() @ (self._fp_guarda.to_3x3().inverted() @ self._lamina_guarda)
         para_baixo = lamina_g.rotation_difference(-pa.CIMA).to_matrix() @ G.to_3x3()
+        bainha, bainha_sai = self.lamina('bainha', FACA_BAINHA), self.lamina('bainha_sai', FACA_BAINHA_SAI)
         if t <= FACA_PUXA:
             u = aa.suave(t / FACA_PUXA)
-            pos = aa.no_peito(corpo, L, FACA_BAINHA).lerp(aa.no_peito(corpo, L, FACA_BAINHA_SAI), u)
+            pos = aa.no_peito(corpo, L, bainha).lerp(aa.no_peito(corpo, L, bainha_sai), u)
             rot = para_baixo
         else:
             u = aa.suave((t - FACA_PUXA) / max(1e-6, n / aa.FPS - FACA_PUXA))
-            a_ = aa.no_peito(corpo, L, FACA_BAINHA_SAI)
+            a_ = aa.no_peito(corpo, L, bainha_sai)
             meio = aa.no_peito(corpo, L, (0.30, 0.26, -0.24))
             b_ = G.translation
             pos = a_ * (1 - u) ** 2 + meio * (2 * u * (1 - u)) + b_ * u * u
@@ -757,6 +953,15 @@ class Copia:
             # metade do que a mão de lá o tira)
             limite = min(RECARGA_SOLTA, 0.5 * max(desloc))
             k_solta = next((k for k in fora if desloc[k] > limite), k_agarra + 3)
+            # ... ou antes disso, no quadro em que a mão de lá larga o pente e ele segue sozinho (o tanque da pistola d'água,
+            # 12/12: a mão o puxa 10 cm e solta, ele cai; pela regra de cima a mão daqui saía do tanque antes de ele sair do
+            # encaixe e depois "segurava" a queda). Enquanto a mão de lá o segura, a pegada é rígida
+            def largou(k):
+                d = na_mao[k].inverted() @ na_mao[k_agarra]
+                return d.translation.length > 0.03 or math.degrees(d.to_quaternion().angle) > 20.0
+            k_largou = next((k for k in range(k_agarra + 1, k_solta) if largou(k)), None)
+            if k_largou is not None:
+                k_solta = k_largou
             k_sai = k_solta
         else:
             k_solta = k_agarra
@@ -875,6 +1080,17 @@ class Copia:
         corte = alturas[int(len(alturas) * 0.85)]
         boca = [p_ for p_ in pts if p_.dot(cima) >= corte]
         entra_na_arma = arma_e.to_3x3().inverted() @ ((sum(boca, Vector()) / len(boca)) - (sum(pts, Vector()) / len(pts))).normalized()
+        # por onde ele entra de verdade: o caminho do pente de lá nos últimos quadros antes de assentar (o tanque da pistola
+        # d'água entra deitado, pela frente; pela boca "para cima" ele entraria por baixo). Fica a boca quando o pente de lá
+        # quase não anda nesses quadros
+        self.tocar(nome, max(0, k_encaixa - RECARGA_EMPURRA - 2))
+        rig.colocar(quadros[max(0, k_encaixa - RECARGA_EMPURRA - 2)]['col'])
+        antes_enc = arma_e.inverted() @ mm.quadro(rig.m(mag['osso'])).translation
+        self.tocar(nome, k_encaixa)
+        rig.colocar(quadros[k_encaixa]['col'])
+        depois_enc = arma_e.inverted() @ mm.quadro(rig.m(mag['osso'])).translation
+        if (depois_enc - antes_enc).length > 0.01:
+            entra_na_arma = (depois_enc - antes_enc).normalized()
         sai = None
         for k, q in enumerate(quadros):
             L = q['locais']
@@ -1347,6 +1563,41 @@ class Copia:
     def aproximar(self, nome, quadros):
         """Quando o braço do personagem (mais curto) não chega na mão de lá, a arma vem para perto do
         corpo (como no animacoes_armas.py, passo 2): o máximo numa janela, depois suave."""
+        if self.arma in BOMBEADAS and nome in CARTUCHO_A_CARTUCHO:
+            # A pistola d'água bombeando (13/12): a arma vem para perto uma vez só, o quanto a bombada mais à frente pede,
+            # e entra e sai com a mão; parada enquanto bombeia, e no começo de recarga_entra e no fim de recarga_sai onde o
+            # parado a põe. A janela de baixo já a puxava no primeiro quadro: um salto de 10 cm na troca vinda do parado.
+            P = self._puxa_da_bomba()
+            for k, q in enumerate(quadros):
+                u = k / max(1, len(quadros) - 1)
+                w = 1.0 if nome == 'recarga_um' else aa.suave(u) if nome == 'recarga_entra' else 1.0 - aa.suave(u)
+                q['col'] = Matrix.Translation(P * w) @ q['col']
+            return
+        falta = self._falta_de_alcance(nome, quadros)
+        picos = [max(falta[max(0, k - 5):k + 6], key=lambda v: v.length) for k in range(len(falta))]
+        for k, q in enumerate(quadros):
+            soma, peso = Vector(), 0.0
+            for j in range(max(0, k - 4), min(len(picos), k + 5)):
+                w_ = math.exp(-((j - k) / 2.5) ** 2)
+                soma += picos[j] * w_
+                peso += w_
+            suave = soma / peso
+            if suave.length > 1e-5:
+                q['col'] = Matrix.Translation(suave) @ q['col']
+
+    def _puxa_da_bomba(self):
+        """Quanto a pistola d'água vem para perto do corpo enquanto bombeia (no mundo): o maior que a recarga_um pede."""
+        if not hasattr(self, '_puxa_bomba'):
+            n, qs = mm.bases_do_clipe(self.corpo, self.rig, self.plano, 'recarga_um')
+            if self.plano.tipo == 'pistola' and PUNHO_PISTOLA > 0:
+                for q in qs:
+                    q['col'] = self.giro_da_pistola(q, None) @ q['col']
+            self._puxa_bomba = max(self._falta_de_alcance('recarga_um', qs), key=lambda v: v.length)
+            print(f'BOMBA: a arma vem {self._puxa_bomba.length * 100:.1f} cm para perto do corpo enquanto bombeia', flush=True)
+        return self._puxa_bomba
+
+    def _falta_de_alcance(self, nome, quadros):
+        """Por quadro, quanto a arma tem de vir para o ombro para as duas mãos de lá ficarem ao alcance (no mundo)."""
         corpo, rig, ger = self.corpo, self.rig, self.ger
         falta = []
         for k, q in enumerate(quadros):
@@ -1370,16 +1621,7 @@ class Copia:
                     if v.length > empurra.length:
                         empurra = v
             falta.append(empurra)
-        picos = [max(falta[max(0, k - 5):k + 6], key=lambda v: v.length) for k in range(len(falta))]
-        for k, q in enumerate(quadros):
-            soma, peso = Vector(), 0.0
-            for j in range(max(0, k - 4), min(len(picos), k + 5)):
-                w_ = math.exp(-((j - k) / 2.5) ** 2)
-                soma += picos[j] * w_
-                peso += w_
-            suave = soma / peso
-            if suave.length > 1e-5:
-                q['col'] = Matrix.Translation(suave) @ q['col']
+        return falta
 
     def cano(self):
         """Para onde o cano da pistola aponta, no mundo (o -y do osso da arma, ficha 'cano_osso')."""
@@ -1987,6 +2229,9 @@ class Copia:
         so = os.environ.get('FOTOS_CLIPES')
         if so and nome not in so.split(','):
             return ()
+        if os.environ.get('FOTOS_QUADROS'):
+            # (FOTOS_QUADROS=3,8,12: só estes quadros)
+            return sorted({min(n, int(x)) for x in os.environ['FOTOS_QUADROS'].split(',')})
         partes = int(os.environ.get('FOTOS_PARTES', 6))
         return sorted({round(n * i / (partes - 1)) for i in range(partes)})
 
@@ -2067,7 +2312,7 @@ class Copia:
             # ligada nela, o braço esquerdo abria para o lado com o cotovelo virado 177°.)
             if nome.startswith('recarga') and RECARGA_TROCA and nome not in CARTUCHO_A_CARTUCHO:
                 self.trocar_pente(nome, quadros, n)
-            if nome in CARTUCHO_A_CARTUCHO and os.environ.get('NATURAL_E', '1') == '1':
+            if nome in CARTUCHO_A_CARTUCHO and self.arma not in BOMBEADAS and os.environ.get('NATURAL_E', '1') == '1':
                 for q in quadros:
                     q['esquerda'] = ('natural',)
                 self._giro_natural = None
@@ -2118,6 +2363,10 @@ class Copia:
                     br.torcao_livre = TORCAO_LIVRE + (SACAR_TORCAO_LIVRE - TORCAO_LIVRE) * solto
                 alto = 0.24 if (tipo == 'granada' and lado == 'Right') else 0.03
                 peso_t = 1.0 if k else 0.0
+                if lado == 'Left' and tipo == 'faca' and q.get('cabo_e', 0.0) > 0.0:
+                    # (a esquerda no cabo: o cotovelo dela muda de lado de um quadro para o outro com o custo de sempre — as
+                    # duas mãos sobem juntas e o braço tem dois jeitos parecidos de chegar ao cabo)
+                    peso_t *= COTOVELO_CABO_TEMPO
                 rig.colocar(q['col'])
                 fp = rig.mao(lado)
                 alvo = mm.quadro(rig.m(f'hand_{s}')) @ ger.K[(lado, 'Hand')]
@@ -2135,6 +2384,8 @@ class Copia:
                         centro_ = fp['palma'] + fp['dentro'] * (rig.espessura[lado] + 0.018)
                         eixo_ = rig.eixos_arma()[1] if eixo_nome_ == 'cano' else (mm.quadro(rig.m(f'pinky_01_{s_}')).translation - mm.quadro(rig.m(f'index_01_{s_}')).translation).normalized()
                         qr_ = Quaternion(eixo_, math.radians(th_)); pulso = centro_ + qr_ @ (pulso - centro_); rot = qr_.to_matrix() @ rot
+                if lado == 'Left' and tipo == 'faca' and q.get('cabo_e', 0.0) > 0.0 and self.lamina('rolo_cabo', None):
+                    pulso, rot = self._rolo_no_cabo(br, M, fp, pulso, rot, pref, alto, peso_t, k, q['cabo_e'])
                 e = q.get('esquerda') if lado == 'Left' else None
                 natural_ = 0.0
                 if lado == 'Right' and self.arma in FERROLHO_MANUAL:
@@ -2183,15 +2434,24 @@ class Copia:
                 # no saque da faca a mão direita também: na bainha, com a lâmina para baixo na pegada de lá,
                 # o punho ia 67° para o lado (Jhon, 24/11: "pulso torto"); a faca gira junto com a palma
                 faca_saque = tipo == 'faca' and lado == 'Right' and nome == 'sacar' and FACA_SACAR_PUNHO is not None
-                livre = ((tipo == 'granada' and ref_d < 0.5) or (tipo == 'faca' and lado == 'Left') or faca_saque) and not pino_
-                alvo_p = (0.0, 0.0) if (livre or (tipo == 'pistola' and PISTOLA_RETA)) else (fp['dobra'], fp['lado'])
+                # o machado (13/12; Jhon, 12/12: "pulsos tortos em todas as animações"): a mão direita fica no que um punho
+                # dobra (LAMINAS: 'punho', graus para cada lado) e o machado vai junto com a palma, como a granada — a
+                # orientação de lá é a da câmera, que o braço daqui, com o ombro em outro lugar, não alcança de punho reto
+                punho_arma = self.lamina('punho', None) if (tipo == 'faca' and lado == 'Right' and not faca_saque) else None
+                # e a esquerda fechada no cabo (a forte, de duas mãos) é a de lá, presa à arma, não a mão livre
+                no_cabo = tipo == 'faca' and lado == 'Left' and q.get('cabo_e', 0.0) > 0.5
+                livre = ((tipo == 'granada' and ref_d < 0.5) or (tipo == 'faca' and lado == 'Left' and not no_cabo) or faca_saque) and not pino_
+                # (a esquerda no cabo do machado também: com o ombro em outro lugar, o punho de lá — 20° a 36° de desvio — não é
+                # o que um punho faz aqui; com o giro em volta do cabo livre, ``_rolo_no_cabo``, o reto se alcança)
+                reto_cabo = no_cabo and bool(self.lamina('rolo_cabo', None))
+                alvo_p = (0.0, 0.0) if (livre or reto_cabo or punho_arma is not None or (tipo == 'pistola' and PISTOLA_RETA)) else (fp['dobra'], fp['lado'])
                 if natural_ > 0.0:
                     # (e o punho é reto, não o de lá)
                     alvo_p = (alvo_p[0] * (1.0 - natural_), alvo_p[1] * (1.0 - natural_))
                 if lado == 'Right' and self.plano.arma in DIREITA_FORA_DA_TELA:
                     alvo_p = tuple(float(x) for x in os.environ.get('ALVO_D', '0,0').split(','))
                     br.peso_cotovelo = float(os.environ.get('PESO_COT_D', br.peso_cotovelo))
-                if livre:
+                if livre or punho_arma is not None:
                     antes_ = rot
                     # A mão na direção do antebraço (Jhon, 23/11: "apenas alinha a mão à direção do
                     # antebraço"; "o braço da granada terá o mesmo princípio"): as duas mãos da
@@ -2203,9 +2463,11 @@ class Copia:
                     if faca_saque:
                         lim_ = dict(dobra=(-FACA_SACAR_PUNHO[0], FACA_SACAR_PUNHO[0]),
                                     lado=(-FACA_SACAR_PUNHO[1], FACA_SACAR_PUNHO[1]), giro=80.0)
+                    if punho_arma is not None:
+                        lim_ = dict(dobra=(-punho_arma, punho_arma), lado=(-punho_arma, punho_arma), giro=80.0)
                     rot = aa.limitar_punho(br, M, pulso, rot, pref, corpo.mao[lado], alto, peso_t, alvo_p, lim=lim_)
                     if lado == 'Right':
-                        # a granada (e a faca no saque) vai junto com a palma
+                        # a granada (e a faca no saque, e o machado) vai junto com a palma
                         q['col'] = (Matrix.Translation(pulso) @ rot.to_4x4()) @ (Matrix.Translation(pulso) @ antes_.to_4x4()).inverted() @ q['col']
                         rig.colocar(q['col'])
                 r = br.resolver(M, locais, pulso, rot, pref, corpo.mao[lado], cotovelo_max_z=alto, peso_tempo=peso_t, alvo=alvo_p)
@@ -2314,6 +2576,15 @@ class Copia:
                 if nt in self.novo:
                     torcoes[lado + 'ArmTwist'] = (nt, self.torcao_do_braco(locais, lado, nt))
                     locais[nt] = torcoes[lado + 'ArmTwist'][1]
+            if os.environ.get('MEDIR_ALTO') and nome in os.environ['MEDIR_ALTO'].split(','):
+                # (as mãos e o alto da cabeça no peito: x direita, y frente, z cima, do meio dos ombros)
+                Mf_ = corpo.esq.fk(locais)
+                c_ = (Mf_[corpo.n('RightArm')].translation + Mf_[corpo.n('LeftArm')].translation) * 0.5
+                Qi_ = aa.quadro_mira(corpo).inverted()
+                def _p(v_):
+                    return ' '.join(f'{x:+.2f}' for x in (Qi_ @ (v_ - c_)))
+                print(f'ALTO {nome} q{k}: cabeça {_p(Mf_[corpo.n("HeadTop_End")].translation)}; pulso D {_p(Mf_[corpo.n("RightHand")].translation)} '
+                      f'E {_p(Mf_[corpo.n("LeftHand")].translation)}; cotovelo D {_p(Mf_[corpo.n("RightForeArm")].translation)} E {_p(Mf_[corpo.n("LeftForeArm")].translation)}', flush=True)
             if os.environ.get('FOTOS_ANIM') and k in self._quadros_foto(nome, n):
                 self.posar_novo(locais, deltas, trans)
                 self._fotos_feitas.setdefault(nome, []).append((k, self.foto(nome, k, M, os.environ['FOTOS_ANIM'])))

@@ -166,10 +166,12 @@ public partial class OnlineRobot : Node
 		_authoritative |= NetMatch.Current.Authoritative;
 		_corrections = Math.Max(_corrections, NetMatch.Current.Corrections);
 
-		if (!_inMatch)
+		_inMatch = true;
+		// Só depois de entrar (o Welcome): é ele que diz se os bots são do
+		// servidor de partida (decisão 0022) — aí os que esta máquina criou
+		// viram bonecos, e é isso que se conta.
+		if (!_hooked && NetMatch.Current.Joined)
 		{
-			_inMatch = true;
-			if (_hooked) return;
 			_hooked = true;
 			foreach (Bot puppet in GetTree().GetNodesInGroup(Groups.Bots).OfType<Bot>().Where(b => b.Remote))
 			{

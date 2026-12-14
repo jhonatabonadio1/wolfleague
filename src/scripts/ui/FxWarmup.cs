@@ -62,6 +62,12 @@ public partial class FxWarmup : Node3D
 			IceFx.Burst(this, spot + side + up, 1.2f, sound: false, foe: foe);
 			IceFx.SnowBurst(this, spot + side + up * 0.5f, 1f, foe);
 			IceFx.HowlFrost(this, spot + side, foe);
+			// O fogo do lobo do Barut Darkness (11/12): a bola, o chão, o estouro, o uivo, quem queima.
+			FireFx.Ball(this, spot + side - right + up * 0.3f, spot + side + right + up * 0.3f, 0.4f, foe);
+			FireFx.Area(this, spot + side, windup: 0.15f, hold: 0.3f, foe: foe);
+			FireFx.Burst(this, spot + side + up * 1.4f, 1.2f, foe, sound: false);
+			FireFx.HowlBurst(this, spot + side + up * 0.5f, 1f, foe);
+			FireFx.HowlGround(this, spot + side, foe);
 		}
 		if (IceWall.Raise(this, spot, 0f, 0.5f) is IceWall wall) wall.Ghost = true;
 		Explosion.Spawn(this, spot + up, 2f);

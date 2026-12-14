@@ -461,6 +461,53 @@ origem ("a ucp não tem a cor amarela"): toda preta, cada peça no seu tom, o ca
 pente vazio ele trava atrás e o cano aparece na frente; a recarga vazia o
 solta no fim (`ViewModel.Rig`, `"aberto"` na ficha `bracos.json`).
 
+## Pistola d'Água — a cômica (11/12)
+*Uma Super Soaker: esguicha água sem barulho nenhum, e cada jato machuca de
+verdade.* Pedido do Jhon: "arminha de água deve atirar aguinha, mas dá dano
+considerável. não faz barulho. e recarrega igual arminha de água. é cômica."
+Rara, à venda por Cash (patente 2), no espaço da secundária. O modelo é a
+Super Soaker 50 de `source.zip` (origem e licença a confirmar:
+`docs/PENDENCIAS.md`). **A recarga é bombear, um jato por bombada**, como a
+MP-153 põe um cartucho por vez (Jhon, 12/12, de noite: "a animação de recarga
+da pistola será agora a bombeada, sem precisar tirar o recipiente. cada
+bombeada, 1 tiro, mesma ideia da escopeta"): a arma sobe um nada, vem para
+perto e tomba para a direita; a mão esquerda larga o apoio, passa por baixo e
+fecha na alça da bomba — a barra canelada embaixo do cano, deitada na palma
+como o guarda-mão do AR-15 ("corrija o posicionamento da mão na alavanca de
+bombear corretamente, perfeitamente") —, leva a alça para a frente e a traz de
+volta até bater, em velocidade constante, e cada bombada põe um jato no
+tanque. O tiro interrompe, e o que já entrou fica. O esguicho não mexe mais na
+bomba. Vista de fora (13/12), a mesma bombada: a arma vem para perto do peito,
+a esquerda na alça, um jato por bombada (até ali, de fora, a troca do tanque
+ainda tocava). Textura de plástico de brinquedo (`peles.agua_fabrica`). Até 12/12 de
+tarde a recarga tirava o tanque pela frente em concha, o novo vinha do bolso
+derramando no chão e a mão bombeava três vezes (3,1 s); até 11/12, era a da P9
+com o tanque no lugar do pente.
+
+**O eixo de troca** (regra 1): silêncio por alcance. Não entra no `NoiseBus`
+(os bots não ouvem; o esguicho toca só de perto, como a facada), não tem
+clarão, cápsula nem furo na parede — o que entrega a posição é o jato azulado
+e o respingo. **Onde não serve** (regra 2): longe. A água cai: o dano cheio vai
+até 8 m, a 18 m sobra um quarto, e o jato para a 30.
+
+```
+Custo WP                220
+Dano                    40          Headshot ×2.0 (80)
+RPM                     300         (0.20s entre esguichos)   Tanque / Reserva  10 / 40
+No jogo (vida 200, dano ×1,38)      55 por jato: 4 no corpo (0,60 s) / 2 na cabeça (0,20 s)
+                                    (a Desert Eagle: 3 no corpo em 0,50 s; a UCP: 6 em 0,71 s)
+Reload                  bombada a bombada: 0.30s até a mão chegar à bomba, 0.38s por jato (do zero aos 10: 4.1s); o tiro interrompe
+Draw / Holster          0.40s / 0.30s
+Dispersão base          0.40°       Por jato +0.30°   Máx 2.0°   Recuperação 8°/s
+Mult. movimento         1.3×        Mult. agachado 0.8×      Andando / no ar  +0.15° / +2.0°
+Recoil vertical         0.25°       Horizontal ±0.05°   (é água)
+Falloff                 100% até 8m → 25% a 18m         Alcance 30 m
+Mult. velocidade        1.08        Raio de ruído  0 (não faz barulho)
+Mira                    só vista de fora (`mira_so_de_fora`): o botão direito dá o zoom leve, sem levar o tanque ao olho
+Modos de tiro           semiautomático
+```
+Estrelas: Dano 3.0 · Pen 1.0 · Precisão 2.5 · Cadência 3.5 · Mob 4.5 · Recuo 5.0 · Alcance 1.0
+
 ---
 
 # CORPO A CORPO
@@ -517,6 +564,13 @@ Lobo atingido           lento por 0.25s
 Velocidade              ×0.92       Estampido 70 m
 ```
 
+**O modelo (12/12)**: uma escopeta de caça de verdade — coronha e telha de
+nogueira boleadas, com o zigrinado no punho e na telha, a caixa de aço redonda
+com a janela de ejeção, o rasgo do ferrolho e a janela de carga recortados, o
+cano e o tubo torneados, a tampa com frisos, a soleira de borracha
+(`src/tools/armas/blender/mp153_malha.py`; `docs/PACOTES.md`). Os números do
+jogo não mudaram.
+
 ## Faca
 *Silenciosa: não faz ruído para os bots.* Não tem `.tres`: os números
 estão na arma (`Weapon.Knife.cs`).
@@ -534,6 +588,59 @@ humano de vida cheia. A tecla F (olhar a faca) saiu junto. As versões
 multiplicam a comum (`Arsenal.KnifeStats`): **Faca Damasco** (épica)
 dano ×1,06 e golpe ×0,95; **Faca Obsidiana** (lendária) dano ×1,12, golpe
 ×0,9 e alcance ×1,05.
+
+## Machado (11/12; refeito em 12/12)
+*No lugar da faca: dois golpes derrubam um humano, mas cada um leva o dobro
+do tempo.* Pedido do Jhon: "implemente... maxado no jogo, como itens
+compráveis"; em 12/12: "encaixar ele direito, animação dele é uma machadada,
+não recarrega, ele tá muito grande", "a machadada é com 1 mão só". Raro, à
+venda por Cash (patente 2); vai no espaço da faca, com o modelo "Axe" de Yury
+Misiyuk (Sketchfab, CC BY 4.0): **uma machadinha de 44 cm**, o punho no fim do
+cabo (`reais.MACHADO`; era de 62 cm com a mão no meio), e os gestos dele, de
+uma mão só (`conjuntos.machado`): parado com o braço da faca — o cotovelo
+para baixo e o machado de pé, a cabeça à direita da cruz, no alto (Jhon, 12/12,
+de noite: "o braço deve ficar na posição com cotovelo para baixo, machado para
+cima. posição do braço na mesma da faca"; era a machadinha deitada, com o
+cotovelo para cima e para fora); a **machadada** no clique esquerdo — uma só,
+de trás para a frente na diagonal (Jhon, 12/12: "o ataque deve ser atacando de
+trás para frente na diagonal apenas"): sai pelo alto à direita, desce, e a
+cabeça passa pela mira 70 ms depois do clique, com o fio para baixo e para a
+esquerda ("deve ter uma resposta mais rápida": era 0,12 s; e, em 13/12, "a
+resposta dos ataques do machado devem ser mais rapidas": era 85 ms), segue até sair por
+baixo e volta subindo pela direita, com os ombros indo junto; a **machadada
+forte** no botão direito, **de duas mãos, pelo meio** (Jhon, 12/12: "ele vai
+pegar o machado com as duas mãos e bater com força, porém é um ataque mais
+lento"; "a mão vem do meio, no centro inferior"): a esquerda fecha no cabo
+acima da direita com a arma de pé no centro inferior da tela, as duas sobem
+pelo meio até o alto da tela, os antebraços num "Λ" e os cotovelos para fora,
+um de cada lado ("cotovelos ficaram muito juntos, afaste mais um pouco"),
+seguram um instante e descem reto com força — 0,90 s, e pega em 0,32 s
+("acelere um pouco": eram 1,2 e 0,55; até 13/12, 0,98 e 0,44); o saque de baixo, e o inspecionar dobra
+o pulso para mostrar a face da lâmina e depois o fio. **O braço manda** (Jhon,
+12/12: "pulsos tortos em todas as animações"): cada gesto dá o braço — onde
+está o pulso, quanto o antebraço gira e quanto o pulso dobra, dentro do que o
+braço do animador do AR-15 faz — e o machado vai na mão; até ali o machado ia
+aonde o gesto pedia e o pulso dobrava até 70°. Não tem recarga (a tecla R não faz nada: o espaço da faca não tem). Os
+números multiplicam os da faca (`Arsenal.KnifeStats`: dano ×1,25, golpe ×2,
+alcance ×1,1), e **o golpe pega quando a cabeça desce**, não no clique:
+
+```
+Machadada (clique esquerdo)      106 de dano (2 no corpo: 212), 2,42 m, um a cada 0,80s, pega 0,07s depois do clique
+Machadada forte (botão direito)  de duas mãos: 150 de frente, ×2 pelas costas (300: mata), pega em 0,32s, ocupa 1,6s
+```
+
+**O eixo de troca** (regra 1): tempo por dano. Dois golpes em 0,8 s, o mesmo
+tempo para matar dos três da faca — mas cada erro custa 0,8 s em vez de 0,4,
+e a cabeça leva 0,07 s para chegar (a faca pega no clique). **Onde não serve**
+(regra 2): contra quem recua: o segundo golpe demora, e o primeiro avisa. Em
+13/12 a resposta ficou mais rápida (o golpe pega antes), não a cadência: com
+0,6 s entre golpes o machado, que se compra, mataria em 0,67 s, 16% antes da
+faca de todo mundo (regra 3).
+
+**Vista de fora** (13/12): os mesmos gestos no corpo, nos tempos de lá — a
+machadada com a cabeça à frente do peito no contato, a forte com as duas mãos
+no cabo acima da cabeça e os antebraços num "Λ" (`mao_manny_anim.MACHADO_GOLPES`;
+números no `AJUSTES.md` §7).
 
 ---
 
@@ -705,6 +812,8 @@ treinado, ancorada nos poucos números medidos (citados) e nos jogos.
 | MP-153 | 350 | escopeta |
 | SKS | 480 | sniper |
 | Timberwolf | 800 | sniper |
+| Pistola d'Água | 220 | secundária (11/12) |
+| Machado | 0 | corpo a corpo (11/12: como a faca, não custa KP) |
 | Granada | 60 | utilitário |
 
 As skins custam mais que a arma de base (tabelas acima). A recarga é a da

@@ -7,8 +7,9 @@ using System.Linq;
 /// de novo. Três tempos (docs/UI.md, "Fim de partida"):
 ///
 /// 1. **Veredito** — Vitória, Derrota ou Empate, grande, com o placar
-///    final: a vinheta do <see cref="VerdictBanner"/> (feixe, anel, raios),
-///    quatro segundos sozinha na tela, por cima da partida em câmera lenta.
+///    final: a vinheta do <see cref="VerdictBanner"/> (feixe, anel, raios; o
+///    texto e a fala um segundo depois), cinco segundos e meio sozinha na
+///    tela, por cima da partida em câmera lenta e sem fundo escuro.
 /// 2. **Placar completo**, com o MVP no topo.
 /// 3. **Recompensa animada** — as linhas de ganho entrando uma a uma, a
 ///    barra de patente enchendo, as Presas contando para cima e, se
@@ -22,16 +23,18 @@ using System.Linq;
 /// </summary>
 public partial class ResultScreen : CanvasLayer
 {
-	/// <summary>Quanto tempo o veredito fica sozinho.</summary>
-	[Export] public float VerdictAlone = 4f;
+	/// <summary>Quanto tempo o veredito fica sozinho (Jhon, 11/12: "quero pelo
+	/// menos 5 segundos da animação do victory ou defeat"; eram 4).</summary>
+	[Export] public float VerdictAlone = 5.5f;
 
 	/// <summary>A velocidade do jogo enquanto a VITÓRIA ou a DERROTA está na
 	/// tela, por cima da partida (19/11: "o victory e o defeat devem ficar uns
 	/// 4 segundos no jogo antes do resultado, e todo mundo em câmera lenta").</summary>
 	[Export] public float VerdictTimeScale = 0.3f;
 
-	/// <summary>Quanto o veredito leva para apagar antes do resultado.</summary>
-	[Export] public float VerdictOut = 0.25f;
+	/// <summary>Quanto o veredito leva para apagar antes do resultado, com o
+	/// fundo escuro entrando no lugar.</summary>
+	[Export] public float VerdictOut = 0.35f;
 
 	/// <summary>Intervalo entre uma linha de recompensa e a próxima.</summary>
 	[Export] public float LineStep = 0.28f;
@@ -83,9 +86,10 @@ public partial class ResultScreen : CanvasLayer
 		_root = UiTheme.Apply(UiKit.Fill(new Control()));
 		AddChild(_root);
 
-		// O fundo escuro com desfoque (o da página de resultado) entra junto
-		// com a vitória ou a derrota (19/11, Jhon); a partida segue atrás
-		// dele, em câmera lenta.
+		// O fundo escuro com desfoque é o da página de resultado: só entra
+		// quando o veredito sai (Jhon, 11/12: o veredito "vai aparecer sem o
+		// fundo do blur, na tela mesmo"; de 19/11 até aqui entrava junto com
+		// ele). A partida segue atrás, em câmera lenta.
 		_dim = UiKit.Fill(new ColorRect { Color = UiTokens.Bg, Material = HudStyle.Backdrop(0.82f), MouseFilter = Control.MouseFilterEnum.Stop });
 		_dim.Modulate = new Color(1, 1, 1, 0);
 		_root.AddChild(_dim);
@@ -101,14 +105,11 @@ public partial class ResultScreen : CanvasLayer
 		_overlay = UiKit.Fill(new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
 		_root.AddChild(_overlay);
 
-		// O veredito entra sozinho (a vinheta tem a entrada dela).
-		_dim.CreateTween().SetIgnoreTimeScale(true).TweenProperty(_dim, "modulate:a", 1f, 0.4f);
-
 		// No relógio de verdade: o jogo está em câmera lenta.
 		Tween flow = CreateTween().SetIgnoreTimeScale(true);
 		flow.TweenInterval(VerdictAlone);
 		flow.TweenCallback(Callable.From(() => _hero.Leave(VerdictOut)));
-		flow.TweenInterval(VerdictOut);
+		flow.TweenProperty(_dim, "modulate:a", 1f, VerdictOut);
 		flow.TweenCallback(Callable.From(ShowPage));
 	}
 
@@ -285,15 +286,27 @@ public partial class ResultScreen : CanvasLayer
 		VBoxContainer below = UiKit.Column(UiTokens.S2);
 		below.Alignment = BoxContainer.AlignmentMode.Center;
 
+		// Por cima da partida, sem fundo: contorno para ler.
 		HBoxContainer score = ScoreLine(56);
 		score.Alignment = BoxContainer.AlignmentMode.Center;
+		foreach (Node part in score.GetChildren())
+			if (part is Label label) HudStyle.Outlined(label, 10);
 		below.AddChild(score);
 
-		Label how = UiKit.Text(How, "Muted");
+		Label how = HudStyle.Outlined(UiKit.Text(How, "Muted", UiTokens.TextPrimary), 6);
 		how.HorizontalAlignment = HorizontalAlignment.Center;
 		below.AddChild(how);
 
-		return VerdictBanner.Make(Verdict(out _), Outcome, below);
+		VerdictBanner.Kind outcome = Outcome;
+		VerdictBanner banner = VerdictBanner.Make(Verdict(out _), outcome, below);
+		// A locutora fala quando o texto acende, depois do efeito e do estrondo.
+		banner.TextIn += () => WorldAudio.Say(outcome switch
+		{
+			VerdictBanner.Kind.Victory => "voz_vitoria",
+			VerdictBanner.Kind.Defeat => "voz_derrota",
+			_ => "voz_empate",
+		});
+		return banner;
 	}
 
 	/// <summary>AZUL 40 × 32 LARANJA, cada lado na cor do time.</summary>

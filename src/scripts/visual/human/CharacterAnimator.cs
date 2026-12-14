@@ -173,7 +173,8 @@ public partial class CharacterAnimator : Node3D
 			if (hide != null) hide.Visible = false;
 		}
 
-		if (_health != null)
+		// No servidor de partida o corpo não cai nem reage (Arena.OnServer).
+		if (_health != null && !Arena.OnServer(this))
 		{
 			_health.Died += _ => OnDied();
 			_health.Respawned += OnRespawned;
@@ -222,7 +223,7 @@ public partial class CharacterAnimator : Node3D
 
 		if (InvertStrafe) target.X = -target.X;
 
-		target = target.LimitLength(2.1f);
+		target = InsideBlend(target);
 		target = TowardSprint(target, ahead);
 
 		// (entrando na corrida do Shift ou saindo dela — o alvo ou a mistura além da corrida normal —, mais depressa)
